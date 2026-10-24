@@ -2,12 +2,16 @@
   "name": "@krew/ui-native",
   "version": "0.0.0",
   "type": "module",
+  "private": true,
   "exports": {
     "./preset": "./src/tailwind-preset.cjs"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@krew/tokens": "*"
   },
   "devDependencies": {
     "@krew/eslint-config": "*",

@@ -37,6 +37,23 @@ export const colors = {
   "status-holiday-bg": { light: "#f3f4f6", dark: "#1f2423" },
 } as const
 
+export type ColorName = keyof typeof colors
+export type ColorGroup = "Brand" | "Neutral" | "Module" | "Status"
+
+export const colorGroups: readonly ColorGroup[] = [
+  "Brand",
+  "Neutral",
+  "Module",
+  "Status",
+] as const
+
+export function getColorGroup(name: string): ColorGroup {
+  if (name.startsWith("brand")) return "Brand"
+  if (name.startsWith("module-")) return "Module"
+  if (name.startsWith("status-")) return "Status"
+  return "Neutral"
+}
+
 export const radius = {
   chip: 9999,
   button: 12,
