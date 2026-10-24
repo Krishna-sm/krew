@@ -20,6 +20,15 @@ export default defineConfig({
         dirname,
         "src/__mocks__/react-native-svg.ts"
       ),
+      "@gorhom/bottom-sheet": path.resolve(
+        dirname,
+        "src/__mocks__/gorhom-bottom-sheet.ts"
+      ),
+      "react-native-reanimated": path.resolve(
+        dirname,
+        "src/__mocks__/react-native-reanimated.ts"
+      ),
+      "expo-haptics": path.resolve(dirname, "src/__mocks__/expo-haptics.ts"),
     },
   },
 })

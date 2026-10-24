@@ -1,11 +1,23 @@
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet"
 import { useFonts } from "expo-font"
 import { Stack } from "expo-router"
 import { ActivityIndicator, View } from "react-native"
+import { GestureHandlerRootView } from "react-native-gesture-handler"
 import StorybookUI from "../.rnstorybook"
 import { mobileEnv } from "../env"
 import "../global.css"
 
 export default function RootLayout() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <BottomSheetModalProvider>
+        <RootContent />
+      </BottomSheetModalProvider>
+    </GestureHandlerRootView>
+  )
+}
+
+function RootContent() {
   const [fontsLoaded] = useFonts({
     Outfit_400Regular: require("../assets/fonts/Outfit_400Regular.ttf"),
     Outfit_500Medium: require("../assets/fonts/Outfit_500Medium.ttf"),
