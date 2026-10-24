@@ -9,6 +9,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -18,11 +19,13 @@
     "tailwind-merge": "^3.0.1"
   },
   "devDependencies": {
+    "@krew/eslint-config": "*",
     "@krew/typescript-config": "*",
     "@tailwindcss/postcss": "^4.1.18",
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "eslint": "^9.20.0",
     "tailwindcss": "^4.1.18",
     "typescript": "5.9.2",
     "vitest": "^5.0.5"

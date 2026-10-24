@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest"
+import { createApp } from "./app"
+
+const app = createApp({
+  corsOrigins: ["http://localhost:3000"],
+  serviceVersion: "0.0.0-test",
+})
+
+const preflight = (origin: string) =>
+  app.request("/health", {
+    method: "OPTIONS",
+    headers: { Origin: origin, "Access-Control-Request-Method": "GET" },
+  })
+
+describe("createApp CORS", () => {
+  it("allows a configured origin with credentials", async () => {
+    const res = await preflight("http://localhost:3000")
+    expect(res.headers.get("access-control-allow-origin")).toBe(
+      "http://localhost:3000"
+    )
+    expect(res.headers.get("access-control-allow-credentials")).toBe("true")
+  })
+
+  it("does not allow an origin outside the list", async () => {
+    const res = await preflight("https://evil.example")
+    expect(res.headers.get("access-control-allow-origin")).toBeNull()
+  })
+
+  it("does not reflect the origin on a simple request from an unknown site", async () => {
+    const res = await app.request("/health", {
+      headers: { Origin: "https://evil.example" },
+    })
+    expect(res.status).toBe(200)
+    expect(res.headers.get("access-control-allow-origin")).toBeNull()
+  })
+})

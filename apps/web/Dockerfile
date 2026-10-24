@@ -15,7 +15,13 @@ COPY --from=pruner /app/out/bun.lock ./bun.lock
 RUN bun install --frozen-lockfile
 
 COPY --from=pruner /app/out/full/ .
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+ARG API_INTERNAL_URL
+ARG NEXT_PUBLIC_APP_URL
+ARG NEXT_PUBLIC_API_URL
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 \
+  API_INTERNAL_URL=$API_INTERNAL_URL \
+  NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
+  NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 RUN bun run --cwd apps/web build
 
 FROM bun-base AS runner
@@ -24,10 +30,9 @@ ENV NODE_ENV=production
 
 USER bun
 
-COPY --from=builder /app/apps/web/public ./apps/web/public
-COPY --from=builder /app/apps/web/.next ./apps/web/.next
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/apps/web/package.json ./apps/web/package.json
+COPY --from=builder --chown=bun:bun /app/apps/web/.next/standalone ./
+COPY --from=builder --chown=bun:bun /app/apps/web/.next/static ./apps/web/.next/static
 
+ENV HOSTNAME=0.0.0.0 PORT=3000
 EXPOSE 3000
-CMD ["bun", "run", "--cwd", "apps/web", "start"]
+CMD ["bun", "apps/web/server.js"]

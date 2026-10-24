@@ -1,0 +1,4 @@
+[install]
+linker = "isolated"
+hoistPattern = ["*"]
+publicHoistPattern = ["@babel/plugin-transform-react-jsx"]
