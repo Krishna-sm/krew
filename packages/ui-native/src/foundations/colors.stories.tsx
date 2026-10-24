@@ -85,7 +85,7 @@ function ColorsScreen() {
                 className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-3"
               >
                 <View
-                  className={`h-12 w-12 rounded-button border border-border ${COLOR_BG_CLASSES[name] ?? ""}`}
+                  className={`h-12 w-12 rounded-button border border-border ${COLOR_BG_CLASSES[name]}`}
                 />
                 <View className="flex-1">
                   <Text className="font-medium text-body-14 text-text">
