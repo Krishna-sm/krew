@@ -219,15 +219,27 @@ Every component has variants and states (Default, Pressed, Disabled, Loading) in
 
 ---
 
-### Component 3: Chip / Status Badge & Filter Chip
+### Component 3: Badge & Skeleton
 
-- **Variant A: Status Badge (Read-only)**
-  - Height `24px`, Radius `9999px`, Padding `2px 8px`.
-  - Tokens: Uses Status table tokens (e.g. `Approved` = `status-approved-bg` soft bg + `status-approved` text, Font: Caption 12-Medium). Never use `color/brand` for chip text — it fails 4.5:1.
-- **Variant B: Selectable Filter Chip (Interactive)**
-  - Height `32px`, Radius `9999px`, Padding `6px 14px`.
-  - Unselected: Background `color/surface`, 1px border `color/border`, text `color/text-muted`.
-  - Selected: Background `color/brand-strong`, text `color/surface` (Light) / `color/bg` (Dark), no border.
+- **Badge (Status & Indicator Badge)**
+  - Unified primitive for status indicators and metadata tags (preferred over fragmented chips/badges).
+  - Dimensions: Height `24px`, Radius `9999px` (`radius/chip`), Padding `2px 8px`.
+  - Typography: `type/caption-12-medium`.
+  - Semantic Variants (strictly mapped to existing tokens without adding new colors):
+    - `success` → `status-approved-bg` (soft bg) + `status-approved` (text/dot)
+    - `warning` → `status-pending-bg` (soft bg) + `status-pending` (text/dot)
+    - `danger` → `status-rejected-bg` (soft bg) + `status-rejected` (text/dot)
+    - `info` → `status-upcoming-bg` (soft bg) + `status-upcoming` (text/dot)
+    - `neutral` → `status-holiday-bg` (soft bg) + `status-holiday` (text/dot)
+    - Also supports direct status tokens: `half-day`, `late`, `absent`.
+  - Zero hardcoded colors. Never uses `color/brand` on light badges to preserve 4.5:1 WCAG AA contrast.
+  - Subcomponents: `<Badge>`, `<Badge.Dot>`, `<Badge.Label>`, `<Badge.Icon>`.
+
+- **Skeleton (Animated Shimmer Loader)**
+  - Continuous animated shimmer loading placeholder (`1500ms` cycle).
+  - Colors: strictly `color/border` base with shimmer gradient transitioning towards `color/bg` (Light) or `color/surface` (Dark). Zero custom/hardcoded colors.
+  - Variants: `text` (height 14px/20px, radius 4px), `circular` (avatars, radius 9999px), `rectangular` (cards, tiles, radius 12px or 16px).
+  - Respects OS "Reduce Motion" setting: falls back to subtle static placeholder or 150ms fade (no continuous shimmer).
 
 ---
 
