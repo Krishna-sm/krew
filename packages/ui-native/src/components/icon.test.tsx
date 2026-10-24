@@ -1,3 +1,4 @@
+import { colors } from "@krew/tokens"
 import { describe, expect, it } from "vitest"
 import {
   Icon,
@@ -53,9 +54,10 @@ describe("Icon (Native)", () => {
     }
   })
 
-  it("applies strictly mapped token color classes", () => {
+  it("applies strictly mapped token color classes and resolves stroke colors", () => {
     const brandElement = Icon({ name: "House", color: "brand-text" })
     expect(brandElement?.props.className).toContain("text-brand-text")
+    expect(brandElement?.props.color).toBe(colors["brand-text"].light)
 
     const attendanceElement = Icon({
       name: "CalendarCheck",
@@ -64,12 +66,17 @@ describe("Icon (Native)", () => {
     expect(attendanceElement?.props.className).toContain(
       "text-module-attendance"
     )
+    expect(attendanceElement?.props.color).toBe(
+      colors["module-attendance"].light
+    )
 
     const statusElement = Icon({ name: "Check", color: "status-approved" })
     expect(statusElement?.props.className).toContain("text-status-approved")
+    expect(statusElement?.props.color).toBe(colors["status-approved"].light)
 
     const currentElement = Icon({ name: "Umbrella", color: "currentColor" })
     expect(currentElement?.props.className).toBeUndefined()
+    expect(currentElement?.props.color).toBe("currentColor")
   })
 
   it("ensures every icon in ICON_REGISTRY has Component, glyph, action, and description", () => {

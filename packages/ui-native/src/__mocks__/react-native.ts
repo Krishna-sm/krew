@@ -31,6 +31,10 @@ export function ActivityIndicator(props: Record<string, unknown>) {
   return React.createElement("RNActivityIndicator", props)
 }
 
+export function useColorScheme() {
+  return "light"
+}
+
 export const StyleSheet = {
   create: <T extends Record<string, unknown>>(styles: T): T => styles,
 }

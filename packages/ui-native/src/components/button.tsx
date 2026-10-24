@@ -6,6 +6,7 @@ import {
   Pressable,
   type StyleProp,
   StyleSheet,
+  useColorScheme,
   type ViewStyle,
 } from "react-native"
 import { Icon, type IconName } from "./icon"
@@ -106,14 +107,27 @@ export function Button({
   className,
   children,
 }: ButtonProps) {
+  const isDark = useColorScheme() === "dark"
   const isDisabled = disabled || loading
   const typographyVariant = BUTTON_TYPOGRAPHY_VARIANTS[size]
   const contentColor: ColorName = isDisabled
     ? "text-muted"
-    : BUTTON_CONTENT_COLORS[variant]
+    : variant === "primary"
+      ? isDark
+        ? "bg"
+        : "surface"
+      : BUTTON_CONTENT_COLORS[variant]
   const spinnerColor = isDisabled
-    ? colors["text-muted"].light
-    : BUTTON_SPINNER_COLORS[variant]
+    ? isDark
+      ? colors["text-muted"].dark
+      : colors["text-muted"].light
+    : variant === "primary"
+      ? isDark
+        ? colors.bg.dark
+        : colors.surface.light
+      : isDark
+        ? colors[BUTTON_CONTENT_COLORS[variant]].dark
+        : colors[BUTTON_CONTENT_COLORS[variant]].light
   const iconSize = BUTTON_ICON_SIZES[size]
 
   const variantClass = isDisabled

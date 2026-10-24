@@ -1,0 +1,50 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as ButtonStories from "./button.stories"
+
+<Meta of={ButtonStories} />
+
+# Button Primitive
+
+Adheres to `docs/design.md §6 Component 1: Button`.
+
+The Web Button is a composition-based wrapper primitive (`@krew/ui`) designed to eliminate monolithic prop bloat.
+
+### Composition Architecture
+
+```tsx
+import { Button } from "@krew/ui"
+
+// Composable Subcomponents
+<Button variant="primary" size="md">
+  <Button.Icon name="Plus" />
+  <Button.Label>Apply Leave</Button.Label>
+</Button>
+
+// Loading State
+<Button loading disabled={isLoading}>
+  <Button.Icon name="ArrowsClockwise" className="animate-spin" />
+  <Button.Label>Submitting...</Button.Label>
+</Button>
+```
+
+### Variants & Semantic Tokens
+
+- **Primary:** Background `bg-brand-strong`, text `text-surface` (light) / `dark:text-bg` (dark), `rounded-button: 12px`.
+- **Secondary:** Background `bg-surface`, border `border border-border`, text `text-text`.
+- **Ghost:** Background `bg-transparent`, text `text-brand-text`, hover `hover:bg-brand-soft`.
+- **Destructive:** Background `bg-status-rejected-bg`, text `text-status-rejected`.
+
+### Sizes & Typography
+
+- **sm:** Height `36px` (`h-9`), padding `8px 14px` (`px-3.5 py-2`), text `caption-12-medium`, icon `20px`.
+- **md:** Height `44px` (`h-11`), padding `10px 18px` (`px-[18px] py-2.5`), text `body-14-medium`, icon `20px`.
+- **lg:** Height `52px` (`h-[52px]`), padding `14px 24px` (`px-6 py-3.5`), text `subhead-16`, icon `22px`.
+
+### Interactive States
+
+- **Default:** Standard tokens.
+- **Pressed:** `active:opacity-85`, active scale `active:scale-[0.98]`.
+- **Disabled:** `disabled:bg-border`, text `disabled:text-text-muted`, `disabled:opacity-50`, `pointer-events-none`.
+- **Loading:** `aria-busy="true"`, `disabled="true"`.
+
+<Story of={ButtonStories.Default} />

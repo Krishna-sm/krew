@@ -1,4 +1,4 @@
-import type { ColorName } from "@krew/tokens"
+import { colors, type ColorName } from "@krew/tokens"
 import {
   Bell,
   BriefcaseMedical,
@@ -31,6 +31,7 @@ import {
   XCircle,
 } from "lucide-react-native"
 import type * as React from "react"
+import { useColorScheme } from "react-native"
 import { COLOR_TEXT_CLASSES } from "../utils/color-classes"
 
 export const ICON_SIZES = {
@@ -324,6 +325,16 @@ function IconRoot({
     throw new Error(`[Icon] Unknown icon: "${String(name)}"`)
   }
 
+  const isDark = useColorScheme() === "dark"
+  const resolvedColor =
+    color === "currentColor"
+      ? "currentColor"
+      : color in colors
+        ? isDark
+          ? colors[color as ColorName].dark
+          : colors[color as ColorName].light
+        : color
+
   const resolvedSize =
     typeof size === "number" ? size : (ICON_SIZES[size] ?? ICON_SIZES.md)
   const colorClass =
@@ -336,7 +347,7 @@ function IconRoot({
     <item.Component
       size={resolvedSize}
       strokeWidth={strokeWidth}
-      color="currentColor"
+      color={resolvedColor}
       className={combinedClassName || undefined}
       {...props}
     />
