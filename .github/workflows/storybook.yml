@@ -1,0 +1,46 @@
+name: Storybook
+
+on:
+  pull_request:
+    paths:
+      - "packages/ui/**"
+      - "apps/storybook/**"
+      - "apps/web/features/**"
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: "1.4.3"
+
+jobs:
+  storybook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        working-directory: apps/storybook
+        run: bunx playwright install --with-deps chromium
+
+      - name: Build Storybook
+        working-directory: apps/storybook
+        run: bun run build
+
+      - name: Run Storybook Vitest Suite
+        working-directory: apps/storybook
+        run: bun run test
+
+      - name: Upload Storybook Static Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: storybook-static
+          path: apps/storybook/storybook-static

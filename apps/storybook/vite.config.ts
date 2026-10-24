@@ -1,0 +1,28 @@
+import tailwindcss from "@tailwindcss/vite"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+import { defineConfig } from "vite"
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+const rootDir = path.resolve(dirname, "../..")
+
+export default defineConfig({
+  esbuild: {
+    jsx: "automatic",
+  },
+  server: {
+    fs: {
+      allow: [rootDir],
+    },
+  },
+  plugins: [tailwindcss()],
+  resolve: {
+    alias: {
+      "@krew/ui/globals.css": path.resolve(
+        rootDir,
+        "packages/ui/src/styles/globals.css"
+      ),
+      "@krew/ui": path.resolve(rootDir, "packages/ui/src"),
+    },
+  },
+})

@@ -1,0 +1,53 @@
+{
+  "name": "krew",
+  "private": true,
+  "scripts": {
+    "dev:web": "bun --env-file=.env turbo run dev --filter=@krew/web --filter=@krew/api --filter=@krew/storybook",
+    "dev:mobile": "bun --env-file=.env turbo run dev --filter=@krew/mobile --filter=@krew/api",
+    "dev:mobile:storybook": "EXPO_PUBLIC_STORYBOOK=true bun --env-file=.env turbo run dev --filter=@krew/mobile --filter=@krew/api",
+    "build": "NODE_ENV=production bun --env-file=.env turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "bun --env-file=.env turbo run typecheck",
+    "test": "bun --env-file=.env turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "preinstall": "bun -e 'const want = require(\"./package.json\").devEngines.packageManager.version; if (Bun.semver.order(Bun.version, want) < 0) { console.error(\"bun >=\" + want + \" required, this is \" + Bun.version + \" — run `bun upgrade`\"); process.exit(1) }'",
+    "prepare": "husky",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v && docker compose up -d --wait",
+    "db:generate": "bun run --cwd packages/db db:generate",
+    "db:migrate": "bun --env-file=../../.env run --cwd packages/db db:migrate"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.3.0",
+    "prettier": "^3.7.4",
+    "prettier-plugin-organize-imports": "^4.3.0",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "prettier-plugin-tailwindcss-canonical-classes": "^0.1.5",
+    "turbo": "^2.10.3",
+    "typescript": "5.9.2",
+    "zod": "^4.6.5"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "bun",
+      "version": "1.4.3"
+    }
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "packages/contracts/*",
+    "packages/features/*"
+  ],
+  "lint-staged": {
+    "**/*.{js,ts,tsx,css,md,json}": [
+      "prettier --write"
+    ]
+  }
+}

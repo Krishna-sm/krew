@@ -1,0 +1,30 @@
+export const tokens = {
+  brand: {
+    light: "#1E9E6A",
+    dark: "#34C88A",
+    textLight: "#0F7A50",
+    textDark: "#34C88A",
+    strongLight: "#0F5C43",
+    strongDark: "#2BB27B",
+    softLight: "#E7F6EF",
+    softDark: "#12291F",
+  },
+  neutral: {
+    bgLight: "#F6F8F7",
+    bgDark: "#0E1211",
+    surfaceLight: "#FFFFFF",
+    surfaceDark: "#171C1A",
+    textLight: "#111827",
+    textDark: "#F3F4F6",
+    textMutedLight: "#4B5563",
+    textMutedDark: "#9CA3AF",
+    borderLight: "#E5E7EB",
+    borderDark: "#262C2A",
+  },
+  radius: {
+    chip: 9999,
+    button: 12,
+    card: 16,
+    sheet: 24,
+  },
+} as const

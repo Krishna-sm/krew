@@ -1,0 +1,29 @@
+{
+  "name": "@krew/db",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./schema": "./src/schema.ts",
+    "./client": "./src/index.ts",
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@krew/env": "*",
+    "drizzle-orm": "^0.45.2",
+    "postgres": "^3.4.5"
+  },
+  "devDependencies": {
+    "@krew/typescript-config": "*",
+    "@types/node": "^26.6.5",
+    "drizzle-kit": "^0.30.5",
+    "typescript": "5.9.2",
+    "vitest": "^5.0.5"
+  }
+}

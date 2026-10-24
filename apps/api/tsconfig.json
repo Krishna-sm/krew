@@ -1,0 +1,7 @@
+{
+  "extends": "@krew/typescript-config/hono.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src/**/*"]
+}

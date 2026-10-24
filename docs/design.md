@@ -1,0 +1,439 @@
+# Design System
+
+> **Krew** mobile design system: tokens, components and motion.
+> **Target:** React Native / Expo (375 × 812 pt base) and the admin web (same tokens).
+> **Philosophy:** Modern, calm, minimal. Subtle 1px borders over heavy shadows. Bento-style home.
+> Screen layouts are designed per feature, in Figma, using only these tokens and components.
+
+---
+
+## 1. Color Palette Tokens (Figma Variables)
+
+All tokens are defined as dual-mode variables (Mode 1: `Light`, Mode 2: `Dark`).
+
+### 1.1 Brand Tokens
+
+| Variable Name        | Light Mode | Dark Mode | Figma / Code Role                                                                                  |
+| :------------------- | :--------- | :-------- | :------------------------------------------------------------------------------------------------- |
+| `color/brand`        | `#1E9E6A`  | `#34C88A` | **Non-text only:** progress rings/bars, active icon accents, focus borders, calendar "present" dot |
+| `color/brand-text`   | `#0F7A50`  | `#34C88A` | **Text only:** links, "Edit", "Review All →", brand-colored labels                                 |
+| `color/brand-strong` | `#0F5C43`  | `#2BB27B` | Primary action buttons, active navigation pill background                                          |
+| `color/brand-soft`   | `#E7F6EF`  | `#12291F` | Highlight card surfaces, active state card containers                                              |
+
+> **Rule:** `color/brand` (`#1E9E6A`) is only 3.41:1 on white — fine for icons and fills (needs 3:1), **not** for text (needs 4.5:1). Any green text uses `color/brand-text`.
+
+---
+
+### 1.2 Neutral Tokens
+
+| Variable Name      | Light Mode | Dark Mode | Figma / Code Role                                      |
+| :----------------- | :--------- | :-------- | :----------------------------------------------------- |
+| `color/bg`         | `#F6F8F7`  | `#0E1211` | Root canvas / screen background                        |
+| `color/surface`    | `#FFFFFF`  | `#171C1A` | Card containers, bottom sheets, navigation dock        |
+| `color/text`       | `#111827`  | `#F3F4F6` | Primary titles, metric numbers, active tab text        |
+| `color/text-muted` | `#4B5563`  | `#9CA3AF` | Subtitles, helper text, timestamps, inactive tab icons |
+| `color/border`     | `#E5E7EB`  | `#262C2A` | Crisp 1px container dividers, input outlines           |
+
+---
+
+### 1.3 Module Color Pairs (Icon / Soft Surface)
+
+Each module features an intentional accent color paired with a calibrated soft tint background. The solid color is for **icons, rings and dots** (non-text, ≥ 3:1 on its soft tint). Never set body text in a module solid; use `color/text` on the soft tint.
+
+| Module         | Token Solid (Light) | Token Soft BG (Light) | Token Solid (Dark) | Token Soft BG (Dark) | Icon on soft (L / D) |
+| :------------- | :------------------ | :-------------------- | :----------------- | :------------------- | :------------------- |
+| **Attendance** | `#3B6FE0`           | `#EAF1FF`             | `#6895F7`          | `#16213E`            | 4.08 / 5.47          |
+| **Leave**      | `#D9701A`           | `#FFF3E6`             | `#F9A454`          | `#332012`            | 3.06 / 7.72          |
+| **Feedback**   | `#7C4DFF`           | `#F1EAFF`             | `#9B77FF`          | `#24183E`            | 4.12 / 5.08          |
+| **Kudos**      | `#E0457B`           | `#FDEBF2`             | `#EC6F9B`          | `#351522`            | 3.46 / 5.71          |
+
+> Leave solid changed from `#F08C2E` (2.26:1 on its tint — failed 3:1) to `#D9701A`.
+
+**Leave-type rings** (leave balance tiles) all use the **Leave** module color. The type is told apart by its label and icon (Casual `Coffee`, Sick `FirstAid`, Earned `AirplaneTilt`, Comp-off `ArrowsClockwise`), not by a different ring color — so no leave type borrows the Attendance blue or the brand green.
+
+---
+
+### 1.4 Status Tokens (Foreground / Background Tint)
+
+Used in status chips, notification tags, and calendar activity indicators. Chip text is 12px, so every foreground must reach **4.5:1 on its own tint** (not just on white).
+
+| Status Tag   | Foreground (Light) | Soft Tint (Light) | Foreground (Dark) | Soft Tint (Dark) | Contrast (L / D) |
+| :----------- | :----------------- | :---------------- | :---------------- | :--------------- | :--------------- |
+| **Approved** | `#0F7A50`          | `#E7F6EF`         | `#34C88A`         | `#12291F`        | 4.80 / 7.17      |
+| **Pending**  | `#B45309`          | `#FEF3C7`         | `#F59E0B`         | `#342407`        | 4.51 / 6.98      |
+| **Rejected** | `#B91C1C`          | `#FEE2E2`         | `#F87171`         | `#371616`        | 5.30 / 5.89      |
+| **Upcoming** | `#1D4ED8`          | `#DBEAFE`         | `#60A5FA`         | `#142544`        | 5.49 / 5.99      |
+| **Half-Day** | `#6D28D9`          | `#EDE9FE`         | `#A78BFA`         | `#261845`        | 5.98 / 5.94      |
+| **Late**     | `#C2410C`          | `#FFEDD5`         | `#FB923C`         | `#381B0E`        | 4.52 / 6.97      |
+| **Absent**   | `#B91C1C`          | `#FEE2E2`         | `#F87171`         | `#351616`        | 5.30 / 5.94      |
+| **Holiday**  | `#4B5563`          | `#F3F4F6`         | `#9CA3AF`         | `#1F2423`        | 6.87 / 6.20      |
+
+**Calendar dots** (5px, non-text) use the Light/Dark foreground of the same status. "Present" uses `color/brand`.
+
+> Pending (4.51) and Late (4.52) sit right at the AA line. Do not lighten them further, and keep chip text at weight 500.
+
+---
+
+## 2. Accessibility & WCAG Contrast Verification
+
+Every text and interactive color pair is checked against **WCAG 2.1 Level AA** (4.5:1 normal text, 3:1 large text and non-text UI). Ratios below are computed with the WCAG relative-luminance formula, not estimated.
+
+| Element Pair                             | Foreground | Background | Contrast Ratio | Compliance Level                   |
+| :--------------------------------------- | :--------- | :--------- | :------------- | :--------------------------------- |
+| **Body text on surface (Light)**         | `#111827`  | `#FFFFFF`  | **17.74:1**    | AAA                                |
+| **Muted text on surface (Light)**        | `#4B5563`  | `#FFFFFF`  | **7.56:1**     | AAA                                |
+| **Muted text on bg (Light)**             | `#4B5563`  | `#F6F8F7`  | **7.09:1**     | AAA                                |
+| **Primary button text (Light)**          | `#FFFFFF`  | `#0F5C43`  | **7.98:1**     | AAA                                |
+| **Brand-text link on surface (Light)**   | `#0F7A50`  | `#FFFFFF`  | **5.36:1**     | AA                                 |
+| **Brand-text on brand-soft (Light)**     | `#0F7A50`  | `#E7F6EF`  | **4.80:1**     | AA                                 |
+| **Brand fill / icon on surface (Light)** | `#1E9E6A`  | `#FFFFFF`  | **3.41:1**     | AA non-text only — ❌ not for text |
+| **Body text on surface (Dark)**          | `#F3F4F6`  | `#171C1A`  | **15.67:1**    | AAA                                |
+| **Muted text on surface (Dark)**         | `#9CA3AF`  | `#171C1A`  | **6.79:1**     | AA                                 |
+| **Muted text on brand-soft (Dark)**      | `#9CA3AF`  | `#12291F`  | **6.07:1**     | AA                                 |
+| **Primary button text (Dark)**           | `#0E1211`  | `#2BB27B`  | **6.97:1**     | AA                                 |
+| **Brand link on surface (Dark)**         | `#34C88A`  | `#171C1A`  | **8.03:1**     | AAA                                |
+
+Status chip and module icon ratios are listed in their own tables above (§1.3, §1.4).
+
+---
+
+## 3. Typography Hierarchy (Font: _Outfit_)
+
+Google Font: **Outfit**  
+Headings use `FontWeight: 500` or `600` (Medium/SemiBold).  
+Body copy uses `FontWeight: 400` (Regular).
+
+```
+Display 28    AaBbCc (600)  09:14:32 AM / 4.4 hrs
+Heading 20    AaBbCc (600)  My Space / Apply Leave
+Subhead 16    AaBbCc (500)  Casual Leave / Submit Request
+Body 14       AaBbCc (400)  Please regularize my check-in time...
+Caption 12    AaBbCc (400)  Mon, Oct 26 • Approved
+```
+
+### Scale Specifications
+
+React Native notes:
+
+- **Custom fonts ignore `fontWeight` on Android.** Each weight is its own family (loaded via `@expo-google-fonts/outfit`): `Outfit_400Regular`, `Outfit_500Medium`, `Outfit_600SemiBold`. Set `fontFamily`, never `fontWeight`.
+- **`letterSpacing` is in points, not `em`.** Values below are pre-converted (`em × fontSize`).
+
+| Token Name               | Size   | Line Height | Weight         | Letter Spacing (Figma) | React Native Equivalent                                                                    |
+| :----------------------- | :----- | :---------- | :------------- | :--------------------- | :----------------------------------------------------------------------------------------- |
+| `type/display-28`        | `28px` | `36px`      | 600 (SemiBold) | `-2%`                  | `{ fontFamily: 'Outfit_600SemiBold', fontSize: 28, lineHeight: 36, letterSpacing: -0.56 }` |
+| `type/heading-20`        | `20px` | `28px`      | 600 (SemiBold) | `-1%`                  | `{ fontFamily: 'Outfit_600SemiBold', fontSize: 20, lineHeight: 28, letterSpacing: -0.2 }`  |
+| `type/subhead-16`        | `16px` | `24px`      | 500 (Medium)   | `0%`                   | `{ fontFamily: 'Outfit_500Medium', fontSize: 16, lineHeight: 24 }`                         |
+| `type/body-14`           | `14px` | `20px`      | 400 (Regular)  | `0%`                   | `{ fontFamily: 'Outfit_400Regular', fontSize: 14, lineHeight: 20 }`                        |
+| `type/body-14-medium`    | `14px` | `20px`      | 500 (Medium)   | `0%`                   | `{ fontFamily: 'Outfit_500Medium', fontSize: 14, lineHeight: 20 }`                         |
+| `type/caption-12`        | `12px` | `16px`      | 400 (Regular)  | `+1%`                  | `{ fontFamily: 'Outfit_400Regular', fontSize: 12, lineHeight: 16, letterSpacing: 0.12 }`   |
+| `type/caption-12-medium` | `12px` | `16px`      | 500 (Medium)   | `+1%`                  | `{ fontFamily: 'Outfit_500Medium', fontSize: 12, lineHeight: 16, letterSpacing: 0.12 }`    |
+
+---
+
+## 4. Radii, Spacing & Elevation
+
+### 4.1 Corner Radius Tokens
+
+- `radius/chip`: `9999px` (Full pill shape for status badges and filter tags)
+- `radius/button`: `12px` (Buttons, segmented slider containers, form inputs)
+- `radius/card`: `16px` (Bento cards, punch hero card, approval list items)
+- `radius/sheet`: `24px` (Bottom sheets top-left and top-right corners)
+
+---
+
+### 4.2 Spacing Scale (8pt Grid Alignment)
+
+- `space/4`: `4px` (Tight padding inside chips, dot gaps)
+- `space/8`: `8px` (Icon to label spacing, inner badge padding)
+- `space/12`: `12px` (Input field vertical padding, small card gap)
+- `space/16`: `16px` (Standard screen horizontal padding, card content padding)
+- `space/20`: `20px` (Hero punch card padding, section gap)
+- `space/24`: `24px` (Distance between major bento groups)
+- `space/32`: `32px` (Bottom clearance for floating dock navigation)
+
+---
+
+### 4.3 Elevation & Surface Strategy
+
+- **Strict Rule:** Always prefer subtle borders (`1px solid border`) over shadows on screen surfaces.
+- **Shadows:** Reserved strictly for floating elements:
+  - **Floating Pill Bottom Nav:** `shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 16, elevation: 8`
+  - **Bottom Sheet Container:** `shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.1, shadowRadius: 24, elevation: 16`
+  - **Floating Action Button (FAB):** `shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 12, elevation: 6`
+
+---
+
+## 5. Iconography System
+
+- **Icon Set:** Phosphor Icons.
+- **Weight Convention:**
+  - Default / Inactive state: **Light** weight (`1.5px` stroke).
+  - Selected / Active state: **Fill** weight (solid silhouette).
+- **Icon Sizing:**
+  - `icon/sm`: `20 × 20 pt` (Inline with body text, inside chips)
+  - `icon/md`: `22 × 22 pt` (Card header icons, section titles)
+  - `icon/lg`: `24 × 24 pt` (Floating pill navigation, action triggers)
+- **Icon Containers:**
+  - Soft-tinted circle or rounded square (`radius: 12px`).
+  - Inset padding: `10px` or `12px`.
+  - Background matches the respective module soft tint (e.g., `#EAF1FF` for attendance icon).
+
+---
+
+## 6. Components
+
+Every component has variants and states (Default, Pressed, Disabled, Loading) in Light and Dark, built with Figma Auto Layout.
+
+### Component 1: Button
+
+- **Figma Naming:** `Button / [Variant] / [Size] / [State]`
+- **Properties:**
+  - `variant`: `Primary` | `Secondary` | `Ghost` | `Destructive`
+  - `size`: `sm` (h36, padding: 8px 14px), `md` (h44, padding: 10px 18px), `lg` (h52, padding: 14px 24px)
+  - `icon`: `None` | `Left` | `Right` (Icon size: 20px)
+  - `state`: `Default` | `Pressed` | `Disabled` | `Loading`
+- **Style Specs:**
+  - **Primary:** Background `color/brand-strong` (`#0F5C43` / `#2BB27B`), Text `#FFFFFF` (Light) / `#0E1211` (Dark), `radius: 12px`.
+  - **Secondary:** Background `color/surface`, 1px border `color/border`, Text `color/text`.
+  - **Ghost:** Background transparent, Text `color/brand-text`.
+  - **Destructive:** Background `#FEE2E2` / `#371616`, Text `#B91C1C` / `#F87171` (status/rejected tokens, 5.30 / 5.89).
+  - **Pressed State:** `opacity: 0.85`, scale down to `0.98`.
+  - **Disabled State:** Background `color/border`, Text `color/text-muted`, `opacity: 0.5`.
+  - **Loading State:** Text hidden, center animated `ActivityIndicator`.
+
+---
+
+### Component 2: Swipe-to-Confirm Button ("Swipe to check in")
+
+- **Dimensions:** Width `100%`, Height `56px`, `radius: 9999px`.
+- **Track:** Background `color/brand-soft` with 1px border `color/brand`.
+  - Center Track Label: _"Swipe to check in"_ in `color/text-muted` (Font: Body 14-Medium).
+- **Thumb Knob:** Circular knob `48px × 48px`, `radius: 9999px`, Background `color/brand-strong`.
+  - Icon: Phosphor `CaretDoubleRight` (White, 22px).
+- **States:**
+  - **Idle:** Thumb positioned at `4px` left inset.
+  - **Dragging:** Track fills from left with dynamic `color/brand` tint. Label fades out as thumb travels right.
+  - **Done (Confirmed):** Thumb snaps to right end, turns into `CheckCircle` icon. Track stays `color/brand-soft` (the drag fill fades out) and the label becomes _"Checked in at 09:14 AM"_ in `color/text`.
+
+---
+
+### Component 3: Chip / Status Badge & Filter Chip
+
+- **Variant A: Status Badge (Read-only)**
+  - Height `24px`, Radius `9999px`, Padding `2px 8px`.
+  - Tokens: Uses Status table tokens (e.g. `Approved` = `#E7F6EF` soft bg + `#0F7A50` text, Font: Caption 12-Medium). Never use `color/brand` (`#1E9E6A`) for chip text — it fails 4.5:1.
+- **Variant B: Selectable Filter Chip (Interactive)**
+  - Height `32px`, Radius `9999px`, Padding `6px 14px`.
+  - Unselected: Background `color/surface`, 1px border `color/border`, text `color/text-muted`.
+  - Selected: Background `color/brand-strong`, text `#FFFFFF` (Light) / `#0E1211` (Dark), no border.
+
+---
+
+### Component 4: Segmented Control
+
+- **Dimensions:** Height `40px`, Padding `3px`, Radius `12px`.
+- **Outer Container:** Background `color/bg` with 1px border `color/border`.
+- **Active Sliding Pill:** Background `color/surface`, `radius: 10px`, subtle shadow (`0 1px 3px rgba(0,0,0,0.06)`).
+- **Use Cases:**
+  - _Context Switch:_ `[ My Space ]` | `[ Team ]`
+  - _Leave Duration:_ `[ Full Day ]` | `[ First Half ]` | `[ Second Half ]`
+  - _Theme Switch:_ `[ Light ]` | `[ Dark ]` | `[ System ]`
+
+---
+
+### Component 5: Card & Bento Grid Tiles
+
+- **Base Card:** Radius `16px`, Background `color/surface`, 1px border `color/border`, Padding `16px`.
+- **Highlight Card:** Radius `16px`, Background `color/brand-soft`, 1px border `color/brand` (30% opacity).
+- **Bento Grid Layout Variants:**
+  - **Small Tile (1:1 Ratio, approx 163×140 pt):** Icon container + metric value + caption (e.g., Upcoming Holiday).
+  - **Wide Tile (2:1 Ratio, 343×110 pt):** Full row card with dual column data or linear progress bar.
+  - **Tall Tile (1:2 Ratio):** Side-by-side metric comparison.
+
+---
+
+### Component 6: The Punch Card (Hero Home Component)
+
+- **Dimensions:** Full screen width minus 32px padding (`343px`), Radius `20px`, Background `color/surface`, 1px border `color/border`, Padding `20px`.
+- **Top Header Row:**
+  - Left: Location Chip with live animated pulsing green dot: `In Office ✓` or `184m away`.
+  - Right: Current Date: `Mon, Oct 26` (Caption 12-Medium).
+- **Middle Stat Block:**
+  - Worked Today (live, ticks every minute): `4h 22m` (Display 28, SemiBold).
+  - Check-in Time: `Checked in at 09:14 AM • Target 8h` (Body 14, `color/text-muted`).
+  - Before check-in: `Not checked in yet • Shift starts 09:30 AM`. A wall clock is not shown; the phone already has one.
+- **Bottom Action:**
+  - Embedded **Component 2** (Swipe to confirm check in / out).
+
+---
+
+### Component 7: Leave Balance Tile
+
+- **Dimensions:** Width `163px` (fits 2-column grid), Height `150px`, Radius `16px`, Padding `16px`.
+- **Header:** Leave Category title (`Casual Leave`) + 20px icon in soft orange container.
+- **Middle Visual:** Circular SVG Progress Ring (Diameter `48px`, stroke `4.5px`, track `color/border`, fill `color/modules/leave` for every leave type — see §1.3).
+- **Footer:** **"4"** (Heading 20, SemiBold) + `days left of 10` (Caption 12, `color/text-muted`). Always say "left", so the number is never read as "used".
+
+---
+
+### Component 8: List Item & Swipeable Action Card
+
+- **Dimensions:** Height `68px`, Width `100%`, Padding `12px 16px`, Radius `16px`, Background `color/surface`.
+- **Standard Elements:**
+  - Left: 40px Avatar with status ring.
+  - Center Column: Title (Subhead 16, SemiBold) over Subtitle / Timestamp (Caption 12, `color/text-muted`).
+  - Right: Status Chip or Date Label.
+- **Swipeable Variant (Manager Approval Queue):**
+  - **Swipe Right (Threshold ≥ 90px):** Reveals action tray `status/approved` foreground (`#0F7A50` / `#34C88A`) with `Check` icon and "Approve".
+  - **Swipe Left (Threshold ≥ 90px):** Reveals action tray `status/rejected` foreground (`#B91C1C` / `#F87171`) with `X` icon and "Reject" (opens the reason sheet).
+  - **Undo:** An approve shows a toast _"Approved Rahul's leave · Undo"_ for 5s. The API call is sent only after the toast closes, so an accidental swipe costs nothing.
+  - **Buttons fallback:** `[ Reject ]` `[ Approve ]` stay visible on the card — swipe is a shortcut, not the only way (accessibility).
+
+---
+
+### Component 9: Date Block
+
+- **Dimensions:** Width `52px`, Height `62px`, Radius `12px`, Background `color/bg`, 1px border `color/border`.
+- **Content Stack:**
+  - Top: Day of week (`MON` in Caption 12, Uppercase, `color/text-muted`).
+  - Bottom: Day number (`26` in Subhead 16, SemiBold, `color/text`).
+
+---
+
+### Component 10: Calendar Month View
+
+- **Header:** Month selector with pagination arrows: `< October 2026 >`.
+- **Weekday Header:** 7 columns (`S`, `M`, `T`, `W`, `T`, `F`, `S`) in Caption 12-Medium.
+- **Day Cell (40 × 44 pt):**
+  - Day number centered.
+  - Dot indicator row below number (diameter `5px`):
+    - Present `color/brand` | Leave `modules/leave` | Late `status/late` | Absent `status/absent` | Half-day `status/half-day` | Holiday / week-off `status/holiday`.
+    - A late half-day shows two dots (half-day + late).
+  - Selected state: Rounded rectangle outline in `color/brand`.
+
+---
+
+### Component 11: Form Inputs & Selectors
+
+- **Text Input:** Height `48px`, Radius `12px`, Background `color/surface`, 1px border `color/border`, Padding `0 16px`. Focus state: 1.5px border `color/brand`.
+- **Textarea:** Min-height `100px`, Radius `12px`, Padding `12px 16px`.
+- **Date-Range Picker Field:** Twin date inputs showing `From` and `To` dates with calendar icon trigger.
+- **Select / Dropdown:** Height `48px` with trailing `CaretDown` icon, opens bottom sheet picker.
+
+---
+
+### Component 12: Bottom Sheet
+
+- **Backdrop:** `rgba(0,0,0,0.45)` dim only. No blur — it drops frames on mid-range Android phones.
+- **Container:** Radius `24px` on top-left and top-right, Background `color/surface`, 1px border `color/border`.
+- **Drag Handle:** Centered pill `36px × 4px`, Background `color/border`, positioned `8px` from top.
+- **Header Row:** Sheet Title (Heading 20) + Close Button (`X` in 32px circular soft grey button).
+
+---
+
+### Component 13: Floating Pill Bottom Nav + FAB
+
+- **Floating Dock Dimensions:** Height `60px`, Floating `24px` above bottom safe area, Radius `9999px`, Background `color/surface`, 1px border `color/border`.
+- **Navigation Items (4):**
+  1. Home (`House`) — My Space / Team toggle; managers reach Approvals from the Team view
+  2. Attendance (`CalendarCheck`)
+  3. Leave (`Umbrella`)
+  4. People (`UsersThree`) — directory, kudos wall, 1-on-1 notes, anonymous feedback
+- **Profile** opens from the avatar in the Top Bar (Component 14), not a tab.
+- **Active State:** Dark circular badge `38px × 38px`, Background `color/brand-strong`, Icon white Phosphor Fill.
+- **Floating Action Button (FAB):** Detached circular button `52px × 52px`, Background `color/brand-strong`, Icon `Plus` (White, 24px). Opens a small action menu: Apply leave · Regularize · Give kudos.
+
+---
+
+### Component 14: Top Bar
+
+- **Dimensions:** Height `52px` + Top Safe Area Inset.
+- **Left:** App wordmark ("Krew •") or Back Button (`CaretLeft`, 24px).
+- **Center:** Context switcher or title.
+- **Right Elements:**
+  - Notification Bell (`BellSimple`) with red unread indicator dot (`6px`).
+  - User Avatar (`32px` circle with subtle border).
+
+---
+
+### Component 15: Avatar & Avatar Group
+
+- **Single Avatar:**
+  - Sizes: `24px` (XS), `32px` (SM), `40px` (MD), `64px` (LG).
+  - Online Dot: `8px` green circle anchored at bottom right with 1.5px `surface` border.
+- **Avatar Group (Overlapping):**
+  - Horizontal row with `-8px` negative margin.
+  - Overflow Counter Badge: `+3` in soft grey circle.
+
+---
+
+### Component 16: System States & Feedback
+
+- **Toast:** Floating pill (Height `44px`), floating `20px` below top bar, status icon + message.
+- **Skeleton Loader:** Rounded rectangle with continuous shimmer animation (1500ms cycle), Background `color/border`.
+- **Empty State:** Soft-colored module illustration box (`64 × 64px`) + Heading ("No Pending Requests") + Body text + CTA button.
+- **Error State:** Red soft container + Warning icon + "Retry" secondary button.
+
+---
+
+### Component 17: Kudos Card
+
+- **Container:** Radius `16px`, Background `color/modules/kudos/soft` (`#FDEBF2` / `#351522`), 1px border `color/modules/kudos/solid` (25% opacity), Padding `16px`.
+- **Header:** Sender Avatar (`32px`) → Recipient Avatar (`32px`) + Badge Tag (🌟 `Team Player`).
+- **Message Body:** Body 14, regular text: _"Thank you for helping unblock the deployment on Friday night!"_
+- **Footer:** Timestamp (`2 hours ago`) + Heart reaction button with live counter.
+
+---
+
+### Component 18: Activity Timeline Item
+
+- **Left Guide:** 2px vertical rule in `color/border`.
+- **Timeline Node:** 24px circular container with module icon centered.
+- **Right Block:**
+  - Action Headline: `Checked In at Office` (Subhead 16, Medium).
+  - Timestamp: `Today at 09:14 AM` (Caption 12, `color/text-muted`).
+  - Note / Tag: `On-time • In office (42m from Cyber City office)`.
+
+---
+
+## 7. Token Source of Truth
+
+These values live once, in `packages/tokens` of the monorepo (see [architecture.md §2](./architecture.md#2-repo-layout)). Figma variables, the Expo theme and the admin web Tailwind theme are all generated from or copied out of that one file. If a value changes, change it there first.
+
+---
+
+## 8. Motion & Haptics
+
+**Principles**
+
+- Motion confirms an action or shows where something came from. Never decorative.
+- Springs, not linear easing. Standard transitions settle in **150–250ms**; anything over 300ms feels slow in a daily tool.
+- Skeletons instead of spinners for screen loads (shimmer `1500ms` loop; Light `#E5E7EB → #F3F4F6`, Dark `#262C2A → #323A37`).
+- Respect the OS "Reduce Motion" setting: springs become 150ms fades, no shimmer.
+
+**Springs (Reanimated)**
+
+```ts
+export const QuickSpring = { damping: 20, stiffness: 220, mass: 0.7 } // buttons, chips, toggles
+export const FluidSpring = { damping: 18, stiffness: 160, mass: 0.9 } // sheets, modals
+export const BouncySpring = { damping: 12, stiffness: 180, mass: 0.8 } // success check, kudos heart
+```
+
+**Gestures**
+
+| Gesture                | Trigger                         | Result                                                                               |
+| :--------------------- | :------------------------------ | :----------------------------------------------------------------------------------- |
+| Swipe to check in/out  | Thumb past **80%** of track     | Locks, check icon scales `0.5 → 1` (Bouncy); released early → snaps back (Quick)     |
+| Swipe approve / reject | Card moved **≥ 90px**           | Approve: card collapses (200ms) + Undo toast. Reject: snaps back, opens reason sheet |
+| Bottom sheet dismiss   | Drag down > 120px or fast flick | Sheet closes (Fluid)                                                                 |
+| Progress ring          | Screen focus                    | Fills in 400ms, `Easing.out(Easing.quad)`                                            |
+
+**Haptics (expo-haptics)**
+
+| Action                                        | Call                         |
+| :-------------------------------------------- | :--------------------------- |
+| Check-in / out locked                         | `impactAsync(Heavy)`         |
+| Approve (after Undo window) / leave submitted | `notificationAsync(Success)` |
+| Reject swipe                                  | `impactAsync(Medium)`        |
+| Sheet snap                                    | `impactAsync(Light)`         |
+| OTP digit, segmented switch                   | `selectionAsync()`           |
