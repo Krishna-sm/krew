@@ -10,13 +10,10 @@
     "WEB_APP_URL",
     "CORS_ORIGINS",
     "LOG_LEVEL",
-    "OTEL_SERVICE_NAME",
     "OTEL_SERVICE_VERSION",
     "OTEL_EXPORTER_OTLP_ENDPOINT",
     "OTEL_SAMPLING_RATE",
-    "EXPO_PUBLIC_STORYBOOK",
-    "EXPO_PUBLIC_API_URL",
-    "SKIP_ENV_VALIDATION"
+    "API_INTERNAL_URL"
   ],
   "tasks": {
     "build": {
@@ -29,6 +26,12 @@
         "out/**",
         "dist/**",
         "storybook-static/**"
+      ],
+      "env": [
+        "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_API_URL",
+        "EXPO_PUBLIC_API_URL",
+        "EXPO_PUBLIC_STORYBOOK"
       ]
     },
     "lint": {
@@ -43,7 +46,8 @@
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "env": ["EXPO_PUBLIC_API_URL", "EXPO_PUBLIC_STORYBOOK"]
     }
   }
 }

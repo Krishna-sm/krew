@@ -1,0 +1,45 @@
+export const colors = {
+  brand: { light: "#1e9e6a", dark: "#34c88a" },
+  "brand-text": { light: "#0f7a50", dark: "#34c88a" },
+  "brand-strong": { light: "#0f5c43", dark: "#2bb27b" },
+  "brand-soft": { light: "#e7f6ef", dark: "#12291f" },
+
+  bg: { light: "#f6f8f7", dark: "#0e1211" },
+  surface: { light: "#ffffff", dark: "#171c1a" },
+  text: { light: "#111827", dark: "#f3f4f6" },
+  "text-muted": { light: "#4b5563", dark: "#9ca3af" },
+  border: { light: "#e5e7eb", dark: "#262c2a" },
+
+  "module-attendance": { light: "#3b6fe0", dark: "#6895f7" },
+  "module-attendance-soft": { light: "#eaf1ff", dark: "#16213e" },
+  "module-leave": { light: "#d9701a", dark: "#f9a454" },
+  "module-leave-soft": { light: "#fff3e6", dark: "#332012" },
+  "module-feedback": { light: "#7c4dff", dark: "#9b77ff" },
+  "module-feedback-soft": { light: "#f1eaff", dark: "#24183e" },
+  "module-kudos": { light: "#e0457b", dark: "#ec6f9b" },
+  "module-kudos-soft": { light: "#fdebf2", dark: "#351522" },
+
+  "status-approved": { light: "#0f7a50", dark: "#34c88a" },
+  "status-approved-bg": { light: "#e7f6ef", dark: "#12291f" },
+  "status-pending": { light: "#b45309", dark: "#f59e0b" },
+  "status-pending-bg": { light: "#fef3c7", dark: "#342407" },
+  "status-rejected": { light: "#b91c1c", dark: "#f87171" },
+  "status-rejected-bg": { light: "#fee2e2", dark: "#371616" },
+  "status-upcoming": { light: "#1d4ed8", dark: "#60a5fa" },
+  "status-upcoming-bg": { light: "#dbeafe", dark: "#142544" },
+  "status-half-day": { light: "#6d28d9", dark: "#a78bfa" },
+  "status-half-day-bg": { light: "#ede9fe", dark: "#261845" },
+  "status-late": { light: "#c2410c", dark: "#fb923c" },
+  "status-late-bg": { light: "#ffedd5", dark: "#381b0e" },
+  "status-absent": { light: "#b91c1c", dark: "#f87171" },
+  "status-absent-bg": { light: "#fee2e2", dark: "#351616" },
+  "status-holiday": { light: "#4b5563", dark: "#9ca3af" },
+  "status-holiday-bg": { light: "#f3f4f6", dark: "#1f2423" },
+} as const
+
+export const radius = {
+  chip: 9999,
+  button: 12,
+  card: 16,
+  sheet: 24,
+} as const

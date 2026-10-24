@@ -49,4 +49,8 @@ jobs:
           context: .
           file: apps/web/Dockerfile
           push: true
+          build-args: |
+            API_INTERNAL_URL=${{ vars.API_INTERNAL_URL }}
+            NEXT_PUBLIC_APP_URL=${{ vars.NEXT_PUBLIC_APP_URL }}
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
           tags: ${{ inputs.registry || secrets.CONTAINER_REGISTRY }}/krew-web:${{ inputs.image_tag || github.ref_name }}

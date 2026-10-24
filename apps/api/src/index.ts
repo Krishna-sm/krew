@@ -1,32 +1,37 @@
-import { getLogger, initO11y } from "@krew/infra"
-import { Hono } from "hono"
-import { cors } from "hono/cors"
-import { healthRoute } from "./health"
+import { createApiEnv } from "@krew/env/api"
+import { createInfraEnv } from "@krew/env/infra"
+import { startO11y } from "@krew/infra"
+import { createApp } from "./app"
 
-initO11y({
-  serviceName: process.env.OTEL_SERVICE_NAME ?? "krew-api",
+const apiEnv = createApiEnv(process.env)
+const infraEnv = createInfraEnv(process.env)
+
+const o11y = startO11y({
+  serviceName: "krew-api",
+  serviceVersion: infraEnv.OTEL_SERVICE_VERSION,
+  otlpEndpoint: infraEnv.OTEL_EXPORTER_OTLP_ENDPOINT,
+  samplingRate: infraEnv.OTEL_SAMPLING_RATE,
+  logLevel: infraEnv.LOG_LEVEL,
 })
 
-const logger = getLogger("krew-api")
-logger.info("Starting Krew API server...")
+const server = Bun.serve({
+  port: apiEnv.PORT,
+  fetch: createApp({
+    corsOrigins: apiEnv.CORS_ORIGINS,
+    serviceVersion: infraEnv.OTEL_SERVICE_VERSION,
+  }).fetch,
+})
+o11y.logger.info({ port: server.port }, "krew-api listening")
 
-const app = new Hono()
-
-app.use(
-  "*",
-  cors({
-    origin: (origin) => origin ?? "*",
-    credentials: true,
-  })
-)
-
-app.route("/", healthRoute)
-
-const port = Number(process.env.PORT ?? 3001)
-
-export default {
-  port,
-  fetch: app.fetch,
+const stop = async (signal: NodeJS.Signals) => {
+  o11y.logger.info({ signal }, "krew-api stopping")
+  await server.stop()
+  await o11y
+    .shutdown()
+    .catch((err: unknown) =>
+      o11y.logger.error({ err }, "krew-api telemetry flush failed on shutdown")
+    )
+  process.exit(0)
 }
-
-export type AppType = typeof app
+process.once("SIGTERM", stop)
+process.once("SIGINT", stop)

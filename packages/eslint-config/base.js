@@ -3,9 +3,6 @@ import eslintConfigPrettier from "eslint-config-prettier"
 import turboPlugin from "eslint-plugin-turbo"
 import tseslint from "typescript-eslint"
 
-/**
- * A shared ESLint configuration for the Krew repository.
- */
 export const baseConfig = [
   js.configs.recommended,
   eslintConfigPrettier,
@@ -15,7 +12,14 @@ export const baseConfig = [
       turbo: turboPlugin,
     },
     rules: {
-      "turbo/no-undeclared-env-vars": "warn",
+      "turbo/no-undeclared-env-vars": [
+        "error",
+        { allowList: ["^PATH$", "^CI$"] },
+      ],
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { ignoreRestSiblings: true },
+      ],
     },
   },
   {
@@ -25,6 +29,7 @@ export const baseConfig = [
       ".next/**",
       "storybook-static/**",
       "node_modules/**",
+      "coverage/**",
     ],
   },
 ]

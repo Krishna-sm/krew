@@ -1,18 +1,51 @@
+import { logs, SeverityNumber } from "@opentelemetry/api"
 import pino from "pino"
+import { z } from "zod"
 
-let rootLogger: pino.Logger
-
-export function initLogger(options: { level?: string } = {}): pino.Logger {
-  const level = options.level ?? process.env.LOG_LEVEL ?? "info"
-  rootLogger = pino({
-    level,
-  })
-  return rootLogger
+const SEVERITY: Record<number, SeverityNumber> = {
+  10: SeverityNumber.TRACE,
+  20: SeverityNumber.DEBUG,
+  30: SeverityNumber.INFO,
+  40: SeverityNumber.WARN,
+  50: SeverityNumber.ERROR,
+  60: SeverityNumber.FATAL,
 }
 
-export function getLogger(service?: string): pino.Logger {
-  if (!rootLogger) {
-    rootLogger = initLogger()
-  }
-  return service ? rootLogger.child({ service }) : rootLogger
-}
+const pinoLine = z.looseObject({
+  level: z.number(),
+  time: z.number(),
+  msg: z.string().optional(),
+})
+
+const attributesOf = z.record(z.string(), z.json())
+
+const otelDestination = (serviceName: string): pino.DestinationStream => ({
+  write(line: string) {
+    const parsed = JSON.parse(line)
+    const { level, time, msg } = pinoLine.parse(parsed)
+    const {
+      level: _level,
+      time: _time,
+      msg: _msg,
+      pid: _pid,
+      hostname: _hostname,
+      ...attributes
+    } = attributesOf.parse(parsed)
+    logs.getLogger(serviceName).emit({
+      timestamp: time,
+      severityNumber: SEVERITY[level] ?? SeverityNumber.UNSPECIFIED,
+      severityText: pino.levels.labels[level]?.toUpperCase(),
+      body: msg,
+      attributes,
+    })
+  },
+})
+
+export const createLogger = (serviceName: string, level: pino.Level) =>
+  pino(
+    { level, base: { service: serviceName } },
+    pino.multistream([
+      { level, stream: pino.destination(1) },
+      { level, stream: otelDestination(serviceName) },
+    ])
+  )

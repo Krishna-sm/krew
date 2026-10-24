@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "storybook dev -p 6006 --no-open",
     "build": "storybook build",
-    "test": "vitest run --passWithNoTests",
-    "typecheck": "tsc --noEmit"
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@krew/ui": "*",
@@ -15,6 +16,7 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@krew/eslint-config": "*",
     "@krew/typescript-config": "*",
     "@storybook/addon-a11y": "^10.4.6",
     "@storybook/addon-docs": "^10.4.6",
@@ -26,6 +28,9 @@
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vitest/browser-playwright": "^5",
+    "eslint": "^9.20.0",
+    "eslint-plugin-storybook": "^10",
     "playwright": "^1.50.0",
     "storybook": "^10.4.6",
     "typescript": "5.9.2",

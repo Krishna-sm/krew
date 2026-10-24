@@ -19,6 +19,17 @@ env:
   BETTER_AUTH_SECRET: "ci_secret_32_characters_minimum_length_here"
   BETTER_AUTH_URL: "http://localhost:3001"
   WEB_APP_URL: "http://localhost:3000"
+  PORT: "3001"
+  CORS_ORIGINS: "http://localhost:3000"
+  OTEL_SERVICE_VERSION: "ci"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://localhost:4318"
+  OTEL_SAMPLING_RATE: "1"
+  LOG_LEVEL: "info"
+  API_INTERNAL_URL: "http://localhost:3001"
+  NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+  NEXT_PUBLIC_API_URL: "http://localhost:3001"
+  EXPO_PUBLIC_API_URL: "http://localhost:3001"
+  EXPO_PUBLIC_STORYBOOK: "false"
 
 jobs:
   verify:

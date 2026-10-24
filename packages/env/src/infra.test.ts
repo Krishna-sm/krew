@@ -1,29 +1,31 @@
 import { describe, expect, it } from "vitest"
 import { createInfraEnv } from "./infra"
 
-describe("infra env schema", () => {
-  it("uses sensible defaults when empty", () => {
-    const env = createInfraEnv({})
-    expect(env.OTEL_SERVICE_NAME).toBe("krew")
-    expect(env.OTEL_EXPORTER_OTLP_ENDPOINT).toBe("http://localhost:4318")
-    expect(env.LOG_LEVEL).toBe("info")
-  })
+const valid = {
+  OTEL_SERVICE_VERSION: "0.0.1",
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://localhost:4318",
+  OTEL_SAMPLING_RATE: "0.5",
+  LOG_LEVEL: "debug",
+}
 
-  it("accepts valid custom values", () => {
-    const env = createInfraEnv({
-      OTEL_SERVICE_NAME: "krew-api",
-      OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318",
-      LOG_LEVEL: "debug",
-    })
-    expect(env.OTEL_SERVICE_NAME).toBe("krew-api")
+describe("createInfraEnv", () => {
+  it("parses a complete environment", () => {
+    const env = createInfraEnv(valid)
+    expect(env.OTEL_SAMPLING_RATE).toBe(0.5)
     expect(env.LOG_LEVEL).toBe("debug")
   })
 
-  it("fails on invalid log level", () => {
+  it.each(Object.keys(valid))("throws when %s is missing", (key) => {
+    expect(() => createInfraEnv({ ...valid, [key]: undefined })).toThrow()
+  })
+
+  it.each(["-0.1", "1.1"])("throws when OTEL_SAMPLING_RATE is %s", (rate) => {
     expect(() =>
-      createInfraEnv({
-        LOG_LEVEL: "verbose",
-      })
+      createInfraEnv({ ...valid, OTEL_SAMPLING_RATE: rate })
     ).toThrow()
+  })
+
+  it("throws on an unknown LOG_LEVEL", () => {
+    expect(() => createInfraEnv({ ...valid, LOG_LEVEL: "verbose" })).toThrow()
   })
 })

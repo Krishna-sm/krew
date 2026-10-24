@@ -1,25 +1,26 @@
 import { describe, expect, it } from "vitest"
 import { createWebEnv } from "./web"
 
-describe("web env schema", () => {
-  it("uses sensible defaults when runtimeEnv has undefined values", () => {
-    const env = createWebEnv({
-      API_INTERNAL_URL: undefined,
-      NEXT_PUBLIC_APP_URL: undefined,
-      NEXT_PUBLIC_API_URL: undefined,
-    })
-    expect(env.API_INTERNAL_URL).toBe("http://localhost:3001")
-    expect(env.NEXT_PUBLIC_APP_URL).toBe("http://localhost:3000")
-    expect(env.NEXT_PUBLIC_API_URL).toBe("http://localhost:3001")
+const valid = {
+  API_INTERNAL_URL: "http://localhost:3001",
+  NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+  NEXT_PUBLIC_API_URL: "http://localhost:3001",
+}
+
+describe("createWebEnv", () => {
+  it("parses a complete environment", () => {
+    expect(createWebEnv(valid).NEXT_PUBLIC_API_URL).toBe(
+      "http://localhost:3001"
+    )
   })
 
-  it("fails on invalid url", () => {
+  it.each(Object.keys(valid))("throws when %s is missing", (key) => {
+    expect(() => createWebEnv({ ...valid, [key]: undefined })).toThrow()
+  })
+
+  it("throws when a url is invalid", () => {
     expect(() =>
-      createWebEnv({
-        API_INTERNAL_URL: "invalid-url",
-        NEXT_PUBLIC_APP_URL: undefined,
-        NEXT_PUBLIC_API_URL: undefined,
-      })
+      createWebEnv({ ...valid, API_INTERNAL_URL: "invalid-url" })
     ).toThrow()
   })
 })

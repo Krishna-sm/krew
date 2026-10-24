@@ -1,0 +1,114 @@
+/* Generated from packages/tokens/src/tokens.ts by `bun run --cwd packages/tokens generate`. Do not edit. */
+
+:root {
+  --brand: #1e9e6a;
+  --brand-text: #0f7a50;
+  --brand-strong: #0f5c43;
+  --brand-soft: #e7f6ef;
+  --bg: #f6f8f7;
+  --surface: #ffffff;
+  --text: #111827;
+  --text-muted: #4b5563;
+  --border: #e5e7eb;
+  --module-attendance: #3b6fe0;
+  --module-attendance-soft: #eaf1ff;
+  --module-leave: #d9701a;
+  --module-leave-soft: #fff3e6;
+  --module-feedback: #7c4dff;
+  --module-feedback-soft: #f1eaff;
+  --module-kudos: #e0457b;
+  --module-kudos-soft: #fdebf2;
+  --status-approved: #0f7a50;
+  --status-approved-bg: #e7f6ef;
+  --status-pending: #b45309;
+  --status-pending-bg: #fef3c7;
+  --status-rejected: #b91c1c;
+  --status-rejected-bg: #fee2e2;
+  --status-upcoming: #1d4ed8;
+  --status-upcoming-bg: #dbeafe;
+  --status-half-day: #6d28d9;
+  --status-half-day-bg: #ede9fe;
+  --status-late: #c2410c;
+  --status-late-bg: #ffedd5;
+  --status-absent: #b91c1c;
+  --status-absent-bg: #fee2e2;
+  --status-holiday: #4b5563;
+  --status-holiday-bg: #f3f4f6;
+}
+
+.dark {
+  --brand: #34c88a;
+  --brand-text: #34c88a;
+  --brand-strong: #2bb27b;
+  --brand-soft: #12291f;
+  --bg: #0e1211;
+  --surface: #171c1a;
+  --text: #f3f4f6;
+  --text-muted: #9ca3af;
+  --border: #262c2a;
+  --module-attendance: #6895f7;
+  --module-attendance-soft: #16213e;
+  --module-leave: #f9a454;
+  --module-leave-soft: #332012;
+  --module-feedback: #9b77ff;
+  --module-feedback-soft: #24183e;
+  --module-kudos: #ec6f9b;
+  --module-kudos-soft: #351522;
+  --status-approved: #34c88a;
+  --status-approved-bg: #12291f;
+  --status-pending: #f59e0b;
+  --status-pending-bg: #342407;
+  --status-rejected: #f87171;
+  --status-rejected-bg: #371616;
+  --status-upcoming: #60a5fa;
+  --status-upcoming-bg: #142544;
+  --status-half-day: #a78bfa;
+  --status-half-day-bg: #261845;
+  --status-late: #fb923c;
+  --status-late-bg: #381b0e;
+  --status-absent: #f87171;
+  --status-absent-bg: #351616;
+  --status-holiday: #9ca3af;
+  --status-holiday-bg: #1f2423;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-module-attendance: var(--module-attendance);
+  --color-module-attendance-soft: var(--module-attendance-soft);
+  --color-module-leave: var(--module-leave);
+  --color-module-leave-soft: var(--module-leave-soft);
+  --color-module-feedback: var(--module-feedback);
+  --color-module-feedback-soft: var(--module-feedback-soft);
+  --color-module-kudos: var(--module-kudos);
+  --color-module-kudos-soft: var(--module-kudos-soft);
+  --color-status-approved: var(--status-approved);
+  --color-status-approved-bg: var(--status-approved-bg);
+  --color-status-pending: var(--status-pending);
+  --color-status-pending-bg: var(--status-pending-bg);
+  --color-status-rejected: var(--status-rejected);
+  --color-status-rejected-bg: var(--status-rejected-bg);
+  --color-status-upcoming: var(--status-upcoming);
+  --color-status-upcoming-bg: var(--status-upcoming-bg);
+  --color-status-half-day: var(--status-half-day);
+  --color-status-half-day-bg: var(--status-half-day-bg);
+  --color-status-late: var(--status-late);
+  --color-status-late-bg: var(--status-late-bg);
+  --color-status-absent: var(--status-absent);
+  --color-status-absent-bg: var(--status-absent-bg);
+  --color-status-holiday: var(--status-holiday);
+  --color-status-holiday-bg: var(--status-holiday-bg);
+  --radius-chip: 9999px;
+  --radius-button: 12px;
+  --radius-card: 16px;
+  --radius-sheet: 24px;
+}
+

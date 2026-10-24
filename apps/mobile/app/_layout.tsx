@@ -1,15 +1,10 @@
-import { mobileEnv } from "@krew/env/mobile"
 import { Stack } from "expo-router"
-import StorybookUI from "../.storybook"
+import StorybookUI from "../.rnstorybook"
+import { mobileEnv } from "../env"
+import "../global.css"
 
 export default function RootLayout() {
-  if (mobileEnv.EXPO_PUBLIC_STORYBOOK === "true") {
-    return <StorybookUI />
-  }
+  if (mobileEnv.EXPO_PUBLIC_STORYBOOK) return <StorybookUI />
 
-  return (
-    <Stack>
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-    </Stack>
-  )
+  return <Stack screenOptions={{ headerShown: false }} />
 }

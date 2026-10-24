@@ -1,3 +1,4 @@
+import { createDbEnv } from "@krew/env/db"
 import { defineConfig } from "drizzle-kit"
 
 export default defineConfig({
@@ -5,8 +6,6 @@ export default defineConfig({
   schema: "./src/schema.ts",
   out: "./migrations",
   dbCredentials: {
-    url:
-      process.env.DATABASE_URL ??
-      "postgres://postgres:postgres@localhost:5432/krew",
+    url: createDbEnv(process.env).DATABASE_URL,
   },
 })

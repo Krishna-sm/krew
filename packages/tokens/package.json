@@ -1,0 +1,23 @@
+{
+  "name": "@krew/tokens",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/tokens.ts"
+  },
+  "scripts": {
+    "generate": "bun src/generate.ts",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@krew/eslint-config": "*",
+    "@krew/typescript-config": "*",
+    "@types/node": "^26.6.5",
+    "eslint": "^9.20.0",
+    "typescript": "5.9.2",
+    "vitest": "^5.0.5"
+  }
+}

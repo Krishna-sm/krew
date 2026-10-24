@@ -1,5 +1,5 @@
-import type { Preview } from "@storybook/react-vite";
-import "@krew/ui/globals.css";
+import "@krew/ui/globals.css"
+import type { Preview } from "@storybook/react-vite"
 
 const preview: Preview = {
   parameters: {
@@ -10,6 +10,6 @@ const preview: Preview = {
       },
     },
   },
-};
+}
 
-export default preview;
+export default preview

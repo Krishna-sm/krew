@@ -8,10 +8,10 @@
     "./db": "./src/db.ts",
     "./infra": "./src/infra.ts",
     "./web": "./src/web.ts",
-    "./mobile": "./src/mobile.ts",
-    ".": "./src/index.ts"
+    "./mobile": "./src/mobile.ts"
   },
   "scripts": {
+    "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -23,8 +23,10 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@krew/eslint-config": "*",
     "@krew/typescript-config": "*",
     "@types/node": "^26.6.5",
+    "eslint": "^9.20.0",
     "typescript": "5.9.2",
     "vitest": "^5.0.5",
     "zod": "^4.6.5"

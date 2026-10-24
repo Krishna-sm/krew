@@ -1,0 +1,76 @@
+/* Generated from packages/tokens/src/tokens.ts by `bun run --cwd packages/tokens generate`. Do not edit. */
+
+:root {
+  --brand: 30 158 106;
+  --brand-text: 15 122 80;
+  --brand-strong: 15 92 67;
+  --brand-soft: 231 246 239;
+  --bg: 246 248 247;
+  --surface: 255 255 255;
+  --text: 17 24 39;
+  --text-muted: 75 85 99;
+  --border: 229 231 235;
+  --module-attendance: 59 111 224;
+  --module-attendance-soft: 234 241 255;
+  --module-leave: 217 112 26;
+  --module-leave-soft: 255 243 230;
+  --module-feedback: 124 77 255;
+  --module-feedback-soft: 241 234 255;
+  --module-kudos: 224 69 123;
+  --module-kudos-soft: 253 235 242;
+  --status-approved: 15 122 80;
+  --status-approved-bg: 231 246 239;
+  --status-pending: 180 83 9;
+  --status-pending-bg: 254 243 199;
+  --status-rejected: 185 28 28;
+  --status-rejected-bg: 254 226 226;
+  --status-upcoming: 29 78 216;
+  --status-upcoming-bg: 219 234 254;
+  --status-half-day: 109 40 217;
+  --status-half-day-bg: 237 233 254;
+  --status-late: 194 65 12;
+  --status-late-bg: 255 237 213;
+  --status-absent: 185 28 28;
+  --status-absent-bg: 254 226 226;
+  --status-holiday: 75 85 99;
+  --status-holiday-bg: 243 244 246;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand: 52 200 138;
+    --brand-text: 52 200 138;
+    --brand-strong: 43 178 123;
+    --brand-soft: 18 41 31;
+    --bg: 14 18 17;
+    --surface: 23 28 26;
+    --text: 243 244 246;
+    --text-muted: 156 163 175;
+    --border: 38 44 42;
+    --module-attendance: 104 149 247;
+    --module-attendance-soft: 22 33 62;
+    --module-leave: 249 164 84;
+    --module-leave-soft: 51 32 18;
+    --module-feedback: 155 119 255;
+    --module-feedback-soft: 36 24 62;
+    --module-kudos: 236 111 155;
+    --module-kudos-soft: 53 21 34;
+    --status-approved: 52 200 138;
+    --status-approved-bg: 18 41 31;
+    --status-pending: 245 158 11;
+    --status-pending-bg: 52 36 7;
+    --status-rejected: 248 113 113;
+    --status-rejected-bg: 55 22 22;
+    --status-upcoming: 96 165 250;
+    --status-upcoming-bg: 20 37 68;
+    --status-half-day: 167 139 250;
+    --status-half-day-bg: 38 24 69;
+    --status-late: 251 146 60;
+    --status-late-bg: 56 27 14;
+    --status-absent: 248 113 113;
+    --status-absent-bg: 53 22 22;
+    --status-holiday: 156 163 175;
+    --status-holiday-bg: 31 36 35;
+  }
+}
+

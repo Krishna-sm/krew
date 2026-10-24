@@ -1,0 +1,93 @@
+import { readFileSync, writeFileSync } from "node:fs"
+import { fileURLToPath } from "node:url"
+import { colors, radius } from "./tokens"
+
+type Mode = "light" | "dark"
+
+const header =
+  "/* Generated from packages/tokens/src/tokens.ts by `bun run --cwd packages/tokens generate`. Do not edit. */"
+
+const entries = Object.entries(colors)
+
+const channels = (hex: string) =>
+  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ")
+
+const block = (selector: string, lines: string[], indent = "") =>
+  [
+    `${indent}${selector} {`,
+    ...lines.map((l) => `${indent}  ${l}`),
+    `${indent}}`,
+  ].join("\n")
+
+const vars = (mode: Mode, format: (hex: string) => string) =>
+  entries.map(([name, value]) => `--${name}: ${format(value[mode])};`)
+
+const webCss = () =>
+  [
+    header,
+    block(
+      ":root",
+      vars("light", (hex) => hex)
+    ),
+    block(
+      ".dark",
+      vars("dark", (hex) => hex)
+    ),
+    block("@theme inline", [
+      ...entries.map(([name]) => `--color-${name}: var(--${name});`),
+      ...Object.entries(radius).map(
+        ([name, px]) => `--radius-${name}: ${px}px;`
+      ),
+    ]),
+    "",
+  ].join("\n\n")
+
+const nativeCss = () =>
+  [
+    header,
+    block(":root", vars("light", channels)),
+    block("@media (prefers-color-scheme: dark)", [
+      block(":root", vars("dark", channels)).split("\n").join("\n  "),
+    ]),
+    "",
+  ].join("\n\n")
+
+const nativePreset = () =>
+  `${header}\nmodule.exports = ${JSON.stringify(
+    {
+      theme: {
+        extend: {
+          colors: Object.fromEntries(
+            entries.map(([name]) => [
+              name,
+              `rgb(var(--${name}) / <alpha-value>)`,
+            ])
+          ),
+          borderRadius: Object.fromEntries(
+            Object.entries(radius).map(([name, px]) => [name, `${px}px`])
+          ),
+        },
+      },
+    },
+    null,
+    2
+  )}\n`
+
+const fromRoot = (path: string) =>
+  fileURLToPath(new URL(`../../../${path}`, import.meta.url))
+
+export const outputs = {
+  [fromRoot("packages/ui/src/styles/tokens.css")]: webCss(),
+  [fromRoot("packages/ui-native/src/tokens.css")]: nativeCss(),
+  [fromRoot("packages/ui-native/src/tailwind-preset.cjs")]: nativePreset(),
+}
+
+export const staleOutputs = () =>
+  Object.entries(outputs)
+    .filter(([path, content]) => readFileSync(path, "utf8") !== content)
+    .map(([path]) => path)
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  for (const [path, content] of Object.entries(outputs))
+    writeFileSync(path, content)
+}
