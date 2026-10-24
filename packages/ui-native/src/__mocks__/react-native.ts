@@ -27,6 +27,14 @@ export function Pressable(
   )
 }
 
+export const ScrollView = React.forwardRef<
+  { scrollTo: (options: { x: number; animated?: boolean }) => void },
+  Record<string, unknown>
+>(function ScrollView(props, ref) {
+  React.useImperativeHandle(ref, () => ({ scrollTo: () => {} }))
+  return React.createElement("RNScrollView", props)
+})
+
 export function ActivityIndicator(props: Record<string, unknown>) {
   return React.createElement("RNActivityIndicator", props)
 }
@@ -93,6 +101,11 @@ export const Animated = {
       cb?.({ finished: true }),
     stop: () => {},
   }),
+  spring: () => ({
+    start: (cb?: (result: { finished: boolean }) => void) =>
+      cb?.({ finished: true }),
+    stop: () => {},
+  }),
   loop: (animation: {
     start: (cb?: (r: { finished: boolean }) => void) => void
     stop: () => void
@@ -100,6 +113,11 @@ export const Animated = {
     start: (cb?: (result: { finished: boolean }) => void) =>
       animation.start(cb),
     stop: () => animation.stop(),
+  }),
+  delay: () => ({
+    start: (cb?: (result: { finished: boolean }) => void) =>
+      cb?.({ finished: true }),
+    stop: () => {},
   }),
   sequence: (
     animations: Array<{
@@ -119,6 +137,7 @@ export const Animated = {
 
 export const AccessibilityInfo = {
   isReduceMotionEnabled: () => Promise.resolve(false),
+  isScreenReaderEnabled: () => Promise.resolve(false),
   addEventListener: () => ({ remove: () => {} }),
 }
 
