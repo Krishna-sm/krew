@@ -31,6 +31,24 @@ export function ActivityIndicator(props: Record<string, unknown>) {
   return React.createElement("RNActivityIndicator", props)
 }
 
+export const TextInput = React.forwardRef<
+  {
+    focus: () => void
+    blur: () => void
+    isFocused: () => boolean
+    clear: () => void
+  },
+  Record<string, unknown>
+>(function TextInput(props, ref) {
+  React.useImperativeHandle(ref, () => ({
+    focus: () => {},
+    blur: () => {},
+    isFocused: () => false,
+    clear: () => {},
+  }))
+  return React.createElement("RNTextInput", { ...props, ref })
+})
+
 export function useColorScheme() {
   return "light"
 }

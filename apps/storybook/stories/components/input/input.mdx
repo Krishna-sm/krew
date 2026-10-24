@@ -1,0 +1,83 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as InputStories from "./input.stories"
+
+<Meta of={InputStories} />
+
+# Input & Field Primitives
+
+Adheres to `docs/design.md §6 Component 11: Form Inputs & Selectors`.
+
+The Web Input system is built upon a modular composition architecture separating form field metadata (`Field`) from interactive containers (`InputGroup`) and convenient input shorthands (`Input`).
+
+---
+
+### Core Principles & Architecture
+
+#### 1. Separation of Concerns (D1)
+
+- **`Field`**: Owns accessible metadata, labels, descriptions, and error states. Generates unique accessible IDs (`aria-labelledby`, `aria-describedby`, `aria-invalid`) passed downward via `FieldContext`.
+- **`InputGroup`**: The 48px interactive container (`h-12`, `rounded-button: 12px`, `px-3.5`). Handles prefixes, suffixes, button insets, and zero-shift focus rings.
+- **`Input`**: A lightweight shorthand combining `InputGroup` and `InputGroup.Input` for straightforward use cases.
+
+```tsx
+import { Field, InputGroup, Input, Icon } from "@krew/ui"
+
+// Composable InputGroup
+<Field id="user-email">
+  <Field.Label optional>Work Email</Field.Label>
+  <InputGroup>
+    <InputGroup.Prefix>
+      <Icon name="Envelope" size="sm" />
+    </InputGroup.Prefix>
+    <InputGroup.Input placeholder="user@krew.dev" />
+  </InputGroup>
+  <Field.Description>Used for payroll and authentication notifications.</Field.Description>
+  <Field.Error>Please enter a valid company email address.</Field.Error>
+</Field>
+
+// Simple Shorthand
+<Field id="user-name">
+  <Field.Label>Full Name</Field.Label>
+  <Input placeholder="Enter your full name" />
+</Field>
+```
+
+---
+
+### Visual Tokens & Layout Shift Prevention (D2)
+
+To prevent visual layout shifts when inputs transition between idle, focused, and error states:
+
+- **Base state**: `border border-border` (1px solid border).
+- **Focus state**: `focus-within:border-brand` combined with `focus-within:ring-[0.5px] focus-within:ring-inset focus-within:ring-brand` creating a sharp 1.5px total visual outline without expanding the outer box model.
+- **Error state**: `border-status-rejected` combined with `focus-within:ring-[0.5px] focus-within:ring-inset focus-within:ring-status-rejected`.
+
+---
+
+### States & Behavior (D3, D4)
+
+| State        | Container Style                                                       | Text / Icon Style                           | Behavior                                               |
+| :----------- | :-------------------------------------------------------------------- | :------------------------------------------ | :----------------------------------------------------- |
+| **Default**  | `bg-surface border-border`                                            | `text-text`, placeholder: `text-text-muted` | Standard text editing                                  |
+| **Focus**    | `border-brand ring-[0.5px] ring-inset ring-brand`                     | `text-text`                                 | Active cursor / typing                                 |
+| **Invalid**  | `border-status-rejected ring-[0.5px] ring-inset ring-status-rejected` | Error text with `WarningCircle` icon        | Replaces description in the same slot                  |
+| **Disabled** | `bg-bg opacity-50`                                                    | `text-text-muted`                           | No pointer events; label & description remain undimmed |
+| **ReadOnly** | `bg-bg border-border`                                                 | `text-text`                                 | Copyable & focusable, but no focus ring & non-editable |
+
+---
+
+### React Hook Form Integration (D5)
+
+All input components forward `ref`, `name`, `value`, `onChange`, and `onBlur`, making them seamlessly compatible with `react-hook-form` without introducing runtime dependencies to `@krew/ui`:
+
+```tsx
+const { register, formState: { errors } } = useForm()
+
+<Field id="email" invalid={Boolean(errors.email)}>
+  <Field.Label>Email</Field.Label>
+  <Input {...register("email")} invalid={Boolean(errors.email)} />
+  {errors.email?.message && <Field.Error>{errors.email.message}</Field.Error>}
+</Field>
+```
+
+<Story of={InputStories.Default} />

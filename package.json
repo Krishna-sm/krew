@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "dev:web": "bun --env-file=.env turbo run dev --filter=@krew/web --filter=@krew/api --filter=@krew/storybook",
+    "dev": "bun --env-file=.env turbo run dev",
     "dev:mobile": "bun --env-file=.env turbo run dev --filter=@krew/mobile --filter=@krew/api",
     "dev:mobile:storybook": "EXPO_PUBLIC_STORYBOOK=true bun --env-file=.env turbo run dev --filter=@krew/mobile --filter=@krew/api",
     "build": "NODE_ENV=production bun --env-file=.env turbo run build",
