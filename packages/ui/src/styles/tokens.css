@@ -10,6 +10,7 @@
   --text: #111827;
   --text-muted: #4b5563;
   --border: #e5e7eb;
+  --overlay: #000000;
   --module-attendance: #3b6fe0;
   --module-attendance-soft: #eaf1ff;
   --module-leave: #d9701a;
@@ -46,6 +47,7 @@
   --text: #f3f4f6;
   --text-muted: #9ca3af;
   --border: #262c2a;
+  --overlay: #000000;
   --module-attendance: #6895f7;
   --module-attendance-soft: #16213e;
   --module-leave: #f9a454;
@@ -82,6 +84,7 @@
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --color-border: var(--border);
+  --color-overlay: var(--overlay);
   --color-module-attendance: var(--module-attendance);
   --color-module-attendance-soft: var(--module-attendance-soft);
   --color-module-leave: var(--module-leave);

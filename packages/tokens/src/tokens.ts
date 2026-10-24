@@ -9,6 +9,7 @@ export const colors = {
   text: { light: "#111827", dark: "#f3f4f6" },
   "text-muted": { light: "#4b5563", dark: "#9ca3af" },
   border: { light: "#e5e7eb", dark: "#262c2a" },
+  overlay: { light: "#000000", dark: "#000000" },
 
   "module-attendance": { light: "#3b6fe0", dark: "#6895f7" },
   "module-attendance-soft": { light: "#eaf1ff", dark: "#16213e" },
@@ -70,6 +71,12 @@ export const radius = {
   button: 12,
   card: 16,
   sheet: 24,
+} as const
+
+export const springs = {
+  quick: { damping: 20, stiffness: 220, mass: 0.7 },
+  fluid: { damping: 18, stiffness: 160, mass: 0.9 },
+  bouncy: { damping: 12, stiffness: 180, mass: 0.8 },
 } as const
 
 export const fonts = {

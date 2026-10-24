@@ -10,6 +10,7 @@
   --text: 17 24 39;
   --text-muted: 75 85 99;
   --border: 229 231 235;
+  --overlay: 0 0 0;
   --module-attendance: 59 111 224;
   --module-attendance-soft: 234 241 255;
   --module-leave: 217 112 26;
@@ -47,6 +48,7 @@
     --text: 243 244 246;
     --text-muted: 156 163 175;
     --border: 38 44 42;
+    --overlay: 0 0 0;
     --module-attendance: 104 149 247;
     --module-attendance-soft: 22 33 62;
     --module-leave: 249 164 84;
