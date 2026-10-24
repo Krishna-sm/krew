@@ -1,0 +1,103 @@
+import {
+  Button,
+  Carousel,
+  ChaiIllustration,
+  CrewRingIllustration,
+  NamasteIllustration,
+  PostcardIllustration,
+  Typography,
+} from "@krew/ui-native"
+import { View } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import type { OnboardingScreenProps, OnboardingSlide } from "../types"
+
+export const ONBOARDING_AUTO_PLAY_MS = 4000
+
+export const ONBOARDING_SLIDES: readonly OnboardingSlide[] = [
+  {
+    key: "namaste",
+    title: "Hello, and welcome",
+    body: "Krew is where your team shows up every day. We’re glad you’re here.",
+    tintClassName: "bg-brand-soft",
+    Illustration: NamasteIllustration,
+  },
+  {
+    key: "crew",
+    title: "You’re part of the krew",
+    body: "Work feels better together. Your people are all in one place.",
+    tintClassName: "bg-brand-soft",
+    Illustration: CrewRingIllustration,
+  },
+  {
+    key: "chai",
+    title: "Pull up a chair",
+    body: "Every good team runs on chai and good people. Welcome to yours.",
+    tintClassName: "bg-module-leave-soft",
+    Illustration: ChaiIllustration,
+  },
+  {
+    key: "postcard",
+    title: "A little note for you",
+    body: "Before you sign in, your team wanted to say something.",
+    tintClassName: "bg-module-kudos-soft",
+    Illustration: PostcardIllustration,
+  },
+]
+
+function Slide({ title, body, tintClassName, Illustration }: OnboardingSlide) {
+  return (
+    <View className="gap-5" accessible accessibilityLabel={`${title}. ${body}`}>
+      <View
+        className={`aspect-square w-full overflow-hidden rounded-sheet ${tintClassName}`}
+      >
+        <Illustration />
+      </View>
+      <View className="gap-1">
+        <Typography variant="display-28" color="text">
+          {title}
+        </Typography>
+        <Typography variant="body-14" color="text-muted">
+          {body}
+        </Typography>
+      </View>
+    </View>
+  )
+}
+
+export function OnboardingScreen({
+  onContinue,
+  autoPlayMs = ONBOARDING_AUTO_PLAY_MS,
+}: OnboardingScreenProps) {
+  const insets = useSafeAreaInsets()
+
+  return (
+    <View
+      testID="onboarding-screen"
+      className="flex-1 gap-4 bg-bg px-4"
+      style={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}
+    >
+      <View className="flex-row items-end">
+        <Typography variant="heading-20" color="text">
+          krew
+        </Typography>
+        <View className="mb-1.5 ml-0.5 h-1.5 w-1.5 rounded-full bg-brand" />
+      </View>
+
+      <Carousel autoPlayMs={autoPlayMs} className="flex-1 gap-4">
+        <Carousel.Track>
+          {ONBOARDING_SLIDES.map(({ key, ...slide }) => (
+            <Slide key={key} {...slide} />
+          ))}
+        </Carousel.Track>
+        <Carousel.Pagination />
+      </Carousel>
+
+      <Button
+        variant="primary"
+        size="lg"
+        label="Sign In"
+        onPress={onContinue}
+      />
+    </View>
+  )
+}

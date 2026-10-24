@@ -1,5 +1,6 @@
-import { View } from "react-native"
+import { router } from "expo-router"
+import { SplashScreen } from "../features/splash/components/splash-screen"
 
 export default function Index() {
-  return <View className="flex-1 bg-bg" />
+  return <SplashScreen onFinish={() => router.replace("/onboarding")} />
 }
