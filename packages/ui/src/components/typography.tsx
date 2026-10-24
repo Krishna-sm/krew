@@ -1,4 +1,4 @@
-import type { ColorName, typography } from "@krew/tokens"
+import { typography, type ColorName } from "@krew/tokens"
 import * as React from "react"
 import { cn } from "../lib/utils"
 

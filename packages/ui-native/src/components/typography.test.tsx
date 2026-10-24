@@ -1,4 +1,4 @@
-import { typography as typographyTokens } from "@krew/tokens"
+import { typography } from "@krew/tokens"
 import type * as React from "react"
 import { describe, expect, it } from "vitest"
 import {
@@ -44,15 +44,13 @@ describe("Typography (Native)", () => {
     ]
 
     for (const variant of variants) {
-      const token = typographyTokens[variant]
+      const token = typography[variant]
       const style = variantStyles[variant] as Record<string, unknown>
 
       expect(style.fontSize).toBe(token.fontSize)
       expect(style.lineHeight).toBe(token.lineHeight)
       expect(style.letterSpacing).toBe(token.letterSpacing)
       expect(style.fontFamily).toBe(token.nativeFontFamily)
-
-      // Ensure no raw fontWeight is set to avoid Android custom font bugs
       expect(style.fontWeight).toBeUndefined()
     }
   })
@@ -76,7 +74,6 @@ describe("Typography (Native)", () => {
     })
     expect(mutedElement.props.className).toContain("text-text-muted")
 
-    // Verify all token color names have a corresponding valid class
     for (const [name, className] of Object.entries(COLOR_TEXT_CLASSES)) {
       expect(className).toBe(`text-${name}`)
     }

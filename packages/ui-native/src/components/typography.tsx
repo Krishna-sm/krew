@@ -1,5 +1,4 @@
-import type { ColorName, typography } from "@krew/tokens"
-import { typography as typographyTokens } from "@krew/tokens"
+import { typography, type ColorName } from "@krew/tokens"
 import * as React from "react"
 import {
   Text as RNText,
@@ -22,46 +21,46 @@ export interface TypographyProps extends RNTextProps {
 
 export const variantStyles = StyleSheet.create({
   "display-28": {
-    fontSize: typographyTokens["display-28"].fontSize,
-    lineHeight: typographyTokens["display-28"].lineHeight,
-    letterSpacing: typographyTokens["display-28"].letterSpacing,
-    fontFamily: typographyTokens["display-28"].nativeFontFamily,
+    fontSize: typography["display-28"].fontSize,
+    lineHeight: typography["display-28"].lineHeight,
+    letterSpacing: typography["display-28"].letterSpacing,
+    fontFamily: typography["display-28"].nativeFontFamily,
   },
   "heading-20": {
-    fontSize: typographyTokens["heading-20"].fontSize,
-    lineHeight: typographyTokens["heading-20"].lineHeight,
-    letterSpacing: typographyTokens["heading-20"].letterSpacing,
-    fontFamily: typographyTokens["heading-20"].nativeFontFamily,
+    fontSize: typography["heading-20"].fontSize,
+    lineHeight: typography["heading-20"].lineHeight,
+    letterSpacing: typography["heading-20"].letterSpacing,
+    fontFamily: typography["heading-20"].nativeFontFamily,
   },
   "subhead-16": {
-    fontSize: typographyTokens["subhead-16"].fontSize,
-    lineHeight: typographyTokens["subhead-16"].lineHeight,
-    letterSpacing: typographyTokens["subhead-16"].letterSpacing,
-    fontFamily: typographyTokens["subhead-16"].nativeFontFamily,
+    fontSize: typography["subhead-16"].fontSize,
+    lineHeight: typography["subhead-16"].lineHeight,
+    letterSpacing: typography["subhead-16"].letterSpacing,
+    fontFamily: typography["subhead-16"].nativeFontFamily,
   },
   "body-14": {
-    fontSize: typographyTokens["body-14"].fontSize,
-    lineHeight: typographyTokens["body-14"].lineHeight,
-    letterSpacing: typographyTokens["body-14"].letterSpacing,
-    fontFamily: typographyTokens["body-14"].nativeFontFamily,
+    fontSize: typography["body-14"].fontSize,
+    lineHeight: typography["body-14"].lineHeight,
+    letterSpacing: typography["body-14"].letterSpacing,
+    fontFamily: typography["body-14"].nativeFontFamily,
   },
   "body-14-medium": {
-    fontSize: typographyTokens["body-14-medium"].fontSize,
-    lineHeight: typographyTokens["body-14-medium"].lineHeight,
-    letterSpacing: typographyTokens["body-14-medium"].letterSpacing,
-    fontFamily: typographyTokens["body-14-medium"].nativeFontFamily,
+    fontSize: typography["body-14-medium"].fontSize,
+    lineHeight: typography["body-14-medium"].lineHeight,
+    letterSpacing: typography["body-14-medium"].letterSpacing,
+    fontFamily: typography["body-14-medium"].nativeFontFamily,
   },
   "caption-12": {
-    fontSize: typographyTokens["caption-12"].fontSize,
-    lineHeight: typographyTokens["caption-12"].lineHeight,
-    letterSpacing: typographyTokens["caption-12"].letterSpacing,
-    fontFamily: typographyTokens["caption-12"].nativeFontFamily,
+    fontSize: typography["caption-12"].fontSize,
+    lineHeight: typography["caption-12"].lineHeight,
+    letterSpacing: typography["caption-12"].letterSpacing,
+    fontFamily: typography["caption-12"].nativeFontFamily,
   },
   "caption-12-medium": {
-    fontSize: typographyTokens["caption-12-medium"].fontSize,
-    lineHeight: typographyTokens["caption-12-medium"].lineHeight,
-    letterSpacing: typographyTokens["caption-12-medium"].letterSpacing,
-    fontFamily: typographyTokens["caption-12-medium"].nativeFontFamily,
+    fontSize: typography["caption-12-medium"].fontSize,
+    lineHeight: typography["caption-12-medium"].lineHeight,
+    letterSpacing: typography["caption-12-medium"].letterSpacing,
+    fontFamily: typography["caption-12-medium"].nativeFontFamily,
   },
 })
 
