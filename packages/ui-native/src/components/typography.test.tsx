@@ -1,11 +1,7 @@
 import { typography } from "@krew/tokens"
 import { describe, expect, it } from "vitest"
-import {
-  COLOR_TEXT_CLASSES,
-  Typography,
-  variantStyles,
-  type TypographyVariant,
-} from "./typography"
+import { COLOR_TEXT_CLASSES } from "../utils/color-classes"
+import { Typography, variantStyles, type TypographyVariant } from "./typography"
 
 describe("Typography (Native)", () => {
   it("renders default body-14 variant with default text color class", () => {
