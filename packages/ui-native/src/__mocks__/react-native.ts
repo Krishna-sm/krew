@@ -37,4 +37,78 @@ export function useColorScheme() {
 
 export const StyleSheet = {
   create: <T extends Record<string, unknown>>(styles: T): T => styles,
+  absoluteFill: {
+    position: "absolute" as const,
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+  },
+}
+
+export const Platform = {
+  OS: "ios" as const,
+  select: <T>(obj: { ios?: T; android?: T; default?: T }): T | undefined =>
+    obj.ios ?? obj.default,
+}
+
+class MockAnimatedValue {
+  value: number
+  constructor(initial: number) {
+    this.value = initial
+  }
+  setValue(v: number) {
+    this.value = v
+  }
+  interpolate() {
+    return this.value
+  }
+  stopAnimation() {}
+}
+
+export const Animated = {
+  View: (props: Record<string, unknown>) =>
+    React.createElement("RNAnimatedView", props),
+  Value: MockAnimatedValue,
+  timing: () => ({
+    start: (cb?: (result: { finished: boolean }) => void) =>
+      cb?.({ finished: true }),
+    stop: () => {},
+  }),
+  loop: (animation: {
+    start: (cb?: (r: { finished: boolean }) => void) => void
+    stop: () => void
+  }) => ({
+    start: (cb?: (result: { finished: boolean }) => void) =>
+      animation.start(cb),
+    stop: () => animation.stop(),
+  }),
+  sequence: (
+    animations: Array<{
+      start: (cb?: (r: { finished: boolean }) => void) => void
+      stop: () => void
+    }>
+  ) => ({
+    start: (cb?: (result: { finished: boolean }) => void) => {
+      animations.forEach((a) => a.start())
+      cb?.({ finished: true })
+    },
+    stop: () => {
+      animations.forEach((a) => a.stop())
+    },
+  }),
+}
+
+export const AccessibilityInfo = {
+  isReduceMotionEnabled: () => Promise.resolve(false),
+  addEventListener: () => ({ remove: () => {} }),
+}
+
+export const Easing = {
+  linear: (t: number) => t,
+  ease: (t: number) => t,
+  quad: (t: number) => t,
+  out: (f: unknown) => f,
+  in: (f: unknown) => f,
+  inOut: (f: unknown) => f,
 }

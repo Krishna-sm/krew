@@ -14,5 +14,8 @@ export const Line = createSvgMock("Line")
 export const Polyline = createSvgMock("Polyline")
 export const Polygon = createSvgMock("Polygon")
 export const G = createSvgMock("G")
+export const Defs = createSvgMock("Defs")
+export const LinearGradient = createSvgMock("LinearGradient")
+export const Stop = createSvgMock("Stop")
 
 export default Svg
