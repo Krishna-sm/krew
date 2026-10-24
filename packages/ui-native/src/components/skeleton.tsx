@@ -1,7 +1,6 @@
 import { colors } from "@krew/tokens"
 import * as React from "react"
 import {
-  AccessibilityInfo,
   Animated,
   type DimensionValue,
   Easing,
@@ -12,6 +11,7 @@ import {
   type ViewStyle,
 } from "react-native"
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg"
+import { useReducedMotion } from "../utils/use-accessibility"
 
 export type SkeletonVariant = "text" | "circular" | "rectangular"
 
@@ -56,24 +56,7 @@ export function Skeleton({
   const highlightColor = isDark ? colors.border.dark : colors.surface.light
 
   const anim = React.useRef(new Animated.Value(0)).current
-  const [reducedMotion, setReducedMotion] = React.useState(false)
-
-  React.useEffect(() => {
-    let mounted = true
-    AccessibilityInfo.isReduceMotionEnabled?.().then((enabled) => {
-      if (mounted) setReducedMotion(enabled)
-    })
-    const sub = AccessibilityInfo.addEventListener?.(
-      "reduceMotionChanged",
-      (enabled: boolean) => {
-        if (mounted) setReducedMotion(enabled)
-      }
-    )
-    return () => {
-      mounted = false
-      sub?.remove?.()
-    }
-  }, [])
+  const reducedMotion = useReducedMotion()
 
   React.useEffect(() => {
     if (reducedMotion) {
