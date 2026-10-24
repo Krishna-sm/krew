@@ -12,6 +12,7 @@ module.exports = {
         "text": "rgb(var(--text) / <alpha-value>)",
         "text-muted": "rgb(var(--text-muted) / <alpha-value>)",
         "border": "rgb(var(--border) / <alpha-value>)",
+        "overlay": "rgb(var(--overlay) / <alpha-value>)",
         "module-attendance": "rgb(var(--module-attendance) / <alpha-value>)",
         "module-attendance-soft": "rgb(var(--module-attendance-soft) / <alpha-value>)",
         "module-leave": "rgb(var(--module-leave) / <alpha-value>)",

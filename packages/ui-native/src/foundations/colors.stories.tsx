@@ -18,6 +18,7 @@ const COLOR_BG_CLASSES: Record<ColorName, string> = {
   text: "bg-text",
   "text-muted": "bg-text-muted",
   border: "bg-border",
+  overlay: "bg-overlay",
   "module-attendance": "bg-module-attendance",
   "module-attendance-soft": "bg-module-attendance-soft",
   "module-leave": "bg-module-leave",

@@ -10,6 +10,7 @@ export const COLOR_TEXT_CLASSES: Record<ColorName, string> = {
   text: "text-text",
   "text-muted": "text-text-muted",
   border: "text-border",
+  overlay: "text-overlay",
   "module-attendance": "text-module-attendance",
   "module-attendance-soft": "text-module-attendance-soft",
   "module-leave": "text-module-leave",
