@@ -10,6 +10,9 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@krew/tokens": "*"
+  },
   "devDependencies": {
     "@krew/eslint-config": "*",
     "@krew/typescript-config": "*",

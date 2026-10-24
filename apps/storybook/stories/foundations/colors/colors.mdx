@@ -1,0 +1,12 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as ColorsStories from "./colors.stories"
+
+<Meta of={ColorsStories} />
+
+# Colors
+
+Every color token in Krew is defined once in `packages/tokens/src/tokens.ts` and generated for web and native without drift.
+
+Swatches resolve dynamically via CSS custom properties (`var(--<name>)`) and switch values when the Storybook theme changes between light and dark.
+
+<Story of={ColorsStories.Palette} />

@@ -23,6 +23,7 @@ export default defineConfig({
         "packages/ui/src/styles/globals.css"
       ),
       "@krew/ui": path.resolve(rootDir, "packages/ui/src"),
+      "@krew/tokens": path.resolve(rootDir, "packages/tokens/src/tokens.ts"),
     },
   },
 })
