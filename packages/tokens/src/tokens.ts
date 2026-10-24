@@ -43,3 +43,67 @@ export const radius = {
   card: 16,
   sheet: 24,
 } as const
+
+export const fonts = {
+  family: "Outfit",
+  native: {
+    regular: "Outfit_400Regular",
+    medium: "Outfit_500Medium",
+    semibold: "Outfit_600SemiBold",
+  },
+  web: {
+    sans: "'Outfit', sans-serif",
+  },
+} as const
+
+export const typography = {
+  "display-28": {
+    fontSize: 28,
+    lineHeight: 36,
+    fontWeight: "600",
+    letterSpacing: -0.56,
+    nativeFontFamily: "Outfit_600SemiBold",
+  },
+  "heading-20": {
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: "600",
+    letterSpacing: -0.2,
+    nativeFontFamily: "Outfit_600SemiBold",
+  },
+  "subhead-16": {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: "500",
+    letterSpacing: 0,
+    nativeFontFamily: "Outfit_500Medium",
+  },
+  "body-14": {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "400",
+    letterSpacing: 0,
+    nativeFontFamily: "Outfit_400Regular",
+  },
+  "body-14-medium": {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "500",
+    letterSpacing: 0,
+    nativeFontFamily: "Outfit_500Medium",
+  },
+  "caption-12": {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: "400",
+    letterSpacing: 0.12,
+    nativeFontFamily: "Outfit_400Regular",
+  },
+  "caption-12-medium": {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: "500",
+    letterSpacing: 0.12,
+    nativeFontFamily: "Outfit_500Medium",
+  },
+} as const

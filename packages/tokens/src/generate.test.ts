@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { outputs, staleOutputs } from "./generate"
-import { colors } from "./tokens"
+import { colors, fonts, typography } from "./tokens"
 
 describe("generated token files", () => {
   it("match tokens.ts — run `bun run --cwd packages/tokens generate` if this fails", () => {
@@ -25,5 +25,28 @@ describe("generated token files", () => {
     const [, nativeCss] = Object.values(outputs)
     expect(nativeCss).toContain("--brand: 30 158 106;")
     expect(nativeCss).toContain("--brand: 52 200 138;")
+  })
+
+  it("emits typography and font family tokens for web and native preset", () => {
+    const [web, , preset] = Object.values(outputs)
+    expect(web).toContain(`--font-sans: ${fonts.web.sans};`)
+
+    expect(preset).toBeDefined()
+    const parsedPreset = JSON.parse(preset!.replace(/^[^{]+/, ""))
+    expect(parsedPreset.theme.extend.fontFamily).toEqual({
+      sans: [fonts.native.regular],
+      regular: [fonts.native.regular],
+      medium: [fonts.native.medium],
+      semibold: [fonts.native.semibold],
+    })
+    for (const [name, t] of Object.entries(typography)) {
+      expect(parsedPreset.theme.extend.fontSize[name]).toEqual([
+        `${t.fontSize}px`,
+        {
+          lineHeight: `${t.lineHeight}px`,
+          letterSpacing: `${t.letterSpacing}px`,
+        },
+      ])
+    }
   })
 })

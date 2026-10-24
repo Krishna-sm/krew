@@ -4,5 +4,21 @@
   "type": "module",
   "exports": {
     "./preset": "./src/tailwind-preset.cjs"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@krew/eslint-config": "*",
+    "@krew/typescript-config": "*",
+    "@storybook/react-native": "^10.7.0",
+    "@types/node": "^26.6.5",
+    "@types/react": "~19.3.0",
+    "eslint": "^9.20.0",
+    "nativewind": "^4.2.7",
+    "react": "19.3.0",
+    "react-native": "0.88.0",
+    "typescript": "5.9.2"
   }
 }

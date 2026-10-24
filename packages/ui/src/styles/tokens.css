@@ -110,5 +110,34 @@
   --radius-button: 12px;
   --radius-card: 16px;
   --radius-sheet: 24px;
+  --font-sans: 'Outfit', sans-serif;
+  --text-display-28: 28px;
+  --text-display-28--line-height: 36px;
+  --text-display-28--letter-spacing: -0.56px;
+  --text-display-28--font-weight: 600;
+  --text-heading-20: 20px;
+  --text-heading-20--line-height: 28px;
+  --text-heading-20--letter-spacing: -0.2px;
+  --text-heading-20--font-weight: 600;
+  --text-subhead-16: 16px;
+  --text-subhead-16--line-height: 24px;
+  --text-subhead-16--letter-spacing: 0px;
+  --text-subhead-16--font-weight: 500;
+  --text-body-14: 14px;
+  --text-body-14--line-height: 20px;
+  --text-body-14--letter-spacing: 0px;
+  --text-body-14--font-weight: 400;
+  --text-body-14-medium: 14px;
+  --text-body-14-medium--line-height: 20px;
+  --text-body-14-medium--letter-spacing: 0px;
+  --text-body-14-medium--font-weight: 500;
+  --text-caption-12: 12px;
+  --text-caption-12--line-height: 16px;
+  --text-caption-12--letter-spacing: 0.12px;
+  --text-caption-12--font-weight: 400;
+  --text-caption-12-medium: 12px;
+  --text-caption-12-medium--line-height: 16px;
+  --text-caption-12-medium--letter-spacing: 0.12px;
+  --text-caption-12-medium--font-weight: 500;
 }
 
