@@ -10,6 +10,11 @@ export const webTextRestrictionRule = {
       message:
         "Prefer using <Typography> from '@krew/ui' or provide styling classes to raw text elements.",
     },
+    {
+      selector: "JSXOpeningElement[name.name='button']",
+      message:
+        "Import and use Button from '@krew/ui' instead of raw <button> elements.",
+    },
   ],
 }
 

@@ -7,13 +7,29 @@ describe("ESLint Config (Base)", () => {
   it("defines no-restricted-imports for react-native Text with helpful guide", () => {
     expect(restrictedImportsRule["no-restricted-imports"]).toBeDefined()
     const [, config] = restrictedImportsRule["no-restricted-imports"]
-    const pathRule = config.paths.find(
-      (p: { name: string }) => p.name === "react-native"
+    const textRule = config.paths.find(
+      (p: { name: string; importNames?: string[] }) =>
+        p.name === "react-native" && p.importNames?.includes("Text")
     )
-    expect(pathRule).toBeDefined()
-    expect(pathRule.importNames).toContain("Text")
-    expect(pathRule.message).toContain(
+    expect(textRule).toBeDefined()
+    expect(textRule.importNames).toContain("Text")
+    expect(textRule.message).toContain(
       "Import Typography from '@krew/ui-native' instead of raw Text from 'react-native'"
+    )
+  })
+
+  it("defines no-restricted-imports for react-native Button, TouchableOpacity, and TouchableHighlight", () => {
+    const [, config] = restrictedImportsRule["no-restricted-imports"]
+    const buttonRule = config.paths.find(
+      (p: { name: string; importNames?: string[] }) =>
+        p.name === "react-native" && p.importNames?.includes("Button")
+    )
+    expect(buttonRule).toBeDefined()
+    expect(buttonRule.importNames).toContain("Button")
+    expect(buttonRule.importNames).toContain("TouchableOpacity")
+    expect(buttonRule.importNames).toContain("TouchableHighlight")
+    expect(buttonRule.message).toContain(
+      "Import Button from '@krew/ui-native' instead of raw Button/TouchableOpacity/TouchableHighlight from 'react-native'"
     )
   })
 
@@ -35,6 +51,27 @@ describe("ESLint Config (Base)", () => {
     expect(restrictedImportError).toBeDefined()
     expect(restrictedImportError?.message).toContain(
       "Import Typography from '@krew/ui-native' instead of raw Text from 'react-native'"
+    )
+  })
+
+  it("fails lint when importing TouchableOpacity or Button from react-native", async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: baseConfig,
+    })
+
+    const [result] = await eslint.lintText(
+      'import { TouchableOpacity, Button } from "react-native";\nexport const x = { TouchableOpacity, Button };\n',
+      { filePath: "sample.ts" }
+    )
+
+    expect(result.errorCount).toBeGreaterThan(0)
+    const restrictedImportErrors = result.messages.filter(
+      (m) => m.ruleId === "no-restricted-imports"
+    )
+    expect(restrictedImportErrors.length).toBe(2)
+    expect(restrictedImportErrors[0]?.message).toContain(
+      "Import Button from '@krew/ui-native' instead of raw Button/TouchableOpacity/TouchableHighlight from 'react-native'"
     )
   })
 
@@ -73,6 +110,27 @@ describe("ESLint Config (Base)", () => {
     expect(syntaxError).toBeDefined()
     expect(syntaxError?.message).toContain(
       "Prefer using <Typography> from '@krew/ui'"
+    )
+  })
+
+  it("fails lint when raw button element is used on web", async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: nextJsConfig,
+    })
+
+    const [result] = await eslint.lintText(
+      "export default function Page() { return <button>Click me</button>; }\n",
+      { filePath: "page.tsx" }
+    )
+
+    expect(result.errorCount).toBeGreaterThan(0)
+    const syntaxError = result.messages.find(
+      (m) => m.ruleId === "no-restricted-syntax"
+    )
+    expect(syntaxError).toBeDefined()
+    expect(syntaxError?.message).toContain(
+      "Import and use Button from '@krew/ui' instead of raw <button> elements"
     )
   })
 })

@@ -14,6 +14,12 @@ export const restrictedImportsRule = {
           message:
             "Import Typography from '@krew/ui-native' instead of raw Text from 'react-native'.",
         },
+        {
+          name: "react-native",
+          importNames: ["Button", "TouchableOpacity", "TouchableHighlight"],
+          message:
+            "Import Button from '@krew/ui-native' instead of raw Button/TouchableOpacity/TouchableHighlight from 'react-native'.",
+        },
       ],
     },
   ],
