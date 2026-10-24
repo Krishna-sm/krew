@@ -42,6 +42,71 @@ module.exports = {
         "button": "12px",
         "card": "16px",
         "sheet": "24px"
+      },
+      "fontFamily": {
+        "sans": [
+          "Outfit_400Regular"
+        ],
+        "regular": [
+          "Outfit_400Regular"
+        ],
+        "medium": [
+          "Outfit_500Medium"
+        ],
+        "semibold": [
+          "Outfit_600SemiBold"
+        ]
+      },
+      "fontSize": {
+        "display-28": [
+          "28px",
+          {
+            "lineHeight": "36px",
+            "letterSpacing": "-0.56px"
+          }
+        ],
+        "heading-20": [
+          "20px",
+          {
+            "lineHeight": "28px",
+            "letterSpacing": "-0.2px"
+          }
+        ],
+        "subhead-16": [
+          "16px",
+          {
+            "lineHeight": "24px",
+            "letterSpacing": "0px"
+          }
+        ],
+        "body-14": [
+          "14px",
+          {
+            "lineHeight": "20px",
+            "letterSpacing": "0px"
+          }
+        ],
+        "body-14-medium": [
+          "14px",
+          {
+            "lineHeight": "20px",
+            "letterSpacing": "0px"
+          }
+        ],
+        "caption-12": [
+          "12px",
+          {
+            "lineHeight": "16px",
+            "letterSpacing": "0.12px"
+          }
+        ],
+        "caption-12-medium": [
+          "12px",
+          {
+            "lineHeight": "16px",
+            "letterSpacing": "0.12px"
+          }
+        ]
       }
     }
   }

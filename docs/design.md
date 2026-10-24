@@ -10,29 +10,30 @@
 ## 1. Color Palette Tokens (Figma Variables)
 
 All tokens are defined as dual-mode variables (Mode 1: `Light`, Mode 2: `Dark`).
+Values are defined in [`packages/tokens/src/tokens.ts`](../packages/tokens/src/tokens.ts).
 
 ### 1.1 Brand Tokens
 
-| Variable Name        | Light Mode | Dark Mode | Figma / Code Role                                                                                  |
-| :------------------- | :--------- | :-------- | :------------------------------------------------------------------------------------------------- |
-| `color/brand`        | `#1E9E6A`  | `#34C88A` | **Non-text only:** progress rings/bars, active icon accents, focus borders, calendar "present" dot |
-| `color/brand-text`   | `#0F7A50`  | `#34C88A` | **Text only:** links, "Edit", "Review All →", brand-colored labels                                 |
-| `color/brand-strong` | `#0F5C43`  | `#2BB27B` | Primary action buttons, active navigation pill background                                          |
-| `color/brand-soft`   | `#E7F6EF`  | `#12291F` | Highlight card surfaces, active state card containers                                              |
+| Variable Name        | Figma / Code Role                                                                                  |
+| :------------------- | :------------------------------------------------------------------------------------------------- |
+| `color/brand`        | **Non-text only:** progress rings/bars, active icon accents, focus borders, calendar "present" dot |
+| `color/brand-text`   | **Text only:** links, "Edit", "Review All →", brand-colored labels                                 |
+| `color/brand-strong` | Primary action buttons, active navigation pill background                                          |
+| `color/brand-soft`   | Highlight card surfaces, active state card containers                                              |
 
-> **Rule:** `color/brand` (`#1E9E6A`) is only 3.41:1 on white — fine for icons and fills (needs 3:1), **not** for text (needs 4.5:1). Any green text uses `color/brand-text`.
+> **Rule:** `color/brand` is only 3.41:1 on white — fine for icons and fills (needs 3:1), **not** for text (needs 4.5:1). Any green text uses `color/brand-text`.
 
 ---
 
 ### 1.2 Neutral Tokens
 
-| Variable Name      | Light Mode | Dark Mode | Figma / Code Role                                      |
-| :----------------- | :--------- | :-------- | :----------------------------------------------------- |
-| `color/bg`         | `#F6F8F7`  | `#0E1211` | Root canvas / screen background                        |
-| `color/surface`    | `#FFFFFF`  | `#171C1A` | Card containers, bottom sheets, navigation dock        |
-| `color/text`       | `#111827`  | `#F3F4F6` | Primary titles, metric numbers, active tab text        |
-| `color/text-muted` | `#4B5563`  | `#9CA3AF` | Subtitles, helper text, timestamps, inactive tab icons |
-| `color/border`     | `#E5E7EB`  | `#262C2A` | Crisp 1px container dividers, input outlines           |
+| Variable Name      | Figma / Code Role                                      |
+| :----------------- | :----------------------------------------------------- |
+| `color/bg`         | Root canvas / screen background                        |
+| `color/surface`    | Card containers, bottom sheets, navigation dock        |
+| `color/text`       | Primary titles, metric numbers, active tab text        |
+| `color/text-muted` | Subtitles, helper text, timestamps, inactive tab icons |
+| `color/border`     | Crisp 1px container dividers, input outlines           |
 
 ---
 
@@ -40,14 +41,14 @@ All tokens are defined as dual-mode variables (Mode 1: `Light`, Mode 2: `Dark`).
 
 Each module features an intentional accent color paired with a calibrated soft tint background. The solid color is for **icons, rings and dots** (non-text, ≥ 3:1 on its soft tint). Never set body text in a module solid; use `color/text` on the soft tint.
 
-| Module         | Token Solid (Light) | Token Soft BG (Light) | Token Solid (Dark) | Token Soft BG (Dark) | Icon on soft (L / D) |
-| :------------- | :------------------ | :-------------------- | :----------------- | :------------------- | :------------------- |
-| **Attendance** | `#3B6FE0`           | `#EAF1FF`             | `#6895F7`          | `#16213E`            | 4.08 / 5.47          |
-| **Leave**      | `#D9701A`           | `#FFF3E6`             | `#F9A454`          | `#332012`            | 3.06 / 7.72          |
-| **Feedback**   | `#7C4DFF`           | `#F1EAFF`             | `#9B77FF`          | `#24183E`            | 4.12 / 5.08          |
-| **Kudos**      | `#E0457B`           | `#FDEBF2`             | `#EC6F9B`          | `#351522`            | 3.46 / 5.71          |
+| Module         | Solid Token         | Soft BG Token            | Icon on soft (L / D) | Target Ratio |
+| :------------- | :------------------ | :----------------------- | :------------------- | :----------- |
+| **Attendance** | `module-attendance` | `module-attendance-soft` | 4.08 / 5.47          | ≥ 3:1 (Pass) |
+| **Leave**      | `module-leave`      | `module-leave-soft`      | 3.06 / 7.72          | ≥ 3:1 (Pass) |
+| **Feedback**   | `module-feedback`   | `module-feedback-soft`   | 4.12 / 5.08          | ≥ 3:1 (Pass) |
+| **Kudos**      | `module-kudos`      | `module-kudos-soft`      | 3.46 / 5.71          | ≥ 3:1 (Pass) |
 
-> Leave solid changed from `#F08C2E` (2.26:1 on its tint — failed 3:1) to `#D9701A`.
+> Leave solid is calibrated to pass ≥ 3:1 on its tint.
 
 **Leave-type rings** (leave balance tiles) all use the **Leave** module color. The type is told apart by its label and icon (Casual `Coffee`, Sick `FirstAid`, Earned `AirplaneTilt`, Comp-off `ArrowsClockwise`), not by a different ring color — so no leave type borrows the Attendance blue or the brand green.
 
@@ -57,16 +58,16 @@ Each module features an intentional accent color paired with a calibrated soft t
 
 Used in status chips, notification tags, and calendar activity indicators. Chip text is 12px, so every foreground must reach **4.5:1 on its own tint** (not just on white).
 
-| Status Tag   | Foreground (Light) | Soft Tint (Light) | Foreground (Dark) | Soft Tint (Dark) | Contrast (L / D) |
-| :----------- | :----------------- | :---------------- | :---------------- | :--------------- | :--------------- |
-| **Approved** | `#0F7A50`          | `#E7F6EF`         | `#34C88A`         | `#12291F`        | 4.80 / 7.17      |
-| **Pending**  | `#B45309`          | `#FEF3C7`         | `#F59E0B`         | `#342407`        | 4.51 / 6.98      |
-| **Rejected** | `#B91C1C`          | `#FEE2E2`         | `#F87171`         | `#371616`        | 5.30 / 5.89      |
-| **Upcoming** | `#1D4ED8`          | `#DBEAFE`         | `#60A5FA`         | `#142544`        | 5.49 / 5.99      |
-| **Half-Day** | `#6D28D9`          | `#EDE9FE`         | `#A78BFA`         | `#261845`        | 5.98 / 5.94      |
-| **Late**     | `#C2410C`          | `#FFEDD5`         | `#FB923C`         | `#381B0E`        | 4.52 / 6.97      |
-| **Absent**   | `#B91C1C`          | `#FEE2E2`         | `#F87171`         | `#351616`        | 5.30 / 5.94      |
-| **Holiday**  | `#4B5563`          | `#F3F4F6`         | `#9CA3AF`         | `#1F2423`        | 6.87 / 6.20      |
+| Status Tag   | Foreground Token  | Soft Tint Token      | Contrast (L / D) | Target Ratio   |
+| :----------- | :---------------- | :------------------- | :--------------- | :------------- |
+| **Approved** | `status-approved` | `status-approved-bg` | 4.80 / 7.17      | ≥ 4.5:1 (Pass) |
+| **Pending**  | `status-pending`  | `status-pending-bg`  | 4.51 / 6.98      | ≥ 4.5:1 (Pass) |
+| **Rejected** | `status-rejected` | `status-rejected-bg` | 5.30 / 5.89      | ≥ 4.5:1 (Pass) |
+| **Upcoming** | `status-upcoming` | `status-upcoming-bg` | 5.49 / 5.99      | ≥ 4.5:1 (Pass) |
+| **Half-Day** | `status-half-day` | `status-half-day-bg` | 5.98 / 5.94      | ≥ 4.5:1 (Pass) |
+| **Late**     | `status-late`     | `status-late-bg`     | 4.52 / 6.97      | ≥ 4.5:1 (Pass) |
+| **Absent**   | `status-absent`   | `status-absent-bg`   | 5.30 / 5.94      | ≥ 4.5:1 (Pass) |
+| **Holiday**  | `status-holiday`  | `status-holiday-bg`  | 6.87 / 6.20      | ≥ 4.5:1 (Pass) |
 
 **Calendar dots** (5px, non-text) use the Light/Dark foreground of the same status. "Present" uses `color/brand`.
 
@@ -76,22 +77,22 @@ Used in status chips, notification tags, and calendar activity indicators. Chip 
 
 ## 2. Accessibility & WCAG Contrast Verification
 
-Every text and interactive color pair is checked against **WCAG 2.1 Level AA** (4.5:1 normal text, 3:1 large text and non-text UI). Ratios below are computed with the WCAG relative-luminance formula, not estimated.
+Every text and interactive color pair is checked against **WCAG 2.1 Level AA** (4.5:1 normal text, 3:1 large text and non-text UI) in [`packages/tokens/src/contrast.test.ts`](../packages/tokens/src/contrast.test.ts). Ratios below are computed with the WCAG relative-luminance formula, not estimated.
 
-| Element Pair                             | Foreground | Background | Contrast Ratio | Compliance Level                   |
-| :--------------------------------------- | :--------- | :--------- | :------------- | :--------------------------------- |
-| **Body text on surface (Light)**         | `#111827`  | `#FFFFFF`  | **17.74:1**    | AAA                                |
-| **Muted text on surface (Light)**        | `#4B5563`  | `#FFFFFF`  | **7.56:1**     | AAA                                |
-| **Muted text on bg (Light)**             | `#4B5563`  | `#F6F8F7`  | **7.09:1**     | AAA                                |
-| **Primary button text (Light)**          | `#FFFFFF`  | `#0F5C43`  | **7.98:1**     | AAA                                |
-| **Brand-text link on surface (Light)**   | `#0F7A50`  | `#FFFFFF`  | **5.36:1**     | AA                                 |
-| **Brand-text on brand-soft (Light)**     | `#0F7A50`  | `#E7F6EF`  | **4.80:1**     | AA                                 |
-| **Brand fill / icon on surface (Light)** | `#1E9E6A`  | `#FFFFFF`  | **3.41:1**     | AA non-text only — ❌ not for text |
-| **Body text on surface (Dark)**          | `#F3F4F6`  | `#171C1A`  | **15.67:1**    | AAA                                |
-| **Muted text on surface (Dark)**         | `#9CA3AF`  | `#171C1A`  | **6.79:1**     | AA                                 |
-| **Muted text on brand-soft (Dark)**      | `#9CA3AF`  | `#12291F`  | **6.07:1**     | AA                                 |
-| **Primary button text (Dark)**           | `#0E1211`  | `#2BB27B`  | **6.97:1**     | AA                                 |
-| **Brand link on surface (Dark)**         | `#34C88A`  | `#171C1A`  | **8.03:1**     | AAA                                |
+| Element Pair                             | Foreground Token   | Background Token     | Contrast Ratio | Compliance Level                   |
+| :--------------------------------------- | :----------------- | :------------------- | :------------- | :--------------------------------- |
+| **Body text on surface (Light)**         | `color/text`       | `color/surface`      | **17.74:1**    | AAA                                |
+| **Muted text on surface (Light)**        | `color/text-muted` | `color/surface`      | **7.56:1**     | AAA                                |
+| **Muted text on bg (Light)**             | `color/text-muted` | `color/bg`           | **7.09:1**     | AAA                                |
+| **Primary button text (Light)**          | `color/surface`    | `color/brand-strong` | **7.98:1**     | AAA                                |
+| **Brand-text link on surface (Light)**   | `color/brand-text` | `color/surface`      | **5.36:1**     | AA                                 |
+| **Brand-text on brand-soft (Light)**     | `color/brand-text` | `color/brand-soft`   | **4.80:1**     | AA                                 |
+| **Brand fill / icon on surface (Light)** | `color/brand`      | `color/surface`      | **3.41:1**     | AA non-text only — ❌ not for text |
+| **Body text on surface (Dark)**          | `color/text`       | `color/surface`      | **15.67:1**    | AAA                                |
+| **Muted text on surface (Dark)**         | `color/text-muted` | `color/surface`      | **6.79:1**     | AA                                 |
+| **Muted text on brand-soft (Dark)**      | `color/text-muted` | `color/brand-soft`   | **6.07:1**     | AA                                 |
+| **Primary button text (Dark)**           | `color/bg`         | `color/brand-strong` | **6.97:1**     | AA                                 |
+| **Brand link on surface (Dark)**         | `color/brand-text` | `color/surface`      | **8.03:1**     | AAA                                |
 
 Status chip and module icon ratios are listed in their own tables above (§1.3, §1.4).
 
@@ -176,7 +177,7 @@ React Native notes:
 - **Icon Containers:**
   - Soft-tinted circle or rounded square (`radius: 12px`).
   - Inset padding: `10px` or `12px`.
-  - Background matches the respective module soft tint (e.g., `#EAF1FF` for attendance icon).
+  - Background matches the respective module soft tint (e.g., `module-attendance-soft` for attendance icon).
 
 ---
 
@@ -193,10 +194,11 @@ Every component has variants and states (Default, Pressed, Disabled, Loading) in
   - `icon`: `None` | `Left` | `Right` (Icon size: 20px)
   - `state`: `Default` | `Pressed` | `Disabled` | `Loading`
 - **Style Specs:**
-  - **Primary:** Background `color/brand-strong` (`#0F5C43` / `#2BB27B`), Text `#FFFFFF` (Light) / `#0E1211` (Dark), `radius: 12px`.
+  - **Primary:** Background `color/brand-strong`, Text `color/surface` (Light) / `color/bg` (Dark), `radius: 12px`.
   - **Secondary:** Background `color/surface`, 1px border `color/border`, Text `color/text`.
   - **Ghost:** Background transparent, Text `color/brand-text`.
-  - **Destructive:** Background `#FEE2E2` / `#371616`, Text `#B91C1C` / `#F87171` (status/rejected tokens, 5.30 / 5.89).
+  - **Destructive:** Background `status-rejected-bg`, Text `status-rejected` (5.30 / 5.89).
+
   - **Pressed State:** `opacity: 0.85`, scale down to `0.98`.
   - **Disabled State:** Background `color/border`, Text `color/text-muted`, `opacity: 0.5`.
   - **Loading State:** Text hidden, center animated `ActivityIndicator`.
@@ -221,11 +223,11 @@ Every component has variants and states (Default, Pressed, Disabled, Loading) in
 
 - **Variant A: Status Badge (Read-only)**
   - Height `24px`, Radius `9999px`, Padding `2px 8px`.
-  - Tokens: Uses Status table tokens (e.g. `Approved` = `#E7F6EF` soft bg + `#0F7A50` text, Font: Caption 12-Medium). Never use `color/brand` (`#1E9E6A`) for chip text — it fails 4.5:1.
+  - Tokens: Uses Status table tokens (e.g. `Approved` = `status-approved-bg` soft bg + `status-approved` text, Font: Caption 12-Medium). Never use `color/brand` for chip text — it fails 4.5:1.
 - **Variant B: Selectable Filter Chip (Interactive)**
   - Height `32px`, Radius `9999px`, Padding `6px 14px`.
   - Unselected: Background `color/surface`, 1px border `color/border`, text `color/text-muted`.
-  - Selected: Background `color/brand-strong`, text `#FFFFFF` (Light) / `#0E1211` (Dark), no border.
+  - Selected: Background `color/brand-strong`, text `color/surface` (Light) / `color/bg` (Dark), no border.
 
 ---
 
@@ -284,8 +286,8 @@ Every component has variants and states (Default, Pressed, Disabled, Loading) in
   - Center Column: Title (Subhead 16, SemiBold) over Subtitle / Timestamp (Caption 12, `color/text-muted`).
   - Right: Status Chip or Date Label.
 - **Swipeable Variant (Manager Approval Queue):**
-  - **Swipe Right (Threshold ≥ 90px):** Reveals action tray `status/approved` foreground (`#0F7A50` / `#34C88A`) with `Check` icon and "Approve".
-  - **Swipe Left (Threshold ≥ 90px):** Reveals action tray `status/rejected` foreground (`#B91C1C` / `#F87171`) with `X` icon and "Reject" (opens the reason sheet).
+  - **Swipe Right (Threshold ≥ 90px):** Reveals action tray `status/approved` foreground with `Check` icon and "Approve".
+  - **Swipe Left (Threshold ≥ 90px):** Reveals action tray `status/rejected` foreground with `X` icon and "Reject" (opens the reason sheet).
   - **Undo:** An approve shows a toast _"Approved Rahul's leave · Undo"_ for 5s. The API call is sent only after the toast closes, so an accidental swipe costs nothing.
   - **Buttons fallback:** `[ Reject ]` `[ Approve ]` stay visible on the card — swipe is a shortcut, not the only way (accessibility).
 
@@ -378,7 +380,7 @@ Every component has variants and states (Default, Pressed, Disabled, Loading) in
 
 ### Component 17: Kudos Card
 
-- **Container:** Radius `16px`, Background `color/modules/kudos/soft` (`#FDEBF2` / `#351522`), 1px border `color/modules/kudos/solid` (25% opacity), Padding `16px`.
+- **Container:** Radius `16px`, Background `color/module-kudos-soft`, 1px border `color/module-kudos` (25% opacity), Padding `16px`.
 - **Header:** Sender Avatar (`32px`) → Recipient Avatar (`32px`) + Badge Tag (🌟 `Team Player`).
 - **Message Body:** Body 14, regular text: _"Thank you for helping unblock the deployment on Friday night!"_
 - **Footer:** Timestamp (`2 hours ago`) + Heart reaction button with live counter.
@@ -398,7 +400,15 @@ Every component has variants and states (Default, Pressed, Disabled, Loading) in
 
 ## 7. Token Source of Truth
 
-These values live once, in `packages/tokens` of the monorepo (see [architecture.md §2](./architecture.md#2-repo-layout)). Figma variables, the Expo theme and the admin web Tailwind theme are all generated from or copied out of that one file. If a value changes, change it there first.
+These values live once, in [`packages/tokens/src/tokens.ts`](../packages/tokens/src/tokens.ts) of the monorepo (see [architecture.md §2](./architecture.md#2-repo-layout)).
+All web, native and preset files are generated from that one file:
+
+- Web: [`packages/ui/src/styles/tokens.css`](../packages/ui/src/styles/tokens.css)
+- Mobile: [`packages/ui-native/src/tokens.css`](../packages/ui-native/src/tokens.css)
+- Preset: [`packages/ui-native/src/tailwind-preset.cjs`](../packages/ui-native/src/tailwind-preset.cjs)
+
+Color contrast is tested automatically against WCAG AA in [`packages/tokens/src/contrast.test.ts`](../packages/tokens/src/contrast.test.ts).
+If a value changes, change it in `packages/tokens/src/tokens.ts` and regenerate with `bun run --cwd packages/tokens generate`.
 
 ---
 
@@ -408,7 +418,8 @@ These values live once, in `packages/tokens` of the monorepo (see [architecture.
 
 - Motion confirms an action or shows where something came from. Never decorative.
 - Springs, not linear easing. Standard transitions settle in **150–250ms**; anything over 300ms feels slow in a daily tool.
-- Skeletons instead of spinners for screen loads (shimmer `1500ms` loop; Light `#E5E7EB → #F3F4F6`, Dark `#262C2A → #323A37`).
+- Skeletons instead of spinners for screen loads (shimmer `1500ms` loop; Light `color/border → color/bg`, Dark `color/border → color/surface`).
+
 - Respect the OS "Reduce Motion" setting: springs become 150ms fades, no shimmer.
 
 **Springs (Reanimated)**

@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
-import { colors, radius } from "./tokens"
+import { colors, fonts, radius, typography } from "./tokens"
 
 type Mode = "light" | "dark"
 
@@ -38,6 +38,13 @@ const webCss = () =>
       ...Object.entries(radius).map(
         ([name, px]) => `--radius-${name}: ${px}px;`
       ),
+      `--font-sans: ${fonts.web.sans};`,
+      ...Object.entries(typography).flatMap(([name, t]) => [
+        `--text-${name}: ${t.fontSize}px;`,
+        `--text-${name}--line-height: ${t.lineHeight}px;`,
+        `--text-${name}--letter-spacing: ${t.letterSpacing}px;`,
+        `--text-${name}--font-weight: ${t.fontWeight};`,
+      ]),
     ]),
     "",
   ].join("\n\n")
@@ -65,6 +72,24 @@ const nativePreset = () =>
           ),
           borderRadius: Object.fromEntries(
             Object.entries(radius).map(([name, px]) => [name, `${px}px`])
+          ),
+          fontFamily: {
+            sans: [fonts.native.regular],
+            regular: [fonts.native.regular],
+            medium: [fonts.native.medium],
+            semibold: [fonts.native.semibold],
+          },
+          fontSize: Object.fromEntries(
+            Object.entries(typography).map(([name, t]) => [
+              name,
+              [
+                `${t.fontSize}px`,
+                {
+                  lineHeight: `${t.lineHeight}px`,
+                  letterSpacing: `${t.letterSpacing}px`,
+                },
+              ],
+            ])
           ),
         },
       },
