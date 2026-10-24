@@ -1,10 +1,8 @@
 import * as React from "react"
 
-export const Text = React.forwardRef<unknown, Record<string, unknown>>(
-  function Text(props, ref) {
-    return React.createElement("RNText", { ...props, ref })
-  }
-)
+export function Text(props: Record<string, unknown>) {
+  return React.createElement("RNText", props)
+}
 
 export const StyleSheet = {
   create: <T extends Record<string, unknown>>(styles: T): T => styles,

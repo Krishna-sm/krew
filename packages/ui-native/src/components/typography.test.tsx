@@ -1,5 +1,4 @@
 import { typography } from "@krew/tokens"
-import type * as React from "react"
 import { describe, expect, it } from "vitest"
 import {
   COLOR_TEXT_CLASSES,
@@ -8,19 +7,9 @@ import {
   type TypographyVariant,
 } from "./typography"
 
-function renderNativeTypography(props: Parameters<typeof Typography>[0]) {
-  return Typography(props) as React.ReactElement<{
-    className?: string
-    style?: [Record<string, unknown>, Record<string, unknown>?]
-    children?: React.ReactNode
-    numberOfLines?: number
-    testID?: string
-  }>
-}
-
 describe("Typography (Native)", () => {
   it("renders default body-14 variant with default text color class", () => {
-    const element = renderNativeTypography({ children: "Mobile text" })
+    const element = Typography({ children: "Mobile text" })
 
     expect(element.props.children).toBe("Mobile text")
     expect(element.props.className).toContain("text-text")
@@ -56,19 +45,19 @@ describe("Typography (Native)", () => {
   })
 
   it("applies strictly mapped color classes for tokens", () => {
-    const brandElement = renderNativeTypography({
+    const brandElement = Typography({
       color: "brand-text",
       children: "Brand",
     })
     expect(brandElement.props.className).toContain("text-brand-text")
 
-    const statusElement = renderNativeTypography({
+    const statusElement = Typography({
       color: "status-approved",
       children: "Status",
     })
     expect(statusElement.props.className).toContain("text-status-approved")
 
-    const mutedElement = renderNativeTypography({
+    const mutedElement = Typography({
       color: "text-muted",
       children: "Muted",
     })
@@ -81,7 +70,7 @@ describe("Typography (Native)", () => {
 
   it("merges custom className and custom style with variant style", () => {
     const customStyle = { opacity: 0.75 }
-    const element = renderNativeTypography({
+    const element = Typography({
       variant: "heading-20",
       color: "brand-strong",
       className: "text-center mt-4",
@@ -98,7 +87,7 @@ describe("Typography (Native)", () => {
   })
 
   it("passes standard React Native Text props through", () => {
-    const element = renderNativeTypography({
+    const element = Typography({
       numberOfLines: 2,
       testID: "native-typography",
       children: "Two lines",
