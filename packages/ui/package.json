@@ -6,6 +6,7 @@
   "exports": {
     "./globals.css": "./src/styles/globals.css",
     "./lib/*": "./src/lib/*.ts",
+    "./components/*": "./src/components/*.tsx",
     ".": "./src/index.ts"
   },
   "scripts": {
@@ -14,9 +15,14 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@krew/tokens": "*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.0.1"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
   },
   "devDependencies": {
     "@krew/eslint-config": "*",
@@ -26,6 +32,8 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.20.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
     "tailwindcss": "^4.1.18",
     "typescript": "5.9.2",
     "vitest": "^5.0.5"

@@ -3,6 +3,22 @@ import eslintConfigPrettier from "eslint-config-prettier"
 import turboPlugin from "eslint-plugin-turbo"
 import tseslint from "typescript-eslint"
 
+export const restrictedImportsRule = {
+  "no-restricted-imports": [
+    "error",
+    {
+      paths: [
+        {
+          name: "react-native",
+          importNames: ["Text"],
+          message:
+            "Import Typography from '@krew/ui-native' instead of raw Text from 'react-native'.",
+        },
+      ],
+    },
+  ],
+}
+
 export const baseConfig = [
   js.configs.recommended,
   eslintConfigPrettier,
@@ -20,6 +36,7 @@ export const baseConfig = [
         "error",
         { ignoreRestSiblings: true },
       ],
+      ...restrictedImportsRule,
     },
   },
   {

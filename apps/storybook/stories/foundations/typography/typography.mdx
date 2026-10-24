@@ -1,0 +1,12 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as TypographyStories from "./typography.stories"
+
+<Meta of={TypographyStories} />
+
+# Typography
+
+Krew typography is unified across web and native platforms using the 7 scale tokens defined in `packages/tokens/src/tokens.ts`.
+
+The `Typography` component enforces semantic scale tokens (`display-28`, `heading-20`, `subhead-16`, `body-14`, `body-14-medium`, `caption-12`, `caption-12-medium`) and strict color tokens. On web, it supports polymorphic rendering (`as="h1" | "h2" | "p" | "span" | ...`). On mobile, it automatically configures the appropriate Outfit font weight family and pre-converted letter spacing to prevent Android font synthesis bugs.
+
+<Story of={TypographyStories.Scale} />

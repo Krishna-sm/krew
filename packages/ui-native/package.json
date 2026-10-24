@@ -4,11 +4,14 @@
   "type": "module",
   "private": true,
   "exports": {
-    "./preset": "./src/tailwind-preset.cjs"
+    ".": "./src/index.ts",
+    "./preset": "./src/tailwind-preset.cjs",
+    "./components/*": "./src/components/*.tsx"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@krew/tokens": "*"
@@ -23,6 +26,7 @@
     "nativewind": "^4.2.7",
     "react": "19.3.0",
     "react-native": "0.88.0",
-    "typescript": "5.9.2"
+    "typescript": "5.9.2",
+    "vitest": "^5.0.5"
   }
 }

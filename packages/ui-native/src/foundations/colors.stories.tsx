@@ -5,7 +5,8 @@ import {
   type ColorName,
 } from "@krew/tokens"
 import type { Meta, StoryObj } from "@storybook/react-native"
-import { ScrollView, Text, View } from "react-native"
+import { ScrollView, View } from "react-native"
+import { Typography } from "../components/typography"
 
 const COLOR_BG_CLASSES: Record<ColorName, string> = {
   brand: "bg-brand",
@@ -57,24 +58,24 @@ function ColorsScreen() {
       contentContainerStyle={{ paddingBottom: 40 }}
     >
       <View className="mb-6">
-        <Text className="font-semibold text-display-28 text-text">
+        <Typography variant="display-28" color="text">
           Color Foundations
-        </Text>
-        <Text className="mt-1 font-regular text-body-14 text-text-muted">
+        </Typography>
+        <Typography variant="body-14" color="text-muted" className="mt-1">
           NativeWind color tokens with dual-mode theme support
-        </Text>
+        </Typography>
       </View>
 
       {groupedTokens.map(({ group, tokens }) => (
         <View key={group} className="mb-6">
           <View className="mb-3 flex-row items-center justify-between border-b border-border pb-1">
-            <Text className="font-semibold text-heading-20 text-text">
+            <Typography variant="heading-20" color="text">
               {group}
-            </Text>
+            </Typography>
             <View className="rounded-chip border border-border bg-surface px-2 py-0.5">
-              <Text className="font-medium text-caption-12 text-text-muted">
+              <Typography variant="caption-12" color="text-muted">
                 {tokens.length}
-              </Text>
+              </Typography>
             </View>
           </View>
 
@@ -88,12 +89,16 @@ function ColorsScreen() {
                   className={`h-12 w-12 rounded-button border border-border ${COLOR_BG_CLASSES[name]}`}
                 />
                 <View className="flex-1">
-                  <Text className="font-medium text-body-14 text-text">
+                  <Typography variant="body-14-medium" color="text">
                     {name}
-                  </Text>
-                  <Text className="font-mono text-caption-12 text-text-muted">
+                  </Typography>
+                  <Typography
+                    variant="caption-12"
+                    color="text-muted"
+                    className="font-mono"
+                  >
                     bg-{name}
-                  </Text>
+                  </Typography>
                 </View>
               </View>
             ))}
