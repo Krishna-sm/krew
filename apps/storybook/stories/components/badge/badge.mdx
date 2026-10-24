@@ -1,0 +1,52 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as BadgeStories from "./badge.stories"
+
+<Meta of={BadgeStories} />
+
+# Badge Primitive
+
+Adheres to `docs/design.md §6 Component 3: Badge`.
+
+The Web Badge is a composition-based indicator primitive (`@krew/ui`) for status badges, activity indicators, and metadata tags, replacing fragmented chip/status components.
+
+### Composition Architecture
+
+```tsx
+import { Badge } from "@krew/ui"
+
+// Semantic Variant with Dot
+<Badge variant="success">
+  <Badge.Dot />
+  <Badge.Label>Approved</Badge.Label>
+</Badge>
+
+// With Icon
+<Badge variant="info">
+  <Badge.Icon name="CalendarCheck" />
+  <Badge.Label>Upcoming</Badge.Label>
+</Badge>
+
+// Label Only
+<Badge variant="neutral">
+  <Badge.Label>Holiday</Badge.Label>
+</Badge>
+```
+
+### Semantic Variants & Tokens
+
+All variants map strictly to frozen design tokens in `@krew/tokens`:
+
+- **Success:** Background `bg-status-approved-bg`, dot & text `text-status-approved`.
+- **Warning:** Background `bg-status-pending-bg`, dot & text `text-status-pending`.
+- **Danger:** Background `bg-status-rejected-bg`, dot & text `text-status-rejected`.
+- **Info:** Background `bg-status-upcoming-bg`, dot & text `text-status-upcoming`.
+- **Neutral:** Background `bg-status-holiday-bg`, dot & text `text-status-holiday`.
+
+### Dimensions & Typography
+
+- **Height:** `24px` (`h-6`)
+- **Corner Radius:** `9999px` (`rounded-chip: 9999px`)
+- **Padding:** `2px 8px` (`px-2 py-0.5`)
+- **Typography:** `type/caption-12-medium` (12px, weight 500, line-height 16px)
+
+<Story of={BadgeStories.Default} />

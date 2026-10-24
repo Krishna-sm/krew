@@ -1,0 +1,132 @@
+import * as React from "react"
+
+export function Text(props: Record<string, unknown>) {
+  return React.createElement("RNText", props)
+}
+
+export function View(props: Record<string, unknown>) {
+  return React.createElement("RNView", props)
+}
+
+export function Pressable(
+  props: Record<string, unknown> & {
+    children?:
+      React.ReactNode | ((state: { pressed: boolean }) => React.ReactNode)
+    style?: unknown
+  }
+) {
+  const { children, style, ...rest } = props
+  const renderedChildren =
+    typeof children === "function" ? children({ pressed: false }) : children
+  const resolvedStyle =
+    typeof style === "function" ? style({ pressed: false }) : style
+  return React.createElement(
+    "RNPressable",
+    { ...rest, style: resolvedStyle },
+    renderedChildren
+  )
+}
+
+export function ActivityIndicator(props: Record<string, unknown>) {
+  return React.createElement("RNActivityIndicator", props)
+}
+
+export const TextInput = React.forwardRef<
+  {
+    focus: () => void
+    blur: () => void
+    isFocused: () => boolean
+    clear: () => void
+  },
+  Record<string, unknown>
+>(function TextInput(props, ref) {
+  React.useImperativeHandle(ref, () => ({
+    focus: () => {},
+    blur: () => {},
+    isFocused: () => false,
+    clear: () => {},
+  }))
+  return React.createElement("RNTextInput", { ...props, ref })
+})
+
+export function useColorScheme() {
+  return "light"
+}
+
+export const StyleSheet = {
+  create: <T extends Record<string, unknown>>(styles: T): T => styles,
+  absoluteFill: {
+    position: "absolute" as const,
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+  },
+}
+
+export const Platform = {
+  OS: "ios" as const,
+  select: <T>(obj: { ios?: T; android?: T; default?: T }): T | undefined =>
+    obj.ios ?? obj.default,
+}
+
+class MockAnimatedValue {
+  value: number
+  constructor(initial: number) {
+    this.value = initial
+  }
+  setValue(v: number) {
+    this.value = v
+  }
+  interpolate() {
+    return this.value
+  }
+  stopAnimation() {}
+}
+
+export const Animated = {
+  View: (props: Record<string, unknown>) =>
+    React.createElement("RNAnimatedView", props),
+  Value: MockAnimatedValue,
+  timing: () => ({
+    start: (cb?: (result: { finished: boolean }) => void) =>
+      cb?.({ finished: true }),
+    stop: () => {},
+  }),
+  loop: (animation: {
+    start: (cb?: (r: { finished: boolean }) => void) => void
+    stop: () => void
+  }) => ({
+    start: (cb?: (result: { finished: boolean }) => void) =>
+      animation.start(cb),
+    stop: () => animation.stop(),
+  }),
+  sequence: (
+    animations: Array<{
+      start: (cb?: (r: { finished: boolean }) => void) => void
+      stop: () => void
+    }>
+  ) => ({
+    start: (cb?: (result: { finished: boolean }) => void) => {
+      animations.forEach((a) => a.start())
+      cb?.({ finished: true })
+    },
+    stop: () => {
+      animations.forEach((a) => a.stop())
+    },
+  }),
+}
+
+export const AccessibilityInfo = {
+  isReduceMotionEnabled: () => Promise.resolve(false),
+  addEventListener: () => ({ remove: () => {} }),
+}
+
+export const Easing = {
+  linear: (t: number) => t,
+  ease: (t: number) => t,
+  quad: (t: number) => t,
+  out: (f: unknown) => f,
+  in: (f: unknown) => f,
+  inOut: (f: unknown) => f,
+}

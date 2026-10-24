@@ -1,0 +1,39 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as SkeletonStories from "./skeleton.stories"
+
+<Meta of={SkeletonStories} />
+
+# Skeleton Primitive
+
+Adheres to `docs/design.md §6 Component 3: Skeleton`.
+
+The Web Skeleton is an animated shimmer loader primitive (`@krew/ui`) designed to replace ad-hoc loading placeholders across cards, lists, and avatars.
+
+### Composition Architecture
+
+```tsx
+import { Skeleton } from "@krew/ui"
+
+// Text lines placeholder
+<Skeleton variant="text" width="60%" height={16} />
+
+// Circular avatar placeholder
+<Skeleton variant="circular" width={40} height={40} />
+
+// Card / Rectangular placeholder
+<Skeleton variant="rectangular" width="100%" height={120} />
+```
+
+### Motion Specifications
+
+- **Cycle Duration:** Continuous `1500ms` shimmer loop.
+- **Colors:** Strictly transitions from `color/border` base towards `color/bg` (Light) or `color/surface` (Dark).
+- **Reduced Motion:** Fully complies with `@media (prefers-reduced-motion: reduce)`, gracefully freezing shimmer animation into an accessible static placeholder.
+
+### Variants & Defaults
+
+- **text:** Default height `16px` (`h-4`), width `100%`, radius `4px` (`rounded`).
+- **circular:** Default width and height `40px` (`w-10 h-10`), radius `9999px` (`rounded-full`).
+- **rectangular:** Default width `100%`, height `120px` (`h-[120px]`), radius `16px` (`rounded-card`).
+
+<Story of={SkeletonStories.Default} />

@@ -1,0 +1,95 @@
+import { typography } from "@krew/tokens"
+import { describe, expect, it } from "vitest"
+import { COLOR_TEXT_CLASSES } from "../utils/color-classes"
+import { Typography, variantStyles, type TypographyVariant } from "./typography"
+
+describe("Typography (Native)", () => {
+  it("renders default body-14 variant with default text color class", () => {
+    const element = Typography({ children: "Mobile text" })
+
+    expect(element.props.children).toBe("Mobile text")
+    expect(element.props.className).toContain("text-text")
+
+    const [style] = element.props.style!
+    expect(style.fontSize).toBe(14)
+    expect(style.lineHeight).toBe(20)
+    expect(style.letterSpacing).toBe(0)
+    expect(style.fontFamily).toBe("Outfit_400Regular")
+  })
+
+  it("supports all 7 typography scale variants matching tokens precisely", () => {
+    const variants: TypographyVariant[] = [
+      "display-28",
+      "heading-20",
+      "subhead-16",
+      "body-14",
+      "body-14-medium",
+      "caption-12",
+      "caption-12-medium",
+    ]
+
+    for (const variant of variants) {
+      const token = typography[variant]
+      const style = variantStyles[variant] as Record<string, unknown>
+
+      expect(style.fontSize).toBe(token.fontSize)
+      expect(style.lineHeight).toBe(token.lineHeight)
+      expect(style.letterSpacing).toBe(token.letterSpacing)
+      expect(style.fontFamily).toBe(token.nativeFontFamily)
+      expect(style.fontWeight).toBeUndefined()
+    }
+  })
+
+  it("applies strictly mapped color classes for tokens", () => {
+    const brandElement = Typography({
+      color: "brand-text",
+      children: "Brand",
+    })
+    expect(brandElement.props.className).toContain("text-brand-text")
+
+    const statusElement = Typography({
+      color: "status-approved",
+      children: "Status",
+    })
+    expect(statusElement.props.className).toContain("text-status-approved")
+
+    const mutedElement = Typography({
+      color: "text-muted",
+      children: "Muted",
+    })
+    expect(mutedElement.props.className).toContain("text-text-muted")
+
+    for (const [name, className] of Object.entries(COLOR_TEXT_CLASSES)) {
+      expect(className).toBe(`text-${name}`)
+    }
+  })
+
+  it("merges custom className and custom style with variant style", () => {
+    const customStyle = { opacity: 0.75 }
+    const element = Typography({
+      variant: "heading-20",
+      color: "brand-strong",
+      className: "text-center mt-4",
+      style: customStyle,
+      children: "Heading",
+    })
+
+    expect(element.props.className).toBe("text-brand-strong text-center mt-4")
+
+    const [variantStyle, userStyle] = element.props.style!
+    expect(variantStyle.fontSize).toBe(20)
+    expect(variantStyle.fontFamily).toBe("Outfit_600SemiBold")
+    expect(userStyle).toBe(customStyle)
+  })
+
+  it("passes standard React Native Text props through", () => {
+    const element = Typography({
+      numberOfLines: 2,
+      testID: "native-typography",
+      children: "Two lines",
+    })
+
+    expect(element.props.numberOfLines).toBe(2)
+    expect(element.props.testID).toBe("native-typography")
+  })
+})

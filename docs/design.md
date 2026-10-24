@@ -219,15 +219,27 @@ Every component has variants and states (Default, Pressed, Disabled, Loading) in
 
 ---
 
-### Component 3: Chip / Status Badge & Filter Chip
+### Component 3: Badge & Skeleton
 
-- **Variant A: Status Badge (Read-only)**
-  - Height `24px`, Radius `9999px`, Padding `2px 8px`.
-  - Tokens: Uses Status table tokens (e.g. `Approved` = `status-approved-bg` soft bg + `status-approved` text, Font: Caption 12-Medium). Never use `color/brand` for chip text — it fails 4.5:1.
-- **Variant B: Selectable Filter Chip (Interactive)**
-  - Height `32px`, Radius `9999px`, Padding `6px 14px`.
-  - Unselected: Background `color/surface`, 1px border `color/border`, text `color/text-muted`.
-  - Selected: Background `color/brand-strong`, text `color/surface` (Light) / `color/bg` (Dark), no border.
+- **Badge (Status & Indicator Badge)**
+  - Unified primitive for status indicators and metadata tags (preferred over fragmented chips/badges).
+  - Dimensions: Height `24px`, Radius `9999px` (`radius/chip`), Padding `2px 8px`.
+  - Typography: `type/caption-12-medium`.
+  - Semantic Variants (strictly mapped to existing tokens without adding new colors):
+    - `success` → `status-approved-bg` (soft bg) + `status-approved` (text/dot)
+    - `warning` → `status-pending-bg` (soft bg) + `status-pending` (text/dot)
+    - `danger` → `status-rejected-bg` (soft bg) + `status-rejected` (text/dot)
+    - `info` → `status-upcoming-bg` (soft bg) + `status-upcoming` (text/dot)
+    - `neutral` → `status-holiday-bg` (soft bg) + `status-holiday` (text/dot)
+    - Also supports direct status tokens: `half-day`, `late`, `absent`.
+  - Zero hardcoded colors. Never uses `color/brand` on light badges to preserve 4.5:1 WCAG AA contrast.
+  - Subcomponents: `<Badge>`, `<Badge.Dot>`, `<Badge.Label>`, `<Badge.Icon>`.
+
+- **Skeleton (Animated Shimmer Loader)**
+  - Continuous animated shimmer loading placeholder (`1500ms` cycle).
+  - Colors: strictly `color/border` base with shimmer gradient transitioning towards `color/bg` (Light) or `color/surface` (Dark). Zero custom/hardcoded colors.
+  - Variants: `text` (height 14px/20px, radius 4px), `circular` (avatars, radius 9999px), `rectangular` (cards, tiles, radius 12px or 16px).
+  - Respects OS "Reduce Motion" setting: falls back to subtle static placeholder or 150ms fade (no continuous shimmer).
 
 ---
 
@@ -350,7 +362,7 @@ Every component has variants and states (Default, Pressed, Disabled, Loading) in
 ### Component 14: Top Bar
 
 - **Dimensions:** Height `52px` + Top Safe Area Inset.
-- **Left:** App wordmark ("Krew •") or Back Button (`CaretLeft`, 24px).
+- **Left:** App wordmark (`krew.`, see [§9](#9-logo--app-icon)) or Back Button (`CaretLeft`, 24px).
 - **Center:** Context switcher or title.
 - **Right Elements:**
   - Notification Bell (`BellSimple`) with red unread indicator dot (`6px`).
@@ -448,3 +460,48 @@ export const BouncySpring = { damping: 12, stiffness: 180, mass: 0.8 } // succes
 | Reject swipe                                  | `impactAsync(Medium)`        |
 | Sheet snap                                    | `impactAsync(Light)`         |
 | OTP digit, segmented switch                   | `selectionAsync()`           |
+
+---
+
+## 9. Logo & App Icon
+
+Source files live in [`docs/brand/`](./brand/). Export every size from these. Never redraw the mark or retype the wordmark.
+
+**Concept:** the dot is a person who is present (checked in), which is the app's core daily action. The icon "k" is the same Outfit "k" as the wordmark. Its upper arm is shortened, and the dot sits on the arm's axis, so arm and dot read as body and head.
+
+### 9.1 Wordmark
+
+- Lowercase `krew` in Outfit SemiBold (outlined paths, not live text), followed by a baseline dot.
+- **Light:** text `color/text` `#111827`, dot `color/brand` `#1E9E6A`. **Dark:** text `#F3F4F6`, dot `#34C88A`.
+- Transparent background, with clear space equal to the height of the dot on every side.
+- Minimum width: `64px` on screen. Below that, use the icon.
+- Files: `krew-wordmark-light.svg`, `krew-wordmark-dark.svg` (viewBox `2598 × 933`).
+
+### 9.2 Icon
+
+- White "k" plus a `#34C88A` dot on `color/brand-strong` `#0F5C43`.
+- The mark is optically centered on the canvas, and its bounding box is within ±4 units of the center (1024 canvas).
+- Exactly 2 shapes: no gradient, shadow, or outline. The dot is always the only green element.
+- Files: `krew-icon.svg` (rounded `rx 224`, for web and splash), `krew-icon-square.svg` (full bleed, for iOS and Apple touch, where the OS applies the mask).
+
+### 9.3 Platform exports
+
+| Target                      | File                                             | Size   | Source                        | Notes                                                                                 |
+| :-------------------------- | :----------------------------------------------- | :----- | :---------------------------- | :------------------------------------------------------------------------------------ |
+| iOS / Expo app icon         | `apps/mobile/assets/icon.png`                    | 1024   | `krew-icon-square.svg`        | No alpha channel, no rounded corners (App Store requirement)                          |
+| Android adaptive foreground | `apps/mobile/assets/android-icon-foreground.png` | 512    | `android-icon-foreground.svg` | Transparent. Mark inside the **66dp safe circle** of the 108dp canvas (`scale 0.068`) |
+| Android adaptive background | `apps/mobile/assets/android-icon-background.png` | 512    | —                             | Solid `#0F5C43`; `app.json` `backgroundColor` matches                                 |
+| Android themed (monochrome) | `apps/mobile/assets/android-icon-monochrome.png` | 432    | `android-icon-monochrome.svg` | Single white silhouette (k + dot), transparent. The OS tints it                       |
+| Splash                      | `apps/mobile/assets/splash-icon.png`             | 1024   | `krew-icon.svg`               | Rounded icon on transparent                                                           |
+| Expo web favicon            | `apps/mobile/assets/favicon.png`                 | 48     | `krew-icon.svg`               |                                                                                       |
+| Web favicon                 | `apps/web/app/icon.svg`                          | vector | `krew-icon.svg`               | Picked up automatically by Next.js                                                    |
+| Apple touch icon            | `apps/web/app/apple-icon.png`                    | 180    | `krew-icon-square.svg`        |                                                                                       |
+
+**Small sizes:** at `16px`, the dot may grow to about `2px` radius so it doesn't blur into the arm. Never change the letterform.
+
+### 9.4 Don't
+
+- Recolor the "k" or the dot (for example, a green "k" or a white dot on a colored icon). The only exception is the monochrome export.
+- Place the wordmark on a photo or on any background other than `color/bg`, `color/surface`, or `#0F5C43` (use the dark-mode wordmark on `#0F5C43`).
+- Stretch, rotate, outline, or add effects to it.
+- Use the old top-bar text "Krew •" as a logo. Use the wordmark SVG.

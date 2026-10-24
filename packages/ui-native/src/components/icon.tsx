@@ -1,0 +1,415 @@
+import { colors, type ColorName } from "@krew/tokens"
+import {
+  Bell,
+  BriefcaseMedical,
+  CalendarCheck,
+  Check,
+  CheckCircle,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsRight,
+  ChevronUp,
+  CircleAlert,
+  Clock,
+  Coffee,
+  Eye,
+  EyeOff,
+  Filter,
+  Heart,
+  House,
+  Mail,
+  MessageSquare,
+  Moon,
+  Plane,
+  Plus,
+  RotateCw,
+  Search,
+  Settings,
+  Sparkles,
+  Sun,
+  Umbrella,
+  User,
+  Users,
+  X,
+  XCircle,
+} from "lucide-react-native"
+import type * as React from "react"
+import { useColorScheme } from "react-native"
+import { COLOR_TEXT_CLASSES } from "../utils/color-classes"
+
+export const ICON_SIZES = {
+  sm: 20,
+  md: 22,
+  lg: 24,
+} as const
+
+export type IconSize = keyof typeof ICON_SIZES | number
+export type IconColor = ColorName | "currentColor"
+
+export interface IconDefinition {
+  Component: React.ComponentType<{
+    size?: number | string
+    color?: string
+    strokeWidth?: number | string
+    className?: string
+    testID?: string
+  }>
+  glyph: string
+  action: string
+  description: string
+}
+
+export const ICON_REGISTRY = {
+  House: {
+    Component: House,
+    glyph: "house",
+    action: "Navigate to home space and primary dashboard",
+    description: "Primary home silhouette for bottom nav and dashboard",
+  },
+  CalendarCheck: {
+    Component: CalendarCheck,
+    glyph: "calendar-check",
+    action: "Log attendance or check-in and view timesheet records",
+    description: "Calendar with checkmark for attendance tracking",
+  },
+  Umbrella: {
+    Component: Umbrella,
+    glyph: "umbrella",
+    action: "Apply for leave and manage time-off balances",
+    description: "Umbrella icon representing leave and vacation",
+  },
+  UsersThree: {
+    Component: Users,
+    glyph: "users-three",
+    action: "Browse company directory and view team members",
+    description: "Three people silhouettes for company and team directory",
+  },
+  Plus: {
+    Component: Plus,
+    glyph: "plus",
+    action: "Create new item, request leave, or post kudos",
+    description: "Plus sign for creation actions",
+  },
+  Check: {
+    Component: Check,
+    glyph: "check",
+    action: "Approve request, mark completed, or confirm action",
+    description: "Checkmark for approvals and confirmations",
+  },
+  CheckCircle: {
+    Component: CheckCircle,
+    glyph: "check-circle",
+    action: "Confirm completed task or punch-in success",
+    description: "Enclosed checkmark for success states",
+  },
+  X: {
+    Component: X,
+    glyph: "x",
+    action: "Close modal, cancel action, or reject request",
+    description: "Cross icon for dismissal and rejection",
+  },
+  XCircle: {
+    Component: XCircle,
+    glyph: "x-circle",
+    action: "Dismiss error banner or mark status rejected",
+    description: "Enclosed cross for error or rejection states",
+  },
+  CaretRight: {
+    Component: ChevronRight,
+    glyph: "caret-right",
+    action: "Drill into row details or advance next step",
+    description: "Right-pointing chevron indicator",
+  },
+  CaretLeft: {
+    Component: ChevronLeft,
+    glyph: "caret-left",
+    action: "Navigate back to previous screen or step",
+    description: "Left-pointing chevron for backward navigation",
+  },
+  CaretDown: {
+    Component: ChevronDown,
+    glyph: "caret-down",
+    action: "Expand dropdown menu or bottom sheet picker",
+    description: "Down-pointing chevron for expandable disclosures",
+  },
+  CaretUp: {
+    Component: ChevronUp,
+    glyph: "caret-up",
+    action: "Collapse disclosure panel or sort descending",
+    description: "Up-pointing chevron for collapsing panels",
+  },
+  CaretDoubleRight: {
+    Component: ChevronsRight,
+    glyph: "caret-double-right",
+    action: "Swipe to confirm check-in or quick skip forward",
+    description: "Double right chevron for swipe slider knob",
+  },
+  BellSimple: {
+    Component: Bell,
+    glyph: "bell-simple",
+    action: "Open notifications tray and announcements",
+    description: "Notification bell icon with unread badge support",
+  },
+  Heart: {
+    Component: Heart,
+    glyph: "heart",
+    action: "React to peer kudos and give appreciation",
+    description: "Heart silhouette for praise reactions and likes",
+  },
+  Coffee: {
+    Component: Coffee,
+    glyph: "coffee",
+    action: "Apply for casual leave or break time",
+    description: "Coffee cup for casual leave and rest breaks",
+  },
+  FirstAid: {
+    Component: BriefcaseMedical,
+    glyph: "first-aid",
+    action: "Apply for sick leave or view health benefits",
+    description: "Medical kit for sick leave and health care",
+  },
+  AirplaneTilt: {
+    Component: Plane,
+    glyph: "airplane-tilt",
+    action: "Apply for earned leave or vacation travel",
+    description: "Airplane silhouette for vacation and earned leave",
+  },
+  ArrowsClockwise: {
+    Component: RotateCw,
+    glyph: "arrows-clockwise",
+    action: "Claim compensatory off or refresh data sync",
+    description: "Clockwise circular arrows for comp-off and refresh",
+  },
+  Clock: {
+    Component: Clock,
+    glyph: "clock",
+    action: "View shift hours, overtime, and work schedule",
+    description: "Clock face for time entries and schedule tracking",
+  },
+  Search: {
+    Component: Search,
+    glyph: "search",
+    action: "Search directory, leave requests, and policies",
+    description: "Magnifying glass for global and in-page search",
+  },
+  Filter: {
+    Component: Filter,
+    glyph: "filter",
+    action: "Filter records by department, status, or date range",
+    description: "Funnel icon for query filter controls",
+  },
+  Sun: {
+    Component: Sun,
+    glyph: "sun",
+    action: "Switch to light visual theme",
+    description: "Sun icon representing day and light mode",
+  },
+  Moon: {
+    Component: Moon,
+    glyph: "moon",
+    action: "Switch to dark visual theme",
+    description: "Crescent moon representing night and dark mode",
+  },
+  Gear: {
+    Component: Settings,
+    glyph: "gear",
+    action: "Open workspace preferences and user settings",
+    description: "Cog gear for configuration and preferences",
+  },
+  User: {
+    Component: User,
+    glyph: "user",
+    action: "View employee profile, contact info, and documents",
+    description: "Single user silhouette for profile avatar",
+  },
+  Sparkle: {
+    Component: Sparkles,
+    glyph: "sparkle",
+    action: "Highlight AI insights, peer praise, and celebrations",
+    description: "Four-point sparkles for kudos and smart features",
+  },
+  ChatTeardrop: {
+    Component: MessageSquare,
+    glyph: "chat-teardrop",
+    action: "Submit anonymous feedback or 1-on-1 meeting notes",
+    description: "Chat bubble for peer feedback and dialogue",
+  },
+  Users: {
+    Component: Users,
+    glyph: "users",
+    action: "Browse company directory and view team members",
+    description: "Three people silhouettes for company and team directory",
+  },
+  ChevronRight: {
+    Component: ChevronRight,
+    glyph: "chevron-right",
+    action: "Drill into row details or advance next step",
+    description: "Right-pointing chevron indicator",
+  },
+  ChevronLeft: {
+    Component: ChevronLeft,
+    glyph: "chevron-left",
+    action: "Navigate back to previous screen or step",
+    description: "Left-pointing chevron for backward navigation",
+  },
+  ChevronDown: {
+    Component: ChevronDown,
+    glyph: "chevron-down",
+    action: "Expand dropdown menu or bottom sheet picker",
+    description: "Down-pointing chevron for expandable disclosures",
+  },
+  ChevronUp: {
+    Component: ChevronUp,
+    glyph: "chevron-up",
+    action: "Collapse disclosure panel or sort descending",
+    description: "Up-pointing chevron for collapsing panels",
+  },
+  ChevronsRight: {
+    Component: ChevronsRight,
+    glyph: "chevrons-right",
+    action: "Swipe to confirm check-in or quick skip forward",
+    description: "Double right chevron for swipe slider knob",
+  },
+  Bell: {
+    Component: Bell,
+    glyph: "bell",
+    action: "Open notifications tray and announcements",
+    description: "Notification bell icon with unread badge support",
+  },
+  Plane: {
+    Component: Plane,
+    glyph: "plane",
+    action: "Apply for earned leave or vacation travel",
+    description: "Airplane silhouette for vacation and earned leave",
+  },
+  Settings: {
+    Component: Settings,
+    glyph: "settings",
+    action: "Open workspace preferences and user settings",
+    description: "Cog gear for configuration and preferences",
+  },
+  Sparkles: {
+    Component: Sparkles,
+    glyph: "sparkles",
+    action: "Highlight AI insights, peer praise, and celebrations",
+    description: "Four-point sparkles for kudos and smart features",
+  },
+  MessageSquare: {
+    Component: MessageSquare,
+    glyph: "message-square",
+    action: "Submit anonymous feedback or 1-on-1 meeting notes",
+    description: "Chat bubble for peer feedback and dialogue",
+  },
+  Envelope: {
+    Component: Mail,
+    glyph: "envelope",
+    action: "Send email, message, or view mail notifications",
+    description: "Envelope silhouette for email and messaging",
+  },
+  WarningCircle: {
+    Component: CircleAlert,
+    glyph: "warning-circle",
+    action: "Indicate validation error or warning alert",
+    description: "Circle with exclamation mark for warning or error states",
+  },
+  Eye: {
+    Component: Eye,
+    glyph: "eye",
+    action: "Reveal sensitive text or password",
+    description: "Open eye for show password",
+  },
+  EyeSlash: {
+    Component: EyeOff,
+    glyph: "eye-slash",
+    action: "Mask sensitive text or password",
+    description: "Slashed eye for hide password",
+  },
+} as const satisfies Record<string, IconDefinition>
+
+export type IconName = keyof typeof ICON_REGISTRY
+
+export interface IconProps {
+  name: IconName
+  size?: IconSize
+  color?: IconColor
+  className?: string
+  strokeWidth?: number
+  testID?: string
+}
+
+export type SubIconProps = Omit<IconProps, "name">
+
+function IconRoot({
+  name,
+  size = "md",
+  color = "text",
+  strokeWidth = 1.5,
+  className,
+  ...props
+}: IconProps) {
+  const item = ICON_REGISTRY[name]
+  if (!item) {
+    throw new Error(`[Icon] Unknown icon: "${String(name)}"`)
+  }
+
+  const isDark = useColorScheme() === "dark"
+  const resolvedColor =
+    color === "currentColor"
+      ? "currentColor"
+      : color in colors
+        ? isDark
+          ? colors[color as ColorName].dark
+          : colors[color as ColorName].light
+        : color
+
+  const resolvedSize =
+    typeof size === "number" ? size : (ICON_SIZES[size] ?? ICON_SIZES.md)
+  const colorClass =
+    color !== "currentColor" && color in COLOR_TEXT_CLASSES
+      ? COLOR_TEXT_CLASSES[color as ColorName]
+      : undefined
+  const combinedClassName = [colorClass, className].filter(Boolean).join(" ")
+
+  return (
+    <item.Component
+      size={resolvedSize}
+      strokeWidth={strokeWidth}
+      color={resolvedColor}
+      className={combinedClassName || undefined}
+      {...props}
+    />
+  )
+}
+
+export type IconElement = React.ReactElement<{
+  size?: number
+  strokeWidth?: number
+  color?: string
+  className?: string
+  testID?: string
+  name?: IconName
+}>
+
+export type IconComponent = {
+  (props: IconProps): IconElement | null
+} & {
+  [K in IconName]: (props: SubIconProps) => IconElement | null
+}
+
+const subcomponents: Record<
+  string,
+  (props: SubIconProps) => IconElement | null
+> = {}
+for (const name of Object.keys(ICON_REGISTRY)) {
+  subcomponents[name] = function SubIcon(props: SubIconProps) {
+    return IconRoot({ name: name as IconName, ...props })
+  }
+}
+
+export const Icon: IconComponent = Object.assign(
+  IconRoot,
+  subcomponents as {
+    [K in IconName]: (props: SubIconProps) => IconElement | null
+  }
+)
