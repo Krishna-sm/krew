@@ -1,0 +1,57 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as CardStories from "./card.stories"
+
+<Meta of={CardStories} />
+
+# Card Primitive
+
+Adheres to `docs/design.md §6 Component 5: Card & Bento Grid Tiles`.
+
+The Web Card is a composition-based primitive (`@krew/ui`) for surface containers, bento grid tiles, and hero feature cards. It enforces the design system's **1px subtle borders over heavy shadows** rule and strictly consumes `@krew/tokens`.
+
+---
+
+### Composition Architecture
+
+```tsx
+import { Card, Button } from "@krew/ui"
+
+;<Card variant="base" padding="md">
+  <Card.Header>
+    <Card.Title>Upcoming Leave</Card.Title>
+    <Card.Description>Your scheduled time off</Card.Description>
+  </Card.Header>
+  <Card.Content>
+    <p>Modular Content / Bento Tile metrics</p>
+  </Card.Content>
+  <Card.Footer>
+    <Button variant="ghost" size="sm">
+      View details
+    </Button>
+  </Card.Footer>
+</Card>
+```
+
+---
+
+### Variants & Specifications
+
+| Variant       | Background                           | Border                                          | Radius                  | Elevation                          |
+| :------------ | :----------------------------------- | :---------------------------------------------- | :---------------------- | :--------------------------------- |
+| **Base**      | `color/surface` (`bg-surface`)       | `1px solid border` (`border border-border`)     | `16px` (`rounded-card`) | Zero shadow (borders over shadows) |
+| **Highlight** | `color/brand-soft` (`bg-brand-soft`) | `1px solid brand/30` (`border border-brand/30`) | `16px` (`rounded-card`) | Zero shadow (borders over shadows) |
+
+---
+
+### Padding Scale
+
+- `none` (`p-0`): Flush cards, media edge-to-edge, bespoke bento layouts
+- `sm` (`p-3`, 12px): Compact tiles (`space/12`)
+- `md` (`p-4`, 16px): Standard card content padding (`space/16`, default)
+- `lg` (`p-5`, 20px): Hero punch card padding (`space/20`)
+
+---
+
+### Interactive Story
+
+<Story of={CardStories.Default} />
