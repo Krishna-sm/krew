@@ -116,7 +116,7 @@ export const Documentation: Story = {
             </Typography>
             <Typography variant="caption-12" color="text-muted">
               High-emphasis main action. Background <code>brand-strong</code>,
-              text <code>surface</code> (light) / <code>bg</code> (dark).
+              text <code>surface</code>.
             </Typography>
             <div className="pt-2">
               <Button variant="primary" size="md">
