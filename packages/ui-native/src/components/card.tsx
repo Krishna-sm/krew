@@ -1,10 +1,5 @@
 import * as React from "react"
-import {
-  type StyleProp,
-  View,
-  type ViewProps,
-  type ViewStyle,
-} from "react-native"
+import { View, type ViewProps } from "react-native"
 import {
   Typography,
   type TypographyColor,
@@ -28,8 +23,6 @@ export const CARD_PADDING_CLASSES: Record<CardPadding, string> = {
 
 export interface CardHeaderProps extends ViewProps {
   className?: string
-  testID?: string
-  children?: React.ReactNode
 }
 
 function CardHeader({
@@ -54,7 +47,6 @@ function CardHeader({
     </View>
   )
 }
-CardHeader.__cardSubcomponent = "header" as const
 
 export interface CardTitleProps {
   variant?: "heading-20" | "subhead-16"
@@ -84,7 +76,6 @@ function CardTitle({
     </Typography>
   )
 }
-CardTitle.__cardSubcomponent = "title" as const
 
 export interface CardDescriptionProps {
   variant?: TypographyVariant
@@ -114,12 +105,9 @@ function CardDescription({
     </Typography>
   )
 }
-CardDescription.__cardSubcomponent = "description" as const
 
 export interface CardContentProps extends ViewProps {
   className?: string
-  testID?: string
-  children?: React.ReactNode
 }
 
 function CardContent({
@@ -142,12 +130,9 @@ function CardContent({
     </View>
   )
 }
-CardContent.__cardSubcomponent = "content" as const
 
 export interface CardFooterProps extends ViewProps {
   className?: string
-  testID?: string
-  children?: React.ReactNode
 }
 
 function CardFooter({
@@ -172,15 +157,11 @@ function CardFooter({
     </View>
   )
 }
-CardFooter.__cardSubcomponent = "footer" as const
 
 export interface CardProps extends ViewProps {
   variant?: CardVariant
   padding?: CardPadding
   className?: string
-  testID?: string
-  style?: StyleProp<ViewStyle>
-  children?: React.ReactNode
 }
 
 function CardRoot({

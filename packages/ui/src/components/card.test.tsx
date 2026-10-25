@@ -78,7 +78,6 @@ describe("Card (Web)", () => {
       expect(html).toContain(CARD_PADDING_CLASSES[padding])
     }
 
-    // Default without padding prop
     const defaultHtml = renderToString(
       <Card>
         <Card.Content>Default</Card.Content>

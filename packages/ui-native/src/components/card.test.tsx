@@ -86,7 +86,6 @@ describe("Card (Native)", () => {
       expect(element.props.className).toContain(CARD_PADDING_CLASSES[padding])
     }
 
-    // Default padding
     const defaultElement = Card({ children: "Default" })
     expect(defaultElement.props.className).toContain("p-4")
   })
