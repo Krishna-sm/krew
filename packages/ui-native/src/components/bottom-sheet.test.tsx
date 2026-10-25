@@ -6,6 +6,7 @@ import { internal } from "../__mocks__/gorhom-bottom-sheet"
 import { reducedMotion } from "../__mocks__/react-native-reanimated"
 import {
   BottomSheet,
+  createHeightStore,
   isSnapChange,
   partitionSheetChildren,
   SHEET_OVERLAY_OPACITY,
@@ -26,8 +27,12 @@ function withHooks(context: Record<string, unknown> | null) {
   if (internals) {
     internals.H = {
       useRef: <T,>(val: T) => ({ current: val }),
-      useState: <T,>(val: T) => [val, vi.fn()],
-      useEffect: vi.fn(),
+      useState: (init: unknown) => [
+        typeof init === "function" ? init() : init,
+        vi.fn(),
+      ],
+      useEffect: (effect: () => void) => effect(),
+      useSyncExternalStore: (_subscribe: unknown, get: () => unknown) => get(),
       useCallback: <T,>(fn: T) => fn,
       useMemo: <T,>(fn: () => T) => fn(),
       useContext: () => context,
@@ -61,7 +66,7 @@ function renderSheet(
 }
 
 beforeEach(() => {
-  withHooks({ close, footerHeight: 0 })
+  withHooks({ close, footerHeight: createHeightStore() })
 })
 
 afterEach(() => {
@@ -257,5 +262,20 @@ describe("BottomSheet (Native)", () => {
     expect(() => render(<BottomSheet.CloseButton />)).toThrow(
       "[BottomSheet] Subcomponents must be used within a <BottomSheet>."
     )
+  })
+})
+
+describe("createHeightStore", () => {
+  it("notifies subscribers only when the height changes", () => {
+    const store = createHeightStore()
+    const listener = vi.fn()
+    const unsubscribe = store.subscribe(listener)
+    store.set(72)
+    store.set(72)
+    expect(store.get()).toBe(72)
+    expect(listener).toHaveBeenCalledOnce()
+    unsubscribe()
+    store.set(0)
+    expect(listener).toHaveBeenCalledOnce()
   })
 })

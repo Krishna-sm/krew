@@ -53,7 +53,12 @@ export function isSnapChange(previousIndex: number, nextIndex: number) {
 }
 
 function useDismissThresholdHandlers() {
-  const defaults = useGestureEventsHandlersDefault()
+  const {
+    handleOnStart,
+    handleOnChange,
+    handleOnFinalize,
+    handleOnEnd: defaultOnEnd,
+  } = useGestureEventsHandlersDefault()
   const {
     animatedPosition,
     animatedDetentsState,
@@ -83,10 +88,10 @@ function useDismissThresholdHandlers() {
           return
         }
       }
-      defaults.handleOnEnd(source, payload)
+      defaultOnEnd(source, payload)
     },
     [
-      defaults,
+      defaultOnEnd,
       animatedPosition,
       animatedDetentsState,
       animateToPosition,
@@ -94,12 +99,15 @@ function useDismissThresholdHandlers() {
     ]
   )
 
-  return { ...defaults, handleOnEnd }
+  return React.useMemo(
+    () => ({ handleOnStart, handleOnChange, handleOnEnd, handleOnFinalize }),
+    [handleOnStart, handleOnChange, handleOnEnd, handleOnFinalize]
+  )
 }
 
 interface BottomSheetContextValue {
   close: () => void
-  footerHeight: number
+  footerHeight: HeightStore
 }
 
 const BottomSheetContext = React.createContext<BottomSheetContextValue | null>(
@@ -248,11 +256,15 @@ function BottomSheetBody({
   children,
 }: BottomSheetBodyProps) {
   const { footerHeight } = useBottomSheetContext()
+  const height = React.useSyncExternalStore(
+    footerHeight.subscribe,
+    footerHeight.get
+  )
   return (
     <BottomSheetScrollView
       testID="bottom-sheet-body"
       contentContainerStyle={[
-        { paddingHorizontal: 20, paddingBottom: footerHeight + 16 },
+        { paddingHorizontal: 20, paddingBottom: height + 16 },
         contentContainerStyle,
       ]}
     >
@@ -275,6 +287,13 @@ interface SheetParts {
   content: React.ReactNode[]
 }
 
+function isSlot<P>(
+  child: React.ReactNode,
+  slot: React.FC<P>
+): child is React.ReactElement<P> {
+  return React.isValidElement(child) && child.type === slot
+}
+
 /** Gorhom renders backdrop, handle and footer through props, so lift them out of the children. */
 export function partitionSheetChildren(children: React.ReactNode): SheetParts {
   const parts: SheetParts = {
@@ -284,23 +303,38 @@ export function partitionSheetChildren(children: React.ReactNode): SheetParts {
     content: [],
   }
   React.Children.forEach(children, (child) => {
-    if (React.isValidElement(child)) {
-      if (child.type === BottomSheetBackdropSlot) {
-        parts.backdrop = child as SheetParts["backdrop"]
-        return
-      }
-      if (child.type === BottomSheetHandle) {
-        parts.handle = child as SheetParts["handle"]
-        return
-      }
-      if (child.type === BottomSheetFooterSlot) {
-        parts.footer = child as SheetParts["footer"]
-        return
-      }
-    }
-    parts.content.push(child)
+    if (isSlot(child, BottomSheetBackdropSlot)) parts.backdrop = child
+    else if (isSlot(child, BottomSheetHandle)) parts.handle = child
+    else if (isSlot(child, BottomSheetFooterSlot)) parts.footer = child
+    else parts.content.push(child)
   })
   return parts
+}
+
+export interface HeightStore {
+  get: () => number
+  set: (height: number) => void
+  subscribe: (listener: () => void) => () => void
+}
+
+/** Footer height lives outside React state so measuring it never re-renders the sheet mid-animation. */
+export function createHeightStore(): HeightStore {
+  let height = 0
+  const listeners = new Set<() => void>()
+  return {
+    get: () => height,
+    set: (next) => {
+      if (next === height) return
+      height = next
+      listeners.forEach((listener) => listener())
+    },
+    subscribe: (listener) => {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    },
+  }
 }
 
 export interface BottomSheetProps {
@@ -324,10 +358,11 @@ function BottomSheetRoot({
   children,
 }: BottomSheetProps) {
   const ref = React.useRef<BottomSheetModal>(null)
-  const openRef = React.useRef(open)
-  openRef.current = open
+  const presentedRef = React.useRef(false)
   const snapIndexRef = React.useRef(-1)
-  const [footerHeight, setFooterHeight] = React.useState(0)
+  const onOpenChangeRef = React.useRef(onOpenChange)
+  onOpenChangeRef.current = onOpenChange
+  const [footerHeight] = React.useState(createHeightStore)
 
   const reduceMotion = useReducedMotion()
   const spring = useBottomSheetSpringConfigs(springs.fluid)
@@ -335,9 +370,18 @@ function BottomSheetRoot({
     duration: SHEET_REDUCED_MOTION_DURATION,
   })
 
+  // Gorhom restarts the open animation whenever its props change identity, so every prop below is memoized.
+  const snapKey = snapPoints ? JSON.stringify(snapPoints) : undefined
+  const stableSnapPoints = React.useMemo(() => snapPoints, [snapKey])
+
   React.useEffect(() => {
-    if (open) ref.current?.present()
-    else ref.current?.dismiss()
+    if (open) {
+      presentedRef.current = true
+      ref.current?.present()
+    } else if (presentedRef.current) {
+      presentedRef.current = false
+      ref.current?.dismiss()
+    }
   }, [open])
 
   const close = React.useCallback(() => ref.current?.dismiss(), [])
@@ -346,27 +390,28 @@ function BottomSheetRoot({
     [close, footerHeight]
   )
 
-  const { backdrop, handle, footer, content } = partitionSheetChildren(children)
-  const backdropProps = backdrop?.props
-  const handleProps = handle?.props
+  const { backdrop, handle, footer, content } = React.useMemo(
+    () => partitionSheetChildren(children),
+    [children]
+  )
+  const backdropDismissible =
+    dismissible && backdrop?.props.dismissible !== false
+  const handleClassName = handle?.props.className
+  const footerChildren = footer?.props.children
+  const footerClassName = footer?.props.className
 
   const renderBackdrop = React.useCallback(
     (props: GorhomBackdropProps) => (
-      <SheetBackdrop
-        {...props}
-        dismissible={dismissible && backdropProps?.dismissible !== false}
-      />
+      <SheetBackdrop {...props} dismissible={backdropDismissible} />
     ),
-    [dismissible, backdropProps?.dismissible]
+    [backdropDismissible]
   )
 
   const renderHandle = React.useCallback(
-    () => <BottomSheetHandle {...handleProps} />,
-    [handleProps]
+    () => <BottomSheetHandle className={handleClassName} />,
+    [handleClassName]
   )
 
-  const footerChildren = footer?.props.children
-  const footerClassName = footer?.props.className
   const renderFooter = React.useMemo(
     () =>
       footerChildren === undefined
@@ -375,7 +420,7 @@ function BottomSheetRoot({
             <GorhomFooter {...props}>
               <View
                 testID="bottom-sheet-footer"
-                onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
+                onLayout={(e) => footerHeight.set(e.nativeEvent.layout.height)}
                 className={[
                   "flex-row gap-3 border-t border-border bg-surface px-5 pt-3 pb-6",
                   footerClassName,
@@ -387,15 +432,40 @@ function BottomSheetRoot({
               </View>
             </GorhomFooter>
           ),
-    [footerChildren, footerClassName]
+    [footerChildren, footerClassName, footerHeight]
+  )
+
+  const handleChange = React.useCallback((index: number) => {
+    if (isSnapChange(snapIndexRef.current, index)) {
+      void impactAsync(ImpactFeedbackStyle.Light)
+    }
+    snapIndexRef.current = index
+  }, [])
+
+  const handleDismiss = React.useCallback(() => {
+    snapIndexRef.current = -1
+    footerHeight.set(0)
+    if (presentedRef.current) {
+      presentedRef.current = false
+      onOpenChangeRef.current?.(false)
+    }
+  }, [footerHeight])
+
+  const sheetContent = React.useMemo(
+    () => (
+      <BottomSheetContext.Provider value={contextValue}>
+        {content}
+      </BottomSheetContext.Provider>
+    ),
+    [contextValue, content]
   )
 
   return (
     <BottomSheetModal
       ref={ref}
       index={initialSnapIndex}
-      snapPoints={snapPoints}
-      enableDynamicSizing={!snapPoints}
+      snapPoints={stableSnapPoints}
+      enableDynamicSizing={!stableSnapPoints}
       enablePanDownToClose={dismissible}
       gestureEventsHandlersHook={useDismissThresholdHandlers}
       animationConfigs={reduceMotion ? fade : spring}
@@ -405,21 +475,10 @@ function BottomSheetRoot({
       backgroundComponent={SheetBackground}
       footerComponent={renderFooter}
       accessibilityViewIsModal
-      onChange={(index) => {
-        if (isSnapChange(snapIndexRef.current, index)) {
-          void impactAsync(ImpactFeedbackStyle.Light)
-        }
-        snapIndexRef.current = index
-      }}
-      onDismiss={() => {
-        snapIndexRef.current = -1
-        setFooterHeight(0)
-        if (openRef.current) onOpenChange?.(false)
-      }}
+      onChange={handleChange}
+      onDismiss={handleDismiss}
     >
-      <BottomSheetContext.Provider value={contextValue}>
-        {content}
-      </BottomSheetContext.Provider>
+      {sheetContent}
     </BottomSheetModal>
   )
 }
