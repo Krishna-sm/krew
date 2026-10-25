@@ -7,7 +7,6 @@ import {
   type TextProps as RNTextProps,
   type StyleProp,
   StyleSheet,
-  type TextStyle,
   useColorScheme,
   type ViewStyle,
 } from "react-native"
@@ -90,10 +89,7 @@ export function useButtonContext(): ButtonContextValue {
 }
 
 export interface ButtonLabelProps extends RNTextProps {
-  children?: React.ReactNode
   className?: string
-  style?: StyleProp<TextStyle>
-  testID?: string
 }
 
 export function ButtonLabel({
