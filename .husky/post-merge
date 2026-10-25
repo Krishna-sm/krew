@@ -1,0 +1,2 @@
+command -v git-lfs >/dev/null 2>&1 || { printf >&2 "\nThis repository stores binaries in Git LFS, but git-lfs is not on your PATH.\nInstall it (brew install git-lfs) and run: git lfs install --skip-repo\n"; exit 2; }
+git lfs post-merge "$@"
