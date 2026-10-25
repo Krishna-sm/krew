@@ -7,7 +7,7 @@ export const createInfraEnv = (
   createEnv({
     server: {
       OTEL_SERVICE_VERSION: z.string().min(1),
-      OTEL_EXPORTER_OTLP_ENDPOINT: z.url(),
+      OTEL_EXPORTER_OTLP_ENDPOINT: z.url().optional(),
       OTEL_SAMPLING_RATE: z.coerce.number().min(0).max(1),
       LOG_LEVEL: z.enum(["trace", "debug", "info", "warn", "error", "fatal"]),
     },

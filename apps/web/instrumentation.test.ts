@@ -31,7 +31,7 @@ describe("register", () => {
     stubEnv({
       NEXT_RUNTIME: "nodejs",
       ...infra,
-      OTEL_EXPORTER_OTLP_ENDPOINT: "",
+      OTEL_SERVICE_VERSION: "",
     })
     await expect(register()).rejects.toThrow()
   })
