@@ -1,6 +1,7 @@
 export * from "./components/badge"
 export * from "./components/bottom-sheet"
 export * from "./components/button"
+export * from "./components/card"
 export { Carousel, type CarouselProps } from "./components/carousel"
 export * from "./components/field"
 export * from "./components/icon"
