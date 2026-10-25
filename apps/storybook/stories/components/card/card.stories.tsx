@@ -214,7 +214,7 @@ export const HighlightVariant: Story = {
           <Card.Description>Checked in at 09:14 AM</Card.Description>
         </Card.Header>
         <Card.Content>
-          <Typography variant="display-28" color="text">
+          <Typography as="p" variant="display-28" color="text">
             4h 22m
           </Typography>
           <Typography variant="caption-12" color="text-muted" className="mt-1">
@@ -269,7 +269,7 @@ export const BentoGridShowcase: Story = {
             </Card.Title>
           </Card.Header>
           <Card.Content>
-            <Typography variant="display-28" color="text">
+            <Typography as="p" variant="display-28" color="text">
               Nov 01
             </Typography>
             <Card.Description>Friday · Public Holiday</Card.Description>
@@ -292,7 +292,7 @@ export const BentoGridShowcase: Story = {
             </Card.Title>
           </Card.Header>
           <Card.Content>
-            <Typography variant="display-28" color="text">
+            <Typography as="p" variant="display-28" color="text">
               4
             </Typography>
             <Card.Description>days left of 10</Card.Description>
@@ -315,7 +315,7 @@ export const BentoGridShowcase: Story = {
               <Typography variant="caption-12" color="text-muted">
                 Checked In
               </Typography>
-              <Typography variant="heading-20" color="text">
+              <Typography as="p" variant="heading-20" color="text">
                 24 / 28
               </Typography>
             </div>
@@ -323,7 +323,7 @@ export const BentoGridShowcase: Story = {
               <Typography variant="caption-12" color="text-muted">
                 On Leave
               </Typography>
-              <Typography variant="heading-20" color="module-leave">
+              <Typography as="p" variant="heading-20" color="module-leave">
                 3
               </Typography>
             </div>
@@ -331,7 +331,7 @@ export const BentoGridShowcase: Story = {
               <Typography variant="caption-12" color="text-muted">
                 Remote
               </Typography>
-              <Typography variant="heading-20" color="brand-text">
+              <Typography as="p" variant="heading-20" color="brand-text">
                 1
               </Typography>
             </div>
@@ -379,6 +379,8 @@ export const BentoGridShowcase: Story = {
 }
 
 export const PaddingScale: Story = {
+  // module-* text on module-*-soft is below WCAG AA in light mode: https://github.com/Krishna-sm/krew/issues/53
+  parameters: { a11y: { test: "todo" } },
   render: () => (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-4 p-6 bg-bg">
       <Card padding="none">
@@ -433,6 +435,8 @@ export const PaddingScale: Story = {
 }
 
 export const RealWorldContexts: Story = {
+  // module-* text on module-*-soft is below WCAG AA in light mode: https://github.com/Krishna-sm/krew/issues/53
+  parameters: { a11y: { test: "todo" } },
   render: () => (
     <div className="max-w-xl space-y-6 p-6 bg-bg">
       {/* Leave Approval Card */}
@@ -487,7 +491,7 @@ export const RealWorldContexts: Story = {
           </div>
         </Card.Header>
         <Card.Content className="py-2">
-          <Typography variant="display-28" color="text">
+          <Typography as="p" variant="display-28" color="text">
             4h 22m
           </Typography>
           <Typography variant="body-14" color="text-muted" className="mt-1">

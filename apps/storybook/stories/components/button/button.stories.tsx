@@ -426,7 +426,7 @@ export const CompositionGallery: Story = {
             Right Icon
             <Icon name="ChevronRight" size={20} />
           </Button>
-          <Button variant="secondary" size="md">
+          <Button variant="secondary" size="md" aria-label="Search">
             <Icon name="Search" size={20} />
           </Button>
         </div>
@@ -455,6 +455,36 @@ export const CompositionGallery: Story = {
           </Button>
         </div>
       </div>
+    </div>
+  ),
+}
+
+export const TypographyLabels: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4 p-4">
+      {(["primary", "secondary", "ghost", "destructive"] as const).map(
+        (variant) => (
+          <div key={variant} className="flex items-center gap-4">
+            <Button variant={variant} size="sm">
+              <Icon name="CheckCircle" size="sm" />
+              <Typography as="span" variant="caption-12-medium">
+                Repository
+              </Typography>
+            </Button>
+            <Button variant={variant} size="md">
+              <Icon name="CheckCircle" size={20} />
+              <Typography as="span" variant="body-14-medium">
+                Repository
+              </Typography>
+            </Button>
+            <Button variant={variant} size="md" disabled>
+              <Typography as="span" variant="body-14-medium">
+                Disabled
+              </Typography>
+            </Button>
+          </div>
+        )
+      )}
     </div>
   ),
 }

@@ -349,7 +349,7 @@ function WordmarkStory() {
             </div>
             <div className="flex justify-between">
               <span>Dot Color:</span>
-              <code className="font-mono text-[#34C88A]">#34C88A</code>
+              <code className="font-mono text-white">#34C88A</code>
             </div>
             <div className="flex justify-between">
               <span>Master SVG File:</span>
@@ -501,9 +501,9 @@ function AppIconsStory() {
           >
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <h3 className="text-subhead-16 font-semibold text-text">
+                <h2 className="text-subhead-16 font-semibold text-text">
                   {item.title}
-                </h3>
+                </h2>
                 <span className="font-mono text-caption-12 text-text-muted">
                   {item.file} ({item.viewBox})
                 </span>
@@ -782,7 +782,7 @@ function DosAndDontsStory() {
                 {c.preview}
               </div>
 
-              <h3 className="mt-2 text-body-14-medium text-text">{c.title}</h3>
+              <h2 className="mt-2 text-body-14-medium text-text">{c.title}</h2>
               <p className="mt-1 text-caption-12 text-text-muted">{c.desc}</p>
             </div>
           )

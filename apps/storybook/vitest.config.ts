@@ -7,6 +7,30 @@ import viteConfig from "./vite.config"
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
+function storybookProject(theme: "light" | "dark") {
+  return {
+    extends: true,
+    plugins: [
+      storybookTest({
+        configDir: path.join(dirname, ".storybook"),
+        storybookScript: "bun run dev",
+      }),
+    ],
+    define: {
+      "import.meta.env.VITE_STORYBOOK_THEME": JSON.stringify(theme),
+    },
+    test: {
+      name: `storybook-${theme}`,
+      browser: {
+        enabled: true,
+        headless: true,
+        provider: playwright(),
+        instances: [{ browser: "chromium" as const }],
+      },
+    },
+  }
+}
+
 export default mergeConfig(
   viteConfig,
   defineConfig({
@@ -21,24 +45,8 @@ export default mergeConfig(
             include: ["scripts/**/*.test.ts"],
           },
         },
-        {
-          extends: true,
-          plugins: [
-            storybookTest({
-              configDir: path.join(dirname, ".storybook"),
-              storybookScript: "bun run dev",
-            }),
-          ],
-          test: {
-            name: "storybook",
-            browser: {
-              enabled: true,
-              headless: true,
-              provider: playwright(),
-              instances: [{ browser: "chromium" }],
-            },
-          },
-        },
+        storybookProject("light"),
+        storybookProject("dark"),
       ],
     },
   })
