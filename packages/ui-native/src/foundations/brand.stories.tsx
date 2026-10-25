@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
-// eslint-disable-next-line no-restricted-imports
-import { Image, Pressable, ScrollView, View } from "react-native"
+import { Image, ScrollView, View } from "react-native"
 import { BRAND } from "../../../../apps/mobile/lib/brand"
+import { Button } from "../components/button"
 import { Typography } from "../components/typography"
 
 type MaskShape = "squircle" | "circle" | "square"
@@ -107,21 +107,15 @@ function BrandScreen() {
           <Typography variant="heading-20" color="text">
             Adaptive Icon Layers
           </Typography>
-          <Pressable
+          <Button
+            variant={showSafeZone ? "primary" : "secondary"}
+            size="sm"
             onPress={() => setShowSafeZone((prev) => !prev)}
-            className={`rounded-chip border px-2.5 py-1 ${
-              showSafeZone
-                ? "border-brand bg-brand-soft"
-                : "border-border bg-bg"
-            }`}
           >
-            <Typography
-              variant="caption-12-medium"
-              color={showSafeZone ? "brand-text" : "text-muted"}
-            >
+            <Button.Label>
               {showSafeZone ? "Safe Zone: ON" : "Safe Zone: OFF"}
-            </Typography>
-          </Pressable>
+            </Button.Label>
+          </Button>
         </View>
         <Typography variant="caption-12" color="text-muted" className="mb-4">
           Android 8.0+ adaptive icon compositing: 108dp canvas with background +
@@ -134,26 +128,21 @@ function BrandScreen() {
           {(["squircle", "circle", "square"] as const).map((shape) => {
             const isSelected = activeMask === shape
             return (
-              <Pressable
-                key={shape}
-                onPress={() => setActiveMask(shape)}
-                className={`flex-1 items-center justify-center rounded-button border py-2 ${
-                  isSelected
-                    ? "border-brand bg-brand-soft"
-                    : "border-border bg-bg"
-                }`}
-              >
-                <Typography
-                  variant="caption-12-medium"
-                  color={isSelected ? "brand-text" : "text-muted"}
+              <View key={shape} className="flex-1">
+                <Button
+                  variant={isSelected ? "primary" : "secondary"}
+                  size="sm"
+                  onPress={() => setActiveMask(shape)}
                 >
-                  {shape === "squircle"
-                    ? "Squircle"
-                    : shape === "circle"
-                      ? "Circle"
-                      : "Square"}
-                </Typography>
-              </Pressable>
+                  <Button.Label>
+                    {shape === "squircle"
+                      ? "Squircle"
+                      : shape === "circle"
+                        ? "Circle"
+                        : "Square"}
+                  </Button.Label>
+                </Button>
+              </View>
             )
           })}
         </View>

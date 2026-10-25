@@ -9,26 +9,46 @@ export default defineConfig({
     environment: "node",
     server: {
       deps: {
-        inline: ["lucide-react-native", "react-native-svg"],
+        inline: ["lucide-react-native", "react-native-svg", /apps\/mobile/],
       },
     },
   },
   resolve: {
-    alias: {
-      "react-native": path.resolve(dirname, "src/__mocks__/react-native.ts"),
-      "react-native-svg": path.resolve(
-        dirname,
-        "src/__mocks__/react-native-svg.ts"
-      ),
-      "@gorhom/bottom-sheet": path.resolve(
-        dirname,
-        "src/__mocks__/gorhom-bottom-sheet.ts"
-      ),
-      "react-native-reanimated": path.resolve(
-        dirname,
-        "src/__mocks__/react-native-reanimated.ts"
-      ),
-      "expo-haptics": path.resolve(dirname, "src/__mocks__/expo-haptics.ts"),
-    },
+    alias: [
+      {
+        find: /.*apps\/mobile\/lib\/brand.*/,
+        replacement: path.resolve(dirname, "src/__mocks__/brand.ts"),
+      },
+      {
+        find: /\.(png|jpg|jpeg|gif|webp)$/,
+        replacement: path.resolve(dirname, "src/__mocks__/file-mock.ts"),
+      },
+      {
+        find: "react-native",
+        replacement: path.resolve(dirname, "src/__mocks__/react-native.ts"),
+      },
+      {
+        find: "react-native-svg",
+        replacement: path.resolve(dirname, "src/__mocks__/react-native-svg.ts"),
+      },
+      {
+        find: "@gorhom/bottom-sheet",
+        replacement: path.resolve(
+          dirname,
+          "src/__mocks__/gorhom-bottom-sheet.ts"
+        ),
+      },
+      {
+        find: "react-native-reanimated",
+        replacement: path.resolve(
+          dirname,
+          "src/__mocks__/react-native-reanimated.ts"
+        ),
+      },
+      {
+        find: "expo-haptics",
+        replacement: path.resolve(dirname, "src/__mocks__/expo-haptics.ts"),
+      },
+    ],
   },
 })

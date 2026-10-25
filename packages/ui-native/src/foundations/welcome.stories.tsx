@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
-import { ScrollView, View } from "react-native"
+import { Image, ScrollView, View } from "react-native"
+import { BRAND } from "../../../../apps/mobile/lib/brand"
+import { Badge } from "../components/badge"
 import { Typography } from "../components/typography"
 
 const FOUNDATIONS = [
@@ -7,29 +9,40 @@ const FOUNDATIONS = [
     title: "Brand & Logo",
     storyId: "foundations-brand--ios-app-icon",
     description:
-      "Wordmarks, check-in dot, app icons, and Android adaptive layer simulation.",
+      "Wordmark variants, check-in mark geometry, app icons, and adaptive layers.",
     tag: "Assets",
-  },
-  {
-    title: "Colors & Semantics",
-    storyId: "foundations-colors--default",
-    description:
-      "Brand greens, neutral surfaces, module tints, and contrast ratio validation.",
-    tag: "Tokens",
   },
   {
     title: "Typography Scale",
     storyId: "foundations-typography--default",
     description:
       "Outfit typeface scale from Display 28 to Caption 12 with letter spacing.",
-    tag: "Tokens",
+    tag: "Scale",
   },
   {
     title: "Iconography Registry",
     storyId: "foundations-iconography--default",
     description:
-      "Lucide Native icons configured with consistent 2px stroke and token tints.",
+      "Curated Lucide Native icons configured with consistent stroke weights.",
     tag: "Icons",
+  },
+] as const
+
+const MODULES = [
+  {
+    title: "Attendance & Time",
+    description:
+      "Fast daily check-ins, automated status verification, and work shift tracking.",
+  },
+  {
+    title: "Leave & Time-Off",
+    description:
+      "Structured leave requests, balance tracking, holiday calendar integration, and approvals.",
+  },
+  {
+    title: "Peer Recognition & Kudos",
+    description:
+      "Celebrate achievements, appreciate teammates, and reinforce shared values.",
   },
 ] as const
 
@@ -42,23 +55,17 @@ function WelcomeScreen() {
       {/* Hero Header */}
       <View className="mb-6 rounded-2xl border border-border bg-surface p-5">
         <View className="mb-3 flex-row items-center gap-3">
-          <View className="h-11 w-11 rounded-xl bg-brand-strong items-center justify-center">
-            <View className="flex-row items-baseline">
-              <Typography variant="heading-20" className="text-white font-bold">
-                k
-              </Typography>
-              <View className="h-2 w-2 rounded-full bg-brand ml-0.5" />
-            </View>
-          </View>
+          <Image
+            source={BRAND.icon}
+            className="h-11 w-11 rounded-xl"
+            accessibilityLabel={`${BRAND.name} logo`}
+          />
           <View className="flex-1">
-            <View className="flex-row items-center gap-1.5">
-              <View className="h-2 w-2 rounded-full bg-brand" />
-              <Typography
-                variant="caption-12-medium"
-                className="text-brand uppercase tracking-wider"
-              >
-                Krew Native UI • v0.1.0
-              </Typography>
+            <View className="mb-1 flex-row">
+              <Badge variant="success">
+                <Badge.Dot />
+                <Badge.Label>Design System</Badge.Label>
+              </Badge>
             </View>
             <Typography variant="heading-20" className="text-text">
               Welcome to Krew
@@ -73,20 +80,49 @@ function WelcomeScreen() {
         </Typography>
       </View>
 
-      {/* Architecture Cards */}
+      {/* The Application */}
       <View className="mb-6">
         <Typography variant="subhead-16" className="text-text mb-1">
-          Native Architecture
+          The Application
         </Typography>
         <Typography variant="caption-12" className="text-text-muted mb-3">
-          Core technologies powering the mobile presentation layer
+          Key modules powering daily organizational operations
+        </Typography>
+
+        <View className="gap-2.5">
+          {MODULES.map((m) => (
+            <View
+              key={m.title}
+              className="rounded-xl border border-border bg-surface p-3.5"
+            >
+              <Typography variant="body-14-medium" className="text-text mb-1">
+                {m.title}
+              </Typography>
+              <Typography
+                variant="caption-12"
+                className="text-text-muted leading-4"
+              >
+                {m.description}
+              </Typography>
+            </View>
+          ))}
+        </View>
+      </View>
+
+      {/* The Design System */}
+      <View className="mb-6">
+        <Typography variant="subhead-16" className="text-text mb-1">
+          The Design System
+        </Typography>
+        <Typography variant="caption-12" className="text-text-muted mb-3">
+          Unified multi-platform component architecture
         </Typography>
 
         <View className="gap-2.5">
           <View className="rounded-xl border border-border bg-surface p-3.5">
             <View className="flex-row items-center justify-between mb-1">
               <Typography variant="body-14-medium" className="text-text">
-                @krew/tokens
+                Shared Tokens
               </Typography>
               <Typography
                 variant="caption-12"
@@ -99,50 +135,29 @@ function WelcomeScreen() {
               variant="caption-12"
               className="text-text-muted leading-4"
             >
-              Defines all color values (light & dark), Outfit typography scales,
-              border radii, and fluid spring physics curves.
+              Central design token registry in TypeScript defining typography
+              scales, radii, and spring curves across all platforms.
             </Typography>
           </View>
 
           <View className="rounded-xl border border-border bg-surface p-3.5">
             <View className="flex-row items-center justify-between mb-1">
               <Typography variant="body-14-medium" className="text-text">
-                NativeWind v4
+                Native Components
               </Typography>
               <Typography
                 variant="caption-12"
-                className="text-module-attendance font-medium"
+                className="text-brand font-medium"
               >
-                Tailwind Compilation
+                Mobile Primitives
               </Typography>
             </View>
             <Typography
               variant="caption-12"
               className="text-text-muted leading-4"
             >
-              Compiles design system utility tokens (bg-bg, bg-surface,
-              text-text, border-border) into high-performance StyleSheet rules.
-            </Typography>
-          </View>
-
-          <View className="rounded-xl border border-border bg-surface p-3.5">
-            <View className="flex-row items-center justify-between mb-1">
-              <Typography variant="body-14-medium" className="text-text">
-                Expo SDK 58 & React Native 0.88
-              </Typography>
-              <Typography
-                variant="caption-12"
-                className="text-module-leave font-medium"
-              >
-                Native Platform
-              </Typography>
-            </View>
-            <Typography
-              variant="caption-12"
-              className="text-text-muted leading-4"
-            >
-              Cross-platform architecture with Gorhom BottomSheet, Reanimated 4,
-              and Gesture Handler for seamless mobile workflows.
+              High-performance primitives featuring gesture sheets, attendance
+              check-in, and fluid interactions for on-the-go teams.
             </Typography>
           </View>
         </View>
@@ -193,9 +208,9 @@ function WelcomeScreen() {
           Components
         </Typography>
         <Typography variant="caption-12" className="text-text-muted leading-4">
-          Production-ready UI primitives are organized in the Storybook
-          navigator under Components, including Badge, Button, Input,
-          BottomSheet, and Skeleton.
+          Explore production-ready UI primitives in the Storybook navigator
+          under Components, including Badge, Button, Input, BottomSheet, and
+          Skeleton.
         </Typography>
       </View>
 
@@ -213,11 +228,6 @@ function WelcomeScreen() {
             • <Typography variant="caption-12-medium">Navigation:</Typography>{" "}
             Use the Storybook bottom navigator to jump between Foundations and
             Components.
-          </Typography>
-          <Typography variant="caption-12" className="text-text leading-4">
-            • <Typography variant="caption-12-medium">Dark Mode:</Typography>{" "}
-            Toggle system color scheme in your device/simulator settings to test
-            real-time token contrast.
           </Typography>
           <Typography variant="caption-12" className="text-text leading-4">
             • <Typography variant="caption-12-medium">Controls:</Typography>{" "}
