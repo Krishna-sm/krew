@@ -16,9 +16,14 @@ export const restrictedImportsRule = {
         },
         {
           name: "react-native",
-          importNames: ["Button", "TouchableOpacity", "TouchableHighlight"],
+          importNames: [
+            "Button",
+            "TouchableOpacity",
+            "TouchableHighlight",
+            "Pressable",
+          ],
           message:
-            "Import Button from '@krew/ui-native' instead of raw Button/TouchableOpacity/TouchableHighlight from 'react-native'.",
+            "Import Button from '@krew/ui-native' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'.",
         },
       ],
     },

@@ -267,7 +267,9 @@ function InputDocumentationScreen() {
                 maxLength={6}
               />
               <InputGroup.Suffix inset="button">
-                <Button variant="secondary" size="sm" label="Send Code" />
+                <Button variant="secondary" size="sm">
+                  <Button.Label>Send Code</Button.Label>
+                </Button>
               </InputGroup.Suffix>
             </InputGroup>
             <Field.Description>Code expires in 5 minutes</Field.Description>
@@ -307,13 +309,14 @@ function InputDocumentationScreen() {
                 <Button
                   variant="secondary"
                   size="sm"
-                  label="New Request"
                   onPress={() => {
                     setIsSubmitted(false)
                     setReason("")
                     setShowError(false)
                   }}
-                />
+                >
+                  <Button.Label>New Request</Button.Label>
+                </Button>
               </View>
             </View>
           ) : (
@@ -374,20 +377,22 @@ function InputDocumentationScreen() {
                 <Button
                   variant="ghost"
                   size="md"
-                  label="Clear"
                   onPress={() => {
                     setReason("")
                     setContactNumber("")
                     setShowError(false)
                   }}
-                />
+                >
+                  <Button.Label>Clear</Button.Label>
+                </Button>
                 <Button
                   variant="primary"
                   size="md"
-                  label="Submit Request"
-                  icon="CalendarCheck"
                   onPress={handleWorkflowSubmit}
-                />
+                >
+                  <Button.Icon name="CalendarCheck" />
+                  <Button.Label>Submit Request</Button.Label>
+                </Button>
               </View>
             </View>
           )}
@@ -470,7 +475,9 @@ export const PrefixAndSuffix: Story = {
         <InputGroup>
           <InputGroup.Input placeholder="Enter code" />
           <InputGroup.Suffix inset="button">
-            <Button variant="secondary" size="sm" label="Verify" />
+            <Button variant="secondary" size="sm">
+              <Button.Label>Verify</Button.Label>
+            </Button>
           </InputGroup.Suffix>
         </InputGroup>
       </Field>

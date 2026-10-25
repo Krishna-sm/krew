@@ -24,12 +24,13 @@ function SplashPreview() {
         </Typography>
         <Button
           variant="secondary"
-          label="Play again"
           onPress={() => {
             setFinished(false)
             setRun((n) => n + 1)
           }}
-        />
+        >
+          <Button.Label>Play again</Button.Label>
+        </Button>
       </View>
     )
   }

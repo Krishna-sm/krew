@@ -31,7 +31,8 @@ function ButtonDocumentationScreen() {
         </Typography>
         <Typography variant="body-14" color="text-muted" className="mt-1">
           Adheres to docs/design.md §6 Component 1: Button. Styled with Tailwind
-          semantic token classes, strictly typed without context overhead.
+          semantic token classes, built with compound subcomponents Button.Label
+          and Button.Icon.
         </Typography>
       </View>
 
@@ -46,12 +47,13 @@ function ButtonDocumentationScreen() {
         <View className="gap-4">
           <View className="gap-1">
             <Typography variant="body-14-medium" color="brand-text">
-              1. Context-Free Architecture
+              1. Compound Architecture via ButtonContext
             </Typography>
             <Typography variant="caption-12" color="text-muted">
-              Unlike web which uses wrapper subcomponents, mobile avoids React
-              Context to prevent unnecessary re-render overhead and maximize
-              touch responsiveness on native gestures.
+              Button uses ButtonContext to expose compound subcomponents
+              Button.Label and Button.Icon. Developers have full flexibility to
+              arrange leading icons, trailing icons, dual icons, or custom
+              views.
             </Typography>
           </View>
 
@@ -60,9 +62,9 @@ function ButtonDocumentationScreen() {
               2. Typographic Scale Integration
             </Typography>
             <Typography variant="caption-12" color="text-muted">
-              The button label internally uses the Typography primitive with
-              automatic scale mapping (caption-12-medium for sm, body-14-medium
-              for md, subhead-16 for lg) and Outfit fonts.
+              Button.Label internally maps to the Typography primitive with
+              automatic scale resolution (caption-12-medium for sm,
+              body-14-medium for md, subhead-16 for lg) and Outfit fonts.
             </Typography>
           </View>
 
@@ -71,9 +73,9 @@ function ButtonDocumentationScreen() {
               3. ESLint Enforced
             </Typography>
             <Typography variant="caption-12" color="text-muted">
-              Raw Button, TouchableOpacity, and TouchableHighlight from
-              'react-native' are restricted by ESLint, mandating the use of this
-              standardized primitive.
+              Raw Button, TouchableOpacity, TouchableHighlight, and Pressable
+              from &apos;react-native&apos; are restricted by ESLint, mandating
+              the use of this standardized primitive.
             </Typography>
           </View>
         </View>
@@ -104,7 +106,10 @@ function ButtonDocumentationScreen() {
                 brand-strong • solid fill
               </Typography>
             </View>
-            <Button variant="primary" label="Primary Action" icon="Plus" />
+            <Button variant="primary">
+              <Button.Icon name="Plus" />
+              <Button.Label>Primary Action</Button.Label>
+            </Button>
           </View>
 
           <View className="gap-1.5">
@@ -116,11 +121,10 @@ function ButtonDocumentationScreen() {
                 surface • 1px border-border
               </Typography>
             </View>
-            <Button
-              variant="secondary"
-              label="Secondary Action"
-              icon="Filter"
-            />
+            <Button variant="secondary">
+              <Button.Icon name="Filter" />
+              <Button.Label>Secondary Action</Button.Label>
+            </Button>
           </View>
 
           <View className="gap-1.5">
@@ -132,7 +136,10 @@ function ButtonDocumentationScreen() {
                 transparent • brand-text
               </Typography>
             </View>
-            <Button variant="ghost" label="Ghost Action" icon="Heart" />
+            <Button variant="ghost">
+              <Button.Icon name="Heart" />
+              <Button.Label>Ghost Action</Button.Label>
+            </Button>
           </View>
 
           <View className="gap-1.5">
@@ -144,11 +151,10 @@ function ButtonDocumentationScreen() {
                 status-rejected-bg • status-rejected
               </Typography>
             </View>
-            <Button
-              variant="destructive"
-              label="Destructive Action"
-              icon="XCircle"
-            />
+            <Button variant="destructive">
+              <Button.Icon name="XCircle" />
+              <Button.Label>Destructive Action</Button.Label>
+            </Button>
           </View>
         </View>
       </View>
@@ -178,12 +184,10 @@ function ButtonDocumentationScreen() {
                 h-9 (36px) • px-3.5 • caption-12-medium • icon 20px
               </Typography>
             </View>
-            <Button
-              variant="primary"
-              size="sm"
-              label="Button Small"
-              icon="CalendarCheck"
-            />
+            <Button variant="primary" size="sm">
+              <Button.Icon name="CalendarCheck" />
+              <Button.Label>Button Small</Button.Label>
+            </Button>
           </View>
 
           <View className="gap-1.5">
@@ -195,12 +199,10 @@ function ButtonDocumentationScreen() {
                 h-11 (44px) • px-4.5 • body-14-medium • icon 20px
               </Typography>
             </View>
-            <Button
-              variant="primary"
-              size="md"
-              label="Button Medium"
-              icon="CalendarCheck"
-            />
+            <Button variant="primary" size="md">
+              <Button.Icon name="CalendarCheck" />
+              <Button.Label>Button Medium</Button.Label>
+            </Button>
           </View>
 
           <View className="gap-1.5">
@@ -212,12 +214,10 @@ function ButtonDocumentationScreen() {
                 h-13 (52px) • px-6 • subhead-16 • icon 22px
               </Typography>
             </View>
-            <Button
-              variant="primary"
-              size="lg"
-              label="Button Large"
-              icon="CalendarCheck"
-            />
+            <Button variant="primary" size="lg">
+              <Button.Icon name="CalendarCheck" />
+              <Button.Label>Button Large</Button.Label>
+            </Button>
           </View>
         </View>
       </View>
@@ -233,33 +233,41 @@ function ButtonDocumentationScreen() {
             color="text-muted"
             className="mt-0.5"
           >
-            Configurable leading or trailing icons from Lucide registry
+            Configurable leading, trailing, or dual icons via pure composition
           </Typography>
         </View>
 
         <View className="gap-3">
           <View className="gap-1.5">
             <Typography variant="caption-12" color="text-muted">
-              Leading icon (iconPosition="left")
+              Leading icon (&lt;Button.Icon /&gt; before &lt;Button.Label /&gt;)
             </Typography>
-            <Button
-              variant="secondary"
-              label="Search Directory"
-              icon="Search"
-              iconPosition="left"
-            />
+            <Button variant="secondary">
+              <Button.Icon name="Search" />
+              <Button.Label>Search Directory</Button.Label>
+            </Button>
           </View>
 
           <View className="gap-1.5">
             <Typography variant="caption-12" color="text-muted">
-              Trailing icon (iconPosition="right")
+              Trailing icon (&lt;Button.Label /&gt; before &lt;Button.Icon
+              /&gt;)
             </Typography>
-            <Button
-              variant="secondary"
-              label="Proceed to Next Step"
-              icon="ChevronRight"
-              iconPosition="right"
-            />
+            <Button variant="secondary">
+              <Button.Label>Proceed to Next Step</Button.Label>
+              <Button.Icon name="ChevronRight" />
+            </Button>
+          </View>
+
+          <View className="gap-1.5">
+            <Typography variant="caption-12" color="text-muted">
+              Dual icons (leading glyph + label + trailing glyph)
+            </Typography>
+            <Button variant="ghost" size="sm">
+              <Button.Icon name="Sparkle" />
+              <Button.Label>AI Generate</Button.Label>
+              <Button.Icon name="CaretDown" />
+            </Button>
           </View>
         </View>
       </View>
@@ -283,26 +291,20 @@ function ButtonDocumentationScreen() {
         <View className="gap-3">
           <View className="gap-1.5">
             <Typography variant="caption-12" color="text-muted">
-              Left Indicator (loadingPosition="left")
+              Left Indicator (loadingPosition=&quot;left&quot;)
             </Typography>
-            <Button
-              variant="primary"
-              label="Submitting request..."
-              loading
-              loadingPosition="left"
-            />
+            <Button variant="primary" loading loadingPosition="left">
+              <Button.Label>Submitting request...</Button.Label>
+            </Button>
           </View>
 
           <View className="gap-1.5">
             <Typography variant="caption-12" color="text-muted">
-              Right Indicator (loadingPosition="right")
+              Right Indicator (loadingPosition=&quot;right&quot;)
             </Typography>
-            <Button
-              variant="secondary"
-              label="Saving changes..."
-              loading
-              loadingPosition="right"
-            />
+            <Button variant="secondary" loading loadingPosition="right">
+              <Button.Label>Saving changes...</Button.Label>
+            </Button>
           </View>
         </View>
       </View>
@@ -318,19 +320,16 @@ function ButtonDocumentationScreen() {
             color="text-muted"
             className="mt-0.5"
           >
-            Opacity reduced to 0.4 with touch handling disabled
+            Opacity reduced to 0.5 with touch handling disabled
           </Typography>
         </View>
 
         <View className="gap-3">
           {variants.map((v) => (
-            <Button
-              key={v}
-              variant={v}
-              label={`Disabled ${v.charAt(0).toUpperCase() + v.slice(1)}`}
-              icon="Plus"
-              disabled
-            />
+            <Button key={v} variant={v} disabled>
+              <Button.Icon name="Plus" />
+              <Button.Label>{`Disabled ${v.charAt(0).toUpperCase() + v.slice(1)}`}</Button.Label>
+            </Button>
           ))}
         </View>
       </View>
@@ -358,10 +357,15 @@ function ButtonDocumentationScreen() {
             </Typography>
             <View className="flex-row gap-3">
               <View className="flex-1">
-                <Button variant="secondary" label="Cancel" />
+                <Button variant="secondary">
+                  <Button.Label>Cancel</Button.Label>
+                </Button>
               </View>
               <View className="flex-1">
-                <Button variant="primary" label="Save Leave" icon="Check" />
+                <Button variant="primary">
+                  <Button.Icon name="Check" />
+                  <Button.Label>Save Leave</Button.Label>
+                </Button>
               </View>
             </View>
           </View>
@@ -372,10 +376,15 @@ function ButtonDocumentationScreen() {
             </Typography>
             <View className="flex-row gap-3">
               <View className="flex-1">
-                <Button variant="ghost" label="Keep Request" />
+                <Button variant="ghost">
+                  <Button.Label>Keep Request</Button.Label>
+                </Button>
               </View>
               <View className="flex-1">
-                <Button variant="destructive" label="Withdraw" icon="XCircle" />
+                <Button variant="destructive">
+                  <Button.Icon name="XCircle" />
+                  <Button.Label>Withdraw</Button.Label>
+                </Button>
               </View>
             </View>
           </View>
@@ -385,12 +394,13 @@ function ButtonDocumentationScreen() {
               Vertical Action Stack
             </Typography>
             <View className="gap-2">
-              <Button
-                variant="primary"
-                label="Submit for Approval"
-                icon="CalendarCheck"
-              />
-              <Button variant="ghost" label="Save as Draft" />
+              <Button variant="primary">
+                <Button.Icon name="CalendarCheck" />
+                <Button.Label>Submit for Approval</Button.Label>
+              </Button>
+              <Button variant="ghost">
+                <Button.Label>Save as Draft</Button.Label>
+              </Button>
             </View>
           </View>
         </View>
