@@ -110,7 +110,9 @@ The app imports `@krew/ui/globals.css` once.
 **Source:** [`packages/ui/src/components/typography.tsx`](../packages/ui/src/components/typography.tsx)
 
 - `variant`: `display-28` | `heading-20` | `subhead-16` | `body-14` | `body-14-medium` | `caption-12` | `caption-12-medium` · `color` · `as`
-- Headings render `h1`–`h3`. Set `as` to keep the page's heading order right.
+- Headings render `h1`–`h3`. Set `as` to keep the page's heading order right, and `as="p"` for a large number that isn't a heading.
+- Without `color`, the text takes its parent's color, so a label inside a `Button` or a link matches it. `body` sets `text` as the default.
+- In MDX, put the text on the tag's line: `<Typography>Label</Typography>`. Text on its own line gets wrapped in a `<p>` that takes the docs text color.
 
 ## Native — `@krew/ui-native`
 
