@@ -13,11 +13,11 @@
   "dependencies": {
     "@krew/tokens": "*",
     "@krew/ui": "*",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@hookform/resolvers": "^6.0.0",
+    "@hookform/resolvers": "catalog:",
     "@krew/eslint-config": "*",
     "@krew/typescript-config": "*",
     "@storybook/addon-a11y": "^10.4.6",
@@ -27,18 +27,18 @@
     "@storybook/react": "^10.4.6",
     "@storybook/react-vite": "^10.4.6",
     "@tailwindcss/vite": "^4.1.18",
-    "@types/node": "^26.6.5",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "@vitest/browser-playwright": "^5",
-    "eslint": "^9.20.0",
+    "eslint": "catalog:",
     "eslint-plugin-storybook": "^10",
-    "playwright": "^1.50.0",
-    "react-hook-form": "^7.91.0",
-    "storybook": "^10.4.6",
-    "typescript": "5.9.2",
+    "playwright": "catalog:",
+    "react-hook-form": "catalog:",
+    "storybook": "catalog:",
+    "typescript": "catalog:",
     "vite": "^7.0.0",
-    "vitest": "^5.0.5",
-    "zod": "^4.6.7"
+    "vitest": "catalog:",
+    "zod": "catalog:"
   }
 }

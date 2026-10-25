@@ -1,2 +1,3 @@
+bun run check:deps
 bunx lint-staged
 bun --env-file=.env turbo run lint typecheck test
