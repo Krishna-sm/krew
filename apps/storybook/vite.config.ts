@@ -16,6 +16,14 @@ export default defineConfig({
     },
   },
   plugins: [tailwindcss()],
+  optimizeDeps: {
+    include: [
+      "storybook/internal/core-events",
+      "storybook/theming",
+      "@storybook/addon-docs/blocks",
+      "@storybook/addon-themes",
+    ],
+  },
   resolve: {
     alias: {
       "@krew/ui/globals.css": path.resolve(

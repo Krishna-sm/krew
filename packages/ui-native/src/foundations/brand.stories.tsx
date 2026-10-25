@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
+// eslint-disable-next-line no-restricted-imports
 import { Image, Pressable, ScrollView, View } from "react-native"
 import { BRAND } from "../../../../apps/mobile/lib/brand"
 import { Typography } from "../components/typography"

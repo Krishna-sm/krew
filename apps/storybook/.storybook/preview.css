@@ -1,0 +1,76 @@
+/* Storybook Canvas & Root Tokens */
+html,
+body,
+#storybook-root {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans, "Outfit", sans-serif);
+  min-height: 100vh;
+}
+
+/* Docs Container Dark Mode Styling */
+.dark .sbdocs.sbdocs-wrapper {
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+.dark .sbdocs-content {
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+.dark .sbdocs-content h1,
+.dark .sbdocs-content h2,
+.dark .sbdocs-content h3,
+.dark .sbdocs-content h4,
+.dark .sbdocs-content h5,
+.dark .sbdocs-content h6 {
+  color: var(--text) !important;
+}
+
+.dark .sbdocs-content p,
+.dark .sbdocs-content li {
+  color: var(--text) !important;
+}
+
+.dark .sbdocs-content strong {
+  color: var(--text) !important;
+}
+
+.dark .sbdocs-content blockquote {
+  background-color: var(--surface) !important;
+  border-left-color: var(--brand) !important;
+  color: var(--text) !important;
+}
+
+.dark .sbdocs-content table {
+  color: var(--text) !important;
+}
+
+.dark .sbdocs-content th {
+  color: var(--text) !important;
+  border-bottom-color: var(--border) !important;
+}
+
+.dark .sbdocs-content td {
+  color: var(--text) !important;
+  border-bottom-color: var(--border) !important;
+}
+
+.dark .sbdocs-content hr {
+  border-color: var(--border) !important;
+}
+
+.dark .sbdocs-content a {
+  color: var(--brand) !important;
+}
+
+.dark .sbdocs-content code:not(pre code) {
+  background-color: var(--surface) !important;
+  color: var(--brand) !important;
+  border: 1px solid var(--border) !important;
+}
+
+.dark .docblock-source {
+  border-color: var(--border) !important;
+}
