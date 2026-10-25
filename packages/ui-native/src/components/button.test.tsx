@@ -25,14 +25,6 @@ let activeContext: ButtonContextValue | null = null
 function withHooks() {
   if (internals) {
     internals.H = {
-      useRef: <T,>(val: T) => ({ current: val }),
-      useState: (init: unknown) => [
-        typeof init === "function" ? (init as () => unknown)() : init,
-        vi.fn(),
-      ],
-      useEffect: (effect: () => void) => effect(),
-      useSyncExternalStore: (_subscribe: unknown, get: () => unknown) => get(),
-      useCallback: <T,>(fn: T) => fn,
       useMemo: <T,>(fn: () => T) => fn(),
       useContext: (ctx: unknown) => {
         if (ctx === ButtonContext) return activeContext
