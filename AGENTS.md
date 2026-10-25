@@ -38,7 +38,7 @@ Run lint, typecheck and test before you say a change is done.
 
 ## Rules
 
-- **Before you use, change or add a UI component, read [docs/components.md](docs/components.md)**, then the design.md section it links to. Use an existing component before writing markup, and ship a new or changed component's test, story and doc section in the same PR.
+- **Before you use, change or add a UI component, read [docs/components.md](docs/components.md)**. Use an existing component before writing markup, and ship a new or changed component's test, story and doc section in the same PR.
 - **Before you open an issue or a PR, read [docs/git-labels.md](docs/git-labels.md)**. A feature or bug-fix PR needs an issue.
 - **Binary files go through Git LFS** (see `.gitattributes` and [docs/README.md](docs/README.md#git-lfs)). Never commit an image, font or video while `git-lfs` is missing.
 - Deploys: [apps/api/README.md](apps/api/README.md).

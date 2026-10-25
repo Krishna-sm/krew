@@ -11,7 +11,7 @@
 | **[product.md](./product.md)**                                 | Modules (employee, attendance, leave, feedback), Phase 2 ideas — Hinglish                                           |
 | **[architecture.md](./architecture.md)**                       | Stack, repo layout, auth, permissions (RBAC + scope), server-side rules, hosting & cost, how features add schema    |
 | **[design.md](./design.md)**                                   | Tokens (Light/Dark), WCAG contrast, typography, icons, 18 components, motion & haptics                              |
-| **[components.md](./components.md)**                           | Built components on web and native: coverage against design.md, import, API, example, accessibility                 |
+| **[components.md](./components.md)**                           | Every built component on web and native: source, parts and key props. Read first before building UI                 |
 | **[git-labels.md](./git-labels.md)**                           | When a PR needs an issue, every label: when to apply it, who applies it, what it triggers                           |
 | **[phone-login-flow-design.md](./phone-login-flow-design.md)** | Phone login + OTP design exploration: 5 visual variants, screen anatomy, states. Reference for the phone login epic |
 | **[phone-login-demo.html](./phone-login-demo.html)**           | Clickable HTML demo of the phone login flow: country picker, OTP boxes, resend timer, errors                        |
