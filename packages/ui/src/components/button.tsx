@@ -1,26 +1,12 @@
 import * as React from "react"
 import { cn } from "../lib/utils"
-import type { TypographyVariant } from "./typography"
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive"
 export type ButtonSize = "sm" | "md" | "lg"
 
-export const BUTTON_ICON_SIZES: Record<ButtonSize, number> = {
-  sm: 20,
-  md: 20,
-  lg: 22,
-}
-
-export const BUTTON_TYPOGRAPHY_VARIANTS: Record<ButtonSize, TypographyVariant> =
-  {
-    sm: "caption-12-medium",
-    md: "body-14-medium",
-    lg: "subhead-16",
-  }
-
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-brand-strong text-surface dark:text-bg hover:opacity-90 active:scale-[0.98] active:opacity-85 disabled:bg-border disabled:text-text-muted disabled:opacity-50",
+    "bg-brand-strong text-surface hover:opacity-90 active:scale-[0.98] active:opacity-85 disabled:bg-border disabled:text-text-muted disabled:opacity-50",
   secondary:
     "bg-surface text-text border border-border hover:bg-bg active:scale-[0.98] active:opacity-85 disabled:bg-border disabled:text-text-muted disabled:opacity-50 disabled:border-transparent",
   ghost:

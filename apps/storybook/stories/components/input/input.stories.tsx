@@ -316,7 +316,9 @@ export const PrefixAndSuffix: Story = {
             <InputGroup.Input placeholder="6-digit code..." />
             <InputGroup.Suffix inset="button">
               <Button size="sm" variant="secondary" type="button">
-                Send OTP
+                <Typography as="span" variant="caption-12-medium" color="text">
+                  Send OTP
+                </Typography>
               </Button>
             </InputGroup.Suffix>
           </InputGroup>
@@ -439,7 +441,9 @@ export const ValidationWithReactHookForm: Story = {
                 size="md"
                 disabled={isSubmitting}
               >
-                Submit Application
+                <Typography as="span" variant="body-14-medium" color="surface">
+                  Submit Application
+                </Typography>
               </Button>
               <Button
                 type="button"
@@ -450,7 +454,9 @@ export const ValidationWithReactHookForm: Story = {
                   setSubmittedData(null)
                 }}
               >
-                Reset
+                <Typography as="span" variant="body-14-medium" color="text">
+                  Reset
+                </Typography>
               </Button>
             </div>
           </form>
@@ -542,7 +548,13 @@ export const FormWorkflow: Story = {
                     setReason("")
                   }}
                 >
-                  Submit Another Request
+                  <Typography
+                    as="span"
+                    variant="caption-12-medium"
+                    color="text"
+                  >
+                    Submit Another Request
+                  </Typography>
                 </Button>
               </div>
             </div>
@@ -609,7 +621,13 @@ export const FormWorkflow: Story = {
                   size="md"
                   onClick={() => setReason("")}
                 >
-                  Cancel
+                  <Typography
+                    as="span"
+                    variant="body-14-medium"
+                    color="brand-text"
+                  >
+                    Cancel
+                  </Typography>
                 </Button>
                 <Button
                   type="submit"
@@ -618,9 +636,15 @@ export const FormWorkflow: Story = {
                   disabled={status === "submitting"}
                 >
                   <Icon name="CalendarCheck" size={20} />
-                  {status === "submitting"
-                    ? "Submitting..."
-                    : "Confirm & Submit"}
+                  <Typography
+                    as="span"
+                    variant="body-14-medium"
+                    color="surface"
+                  >
+                    {status === "submitting"
+                      ? "Submitting..."
+                      : "Confirm & Submit"}
+                  </Typography>
                 </Button>
               </div>
             </form>
