@@ -7,23 +7,23 @@ import * as ButtonStories from "./button.stories"
 
 Adheres to `docs/design.md §6 Component 1: Button`.
 
-The Web Button is a composition-based wrapper primitive (`@krew/ui`) designed to eliminate monolithic prop bloat.
+The Web Button is a lightweight semantic wrapper primitive (`@krew/ui`) around HTML `<button>`. Direct children inherit typography, colors, and interactive state styling naturally.
 
-### Composition Architecture
+### Wrapper Architecture
 
 ```tsx
-import { Button } from "@krew/ui"
+import { Button, Icon } from "@krew/ui"
 
-// Composable Subcomponents
+// Direct Children with Inherited Typography & Color
 <Button variant="primary" size="md">
-  <Button.Icon name="Plus" />
-  <Button.Label>Apply Leave</Button.Label>
+  <Icon name="Plus" size={20} />
+  Apply Leave
 </Button>
 
 // Loading State
 <Button loading disabled={isLoading}>
-  <Button.Icon name="ArrowsClockwise" className="animate-spin" />
-  <Button.Label>Submitting...</Button.Label>
+  <Icon name="ArrowsClockwise" size={20} className="animate-spin" />
+  Submitting...
 </Button>
 ```
 
