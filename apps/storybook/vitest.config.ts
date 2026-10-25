@@ -15,6 +15,14 @@ export default mergeConfig(
       projects: [
         {
           extends: true,
+          test: {
+            name: "scripts",
+            environment: "node",
+            include: ["scripts/**/*.test.ts"],
+          },
+        },
+        {
+          extends: true,
           plugins: [
             storybookTest({
               configDir: path.join(dirname, ".storybook"),
