@@ -17,5 +17,7 @@ export const G = createSvgMock("G")
 export const Defs = createSvgMock("Defs")
 export const LinearGradient = createSvgMock("LinearGradient")
 export const Stop = createSvgMock("Stop")
+export const Ellipse = createSvgMock("Ellipse")
+export const ClipPath = createSvgMock("ClipPath")
 
 export default Svg

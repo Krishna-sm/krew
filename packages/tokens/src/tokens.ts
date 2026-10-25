@@ -54,6 +54,17 @@ export function getColorGroup(name: string): ColorGroup {
   return "Neutral"
 }
 
+export const illustration = {
+  skin: ["#f2c9a6", "#d9a07a", "#a9704c", "#7b4a2e"],
+  hair: ["#24160f", "#1c1c1c", "#5b3824", "#3a2416"],
+  ink: "#1f2937",
+  blush: "#f28b82",
+  chai: "#b5652b",
+  chaiFoam: "#e6c49c",
+  biscuit: "#e8b26a",
+  biscuitEdge: "#c98b3e",
+} as const
+
 export const radius = {
   chip: 9999,
   button: 12,

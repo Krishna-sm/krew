@@ -10,7 +10,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "build": "expo export --platform ios --platform android --output-dir dist",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run"
   },
   "dependencies": {
     "@gorhom/bottom-sheet": "^5.2.14",
@@ -49,7 +50,8 @@
     "eslint-config-expo": "~58.0.4",
     "storybook": "^10.6.3",
     "tailwindcss": "3.4.17",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.5"
   },
   "private": true
 }
