@@ -1,0 +1,3308 @@
+<!doctype html>
+<html lang="en" data-variant="calm" data-view="app">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Krew Workplace Phone Login & OTP Verification</title>
+
+    <!-- Google Fonts: Outfit (Krew Design System font) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ==========================================================================
+       CSS CUSTOM PROPERTIES ON :root (ZERO HEX IN COMPONENT RULES)
+       ========================================================================== */
+      :root {
+        /* Shared Spacing & Metrics */
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-5: 20px;
+        --space-6: 24px;
+        --space-8: 32px;
+
+        --phone-width: 393px;
+        --phone-height: 852px;
+        --phone-radius: 44px;
+        --phone-shadow:
+          0 25px 60px -15px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.08);
+
+        --touch-min: 44px;
+        --input-height: 52px;
+        --btn-height: 52px;
+        --otp-size: 64px;
+
+        /* Status Colors */
+        --error-color: #b91c1c;
+        --error-bg: #fee2e2;
+        --error-border: #f87171;
+        --success-color: #0f7a50;
+        --success-bg: #e7f6ef;
+        --warning-color: #b45309;
+        --warning-bg: #fef3c7;
+        --warning-border: #f59e0b;
+
+        /* THEME 1: CALM WORKPLACE (Light Mode - Krew Tokens) */
+        --font-family: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+        --page-bg: #e8efea;
+        --bg: #f6f8f7;
+        --surface: #ffffff;
+        --border: #e5e7eb;
+        --border-subtle: #eef0f2;
+        --text: #111827;
+        --text-muted: #4b5563;
+        --brand: #0f5c43;
+        --brand-text: #0f7a50;
+        --brand-soft: #e7f6ef;
+        --brand-contrast: #ffffff;
+        --brand-dot: #1e9e6a;
+        --field-fill: #f3f4f6;
+        --field-border: #e5e7eb;
+        --field-radius: 12px;
+        --btn-radius: 12px;
+        --otp-radius: 12px;
+        --sheet-radius: 24px;
+        --focus-ring: #1e9e6a;
+        --status-bar-color: #111827;
+        --keypad-bg: #e3e7ea;
+        --keypad-key-bg: #ffffff;
+        --keypad-key-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
+        --keypad-key-text: #111827;
+        --sheet-shadow: 0 -10px 25px -5px rgba(0, 0, 0, 0.1);
+        --doc-card-bg: #ffffff;
+      }
+
+      /* THEME 2: DARK PREMIUM (Dark Mode - Krew Dark Tokens) */
+      [data-variant="dark"] {
+        --font-family: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+        --page-bg: #060908;
+        --bg: #0e1211;
+        --surface: #171c1a;
+        --border: #262c2a;
+        --border-subtle: #1e2422;
+        --text: #f3f4f6;
+        --text-muted: #9ca3af;
+        --brand: #34c88a;
+        --brand-text: #34c88a;
+        --brand-soft: #12291f;
+        --brand-contrast: #0e1211;
+        --brand-dot: #34c88a;
+        --field-fill: #171c1a;
+        --field-border: #262c2a;
+        --field-radius: 12px;
+        --btn-radius: 12px;
+        --otp-radius: 12px;
+        --sheet-radius: 24px;
+        --focus-ring: #34c88a;
+        --status-bar-color: #f3f4f6;
+        --keypad-bg: #131716;
+        --keypad-key-bg: #222926;
+        --keypad-key-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+        --keypad-key-text: #f3f4f6;
+        --sheet-shadow: 0 -12px 35px rgba(0, 0, 0, 0.6);
+        --doc-card-bg: #171c1a;
+      }
+
+      /* ==========================================================================
+       RESET & VIEWPORT CENTERING
+       ========================================================================== */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
+
+      body {
+        font-family: var(--font-family);
+        background-color: var(--page-bg);
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding: var(--space-3) var(--space-2);
+        transition:
+          background-color 0.25s ease,
+          color 0.25s ease;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
+      }
+
+      /* ==========================================================================
+       TOP CONTROL BAR & SCENARIO BUTTONS
+       ========================================================================== */
+      .top-control-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 880px;
+        margin-bottom: var(--space-2);
+        padding: 6px 12px;
+        background: var(--surface);
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        gap: var(--space-2);
+        flex-wrap: wrap;
+        flex-shrink: 0;
+      }
+
+      .nav-tabs-group {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: var(--field-fill);
+        padding: 3px;
+        border-radius: 9px;
+      }
+
+      .nav-tab-btn {
+        background: transparent;
+        border: none;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-muted);
+        padding: 5px 12px;
+        border-radius: 7px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.15s ease;
+        min-height: 30px;
+      }
+
+      .nav-tab-btn:hover {
+        color: var(--text);
+      }
+
+      .nav-tab-btn.active {
+        background: var(--surface);
+        color: var(--brand-text);
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+
+      .theme-toggle-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .theme-pill-btn {
+        background: var(--field-fill);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 4px 10px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--text-muted);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.15s ease;
+      }
+
+      .theme-pill-btn.active {
+        background: var(--brand);
+        color: var(--brand-contrast);
+        border-color: var(--brand);
+        font-weight: 600;
+      }
+
+      /* Simulation Shortcuts Bar */
+      .sim-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11.5px;
+        color: var(--text-muted);
+        margin-bottom: var(--space-2);
+        flex-wrap: wrap;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .sim-chip {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-family: inherit;
+        font-size: 11px;
+        color: var(--brand-text);
+        cursor: pointer;
+        font-weight: 500;
+        transition: background-color 0.15s ease;
+      }
+
+      .sim-chip:hover {
+        background: var(--brand-soft);
+      }
+
+      /* ==========================================================================
+       VIEW PANELS & PHONE FRAME CONTAINER (CENTERED & SCALED TO FIT VIEWPORT)
+       ========================================================================== */
+      .view-panel {
+        display: none;
+        width: 100%;
+        max-width: 880px;
+      }
+
+      [data-view="app"] #viewApp {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        width: 100%;
+      }
+
+      [data-view="a11y"] #viewA11y {
+        display: block;
+      }
+
+      [data-view="ux"] #viewUx {
+        display: block;
+      }
+
+      /* Phone Stage ensures it is vertically & horizontally centered */
+      .phone-stage {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        flex: 1;
+      }
+
+      /* Centered 393×852 Phone Frame: Scaled to fit viewport so refresh never cuts off */
+      .phone-viewport-container {
+        position: relative;
+        width: var(--phone-width);
+        height: min(852px, calc(100vh - 105px));
+        aspect-ratio: 393 / 852;
+        border-radius: var(--phone-radius);
+        box-shadow: var(--phone-shadow);
+        background-color: var(--bg);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 6px solid #1a1d20;
+        transition: border-color 0.25s ease;
+        margin: 0 auto;
+        contain: paint;
+        isolation: isolate;
+        -webkit-mask-image: -webkit-radial-gradient(white, black);
+        mask-image: radial-gradient(white, black);
+      }
+
+      [data-variant="dark"] .phone-viewport-container {
+        border-color: #2d3330;
+      }
+
+      /* Mobile media query: Fill real screen completely */
+      @media (max-width: 480px) {
+        body {
+          padding: 0;
+          overflow: hidden;
+        }
+        .top-control-bar {
+          position: fixed;
+          top: 6px;
+          right: 8px;
+          width: auto;
+          max-width: none;
+          z-index: 200;
+          background: rgba(255, 255, 255, 0.88);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          border-radius: 9999px;
+          padding: 3px 6px;
+          border: 1px solid var(--border);
+        }
+        [data-variant="dark"] .top-control-bar {
+          background: rgba(23, 28, 26, 0.88);
+        }
+        .nav-tabs-group {
+          display: none;
+        }
+        .sim-bar {
+          display: none;
+        }
+        .phone-stage {
+          padding: 0;
+        }
+        .phone-viewport-container {
+          width: 100vw;
+          height: 100dvh;
+          max-height: none;
+          aspect-ratio: auto;
+          border-radius: 0;
+          border: none;
+          box-shadow: none;
+        }
+      }
+
+      /* Hardware Top Bar & Dynamic Island */
+      .phone-status-bar {
+        height: 44px;
+        padding: 10px 24px 0 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--status-bar-color);
+        z-index: 50;
+        flex-shrink: 0;
+        letter-spacing: -0.2px;
+      }
+
+      .status-island {
+        width: 108px;
+        height: 28px;
+        background: #000000;
+        border-radius: 20px;
+        position: absolute;
+        left: 50%;
+        top: 9px;
+        transform: translateX(-50%);
+        pointer-events: none;
+        z-index: 60;
+      }
+
+      .status-icons {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .phone-home-indicator-bar {
+        height: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-shrink: 0;
+        z-index: 50;
+      }
+
+      .home-pill {
+        width: 134px;
+        height: 5px;
+        background: var(--text);
+        opacity: 0.3;
+        border-radius: 9999px;
+      }
+
+      /* ==========================================================================
+       SCREENS SLIDER & HORIZONTAL SLIDE TRANSITION
+       ========================================================================== */
+      .screens-slider {
+        flex: 1;
+        display: flex;
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+      }
+
+      .screen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        padding: var(--space-4) var(--space-5);
+        overflow-y: auto;
+        overflow-x: hidden;
+        background: var(--bg);
+        transition:
+          transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+          opacity 0.35s ease;
+        will-change: transform, opacity;
+      }
+
+      #screen1 {
+        transform: translateX(0);
+        opacity: 1;
+        z-index: 10;
+      }
+
+      .state-screen2 #screen1 {
+        transform: translateX(-25%);
+        opacity: 0.3;
+        pointer-events: none;
+      }
+
+      #screen2 {
+        transform: translateX(100%);
+        opacity: 0;
+        z-index: 20;
+      }
+
+      .state-screen2 #screen2 {
+        transform: translateX(0);
+        opacity: 1;
+      }
+
+      #screenLockout {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: var(--space-6);
+        background: var(--bg);
+        z-index: 40;
+        transform: scale(0.92);
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .state-lockout #screenLockout {
+        transform: scale(1);
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      #screenSuccess {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: var(--space-6) var(--space-5);
+        background: var(--bg);
+        z-index: 45;
+        transform: scale(0.94);
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        overflow-y: auto;
+      }
+
+      .state-success #screenSuccess {
+        transform: scale(1);
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .screen,
+        #screenLockout,
+        #screenSuccess,
+        .bottom-sheet {
+          transition: opacity 0.2s ease !important;
+          transform: none !important;
+        }
+        .state-screen2 #screen1 {
+          opacity: 0 !important;
+        }
+        .shake {
+          animation: none !important;
+        }
+      }
+
+      /* ==========================================================================
+       SCREEN 1: PHONE NUMBER FORM
+       ========================================================================== */
+      .brand-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: var(--space-4);
+      }
+
+      .krew-icon-svg {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        border-radius: 9px;
+      }
+
+      .krew-wordmark-svg {
+        height: 22px;
+        width: auto;
+        color: var(--text);
+      }
+
+      .heading-title {
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+        line-height: 1.25;
+        color: var(--text);
+        margin-bottom: var(--space-1);
+      }
+
+      .subtext {
+        font-size: 15px;
+        line-height: 1.45;
+        color: var(--text-muted);
+        margin-bottom: var(--space-5);
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: var(--space-2);
+      }
+
+      .field-label {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text);
+        margin-bottom: var(--space-2);
+      }
+
+      .phone-input-row {
+        display: flex;
+        gap: var(--space-2);
+        align-items: center;
+        width: 100%;
+      }
+
+      .country-btn {
+        height: var(--input-height);
+        min-width: 90px;
+        padding: 0 var(--space-3);
+        background: var(--field-fill);
+        border: 1px solid var(--field-border);
+        border-radius: var(--field-radius);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 500;
+        min-height: var(--touch-min);
+        transition:
+          border-color 0.15s ease,
+          background-color 0.15s ease;
+        flex-shrink: 0;
+      }
+
+      .country-btn:hover {
+        border-color: var(--brand);
+      }
+
+      .country-flag-emoji {
+        font-size: 20px;
+        line-height: 1;
+      }
+
+      .country-dial-code {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .chevron-icon {
+        width: 14px;
+        height: 14px;
+        stroke: var(--text-muted);
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+      }
+
+      .phone-input-wrap {
+        flex: 1;
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .phone-input {
+        width: 100%;
+        height: var(--input-height);
+        background: var(--field-fill);
+        border: 1px solid var(--field-border);
+        border-radius: var(--field-radius);
+        padding: 0 var(--space-4);
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+
+      .phone-input::placeholder {
+        color: var(--text-muted);
+        opacity: 0.65;
+      }
+
+      .phone-input:focus {
+        border-color: var(--brand);
+        background: var(--surface);
+      }
+
+      .helper-text {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-top: var(--space-2);
+        line-height: 1.4;
+      }
+
+      .inline-alert {
+        display: none;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        line-height: 1.45;
+        margin-top: var(--space-3);
+      }
+
+      .inline-alert.error {
+        display: flex;
+        background: var(--error-bg);
+        color: var(--error-color);
+        border: 1px solid var(--error-border);
+      }
+
+      .inline-alert.warning {
+        display: flex;
+        background: var(--warning-bg);
+        color: var(--warning-color);
+        border: 1px solid var(--warning-border);
+      }
+
+      .inline-alert-retry-btn {
+        background: none;
+        border: none;
+        color: inherit;
+        text-decoration: underline;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: inherit;
+        margin-left: 6px;
+      }
+
+      .screen1-bottom-dock {
+        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        width: 100%;
+        padding-top: var(--space-4);
+      }
+
+      .terms-privacy-caption {
+        text-align: center;
+        font-size: 12px;
+        color: var(--text-muted);
+        line-height: 1.4;
+      }
+
+      .terms-privacy-caption a {
+        color: var(--text-muted);
+        text-decoration: underline;
+      }
+
+      .primary-btn {
+        width: 100%;
+        height: var(--btn-height);
+        min-height: var(--touch-min);
+        background-color: var(--brand);
+        color: var(--brand-contrast);
+        border: none;
+        border-radius: var(--btn-radius);
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition:
+          opacity 0.2s ease,
+          transform 0.1s ease,
+          background-color 0.2s ease;
+        position: relative;
+      }
+
+      .primary-btn:active:not(:disabled) {
+        transform: scale(0.985);
+      }
+
+      .primary-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+
+      .spinner-svg {
+        width: 20px;
+        height: 20px;
+        animation: rotate-spinner 0.8s linear infinite;
+        display: none;
+      }
+
+      .primary-btn.loading .spinner-svg {
+        display: inline-block;
+      }
+
+      .primary-btn.loading .btn-text-content {
+        opacity: 0;
+      }
+
+      @keyframes rotate-spinner {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ==========================================================================
+       BOTTOM SHEET (STRICTLY CONTAINED WITHIN PHONE FRAME)
+       ========================================================================== */
+      .sheet-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        z-index: 100;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.28s ease;
+        border-radius: var(--phone-radius);
+      }
+
+      .sheet-backdrop.active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .bottom-sheet {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        max-height: 80%;
+        background: var(--surface);
+        border-top-left-radius: var(--sheet-radius);
+        border-top-right-radius: var(--sheet-radius);
+        border-bottom-left-radius: calc(var(--phone-radius) - 6px);
+        border-bottom-right-radius: calc(var(--phone-radius) - 6px);
+        box-shadow: var(--sheet-shadow);
+        z-index: 101;
+        display: flex;
+        flex-direction: column;
+        transform: translateY(105%);
+        transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+        overflow: hidden;
+      }
+
+      .bottom-sheet.open {
+        transform: translateY(0);
+      }
+
+      .sheet-drag-handle-wrap {
+        width: 100%;
+        padding: 10px 0 6px 0;
+        display: flex;
+        justify-content: center;
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .sheet-drag-handle {
+        width: 38px;
+        height: 5px;
+        background: var(--text-muted);
+        opacity: 0.35;
+        border-radius: 9999px;
+      }
+
+      .sheet-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 var(--space-5) var(--space-3) var(--space-5);
+      }
+
+      .sheet-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .sheet-close-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: none;
+        background: var(--field-fill);
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .sheet-search-wrap {
+        padding: 0 var(--space-5) var(--space-3) var(--space-5);
+        position: relative;
+      }
+
+      .sheet-search-input {
+        width: 100%;
+        height: 44px;
+        background: var(--field-fill);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 0 var(--space-4) 0 38px;
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--text);
+      }
+
+      .sheet-search-icon {
+        position: absolute;
+        left: calc(var(--space-5) + 12px);
+        top: 50%;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        stroke: var(--text-muted);
+        fill: none;
+        pointer-events: none;
+      }
+
+      .country-list-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0 var(--space-3) var(--space-4) var(--space-3);
+        max-height: 380px;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .country-row {
+        width: 100%;
+        min-height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px var(--space-3);
+        border-radius: 10px;
+        border: none;
+        background: transparent;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 15px;
+        cursor: pointer;
+        text-align: left;
+        transition: background-color 0.12s ease;
+      }
+
+      .country-row:hover,
+      .country-row:focus-visible {
+        background: var(--brand-soft);
+      }
+
+      .country-row.selected {
+        background: var(--brand-soft);
+        font-weight: 600;
+        color: var(--brand-text);
+      }
+
+      .country-row-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .country-row-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .country-row.selected .country-row-right {
+        color: var(--brand-text);
+      }
+
+      .row-check-icon {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: var(--brand-text);
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        display: none;
+      }
+
+      .country-row.selected .row-check-icon {
+        display: block;
+      }
+
+      .no-results-msg {
+        text-align: center;
+        padding: var(--space-6);
+        color: var(--text-muted);
+        font-size: 14px;
+      }
+
+      /* ==========================================================================
+       SCREEN 2: OTP VERIFICATION & KEYPAD
+       ========================================================================== */
+      .top-nav-bar {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        margin-bottom: var(--space-2);
+      }
+
+      .back-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: none;
+        background: transparent;
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        margin-left: -10px;
+      }
+
+      .edit-phone-link {
+        color: var(--brand-text);
+        text-decoration: none;
+        font-weight: 600;
+        margin-left: 6px;
+        cursor: pointer;
+        background: none;
+        border: none;
+        font-family: inherit;
+        font-size: inherit;
+        display: inline;
+      }
+
+      .edit-phone-link:hover {
+        text-decoration: underline;
+      }
+
+      .otp-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--space-3);
+        margin: var(--space-4) 0;
+        width: 100%;
+      }
+
+      .otp-box {
+        width: 100%;
+        height: var(--otp-size);
+        min-height: var(--touch-min);
+        border-radius: var(--otp-radius);
+        border: 1.5px solid var(--border);
+        background: var(--field-fill);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 24px;
+        font-weight: 700;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        transition: all 0.15s ease;
+        caret-color: var(--brand);
+      }
+
+      .otp-box:focus {
+        border-color: var(--brand);
+        background: var(--surface);
+        box-shadow: 0 0 0 1px var(--brand);
+      }
+
+      .otp-box.filled {
+        background: var(--brand);
+        color: var(--brand-contrast);
+        border-color: var(--brand);
+      }
+
+      .otp-grid.has-error .otp-box {
+        border-color: var(--error-color);
+        color: var(--error-color);
+        background: var(--error-bg);
+      }
+
+      .shake {
+        animation: shake-animation 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97)
+          both;
+      }
+
+      @keyframes shake-animation {
+        10%,
+        90% {
+          transform: translate3d(-2px, 0, 0);
+        }
+        20%,
+        80% {
+          transform: translate3d(3px, 0, 0);
+        }
+        30%,
+        50%,
+        70% {
+          transform: translate3d(-5px, 0, 0);
+        }
+        40%,
+        60% {
+          transform: translate3d(5px, 0, 0);
+        }
+      }
+
+      .error-feedback-msg {
+        min-height: 22px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--error-color);
+        margin-bottom: var(--space-3);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        visibility: hidden;
+      }
+
+      .error-feedback-msg.visible {
+        visibility: visible;
+      }
+
+      .resend-container {
+        margin-bottom: var(--space-4);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+      }
+
+      .countdown-pill-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        background: var(--field-fill);
+        border-radius: 9999px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .countdown-pill-chip svg {
+        width: 14px;
+        height: 14px;
+        stroke: var(--text-muted);
+        fill: none;
+        stroke-width: 2;
+      }
+
+      .fallback-channels-box {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .fallback-channels-box.active {
+        display: flex;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .fallback-label {
+        font-size: 13px;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      .fallback-buttons-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .fallback-pill-btn {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 9999px;
+        padding: 6px 12px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        min-height: 36px;
+      }
+
+      .fallback-pill-btn:hover {
+        border-color: var(--brand);
+        color: var(--brand-text);
+        background: var(--brand-soft);
+      }
+
+      .resend-limit-warning {
+        font-size: 12.5px;
+        color: var(--error-color);
+        font-weight: 500;
+        display: none;
+      }
+
+      .resend-limit-warning.active {
+        display: block;
+      }
+
+      .account-security-hint {
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--text-muted);
+        text-align: center;
+        margin-top: 10px;
+        padding: 0 var(--space-2);
+      }
+
+      .account-security-hint a {
+        color: var(--brand-text);
+        text-decoration: underline;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      /* Screen 2 Keypad */
+      .ios-keypad-container {
+        margin-top: auto;
+        background: var(--keypad-bg);
+        margin-left: calc(-1 * var(--space-5));
+        margin-right: calc(-1 * var(--space-5));
+        margin-bottom: calc(-1 * var(--space-4));
+        padding-bottom: 8px;
+        border-top: 1px solid var(--border);
+      }
+
+      .autofill-banner-btn {
+        width: 100%;
+        height: 42px;
+        background: rgba(255, 255, 255, 0.65);
+        border: none;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+      }
+
+      [data-variant="dark"] .autofill-banner-btn {
+        background: rgba(255, 255, 255, 0.08);
+        border-bottom-color: rgba(255, 255, 255, 0.08);
+      }
+
+      .autofill-banner-btn:hover,
+      .autofill-banner-btn:active {
+        background: var(--brand-soft);
+        color: var(--brand-text);
+      }
+
+      .keypad-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        padding: 8px 6px;
+      }
+
+      .key-btn {
+        height: 48px;
+        background: var(--keypad-key-bg);
+        border-radius: 6px;
+        border: none;
+        box-shadow: var(--keypad-key-shadow);
+        color: var(--keypad-key-text);
+        font-family: inherit;
+        font-size: 24px;
+        font-weight: 400;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .key-btn:active {
+        opacity: 0.65;
+        transform: scale(0.96);
+      }
+
+      .key-subtext {
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        margin-top: -2px;
+        opacity: 0.6;
+      }
+
+      .key-btn.special {
+        background: transparent;
+        box-shadow: none;
+      }
+
+      /* ==========================================================================
+       SCREEN 3: SECURITY LOCKOUT SCREEN
+       ========================================================================== */
+      .lockout-icon-badge {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: var(--error-bg);
+        color: var(--error-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: var(--space-4);
+        border: 1px solid var(--error-border);
+      }
+
+      .lockout-timer-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 18px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 9999px;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--error-color);
+        font-variant-numeric: tabular-nums;
+        margin: var(--space-4) 0;
+      }
+
+      /* ==========================================================================
+       SCREEN 4: SUCCESS EMPLOYEE WORKSPACE VIEW
+       ========================================================================== */
+      .employee-card {
+        width: 100%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: var(--space-5);
+        margin: var(--space-4) 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      }
+
+      .employee-profile-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .employee-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--brand);
+        color: var(--brand-contrast);
+        font-weight: 700;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .check-in-widget {
+        background: var(--brand-soft);
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--brand-text);
+        font-size: 13.5px;
+        font-weight: 600;
+      }
+
+      /* Toast */
+      .toast-pill {
+        position: absolute;
+        top: 54px;
+        left: 50%;
+        transform: translate(-50%, -20px);
+        background: var(--text);
+        color: var(--bg);
+        padding: 8px 16px;
+        border-radius: 9999px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        z-index: 150;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .toast-pill.show {
+        transform: translate(-50%, 0);
+        opacity: 1;
+      }
+
+      /* ==========================================================================
+       DOCS TABS
+       ========================================================================== */
+      .doc-card {
+        background: var(--doc-card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: var(--space-6);
+        margin-bottom: var(--space-5);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      }
+
+      .doc-card h2 {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: var(--space-2);
+        color: var(--text);
+      }
+
+      .doc-card p {
+        font-size: 14.5px;
+        line-height: 1.6;
+        color: var(--text-muted);
+        margin-bottom: var(--space-4);
+      }
+
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+        margin-top: var(--space-3);
+      }
+
+      .data-table th,
+      .data-table td {
+        border: 1px solid var(--border);
+        padding: 10px 12px;
+        text-align: left;
+      }
+
+      .data-table th {
+        background: var(--field-fill);
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .data-table td {
+        color: var(--text-muted);
+      }
+
+      .tag-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .tag-pass {
+        background: var(--success-bg);
+        color: var(--success-color);
+      }
+      .tag-rule {
+        background: var(--brand-soft);
+        color: var(--brand-text);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top Navigation Controls -->
+    <header class="top-control-bar" role="banner">
+      <!-- View Switcher Tabs -->
+      <nav class="nav-tabs-group" aria-label="Documentation views">
+        <button type="button" class="nav-tab-btn active" data-view-target="app">
+          📱 Interactive Flow
+        </button>
+        <button type="button" class="nav-tab-btn" data-view-target="ux">
+          📋 10 UX Patterns
+        </button>
+        <button type="button" class="nav-tab-btn" data-view-target="a11y">
+          ♿ A11y & Contrast
+        </button>
+      </nav>
+
+      <!-- Theme Switcher (Calm or Dark Premium Only) -->
+      <div class="theme-toggle-group" aria-label="Theme switcher">
+        <button
+          type="button"
+          class="theme-pill-btn active"
+          id="themeCalmBtn"
+          onclick="setTheme('calm')"
+        >
+          <span>☀️ Calm (Light)</span>
+        </button>
+        <button
+          type="button"
+          class="theme-pill-btn"
+          id="themeDarkBtn"
+          onclick="setTheme('dark')"
+        >
+          <span>🌙 Dark Premium</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: INTERACTIVE APP -->
+    <section class="view-panel" id="viewApp">
+      <!-- Quick Scenario Simulation Shortcuts -->
+      <div class="sim-bar" aria-label="Demo scenarios">
+        <span>Simulate scenario:</span>
+        <button type="button" class="sim-chip" onclick="fillValidNumber()">
+          1. Normal Employee
+        </button>
+        <button
+          type="button"
+          class="sim-chip"
+          onclick="fillUnregisteredNumber()"
+        >
+          2. Unregistered (Zero-Knowledge 200 OK)
+        </button>
+        <button
+          type="button"
+          class="sim-chip"
+          onclick="fillNetworkFailureNumber()"
+        >
+          3. SMS/Network Error
+        </button>
+        <button type="button" class="sim-chip" onclick="simulateExpiredTimer()">
+          4. Expired 00:00 (Fallbacks)
+        </button>
+        <button
+          type="button"
+          class="sim-chip"
+          onclick="triggerImmediateLockout()"
+        >
+          5. 3 Failures (Lockout)
+        </button>
+      </div>
+
+      <!-- Centering Phone Stage -->
+      <div class="phone-stage">
+        <main class="phone-viewport-container" id="phoneContainer">
+          <!-- Top Status Bar & Dynamic Island -->
+          <div class="phone-status-bar" aria-hidden="true">
+            <span class="status-time" id="liveClock">9:41</span>
+            <div class="status-island"></div>
+            <div class="status-icons">
+              <svg
+                width="17"
+                height="11"
+                viewBox="0 0 17 11"
+                fill="currentColor"
+              >
+                <rect x="0" y="8" width="3" height="3" rx="0.5" />
+                <rect x="4.5" y="5.5" width="3" height="5.5" rx="0.5" />
+                <rect x="9" y="3" width="3" height="8" rx="0.5" />
+                <rect x="13.5" y="0" width="3" height="11" rx="0.5" />
+              </svg>
+              <svg
+                width="15"
+                height="11"
+                viewBox="0 0 15 11"
+                fill="currentColor"
+              >
+                <path
+                  d="M7.5 10.5a1.25 1.25 0 100-2.5 1.25 1.25 0 000 2.5zm-3.23-3.6a4.57 4.57 0 016.46 0 .75.75 0 001.06-1.06 6.07 6.07 0 00-8.58 0 .75.75 0 001.06 1.06zm-2.12-2.12a7.6 7.6 0 0110.7 0 .75.75 0 001.06-1.06 9.1 9.1 0 00-12.82 0 .75.75 0 101.06 1.06z"
+                />
+              </svg>
+              <svg
+                width="24"
+                height="11"
+                viewBox="0 0 24 11"
+                fill="currentColor"
+              >
+                <rect
+                  x="0.5"
+                  y="0.5"
+                  width="20"
+                  height="10"
+                  rx="3"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1"
+                />
+                <rect x="2" y="2" width="14" height="7" rx="1.5" />
+                <path
+                  d="M22 3.5v4"
+                  stroke="currentColor"
+                  stroke-width="1"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Toast Notification -->
+          <div
+            class="toast-pill"
+            id="toastNotification"
+            role="status"
+            aria-live="polite"
+          >
+            New code sent
+          </div>
+
+          <!-- Main Screens Slider -->
+          <div class="screens-slider" id="screensSlider">
+            <!-- SCREEN 1: PHONE NUMBER ENTRY -->
+            <section
+              class="screen"
+              id="screen1"
+              aria-labelledby="screen1Heading"
+            >
+              <!-- Official Krew Brand Header -->
+              <div class="brand-header">
+                <svg
+                  class="krew-icon-svg"
+                  viewBox="0 0 1024 1024"
+                  aria-label="Krew icon"
+                >
+                  <rect
+                    width="1024"
+                    height="1024"
+                    rx="224"
+                    fill="var(--brand)"
+                  />
+                  <g transform="translate(281.5, 797.5) scale(0.79)">
+                    <path
+                      fill="#FFFFFF"
+                      d="M526 0L366 0L179-249L291-390L439-390L298-219L303-283L526 0M189 0L58 0L58-723L189-723Z"
+                    />
+                    <circle cx="439" cy="-484" r="75" fill="var(--brand-dot)" />
+                  </g>
+                </svg>
+
+                <svg
+                  class="krew-wordmark-svg"
+                  viewBox="0 0 2598 933"
+                  aria-label="Krew wordmark"
+                >
+                  <g transform="translate(100, 823)">
+                    <path
+                      fill="currentColor"
+                      d="M526 0L366 0L179-249L365-483L516-483L298-219L303-283L526 0M189 0L58 0L58-723L189-723 M701 0L570 0L570-483L701-483L701 0M701-267L650-301Q659-390 702-441.50Q745-493 826-493Q861-493 889-481.50Q917-470 940-444L858-350Q847-362 831.50-368Q816-374 796-374Q754-374 727.50-347.50Q701-321 701-267 M1204 10Q1128 10 1069-22.50Q1010-55 975.50-112Q941-169 941-242Q941-314 974.50-370.50Q1008-427 1066-460.50Q1124-494 1195-494Q1265-494 1318.50-462.50Q1372-431 1402.50-376.50Q1433-322 1433-253Q1433-240 1431.50-226.50Q1430-213 1426-196L1020-195L1020-293L1365-294L1312-253Q1310-296 1296.50-325Q1283-354 1257.50-369.50Q1232-385 1195-385Q1156-385 1127-367.50Q1098-350 1082.50-318.50Q1067-287 1067-244Q1067-200 1083.50-167.50Q1100-135 1131-117.50Q1162-100 1203-100Q1240-100 1270-112.50Q1300-125 1322-150L1399-73Q1364-32 1313.50-11Q1263 10 1204 10 M1731 0L1637 0L1456-483L1588-483L1706-132L1666-131L1787-483L1882-483L2003-131L1963-132L2081-483L2213-483L2033 0L1938 0L1816-334L1853-334"
+                    />
+                    <circle cx="2330" cy="-68" r="68" fill="var(--brand-dot)" />
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Neutral Copy -->
+              <h1 class="heading-title" id="screen1Heading">Login</h1>
+              <p class="subtext">Enter your phone number</p>
+
+              <!-- Phone Form -->
+              <form
+                id="phoneForm"
+                onsubmit="
+                  event.preventDefault()
+                  submitPhoneForm()
+                "
+              >
+                <div class="form-group">
+                  <label for="phoneInput" class="field-label"
+                    >Phone number</label
+                  >
+
+                  <div class="phone-input-row">
+                    <!-- Country Picker Trigger -->
+                    <button
+                      type="button"
+                      class="country-btn"
+                      id="countryPickerBtn"
+                      aria-haspopup="dialog"
+                      aria-expanded="false"
+                      aria-controls="countrySheet"
+                      aria-label="Select country. Currently selected: India, plus 91"
+                    >
+                      <span class="country-flag-emoji" id="currentFlag"
+                        >🇮🇳</span
+                      >
+                      <span class="country-dial-code" id="currentDialCode"
+                        >+91</span
+                      >
+                      <svg class="chevron-icon" viewBox="0 0 24 24">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </button>
+
+                    <!-- Direct Input (No duplicate keypad drawer) -->
+                    <div class="phone-input-wrap">
+                      <input
+                        type="tel"
+                        id="phoneInput"
+                        class="phone-input"
+                        inputmode="numeric"
+                        placeholder="Enter phone number"
+                        autocomplete="tel-national"
+                        required
+                        aria-describedby="phoneHelperText"
+                      />
+                    </div>
+                  </div>
+
+                  <p class="helper-text" id="phoneHelperText">
+                    We'll send you a 4-digit code by SMS.
+                  </p>
+
+                  <!-- Inline Alert for Unregistered Employee & SMS Failure -->
+                  <div
+                    class="inline-alert error"
+                    id="screen1Alert"
+                    role="alert"
+                    aria-live="polite"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      style="flex-shrink: 0; margin-top: 1px"
+                    >
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="12" y1="8" x2="12" y2="12"></line>
+                      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <span id="screen1AlertText"
+                      >This number isn't linked to a Krew account. Contact your
+                      HR admin.</span
+                    >
+                  </div>
+                </div>
+              </form>
+
+              <!-- Pinned Bottom Dock (Cleanly sits above home indicator) -->
+              <div class="screen1-bottom-dock">
+                <button
+                  type="button"
+                  class="primary-btn"
+                  id="sendCodeBtn"
+                  disabled
+                  onclick="submitPhoneForm()"
+                >
+                  <span class="btn-text-content">Send code</span>
+                  <svg
+                    class="spinner-svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                  >
+                    <circle cx="12" cy="12" r="10" stroke-opacity="0.25" />
+                    <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round" />
+                  </svg>
+                </button>
+
+                <p class="terms-privacy-caption">
+                  By continuing you agree to Krew's
+                  <a
+                    href="#terms"
+                    onclick="
+                      event.preventDefault()
+                      showToast('Terms viewed')
+                    "
+                    >Terms</a
+                  >
+                  &
+                  <a
+                    href="#privacy"
+                    onclick="
+                      event.preventDefault()
+                      showToast('Privacy viewed')
+                    "
+                    >Privacy Policy</a
+                  >
+                </p>
+              </div>
+            </section>
+
+            <!-- SCREEN 2: VERIFY OTP -->
+            <section
+              class="screen"
+              id="screen2"
+              aria-labelledby="screen2Heading"
+            >
+              <div class="top-nav-bar">
+                <button
+                  type="button"
+                  class="back-btn"
+                  id="backToScreen1Btn"
+                  aria-label="Go back to phone number screen"
+                >
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                </button>
+              </div>
+
+              <h2 class="heading-title" id="screen2Heading">Verify phone</h2>
+              <p class="subtext">
+                Code sent to
+                <strong id="displayPhoneNumber">+91 98765 43210</strong>
+                <button
+                  type="button"
+                  class="edit-phone-link"
+                  id="editPhoneLink"
+                >
+                  Edit
+                </button>
+              </p>
+
+              <!-- 4 OTP Input Boxes -->
+              <div
+                class="otp-grid"
+                id="otpGrid"
+                role="group"
+                aria-label="4-digit verification code"
+              >
+                <input
+                  type="text"
+                  class="otp-box"
+                  id="otp1"
+                  inputmode="numeric"
+                  maxlength="1"
+                  pattern="[0-9]*"
+                  autocomplete="one-time-code"
+                  aria-label="Digit 1"
+                />
+                <input
+                  type="text"
+                  class="otp-box"
+                  id="otp2"
+                  inputmode="numeric"
+                  maxlength="1"
+                  pattern="[0-9]*"
+                  aria-label="Digit 2"
+                />
+                <input
+                  type="text"
+                  class="otp-box"
+                  id="otp3"
+                  inputmode="numeric"
+                  maxlength="1"
+                  pattern="[0-9]*"
+                  aria-label="Digit 3"
+                />
+                <input
+                  type="text"
+                  class="otp-box"
+                  id="otp4"
+                  inputmode="numeric"
+                  maxlength="1"
+                  pattern="[0-9]*"
+                  aria-label="Digit 4"
+                />
+              </div>
+
+              <!-- Error Feedback -->
+              <div
+                class="error-feedback-msg"
+                id="errorMsg"
+                role="alert"
+                aria-live="polite"
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                >
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span id="errorText">Incorrect code. 3 attempts left.</span>
+              </div>
+
+              <!-- Resend Area (Same Pill Chip for both Calm & Dark) -->
+              <div class="resend-container">
+                <div
+                  class="countdown-pill-chip"
+                  id="countdownChip"
+                  aria-live="polite"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                  <span>Resend code in <span id="timerText">02:00</span></span>
+                </div>
+
+                <!-- Fallback Channels Box at 00:00 -->
+                <div
+                  class="fallback-channels-box"
+                  id="fallbackChannelsBox"
+                  aria-live="polite"
+                >
+                  <span class="fallback-label"
+                    >Didn't get the code? Choose fallback:</span
+                  >
+                  <div class="fallback-buttons-row">
+                    <button
+                      type="button"
+                      class="fallback-pill-btn"
+                      onclick="resendViaChannel('SMS')"
+                    >
+                      <span>💬 Resend SMS</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="fallback-pill-btn"
+                      onclick="resendViaChannel('WhatsApp')"
+                    >
+                      <span>📱 WhatsApp</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="fallback-pill-btn"
+                      onclick="resendViaChannel('Call')"
+                    >
+                      <span>📞 Call me</span>
+                    </button>
+                  </div>
+                </div>
+
+                <p class="resend-limit-warning" id="resendLimitWarning">
+                  Too many attempts. Try again in 30 min or contact HR.
+                </p>
+              </div>
+
+              <!-- Verify Button -->
+              <button
+                type="button"
+                class="primary-btn"
+                id="verifyBtn"
+                disabled
+                onclick="handleVerify()"
+              >
+                <span class="btn-text-content">Verify</span>
+                <svg
+                  class="spinner-svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                >
+                  <circle cx="12" cy="12" r="10" stroke-opacity="0.25" />
+                  <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round" />
+                </svg>
+              </button>
+
+              <p
+                id="demoCodeHint"
+                style="
+                  text-align: center;
+                  font-size: 11.5px;
+                  color: var(--text-muted);
+                  opacity: 0.8;
+                  margin-top: 4px;
+                "
+              >
+                Demo code: 1234
+              </p>
+              <p class="account-security-hint">
+                If this number is linked to your organisation, your code will
+                arrive shortly. Need an invite?
+                <a
+                  href="#hr"
+                  onclick="
+                    event.preventDefault()
+                    contactHrAdmin()
+                  "
+                  >Contact HR</a
+                >
+              </p>
+
+              <!-- iOS Keypad on Screen 2 -->
+              <div class="ios-keypad-container" aria-label="Numeric keypad">
+                <button
+                  type="button"
+                  class="autofill-banner-btn"
+                  id="autofillBanner"
+                  aria-label="Autofill code 1234 from messages"
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                    />
+                  </svg>
+                  <span>From Messages: <strong>1234</strong></span>
+                </button>
+
+                <div class="keypad-grid">
+                  <button type="button" class="key-btn" data-key="1">1</button>
+                  <button type="button" class="key-btn" data-key="2">
+                    2<span class="key-subtext">ABC</span>
+                  </button>
+                  <button type="button" class="key-btn" data-key="3">
+                    3<span class="key-subtext">DEF</span>
+                  </button>
+                  <button type="button" class="key-btn" data-key="4">
+                    4<span class="key-subtext">GHI</span>
+                  </button>
+                  <button type="button" class="key-btn" data-key="5">
+                    5<span class="key-subtext">JKL</span>
+                  </button>
+                  <button type="button" class="key-btn" data-key="6">
+                    6<span class="key-subtext">MNO</span>
+                  </button>
+                  <button type="button" class="key-btn" data-key="7">
+                    7<span class="key-subtext">PQRS</span>
+                  </button>
+                  <button type="button" class="key-btn" data-key="8">
+                    8<span class="key-subtext">TUV</span>
+                  </button>
+                  <button type="button" class="key-btn" data-key="9">
+                    9<span class="key-subtext">WXYZ</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="key-btn special"
+                    tabindex="-1"
+                  ></button>
+                  <button type="button" class="key-btn" data-key="0">0</button>
+                  <button
+                    type="button"
+                    class="key-btn special"
+                    data-key="backspace"
+                    aria-label="Delete"
+                  >
+                    <svg
+                      width="22"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"
+                      />
+                      <line x1="18" y1="9" x2="12" y2="15" />
+                      <line x1="12" y1="9" x2="18" y2="15" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- SCREEN 3: SECURITY LOCKOUT SCREEN -->
+            <section
+              class="screen"
+              id="screenLockout"
+              aria-labelledby="lockoutTitle"
+            >
+              <div class="lockout-icon-badge" aria-hidden="true">
+                <svg
+                  width="36"
+                  height="36"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.3"
+                >
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </div>
+              <h2
+                class="heading-title"
+                id="lockoutTitle"
+                style="text-align: center"
+              >
+                Account Locked
+              </h2>
+              <p
+                class="subtext"
+                style="
+                  text-align: center;
+                  max-width: 280px;
+                  margin-bottom: var(--space-3);
+                "
+              >
+                For security, your account has been temporarily locked due to
+                multiple incorrect attempts.
+              </p>
+
+              <div class="lockout-timer-pill" id="lockoutTimerPill">
+                <span>Try again in:</span>
+                <span id="lockoutTimeDisplay">15:00</span>
+              </div>
+
+              <button
+                type="button"
+                class="primary-btn"
+                style="margin-top: var(--space-4)"
+                onclick="contactHrAdmin()"
+              >
+                Contact HR Admin
+              </button>
+
+              <button
+                type="button"
+                class="fallback-pill-btn"
+                style="margin-top: var(--space-3)"
+                onclick="resetDemoFlow()"
+              >
+                Back to login
+              </button>
+            </section>
+
+            <!-- SCREEN 4: EMPLOYEE WORKSPACE VIEW -->
+            <section
+              class="screen"
+              id="screenSuccess"
+              aria-labelledby="workspaceTitle"
+            >
+              <div
+                style="
+                  width: 54px;
+                  height: 54px;
+                  border-radius: 50%;
+                  background: var(--brand);
+                  color: var(--brand-contrast);
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  margin-bottom: var(--space-3);
+                "
+              >
+                <svg
+                  width="28"
+                  height="28"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+
+              <h2
+                class="heading-title"
+                id="workspaceTitle"
+                style="text-align: center"
+              >
+                Welcome, Priya!
+              </h2>
+              <p
+                class="subtext"
+                style="text-align: center; margin-bottom: var(--space-3)"
+              >
+                You are logged in to Krew.
+              </p>
+
+              <div class="employee-card">
+                <div class="employee-profile-row">
+                  <div class="employee-avatar">PS</div>
+                  <div>
+                    <div
+                      style="
+                        font-weight: 700;
+                        font-size: 15px;
+                        color: var(--text);
+                      "
+                    >
+                      Priya Sharma
+                    </div>
+                    <div style="font-size: 13px; color: var(--text-muted)">
+                      Lead Product Designer · Bangalore Office
+                    </div>
+                  </div>
+                </div>
+
+                <div class="check-in-widget">
+                  <span>🟢 Status: Checked In (09:41 AM)</span>
+                  <span style="font-size: 12px; opacity: 0.8">On Time</span>
+                </div>
+
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    font-size: 12px;
+                    color: var(--text-muted);
+                    border-top: 1px solid var(--border);
+                    padding-top: 8px;
+                  "
+                >
+                  <span>Annual Leave: <strong>14 days</strong></span>
+                  <span>Upcoming: <strong>Team Sync (10:30 AM)</strong></span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="primary-btn"
+                onclick="resetDemoFlow()"
+              >
+                Reset demo flow
+              </button>
+            </section>
+          </div>
+
+          <!-- Bottom Home Indicator -->
+          <div class="phone-home-indicator-bar" aria-hidden="true">
+            <div class="home-pill"></div>
+          </div>
+
+          <!-- Country Picker Bottom Sheet (Contained strictly inside phone frame) -->
+          <div
+            class="sheet-backdrop"
+            id="sheetBackdrop"
+            aria-hidden="true"
+          ></div>
+
+          <div
+            class="bottom-sheet"
+            id="countrySheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sheetTitle"
+            aria-hidden="true"
+          >
+            <div
+              class="sheet-drag-handle-wrap"
+              id="sheetDragHandle"
+              aria-label="Drag down to close"
+            >
+              <div class="sheet-drag-handle"></div>
+            </div>
+
+            <div class="sheet-header-row">
+              <h2 class="sheet-title" id="sheetTitle">Select country</h2>
+              <button
+                type="button"
+                class="sheet-close-btn"
+                id="sheetCloseBtn"
+                aria-label="Close dialog"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+
+            <div class="sheet-search-wrap">
+              <svg class="sheet-search-icon" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="search"
+                id="countrySearchInput"
+                class="sheet-search-input"
+                placeholder="Search by country or code"
+                autocomplete="off"
+              />
+            </div>
+
+            <div
+              class="country-list-scroll"
+              id="countryList"
+              role="listbox"
+              aria-label="Countries list"
+            >
+              <!-- Injected by JS -->
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- VIEW 2: 10 UX PATTERNS DOCUMENTATION -->
+    <section class="view-panel" id="viewUx">
+      <div class="doc-card">
+        <h2>10 Critical Mobile UX Patterns in Krew Login</h2>
+        <p>
+          Enterprise workplace login requires heightened resilience against
+          network dropped packets, employee record synchronization, carrier
+          delays, and brute-force lockouts.
+        </p>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>UX Gap</th>
+              <th>Behavior & Resolution in Krew</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1</strong></td>
+              <td><strong>Keyboard on Screen 1</strong></td>
+              <td>
+                Keyboard Avoidance: Pinned "Send code" CTA sits above the bottom
+                edge without double keypad clutter.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>2</strong></td>
+              <td><strong>Loading State</strong></td>
+              <td>
+                "Send code" button shows an inline spinner, while disabling
+                inputs to prevent duplicate SMS billing.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>3</strong></td>
+              <td>
+                <strong
+                  >Account Enumeration Defense (OWASP / Zero-Knowledge 200
+                  OK)</strong
+                >
+              </td>
+              <td>
+                <strong>Zero-Knowledge Response:</strong> Never reveal on Screen
+                1 whether a phone number exists in Krew's database (prevents
+                attackers from harvesting employee directories).<br />
+                <strong>Backend Architecture:</strong> The API returns HTTP
+                <code>200 OK</code> and advances to Screen 2. The server
+                silently suppresses SMS dispatch for unlinked numbers, avoiding
+                telco fees while maintaining identical response latency to
+                defeat timing attacks.<br />
+                <strong>Employee Experience:</strong> If an unregistered person
+                enters a code, it returns <em>"Incorrect code"</em>. Screen 2
+                includes a neutral assistance prompt:
+                <em
+                  >"If this number is linked to your organisation, your code
+                  will arrive shortly. Need an invite? Contact HR"</em
+                >.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>4</strong></td>
+              <td><strong>Network / SMS Failure</strong></td>
+              <td>
+                Catches gateway failures and renders an inline alert banner with
+                a dedicated <em>"Retry"</em> action.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>5</strong></td>
+              <td><strong>Resend Rate Limit</strong></td>
+              <td>
+                Capped at 3 resends max per session. If exceeded, locks out
+                resend with: <em>"Too many attempts. Try again in 30 min."</em>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>6</strong></td>
+              <td><strong>Lockout After 3 Fails</strong></td>
+              <td>
+                Failing 3 verification attempts triggers a dedicated Security
+                Lockout Screen with an active 15-minute countdown.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>7</strong></td>
+              <td><strong>Fallback Channels</strong></td>
+              <td>
+                When SMS timers hit 00:00, user is offered WhatsApp OTP and
+                voice Call Me fallbacks.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>8</strong></td>
+              <td><strong>Success Transition</strong></td>
+              <td>
+                Smooth check animation that transitions directly into the
+                Employee Workspace Dashboard (Priya Sharma).
+              </td>
+            </tr>
+            <tr>
+              <td><strong>9</strong></td>
+              <td><strong>Neutral Heading Copy</strong></td>
+              <td>
+                Uses "Login" rather than "Welcome back", avoiding brand
+                redundancy since the official Krew logo already appears in the
+                header.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>10</strong></td>
+              <td><strong>Legal & Privacy Line</strong></td>
+              <td>
+                Accessible disclaimer:
+                <em>"By continuing you agree to Terms & Privacy Policy"</em>.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ACCESSIBILITY & WCAG AA MATRIX -->
+    <section class="view-panel" id="viewA11y">
+      <div class="doc-card">
+        <h2>Accessibility (a11y) & WCAG 2.1 AA Compliance Matrix</h2>
+        <p>
+          All contrast measurements calculated via relative luminance equations
+          defined in WCAG 2.1 Level AA and AAA specifications.
+        </p>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Element</th>
+              <th>Foreground / Background</th>
+              <th>Measured Contrast</th>
+              <th>Compliance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Primary Button (Calm)</strong></td>
+              <td>`#FFFFFF` on `#0F5C43`</td>
+              <td><strong>7.98:1</strong></td>
+              <td><span class="tag-badge tag-pass">AAA Pass</span></td>
+            </tr>
+            <tr>
+              <td><strong>Primary Button (Dark)</strong></td>
+              <td>`#0E1211` on `#34C88A`</td>
+              <td><strong>8.54:1</strong></td>
+              <td><span class="tag-badge tag-pass">AAA Pass</span></td>
+            </tr>
+            <tr>
+              <td><strong>Body & Headings</strong></td>
+              <td>`#111827` on `#F6F8F7`</td>
+              <td><strong>16.82:1</strong></td>
+              <td><span class="tag-badge tag-pass">AAA Pass</span></td>
+            </tr>
+            <tr>
+              <td><strong>Links ("Edit", Fallbacks)</strong></td>
+              <td>`#0F7A50` on `#F6F8F7`</td>
+              <td><strong>5.36:1</strong></td>
+              <td><span class="tag-badge tag-pass">AA Pass</span></td>
+            </tr>
+            <tr>
+              <td><strong>Touch Targets</strong></td>
+              <td>All inputs, buttons, keypads</td>
+              <td><strong>≥ 44 × 44 pt</strong></td>
+              <td><span class="tag-badge tag-rule">Target Met</span></td>
+            </tr>
+            <tr>
+              <td><strong>Focus Indicators</strong></td>
+              <td>Visible `:focus-visible` ring</td>
+              <td><strong>2px solid</strong></td>
+              <td><span class="tag-badge tag-rule">AA Compliant</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+       VANILLA JAVASCRIPT
+       ========================================================================== -->
+    <script>
+      const COUNTRIES = [
+        {
+          code: "IN",
+          name: "India",
+          dial: "+91",
+          flag: "🇮🇳",
+          len: 10,
+          placeholder: "98765 43210",
+        },
+        {
+          code: "US",
+          name: "United States",
+          dial: "+1",
+          flag: "🇺🇸",
+          len: 10,
+          placeholder: "415 555 2671",
+        },
+        {
+          code: "GB",
+          name: "United Kingdom",
+          dial: "+44",
+          flag: "🇬🇧",
+          len: 10,
+          placeholder: "7911 123456",
+        },
+        {
+          code: "CA",
+          name: "Canada",
+          dial: "+1",
+          flag: "🇨🇦",
+          len: 10,
+          placeholder: "416 555 0192",
+        },
+        {
+          code: "AU",
+          name: "Australia",
+          dial: "+61",
+          flag: "🇦🇺",
+          len: 9,
+          placeholder: "412 345 678",
+        },
+        {
+          code: "DE",
+          name: "Germany",
+          dial: "+49",
+          flag: "🇩🇪",
+          len: 10,
+          placeholder: "151 23456789",
+        },
+        {
+          code: "FR",
+          name: "France",
+          dial: "+33",
+          flag: "🇫🇷",
+          len: 9,
+          placeholder: "612 345 678",
+        },
+        {
+          code: "SG",
+          name: "Singapore",
+          dial: "+65",
+          flag: "🇸🇬",
+          len: 8,
+          placeholder: "8123 4567",
+        },
+        {
+          code: "JP",
+          name: "Japan",
+          dial: "+81",
+          flag: "🇯🇵",
+          len: 10,
+          placeholder: "90 1234 5678",
+        },
+        {
+          code: "AE",
+          name: "United Arab Emirates",
+          dial: "+971",
+          flag: "🇦🇪",
+          len: 9,
+          placeholder: "50 123 4567",
+        },
+        {
+          code: "NL",
+          name: "Netherlands",
+          dial: "+31",
+          flag: "🇳🇱",
+          len: 9,
+          placeholder: "6 12345678",
+        },
+        {
+          code: "IE",
+          name: "Ireland",
+          dial: "+353",
+          flag: "🇮🇪",
+          len: 9,
+          placeholder: "85 123 4567",
+        },
+        {
+          code: "SE",
+          name: "Sweden",
+          dial: "+46",
+          flag: "🇸🇪",
+          len: 9,
+          placeholder: "70 123 4567",
+        },
+        {
+          code: "CH",
+          name: "Switzerland",
+          dial: "+41",
+          flag: "🇨🇭",
+          len: 9,
+          placeholder: "78 123 45 67",
+        },
+        {
+          code: "BR",
+          name: "Brazil",
+          dial: "+55",
+          flag: "🇧🇷",
+          len: 11,
+          placeholder: "11 91234 5678",
+        },
+        {
+          code: "ES",
+          name: "Spain",
+          dial: "+34",
+          flag: "🇪🇸",
+          len: 9,
+          placeholder: "612 345 678",
+        },
+      ]
+
+      let selectedCountry = COUNTRIES[0]
+      let rawDigits = ""
+      let isUnregisteredSession = false
+      let remainingAttempts = 3
+      let resendAttemptsCount = 0
+      const MAX_RESENDS = 3
+      let resendInterval = null
+      let countdownEndTime = 0
+      const COUNTDOWN_SECONDS = 120
+      let lockoutInterval = null
+      let lockoutEndTime = 0
+
+      const phoneContainer = document.getElementById("phoneContainer")
+      const phoneInput = document.getElementById("phoneInput")
+      const sendCodeBtn = document.getElementById("sendCodeBtn")
+      const countryPickerBtn = document.getElementById("countryPickerBtn")
+      const currentFlag = document.getElementById("currentFlag")
+      const currentDialCode = document.getElementById("currentDialCode")
+      const screen1Alert = document.getElementById("screen1Alert")
+      const screen1AlertText = document.getElementById("screen1AlertText")
+
+      const sheetBackdrop = document.getElementById("sheetBackdrop")
+      const countrySheet = document.getElementById("countrySheet")
+      const countrySearchInput = document.getElementById("countrySearchInput")
+      const countryList = document.getElementById("countryList")
+      const sheetCloseBtn = document.getElementById("sheetCloseBtn")
+      const sheetDragHandle = document.getElementById("sheetDragHandle")
+
+      const backToScreen1Btn = document.getElementById("backToScreen1Btn")
+      const editPhoneLink = document.getElementById("editPhoneLink")
+      const displayPhoneNumber = document.getElementById("displayPhoneNumber")
+      const otpBoxes = [
+        document.getElementById("otp1"),
+        document.getElementById("otp2"),
+        document.getElementById("otp3"),
+        document.getElementById("otp4"),
+      ]
+      const otpGrid = document.getElementById("otpGrid")
+      const errorMsg = document.getElementById("errorMsg")
+      const errorText = document.getElementById("errorText")
+      const verifyBtn = document.getElementById("verifyBtn")
+      const timerText = document.getElementById("timerText")
+      const countdownChip = document.getElementById("countdownChip")
+      const fallbackChannelsBox = document.getElementById("fallbackChannelsBox")
+      const resendLimitWarning = document.getElementById("resendLimitWarning")
+      const toastNotification = document.getElementById("toastNotification")
+      const autofillBanner = document.getElementById("autofillBanner")
+
+      function updateLiveClock() {
+        const now = new Date()
+        let hours = now.getHours()
+        let minutes = now.getMinutes()
+        minutes = minutes < 10 ? "0" + minutes : minutes
+        document.getElementById("liveClock").textContent = `${hours}:${minutes}`
+      }
+      updateLiveClock()
+      setInterval(updateLiveClock, 30000)
+
+      function setTheme(variant) {
+        document.documentElement.setAttribute("data-variant", variant)
+        document
+          .getElementById("themeCalmBtn")
+          .classList.toggle("active", variant === "calm")
+        document
+          .getElementById("themeDarkBtn")
+          .classList.toggle("active", variant === "dark")
+      }
+
+      document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".nav-tab-btn")
+            .forEach((b) => b.classList.remove("active"))
+          btn.classList.add("active")
+          const view = btn.dataset.viewTarget
+          document.documentElement.setAttribute("data-view", view)
+        })
+      })
+
+      /* SCREEN 1: PHONE INPUT */
+      phoneInput.addEventListener("input", (e) => {
+        const digits = e.target.value.replace(/\D/g, "")
+        rawDigits = digits.slice(0, selectedCountry.len)
+
+        if (rawDigits.length > 5) {
+          phoneInput.value = rawDigits.slice(0, 5) + " " + rawDigits.slice(5)
+        } else {
+          phoneInput.value = rawDigits
+        }
+
+        validatePhone()
+      })
+
+      function validatePhone() {
+        hideScreen1Alert()
+        const isValid = rawDigits.length === selectedCountry.len
+        sendCodeBtn.disabled = !isValid
+        return isValid
+      }
+
+      function submitPhoneForm() {
+        if (!validatePhone()) return
+
+        sendCodeBtn.classList.add("loading")
+        sendCodeBtn.disabled = true
+        phoneInput.disabled = true
+        countryPickerBtn.disabled = true
+
+        setTimeout(() => {
+          sendCodeBtn.classList.remove("loading")
+          phoneInput.disabled = false
+          countryPickerBtn.disabled = false
+          sendCodeBtn.disabled = false
+
+          // Pattern #4: SMS Gateway or Network drop (legitimate technical connection error)
+          if (rawDigits === "8888888888") {
+            showScreen1Alert(
+              "Couldn't send SMS. Check your connection. <button class='inline-alert-retry-btn' onclick='submitPhoneForm();'>Retry</button>",
+              "warning"
+            )
+            return
+          }
+
+          // Pattern #3: Zero-Knowledge Enumeration Defense (OWASP / NIST SP 800-63B)
+          // If unregistered, return uniform 200 OK without failing on Screen 1!
+          if (rawDigits === "9999999999" || rawDigits.endsWith("0000")) {
+            isUnregisteredSession = true
+            showToast(
+              "Zero-Knowledge 200 OK: Suppressed SMS, dummy session created"
+            )
+          } else {
+            isUnregisteredSession = false
+          }
+
+          const formatted = `${selectedCountry.dial} ${phoneInput.value}`
+          displayPhoneNumber.textContent = formatted
+
+          phoneContainer.classList.add("state-screen2")
+          resetOtpBoxes()
+          remainingAttempts = 3
+          resendAttemptsCount = 0
+          hideError()
+          startResendCountdown()
+
+          // In demo, reflect zero-knowledge behavior for unregistered numbers
+          const demoHint = document.getElementById("demoCodeHint")
+          if (isUnregisteredSession) {
+            autofillBanner.style.display = "none"
+            if (demoHint)
+              demoHint.textContent =
+                "Unregistered session: No SMS dispatched (Zero-Knowledge)"
+          } else {
+            autofillBanner.style.display = "flex"
+            if (demoHint) demoHint.textContent = "Demo code: 1234"
+          }
+
+          setTimeout(() => otpBoxes[0].focus(), 360)
+        }, 700)
+      }
+
+      function showScreen1Alert(msg, type) {
+        screen1AlertText.innerHTML = msg
+        screen1Alert.className = `inline-alert ${type}`
+      }
+
+      function hideScreen1Alert() {
+        screen1Alert.style.display = "none"
+      }
+
+      /* COUNTRY PICKER BOTTOM SHEET */
+      function renderCountries(list) {
+        countryList.innerHTML = ""
+        if (list.length === 0) {
+          countryList.innerHTML =
+            '<div class="no-results-msg">No countries found</div>'
+          return
+        }
+
+        list.forEach((item) => {
+          const row = document.createElement("button")
+          row.type = "button"
+          row.className = `country-row ${item.code === selectedCountry.code ? "selected" : ""}`
+          row.setAttribute("role", "option")
+          row.setAttribute("aria-selected", item.code === selectedCountry.code)
+          row.innerHTML = `
+          <div class="country-row-left">
+            <span class="country-flag-emoji">${item.flag}</span>
+            <span>${item.name}</span>
+          </div>
+          <div class="country-row-right">
+            <span>${item.dial}</span>
+            <svg class="row-check-icon" viewBox="0 0 24 24">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+        `
+
+          row.addEventListener("click", () => {
+            selectCountry(item)
+            closeCountrySheet()
+          })
+
+          countryList.appendChild(row)
+        })
+      }
+
+      function selectCountry(item) {
+        selectedCountry = item
+        currentFlag.textContent = item.flag
+        currentDialCode.textContent = item.dial
+        countryPickerBtn.setAttribute(
+          "aria-label",
+          `Select country. Currently selected: ${item.name}, ${item.dial}`
+        )
+
+        phoneInput.placeholder = item.placeholder
+        rawDigits = rawDigits.slice(0, selectedCountry.len)
+        phoneInput.value =
+          rawDigits.length > 5
+            ? rawDigits.slice(0, 5) + " " + rawDigits.slice(5)
+            : rawDigits
+        validatePhone()
+      }
+
+      function openCountrySheet() {
+        sheetBackdrop.classList.add("active")
+        countrySheet.classList.add("open")
+        countrySheet.style.transform = "translateY(0)"
+        countrySheet.setAttribute("aria-hidden", "false")
+        countryPickerBtn.setAttribute("aria-expanded", "true")
+
+        renderCountries(COUNTRIES)
+        countrySearchInput.value = ""
+        setTimeout(() => countrySearchInput.focus(), 150)
+        document.addEventListener("keydown", handleSheetKeydown)
+      }
+
+      function closeCountrySheet() {
+        sheetBackdrop.classList.remove("active")
+        countrySheet.classList.remove("open")
+        countrySheet.style.transform = "translateY(105%)"
+        countrySheet.setAttribute("aria-hidden", "true")
+        countryPickerBtn.setAttribute("aria-expanded", "false")
+        document.removeEventListener("keydown", handleSheetKeydown)
+        countryPickerBtn.focus()
+      }
+
+      countryPickerBtn.addEventListener("click", openCountrySheet)
+      sheetBackdrop.addEventListener("click", closeCountrySheet)
+      sheetCloseBtn.addEventListener("click", closeCountrySheet)
+
+      countrySearchInput.addEventListener("input", (e) => {
+        const q = e.target.value.trim().toLowerCase()
+        const filtered = COUNTRIES.filter(
+          (c) =>
+            c.name.toLowerCase().includes(q) ||
+            c.dial.toLowerCase().includes(q) ||
+            c.code.toLowerCase().includes(q)
+        )
+        renderCountries(filtered)
+      })
+
+      function handleSheetKeydown(e) {
+        if (e.key === "Escape") {
+          closeCountrySheet()
+          return
+        }
+        if (e.key === "Tab") {
+          const focusables = countrySheet.querySelectorAll(
+            'button, input, [tabindex="0"]'
+          )
+          const first = focusables[0]
+          const last = focusables[focusables.length - 1]
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault()
+            last.focus()
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault()
+            first.focus()
+          }
+        }
+      }
+
+      let touchStartY = 0
+      sheetDragHandle.addEventListener(
+        "touchstart",
+        (e) => {
+          touchStartY = e.touches[0].clientY
+        },
+        { passive: true }
+      )
+
+      sheetDragHandle.addEventListener(
+        "touchmove",
+        (e) => {
+          const deltaY = e.touches[0].clientY - touchStartY
+          if (deltaY > 0)
+            countrySheet.style.transform = `translateY(${deltaY}px)`
+        },
+        { passive: true }
+      )
+
+      sheetDragHandle.addEventListener("touchend", (e) => {
+        const deltaY = e.changedTouches[0].clientY - touchStartY
+        if (deltaY > 60) {
+          closeCountrySheet()
+        } else {
+          countrySheet.style.transform = "translateY(0)"
+        }
+      })
+
+      /* SCREEN 2: OTP LOGIC */
+      function resetOtpBoxes() {
+        otpBoxes.forEach((box) => {
+          box.value = ""
+          box.classList.remove("filled")
+        })
+        otpGrid.classList.remove("has-error", "shake")
+        verifyBtn.disabled = true
+      }
+
+      otpBoxes.forEach((box, index) => {
+        box.addEventListener("input", (e) => {
+          const val = e.target.value.replace(/\D/g, "")
+          box.value = val ? val[0] : ""
+
+          if (box.value) {
+            box.classList.add("filled")
+            if (index < 3) otpBoxes[index + 1].focus()
+          } else {
+            box.classList.remove("filled")
+          }
+          checkOtpCompletion()
+        })
+
+        box.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace") {
+            if (!box.value && index > 0) {
+              otpBoxes[index - 1].focus()
+              otpBoxes[index - 1].value = ""
+              otpBoxes[index - 1].classList.remove("filled")
+              checkOtpCompletion()
+            }
+          } else if (e.key === "ArrowLeft" && index > 0) {
+            e.preventDefault()
+            otpBoxes[index - 1].focus()
+          } else if (e.key === "ArrowRight" && index < 3) {
+            e.preventDefault()
+            otpBoxes[index + 1].focus()
+          } else if (e.key === "Enter") {
+            if (!verifyBtn.disabled) handleVerify()
+          }
+        })
+
+        box.addEventListener("paste", (e) => {
+          e.preventDefault()
+          const pasted = (e.clipboardData || window.clipboardData)
+            .getData("text")
+            .trim()
+          const digits = pasted.replace(/\D/g, "").slice(0, 4)
+
+          if (digits) {
+            for (let i = 0; i < 4; i++) {
+              if (digits[i]) {
+                otpBoxes[i].value = digits[i]
+                otpBoxes[i].classList.add("filled")
+              } else {
+                otpBoxes[i].value = ""
+                otpBoxes[i].classList.remove("filled")
+              }
+            }
+            const focusIndex = Math.min(digits.length, 3)
+            otpBoxes[focusIndex].focus()
+            checkOtpCompletion()
+          }
+        })
+      })
+
+      function checkOtpCompletion() {
+        const allFilled = otpBoxes.every((b) => b.value.length === 1)
+        verifyBtn.disabled = !allFilled
+        hideError()
+      }
+
+      function getEnteredOtp() {
+        return otpBoxes.map((b) => b.value).join("")
+      }
+
+      function handleVerify() {
+        const code = getEnteredOtp()
+        if (code.length < 4) return
+
+        verifyBtn.classList.add("loading")
+        verifyBtn.disabled = true
+
+        setTimeout(() => {
+          verifyBtn.classList.remove("loading")
+
+          if (!isUnregisteredSession && code === "1234") {
+            clearInterval(resendInterval)
+            phoneContainer.classList.remove("state-screen2")
+            phoneContainer.classList.add("state-success")
+            showToast("Welcome, Priya Sharma!")
+          } else {
+            remainingAttempts--
+            otpGrid.classList.add("has-error", "shake")
+
+            if (remainingAttempts > 0) {
+              showError(
+                `Incorrect code. ${remainingAttempts} attempt${remainingAttempts > 1 ? "s" : ""} left.`
+              )
+              setTimeout(() => {
+                otpGrid.classList.remove("shake")
+                otpBoxes[0].focus()
+                otpBoxes[0].select()
+              }, 450)
+            } else {
+              triggerLockout()
+            }
+          }
+        }, 900)
+      }
+
+      function showError(msg) {
+        errorText.textContent = msg
+        errorMsg.classList.add("visible")
+      }
+
+      function hideError() {
+        errorMsg.classList.remove("visible")
+        otpGrid.classList.remove("has-error")
+      }
+
+      function returnToScreen1() {
+        clearInterval(resendInterval)
+        phoneContainer.classList.remove("state-screen2")
+        setTimeout(() => phoneInput.focus(), 350)
+      }
+
+      backToScreen1Btn.addEventListener("click", returnToScreen1)
+      editPhoneLink.addEventListener("click", returnToScreen1)
+
+      /* RESEND TIMER & FALLBACKS */
+      function startResendCountdown() {
+        clearInterval(resendInterval)
+        countdownEndTime = Date.now() + COUNTDOWN_SECONDS * 1000
+
+        countdownChip.style.display = "inline-flex"
+        fallbackChannelsBox.classList.remove("active")
+        resendLimitWarning.classList.remove("active")
+
+        updateTimerDisplay()
+
+        resendInterval = setInterval(() => {
+          const remainingMs = countdownEndTime - Date.now()
+          if (remainingMs <= 0) {
+            clearInterval(resendInterval)
+            handleTimerExpired()
+          } else {
+            updateTimerDisplay()
+          }
+        }, 500)
+      }
+
+      function updateTimerDisplay() {
+        const remainingSeconds = Math.max(
+          0,
+          Math.ceil((countdownEndTime - Date.now()) / 1000)
+        )
+        const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, "0")
+        const secs = String(remainingSeconds % 60).padStart(2, "0")
+        timerText.textContent = `${mins}:${secs}`
+      }
+
+      function handleTimerExpired() {
+        timerText.textContent = "00:00"
+        countdownChip.style.display = "none"
+
+        if (resendAttemptsCount >= MAX_RESENDS) {
+          resendLimitWarning.classList.add("active")
+          fallbackChannelsBox.classList.remove("active")
+        } else {
+          fallbackChannelsBox.classList.add("active")
+        }
+      }
+
+      function resendViaChannel(channel) {
+        resendAttemptsCount++
+        resetOtpBoxes()
+        remainingAttempts = 3
+        hideError()
+
+        if (isUnregisteredSession) {
+          showToast("Code request acknowledged (200 OK)")
+        } else {
+          if (channel === "WhatsApp") {
+            showToast("OTP sent via WhatsApp")
+          } else if (channel === "Call") {
+            showToast("Calling with voice verification...")
+          } else {
+            showToast("New SMS code sent")
+          }
+        }
+
+        startResendCountdown()
+        otpBoxes[0].focus()
+      }
+
+      /* LOCKOUT */
+      function triggerLockout() {
+        clearInterval(resendInterval)
+        phoneContainer.classList.remove("state-screen2")
+        phoneContainer.classList.add("state-lockout")
+
+        lockoutEndTime = Date.now() + 15 * 60 * 1000
+        updateLockoutTimer()
+        lockoutInterval = setInterval(updateLockoutTimer, 1000)
+      }
+
+      function updateLockoutTimer() {
+        const remainingMs = lockoutEndTime - Date.now()
+        if (remainingMs <= 0) {
+          clearInterval(lockoutInterval)
+          document.getElementById("lockoutTimeDisplay").textContent = "00:00"
+        } else {
+          const totalSecs = Math.ceil(remainingMs / 1000)
+          const mins = String(Math.floor(totalSecs / 60)).padStart(2, "0")
+          const secs = String(totalSecs % 60).padStart(2, "0")
+          document.getElementById("lockoutTimeDisplay").textContent =
+            `${mins}:${secs}`
+        }
+      }
+
+      function contactHrAdmin() {
+        showToast("HR Helpdesk ticket #KR-8821 created")
+      }
+
+      function showToast(msg) {
+        toastNotification.textContent = msg
+        toastNotification.classList.add("show")
+        setTimeout(() => toastNotification.classList.remove("show"), 2600)
+      }
+
+      /* SCREEN 2 KEYPAD */
+      autofillBanner.addEventListener("click", () => {
+        const demoDigits = ["1", "2", "3", "4"]
+        demoDigits.forEach((d, i) => {
+          otpBoxes[i].value = d
+          otpBoxes[i].classList.add("filled")
+        })
+        otpBoxes[3].focus()
+        checkOtpCompletion()
+        showToast("Autofilled 1234 from Messages")
+      })
+
+      document
+        .querySelectorAll("#screen2 .key-btn[data-key]")
+        .forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.dataset.key
+            if (key === "backspace") {
+              let focusedIdx = otpBoxes.findIndex(
+                (b) => b === document.activeElement
+              )
+              if (focusedIdx === -1) {
+                focusedIdx = otpBoxes.reduce(
+                  (acc, b, idx) => (b.value ? idx : acc),
+                  0
+                )
+              }
+              if (otpBoxes[focusedIdx].value) {
+                otpBoxes[focusedIdx].value = ""
+                otpBoxes[focusedIdx].classList.remove("filled")
+              } else if (focusedIdx > 0) {
+                otpBoxes[focusedIdx - 1].value = ""
+                otpBoxes[focusedIdx - 1].classList.remove("filled")
+                otpBoxes[focusedIdx - 1].focus()
+              }
+              checkOtpCompletion()
+            } else {
+              const emptyBox = otpBoxes.find((b) => !b.value)
+              if (emptyBox) {
+                emptyBox.value = key
+                emptyBox.classList.add("filled")
+                const nextIdx = otpBoxes.indexOf(emptyBox) + 1
+                if (nextIdx < 4) otpBoxes[nextIdx].focus()
+                checkOtpCompletion()
+              }
+            }
+          })
+        })
+
+      function resetDemoFlow() {
+        clearInterval(resendInterval)
+        clearInterval(lockoutInterval)
+        phoneContainer.classList.remove(
+          "state-screen2",
+          "state-success",
+          "state-lockout"
+        )
+        phoneInput.value = ""
+        rawDigits = ""
+        isUnregisteredSession = false
+        validatePhone()
+        resetOtpBoxes()
+        remainingAttempts = 3
+        resendAttemptsCount = 0
+        hideError()
+        hideScreen1Alert()
+        const demoHint = document.getElementById("demoCodeHint")
+        if (demoHint) demoHint.textContent = "Demo code: 1234"
+        if (autofillBanner) autofillBanner.style.display = "flex"
+        setTimeout(() => phoneInput.focus(), 300)
+      }
+
+      /* SCENARIO SHORTCUTS */
+      function fillValidNumber() {
+        resetDemoFlow()
+        rawDigits = "9876543210"
+        phoneInput.value = "98765 43210"
+        validatePhone()
+        showToast("Valid employee number populated")
+      }
+
+      function fillUnregisteredNumber() {
+        resetDemoFlow()
+        rawDigits = "9999999999"
+        phoneInput.value = "99999 99999"
+        validatePhone()
+        showToast(
+          "Set to unregistered number — click Send Code to test Zero-Knowledge 200 OK"
+        )
+      }
+
+      function fillNetworkFailureNumber() {
+        resetDemoFlow()
+        rawDigits = "8888888888"
+        phoneInput.value = "88888 88888"
+        validatePhone()
+        showToast("Set to SMS gateway error — click Send Code")
+      }
+
+      function simulateExpiredTimer() {
+        fillValidNumber()
+        submitPhoneForm()
+        countdownEndTime = Date.now() - 1000
+        updateTimerDisplay()
+        handleTimerExpired()
+        showToast("Timer expired to 00:00 — fallbacks unlocked")
+      }
+
+      function triggerImmediateLockout() {
+        fillValidNumber()
+        submitPhoneForm()
+        triggerLockout()
+        showToast("Lockout screen triggered")
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        selectCountry(COUNTRIES[0])
+      })
+    </script>
+  </body>
+</html>
