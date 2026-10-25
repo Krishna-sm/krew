@@ -9,14 +9,15 @@ import {
 } from "./icon"
 
 describe("Icon (Web)", () => {
-  it("renders with default size (md: 22px), default color (text), and strokeWidth 1.5", () => {
+  it("renders with default size (md: 22px), default color (currentColor), and strokeWidth 1.5", () => {
     const html = renderToString(<Icon name="House" />)
 
     expect(html).toContain("<svg")
     expect(html).toContain('width="22"')
     expect(html).toContain('height="22"')
     expect(html).toContain('stroke-width="1.5"')
-    expect(html).toContain("text-text")
+    expect(html).toContain('stroke="currentColor"')
+    expect(html).not.toContain("text-text")
   })
 
   it("supports dot-notation usage <Icon.Component />", () => {
@@ -70,6 +71,9 @@ describe("Icon (Web)", () => {
       <Icon name="Check" color="status-approved" />
     )
     expect(htmlStatus).toContain("text-status-approved")
+
+    const htmlText = renderToString(<Icon name="House" color="text" />)
+    expect(htmlText).toContain("text-text")
 
     const htmlCurrent = renderToString(
       <Icon name="Umbrella" color="currentColor" />

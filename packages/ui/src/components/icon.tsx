@@ -349,7 +349,7 @@ export type SubIconProps = Omit<IconProps, "name">
 function IconRoot({
   name,
   size = "md",
-  color = "text",
+  color = "currentColor",
   strokeWidth = 1.5,
   className,
   ...props
