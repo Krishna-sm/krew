@@ -36,15 +36,15 @@ The Krew wordmark consists of the lowercase nameplate in Outfit SemiBold (outlin
 
 Every platform export is derived from the master SVG files in `docs/brand/`. Never redraw or retype.
 
-| Target | Master File | Size | Notes |
-| :--- | :--- | :--- | :--- |
-| **iOS / Expo App Icon** | `krew-icon-square.svg` | 1024 × 1024 | Full-bleed square with no alpha channel and no rounded corners (App Store requirement). |
-| **Android Adaptive Foreground** | `android-icon-foreground.svg` | 512 × 512 (108dp) | Transparent background with mark centered inside the **66dp safe circle** (`scale 0.068`). |
-| **Android Adaptive Background** | Solid `#0F5C43` | 512 × 512 (108dp) | Matches `app.json` `backgroundColor`. |
-| **Android Themed (Monochrome)** | `android-icon-monochrome.svg` | 432 × 432 | Single white silhouette (k + dot) on transparent. Dynamically tinted by Android 13+ Material You. |
-| **Mobile Splash Screen** | `krew-icon.svg` | 1024 × 1024 | Rounded corners (`rx 224`) on transparent canvas. |
-| **Web Favicon** | `krew-icon.svg` | Vector | Next.js dynamic metadata icon (`apps/web/app/icon.svg`). |
-| **Apple Touch Icon** | `krew-icon-square.svg` | 180 × 180 | Web manifest touch icon (`apps/web/app/apple-icon.png`). |
+| Target                          | Master File                   | Size              | Notes                                                                                             |
+| :------------------------------ | :---------------------------- | :---------------- | :------------------------------------------------------------------------------------------------ |
+| **iOS / Expo App Icon**         | `krew-icon-square.svg`        | 1024 × 1024       | Full-bleed square with no alpha channel and no rounded corners (App Store requirement).           |
+| **Android Adaptive Foreground** | `android-icon-foreground.svg` | 512 × 512 (108dp) | Transparent background with mark centered inside the **66dp safe circle** (`scale 0.068`).        |
+| **Android Adaptive Background** | Solid `#0F5C43`               | 512 × 512 (108dp) | Matches `app.json` `backgroundColor`.                                                             |
+| **Android Themed (Monochrome)** | `android-icon-monochrome.svg` | 432 × 432         | Single white silhouette (k + dot) on transparent. Dynamically tinted by Android 13+ Material You. |
+| **Mobile Splash Screen**        | `krew-icon.svg`               | 1024 × 1024       | Rounded corners (`rx 224`) on transparent canvas.                                                 |
+| **Web Favicon**                 | `krew-icon.svg`               | Vector            | Next.js dynamic metadata icon (`apps/web/app/icon.svg`).                                          |
+| **Apple Touch Icon**            | `krew-icon-square.svg`        | 180 × 180         | Web manifest touch icon (`apps/web/app/apple-icon.png`).                                          |
 
 <Story of={BrandStories.AppIcons} />
 
