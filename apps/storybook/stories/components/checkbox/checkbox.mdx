@@ -1,0 +1,40 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as CheckboxStories from "./checkbox.stories"
+
+<Meta of={CheckboxStories} />
+
+# Checkbox Primitive
+
+Adheres to `docs/design.md §6 Component 11: Form Inputs & Selectors`.
+
+The Checkbox primitive for Web (`@krew/ui`) provides accessible selection controls composed of `Checkbox`, `Checkbox.Indicator`, and `Checkbox.Label`.
+
+### Composition Architecture
+
+```tsx
+import { Checkbox } from "@krew/ui"
+
+// Basic Uncontrolled
+<Checkbox defaultChecked>
+  <Checkbox.Indicator />
+  <Checkbox.Label>Remember my shift settings</Checkbox.Label>
+</Checkbox>
+
+// Controlled with Indeterminate State
+<Checkbox checked={isChecked} indeterminate={isIndeterminate} onCheckedChange={setIsChecked}>
+  <Checkbox.Indicator />
+  <Checkbox.Label>Select all team members</Checkbox.Label>
+</Checkbox>
+```
+
+### Specifications & Design Tokens
+
+All colors strictly resolve from frozen design tokens in `@krew/tokens`:
+
+- **Unchecked:** Background `bg-surface`, border `border-border`, 4px radius (`rounded-[4px]`).
+- **Checked:** Background `bg-brand-strong`, no border, white `Check` icon (`text-surface` / `text-bg`).
+- **Indeterminate:** Background `bg-brand-strong`, horizontal dash (`Minus` icon).
+- **Disabled:** Background `bg-border`, border `border-border`, 50% opacity, `cursor-not-allowed`.
+- **Keyboard Navigation:** Activates with <kbd>Space</kbd>, shifts focus with <kbd>Tab</kbd>, and rings with `focus-visible:ring-brand`.
+
+<Story of={CheckboxStories.Default} />

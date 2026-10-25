@@ -20,6 +20,7 @@ import {
   House,
   Mail,
   MessageSquare,
+  Minus,
   Moon,
   Plane,
   Plus,
@@ -93,6 +94,12 @@ export const ICON_REGISTRY = {
     glyph: "plus",
     action: "Create new item, request leave, or post kudos",
     description: "Plus sign for creation actions",
+  },
+  Minus: {
+    Component: Minus,
+    glyph: "minus",
+    action: "Indicate indeterminate or partial selection state",
+    description: "Horizontal dash for indeterminate checkbox state",
   },
   Check: {
     Component: Check,
