@@ -1,0 +1,74 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as BrandStories from "./brand.stories"
+
+<Meta of={BrandStories} />
+
+# Brand & Logo Foundations
+
+The official Krew brand identity, concept geometry, wordmark variants, app icon specifications, and platform export rules. All production assets originate strictly from the master vectors in `docs/brand/`.
+
+---
+
+## 1. Concept & Symbolism
+
+The Krew brand mark unites human presence with geometric precision:
+
+- **The Checked-In Dot:** The green dot (`#1E9E6A` in light mode, `#34C88A` in dark mode) represents a person who is present and checked in—the core daily employee action within Krew.
+- **The Letterform "k":** The icon mark originates from the lowercase "k" in **Outfit SemiBold**. Its upper arm is shortened and aligned directly on the dot's axis so that arm + dot read harmoniously as **body + head**.
+- **Two Shapes Only:** The icon mark contains exactly two flat shapes: the white letterform "k" and the vibrant green dot on a `#0F5C43` (`color/brand-strong`) surface. No gradients, drop shadows, or outlines are permitted.
+
+---
+
+## 2. Wordmark
+
+The Krew wordmark consists of the lowercase nameplate in Outfit SemiBold (outlined vector paths, not live text) followed by the baseline check-in dot.
+
+- **Light Mode:** Text in `color/text` (`#111827`), dot in `color/brand` (`#1E9E6A`). Designed for placement on `color/surface` or `color/bg`.
+- **Dark Mode:** Text in `#F3F4F6`, dot in `#34C88A`. Designed for placement on `#0F5C43` (`color/brand-strong`).
+- **Clear Space Rule:** Maintain an exclusion perimeter equal to the height of the dot ($h$) on all 4 sides. The master SVG viewBox (`2598 × 933`) includes this clearance.
+- **Minimum Sizing:** Wordmark minimum width is **64px** on digital displays. For viewports or UI containers below 64px, switch to the standalone app icon.
+
+<Story of={BrandStories.Wordmark} />
+
+---
+
+## 3. App Icons & Platform Exports
+
+Every platform export is derived from the master SVG files in `docs/brand/`. Never redraw or retype.
+
+| Target | Master File | Size | Notes |
+| :--- | :--- | :--- | :--- |
+| **iOS / Expo App Icon** | `krew-icon-square.svg` | 1024 × 1024 | Full-bleed square with no alpha channel and no rounded corners (App Store requirement). |
+| **Android Adaptive Foreground** | `android-icon-foreground.svg` | 512 × 512 (108dp) | Transparent background with mark centered inside the **66dp safe circle** (`scale 0.068`). |
+| **Android Adaptive Background** | Solid `#0F5C43` | 512 × 512 (108dp) | Matches `app.json` `backgroundColor`. |
+| **Android Themed (Monochrome)** | `android-icon-monochrome.svg` | 432 × 432 | Single white silhouette (k + dot) on transparent. Dynamically tinted by Android 13+ Material You. |
+| **Mobile Splash Screen** | `krew-icon.svg` | 1024 × 1024 | Rounded corners (`rx 224`) on transparent canvas. |
+| **Web Favicon** | `krew-icon.svg` | Vector | Next.js dynamic metadata icon (`apps/web/app/icon.svg`). |
+| **Apple Touch Icon** | `krew-icon-square.svg` | 180 × 180 | Web manifest touch icon (`apps/web/app/apple-icon.png`). |
+
+<Story of={BrandStories.AppIcons} />
+
+---
+
+## 4. Scale Benchmark
+
+Visual inspection across critical rendering sizes ensures optical centering and dot legibility.
+
+> [!NOTE]
+> **Small-Size Exception:** At **16px**, the dot radius expands slightly (~2px) so it doesn't blur into the arm on standard low-DPI displays. The letterform is never changed.
+
+<Story of={BrandStories.ScaleBench} />
+
+---
+
+## 5. Usage Rules (Do's and Don'ts)
+
+Brand consistency protects trust. Follow these constraints without exception:
+
+1. **Do not recolor:** The letterform "k" must always be white (or `#111827` on light wordmark). The dot is always the only green element. The only exception is the white silhouette monochrome export.
+2. **Do not place on unapproved backgrounds:** Wordmarks may only be placed on `color/bg`, `color/surface`, or `#0F5C43`. Never place over photos or complex gradients.
+3. **Do not distort or stretch:** Always preserve original aspect ratios (2598:933 for wordmark, 1:1 for icon).
+4. **Do not add stylistic effects:** No outlines, drop shadows, outer glows, or gradients.
+5. **Do not use live text:** Never type "Krew •" in browser fonts as a replacement for the master SVG wordmark.
+
+<Story of={BrandStories.DosAndDonts} />

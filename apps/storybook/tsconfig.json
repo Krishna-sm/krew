@@ -3,7 +3,10 @@
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "@krew/brand/*": ["../../docs/brand/*"]
+    }
   },
-  "include": [".storybook/**/*", "src/**/*"]
+  "include": [".storybook/**/*", "stories/**/*", "vite-env.d.ts"]
 }
