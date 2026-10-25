@@ -122,8 +122,6 @@ function CardFooter({ className, children, ...props }: CardFooterProps) {
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: CardVariant
   padding?: CardPadding
-  className?: string
-  children?: React.ReactNode
 }
 
 const CardRoot = React.forwardRef<HTMLDivElement, CardProps>(function Card(
