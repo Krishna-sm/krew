@@ -71,6 +71,9 @@ jobs:
       - name: Check dependency catalog
         run: bun run check:deps
 
+      - name: Check every component is documented
+        run: bun run check:components-doc
+
       - name: Lint
         run: bun run lint
 
