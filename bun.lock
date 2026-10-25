@@ -37,6 +37,7 @@
         "eslint": "catalog:",
         "typescript": "catalog:",
         "vitest": "catalog:",
+        "zod": "catalog:",
       },
     },
     "apps/mobile": {
