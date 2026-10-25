@@ -19,8 +19,15 @@ describe("createApiEnv", () => {
     ])
   })
 
-  it.each(Object.keys(valid))("throws when %s is missing", (key) => {
-    expect(() => createApiEnv({ ...valid, [key]: undefined })).toThrow()
+  it.each(Object.keys(valid).filter((key) => key !== "PORT"))(
+    "throws when %s is missing",
+    (key) => {
+      expect(() => createApiEnv({ ...valid, [key]: undefined })).toThrow()
+    }
+  )
+
+  it("defaults PORT to 3001 when it is unset, as on Vercel", () => {
+    expect(createApiEnv({ ...valid, PORT: undefined }).PORT).toBe(3001)
   })
 
   it("throws when BETTER_AUTH_SECRET is shorter than 32 characters", () => {
