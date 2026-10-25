@@ -43,7 +43,9 @@ describe("Input & InputGroup (Native)", () => {
         </InputGroup.Prefix>,
         <InputGroup.Input key="input" placeholder="you@company.com" />,
         <InputGroup.Suffix key="suffix" inset="button">
-          <Button variant="ghost" size="sm" label="Verify" />
+          <Button variant="ghost" size="sm">
+            <Button.Label>Verify</Button.Label>
+          </Button>
         </InputGroup.Suffix>,
       ],
     })

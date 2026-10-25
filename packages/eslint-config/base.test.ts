@@ -18,7 +18,7 @@ describe("ESLint Config (Base)", () => {
     )
   })
 
-  it("defines no-restricted-imports for react-native Button, TouchableOpacity, and TouchableHighlight", () => {
+  it("defines no-restricted-imports for react-native Button, TouchableOpacity, TouchableHighlight, and Pressable", () => {
     const [, config] = restrictedImportsRule["no-restricted-imports"]
     const buttonRule = config.paths.find(
       (p: { name: string; importNames?: string[] }) =>
@@ -28,8 +28,9 @@ describe("ESLint Config (Base)", () => {
     expect(buttonRule.importNames).toContain("Button")
     expect(buttonRule.importNames).toContain("TouchableOpacity")
     expect(buttonRule.importNames).toContain("TouchableHighlight")
+    expect(buttonRule.importNames).toContain("Pressable")
     expect(buttonRule.message).toContain(
-      "Import Button from '@krew/ui-native' instead of raw Button/TouchableOpacity/TouchableHighlight from 'react-native'"
+      "Import Button from '@krew/ui-native' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'"
     )
   })
 
@@ -54,14 +55,14 @@ describe("ESLint Config (Base)", () => {
     )
   })
 
-  it("fails lint when importing TouchableOpacity or Button from react-native", async () => {
+  it("fails lint when importing TouchableOpacity, Button, or Pressable from react-native", async () => {
     const eslint = new ESLint({
       overrideConfigFile: true,
       overrideConfig: baseConfig,
     })
 
     const [result] = await eslint.lintText(
-      'import { TouchableOpacity, Button } from "react-native";\nexport const x = { TouchableOpacity, Button };\n',
+      'import { TouchableOpacity, Button, Pressable } from "react-native";\nexport const x = { TouchableOpacity, Button, Pressable };\n',
       { filePath: "sample.ts" }
     )
 
@@ -69,9 +70,9 @@ describe("ESLint Config (Base)", () => {
     const restrictedImportErrors = result.messages.filter(
       (m) => m.ruleId === "no-restricted-imports"
     )
-    expect(restrictedImportErrors.length).toBe(2)
+    expect(restrictedImportErrors.length).toBe(3)
     expect(restrictedImportErrors[0]?.message).toContain(
-      "Import Button from '@krew/ui-native' instead of raw Button/TouchableOpacity/TouchableHighlight from 'react-native'"
+      "Import Button from '@krew/ui-native' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'"
     )
   })
 

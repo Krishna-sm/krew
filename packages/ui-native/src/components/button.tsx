@@ -4,12 +4,14 @@ import {
   ActivityIndicator,
   type GestureResponderEvent,
   Pressable,
+  type TextProps as RNTextProps,
   type StyleProp,
   StyleSheet,
+  type TextStyle,
   useColorScheme,
   type ViewStyle,
 } from "react-native"
-import { Icon, type IconName } from "./icon"
+import { Icon, type IconName, type IconSize } from "./icon"
 import { Typography, type TypographyVariant } from "./typography"
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive"
@@ -65,12 +67,95 @@ export const SIZE_CLASSES: Record<ButtonSize, string> = {
   lg: "min-h-[52px] px-6 py-3.5 gap-2.5",
 }
 
+export interface ButtonContextValue {
+  variant: ButtonVariant
+  size: ButtonSize
+  disabled: boolean
+  loading: boolean
+  contentColor: ColorName
+  iconSize: number
+  className?: string
+}
+
+export const ButtonContext = React.createContext<ButtonContextValue | null>(
+  null
+)
+
+export function useButtonContext(): ButtonContextValue {
+  const context = React.useContext(ButtonContext)
+  if (!context) {
+    throw new Error("[Button] Subcomponents must be used within a <Button>.")
+  }
+  return context
+}
+
+export interface ButtonLabelProps extends RNTextProps {
+  children?: React.ReactNode
+  className?: string
+  style?: StyleProp<TextStyle>
+  testID?: string
+}
+
+export function ButtonLabel({
+  children,
+  className,
+  style,
+  testID = "button-label",
+  ...props
+}: ButtonLabelProps) {
+  const context = useButtonContext()
+  const typographyVariant = BUTTON_TYPOGRAPHY_VARIANTS[context.size]
+  const combinedClassName = ["font-medium", className].filter(Boolean).join(" ")
+
+  return (
+    <Typography
+      variant={typographyVariant}
+      color={context.contentColor}
+      className={combinedClassName}
+      style={style}
+      testID={testID}
+      {...props}
+    >
+      {children}
+    </Typography>
+  )
+}
+ButtonLabel.__buttonSubcomponent = "label" as const
+
+export interface ButtonIconProps {
+  name: IconName
+  size?: number | IconSize
+  color?: ColorName
+  className?: string
+  testID?: string
+}
+
+export function ButtonIcon({
+  name,
+  size,
+  color,
+  className,
+  testID = "button-icon",
+}: ButtonIconProps) {
+  const context = useButtonContext()
+  const resolvedSize = size ?? context.iconSize
+  const resolvedColor = color ?? context.contentColor
+
+  return (
+    <Icon
+      name={name}
+      size={resolvedSize}
+      color={resolvedColor}
+      className={className}
+      testID={testID}
+    />
+  )
+}
+ButtonIcon.__buttonSubcomponent = "icon" as const
+
 export interface ButtonProps {
   variant?: ButtonVariant
   size?: ButtonSize
-  label?: string
-  icon?: IconName
-  iconPosition?: "left" | "right"
   loading?: boolean
   loadingPosition?: ButtonLoadingPosition
   disabled?: boolean
@@ -91,12 +176,9 @@ const styles = StyleSheet.create({
   },
 })
 
-export function Button({
+export function ButtonRoot({
   variant = "primary",
   size = "md",
-  label,
-  icon,
-  iconPosition = "left",
   loading = false,
   loadingPosition = "left",
   disabled = false,
@@ -109,7 +191,6 @@ export function Button({
 }: ButtonProps) {
   const isDark = useColorScheme() === "dark"
   const isDisabled = disabled || loading
-  const typographyVariant = BUTTON_TYPOGRAPHY_VARIANTS[size]
   const contentColor: ColorName = isDisabled
     ? "text-muted"
     : variant === "primary"
@@ -154,62 +235,59 @@ export function Button({
 
   const showLeftIndicator = loading && loadingPosition === "left"
   const showRightIndicator = loading && loadingPosition === "right"
-  const showLeftIcon = !showLeftIndicator && icon && iconPosition === "left"
-  const showRightIcon = !showRightIndicator && icon && iconPosition === "right"
+
+  const contextValue = React.useMemo<ButtonContextValue>(
+    () => ({
+      variant,
+      size,
+      disabled: isDisabled,
+      loading,
+      contentColor,
+      iconSize,
+      className,
+    }),
+    [variant, size, isDisabled, loading, contentColor, iconSize, className]
+  )
+
+  const renderedContent =
+    typeof children === "string" ? (
+      <ButtonLabel>{children}</ButtonLabel>
+    ) : (
+      children
+    )
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled: isDisabled, busy: loading }}
-      accessibilityLabel={accessibilityLabel ?? label}
-      disabled={isDisabled}
-      onPress={onPress}
-      testID={testID}
-      className={combinedClassName}
-      style={({ pressed }) => [
-        pressed && !isDisabled && styles.pressed,
-        typeof style === "function" ? style({ pressed }) : style,
-      ]}
-    >
-      {children
-        ? loading
-          ? [
-              showLeftIndicator ? renderIndicator("button-spinner-left") : null,
-              children,
-              showRightIndicator
-                ? renderIndicator("button-spinner-right")
-                : null,
-            ].filter(Boolean)
-          : children
-        : [
-            showLeftIndicator ? renderIndicator("button-spinner-left") : null,
-            showLeftIcon ? (
-              <Icon
-                key="button-icon-left"
-                name={icon}
-                size={iconSize}
-                color={contentColor}
-              />
-            ) : null,
-            label ? (
-              <Typography
-                key="button-label"
-                variant={typographyVariant}
-                color={contentColor}
-              >
-                {label}
-              </Typography>
-            ) : null,
-            showRightIcon ? (
-              <Icon
-                key="button-icon-right"
-                name={icon}
-                size={iconSize}
-                color={contentColor}
-              />
-            ) : null,
-            showRightIndicator ? renderIndicator("button-spinner-right") : null,
-          ].filter(Boolean)}
-    </Pressable>
+    <ButtonContext.Provider value={contextValue}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: isDisabled, busy: loading }}
+        accessibilityLabel={
+          accessibilityLabel ??
+          (typeof children === "string" ? children : undefined)
+        }
+        disabled={isDisabled}
+        onPress={onPress}
+        testID={testID}
+        className={combinedClassName}
+        style={({ pressed }) => [
+          pressed && !isDisabled && styles.pressed,
+          typeof style === "function" ? style({ pressed }) : style,
+        ]}
+      >
+        {showLeftIndicator ? renderIndicator("button-spinner-left") : null}
+        {renderedContent}
+        {showRightIndicator ? renderIndicator("button-spinner-right") : null}
+      </Pressable>
+    </ButtonContext.Provider>
   )
 }
+
+export type ButtonComponent = typeof ButtonRoot & {
+  Label: typeof ButtonLabel
+  Icon: typeof ButtonIcon
+}
+
+export const Button: ButtonComponent = Object.assign(ButtonRoot, {
+  Label: ButtonLabel,
+  Icon: ButtonIcon,
+})

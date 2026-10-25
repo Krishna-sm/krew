@@ -24,7 +24,9 @@ function SheetDemo({ trigger, children, ...props }: DemoProps) {
   const [open, setOpen] = React.useState(false)
   return (
     <View className="flex-1 items-center justify-center bg-bg p-4">
-      <Button label={trigger} onPress={() => setOpen(true)} />
+      <Button onPress={() => setOpen(true)}>
+        <Button.Label>{trigger}</Button.Label>
+      </Button>
       <BottomSheet {...props} open={open} onOpenChange={setOpen}>
         {children}
       </BottomSheet>
@@ -118,7 +120,9 @@ function FooterDemo() {
   const [open, setOpen] = React.useState(false)
   return (
     <View className="flex-1 items-center justify-center bg-bg p-4">
-      <Button label="Filter requests" onPress={() => setOpen(true)} />
+      <Button onPress={() => setOpen(true)}>
+        <Button.Label>Filter requests</Button.Label>
+      </Button>
       <BottomSheet
         open={open}
         onOpenChange={setOpen}
@@ -139,15 +143,14 @@ function FooterDemo() {
         <BottomSheet.Footer>
           <Button
             variant="secondary"
-            label="Reset"
             className="flex-1"
             onPress={() => setOpen(false)}
-          />
-          <Button
-            label="Apply"
-            className="flex-1"
-            onPress={() => setOpen(false)}
-          />
+          >
+            <Button.Label>Reset</Button.Label>
+          </Button>
+          <Button className="flex-1" onPress={() => setOpen(false)}>
+            <Button.Label>Apply</Button.Label>
+          </Button>
         </BottomSheet.Footer>
       </BottomSheet>
     </View>

@@ -92,12 +92,9 @@ export function OnboardingScreen({
         <Carousel.Pagination />
       </Carousel>
 
-      <Button
-        variant="primary"
-        size="lg"
-        label="Sign In"
-        onPress={onContinue}
-      />
+      <Button variant="primary" size="lg" onPress={onContinue}>
+        <Button.Label>Sign In</Button.Label>
+      </Button>
     </View>
   )
 }

@@ -62,11 +62,12 @@ function IllustrationGallery() {
       <Button
         variant="secondary"
         size="sm"
-        label="Replay animations"
-        icon="ArrowsClockwise"
         onPress={() => setReplay((n) => n + 1)}
         className="mb-6 self-start"
-      />
+      >
+        <Button.Icon name="ArrowsClockwise" />
+        <Button.Label>Replay animations</Button.Label>
+      </Button>
 
       <View className="gap-8">
         {ILLUSTRATIONS.map(({ name, Illustration, tint }) => (
