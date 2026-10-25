@@ -10,6 +10,7 @@
     "lint": "turbo run lint",
     "typecheck": "bun --env-file=.env turbo run typecheck",
     "test": "bun --env-file=.env turbo run test",
+    "check:deps": "bun scripts/check-catalog.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "preinstall": "bun -e 'const want = require(\"./package.json\").devEngines.packageManager.version; if (Bun.semver.order(Bun.version, want) < 0) { console.error(\"bun >=\" + want + \" required, this is \" + Bun.version + \" — run `bun upgrade`\"); process.exit(1) }'",
@@ -27,10 +28,10 @@
     "prettier-plugin-organize-imports": "^4.3.0",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "prettier-plugin-tailwindcss-canonical-classes": "^0.1.5",
-    "tailwindcss": "^4.1.18",
+    "tailwindcss": "catalog:",
     "turbo": "^2.10.3",
-    "typescript": "5.9.2",
-    "zod": "^4.6.5"
+    "typescript": "catalog:",
+    "zod": "catalog:"
   },
   "engines": {
     "node": ">=18"
@@ -41,15 +42,58 @@
       "version": "1.4.3"
     }
   },
-  "workspaces": [
-    "apps/*",
-    "packages/*",
-    "packages/contracts/*",
-    "packages/features/*"
-  ],
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*",
+      "packages/contracts/*",
+      "packages/features/*"
+    ],
+    "catalog": {
+      "@hookform/resolvers": "^6.0.0",
+      "@next/eslint-plugin-next": "16.4.2",
+      "@opentelemetry/api": "^1.10.0",
+      "@playwright/test": "^1.64.1",
+      "@types/node": "^26.6.5",
+      "@types/react": "~19.3.0",
+      "@types/react-dom": "~19.3.0",
+      "eslint": "^9.20.0",
+      "lucide-react": "^1.61.0",
+      "playwright": "^1.64.1",
+      "react": "19.3.0",
+      "react-dom": "19.3.0",
+      "react-hook-form": "^7.91.0",
+      "storybook": "^10.6.3",
+      "tailwindcss": "^4.1.18",
+      "typescript": "5.9.2",
+      "vitest": "^5.0.5",
+      "zod": "^4.6.7"
+    },
+    "catalogs": {
+      "//": "Expo SDK 58-pinned versions; tailwind 3 because NativeWind v4 needs it",
+      "native": {
+        "//": "NativeWind v4 needs tailwindcss 3; Expo SDK 58 pinned react-native, expo, and gesture handler/reanimated/bottom-sheet packages",
+        "@gorhom/bottom-sheet": "^5.2.14",
+        "@storybook/react-native": "^10.7.0",
+        "expo-haptics": "~58.0.7",
+        "lucide-react-native": "^1.61.0",
+        "nativewind": "^4.2.7",
+        "react-native": "0.88.0",
+        "react-native-gesture-handler": "~3.3.0",
+        "react-native-reanimated": "4.7.1",
+        "react-native-svg": "15.16.0",
+        "react-native-worklets": "0.13.0",
+        "tailwindcss": "3.4.17",
+        "typescript": "~6.0.3"
+      }
+    }
+  },
   "lint-staged": {
     "**/*.{js,ts,tsx,css,md,json}": [
       "prettier --write"
+    ],
+    "**/package.json": [
+      "bun run check:deps"
     ]
   }
 }

@@ -23,10 +23,10 @@
   "devDependencies": {
     "@krew/eslint-config": "*",
     "@krew/typescript-config": "*",
-    "@types/node": "^26.6.5",
+    "@types/node": "catalog:",
     "drizzle-kit": "^0.30.5",
-    "eslint": "^9.20.0",
-    "typescript": "5.9.2",
-    "vitest": "^5.0.5"
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

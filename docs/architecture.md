@@ -212,3 +212,20 @@ Lessons from the first draft that every feature schema should follow:
 ## 8. Mobile App Versioning
 
 Old app builds keep running on phones. The API exposes `GET /api/app-config` → `{ minVersion }`; the app shows a blocking "Update required" screen below it. Breaking API changes bump `minVersion`.
+
+---
+
+## 9. Dependency Management & Bun Catalogs
+
+All shared dependencies across workspaces are centralized in the root `package.json` using **Bun workspace catalogs**.
+
+- **Default Catalog (`workspaces.catalog`)**: Contains shared dependencies used across web, api, storybook, and core packages (`react`, `react-dom`, `@types/*`, `typescript`, `zod`, `vitest`, `eslint`, `tailwindcss`, `storybook`, `playwright`, etc.). Workspaces reference these with `"dependency": "catalog:"`.
+- **Native Catalog (`workspaces.catalogs.native`)**: Contains Expo SDK 58-pinned and React Native dependencies (`react-native`, `react-native-svg`, `nativewind`, and mobile `tailwindcss: 3.4.17` required by NativeWind v4, along with Expo-pinned `typescript`). Workspaces reference these with `"dependency": "catalog:native"`.
+- **Peer Dependencies**: Package peer dependencies (e.g. `react >=18`, `zod`, `react-native-svg >= 12.0.0`) remain as semver ranges, not catalog references.
+- **Internal Packages**: Internal packages (`@krew/*`) stay as `*` / `workspace:*`.
+
+### Adding or Upgrading a Dependency
+
+1. **Shared means catalog**: If a dependency is used in **2 or more** workspaces, define its version once in `workspaces.catalog` (or `workspaces.catalogs.native`) in the root `package.json`. In the workspace `package.json` files, reference it with `"catalog:"` (or `"catalog:native"`).
+2. **Upgrading Expo packages**: Expo tools like `expo install --check` / `--fix` inspect versions against Expo SDK compatibility. Do not hardcode upgraded versions into `apps/mobile/package.json`; update the pinned version in `workspaces.catalogs.native` in the root `package.json` instead, and run `bun install`.
+3. **Automated Enforcement**: `bun run check:deps` runs in CI and on pre-commit via `lint-staged`. It verifies that every dependency used by 2+ workspaces is declared via `catalog:` / `catalog:<name>` and that every catalog reference points to an existing entry in the root catalog.
