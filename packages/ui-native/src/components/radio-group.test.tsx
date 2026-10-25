@@ -54,7 +54,6 @@ describe("RadioGroup (Native)", () => {
     expect(secondItem.props.accessibilityRole).toBe("radio")
     expect(secondItem.props.accessibilityState?.checked).toBe(false)
 
-    // Check indicator rendering
     const selectedIndicator = RadioGroup.Indicator({ selected: true })
     expect(selectedIndicator.props.className).toContain("bg-brand-strong")
     expect(selectedIndicator.props.className).toContain("rounded-full")

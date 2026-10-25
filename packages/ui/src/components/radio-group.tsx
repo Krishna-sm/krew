@@ -72,10 +72,10 @@ export function RadioGroupRoot<T extends string = string>({
 
   return (
     <RadioGroupContext.Provider value={groupContextValue}>
-      <BaseRadioGroup
+      <BaseRadioGroup<T>
         value={value}
         defaultValue={defaultValue}
-        onValueChange={(val) => onValueChange?.(val as T)}
+        onValueChange={(val: T) => onValueChange?.(val)}
         disabled={disabled}
         readOnly={readOnly}
         required={required}
