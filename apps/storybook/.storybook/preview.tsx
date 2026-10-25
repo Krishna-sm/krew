@@ -154,6 +154,9 @@ function CustomDocsContainer({
 }
 
 const preview: Preview = {
+  initialGlobals: {
+    theme: import.meta.env.VITE_STORYBOOK_THEME ?? "light",
+  },
   decorators: [
     withThemeByClassName({
       themes: {
@@ -165,6 +168,9 @@ const preview: Preview = {
     }),
   ],
   parameters: {
+    a11y: {
+      test: "error",
+    },
     backgrounds: {
       default: "light",
       values: [
