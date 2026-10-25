@@ -1,0 +1,37 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as RadioGroupStories from "./radio-group.stories"
+
+<Meta of={RadioGroupStories} />
+
+# RadioGroup Primitive
+
+Adheres to `docs/design.md §6 Component 11: Form Inputs & Selectors`.
+
+The RadioGroup primitive for Web (`@krew/ui`) provides single-selection radio controls composed of `RadioGroup`, `RadioGroup.Item`, `RadioGroup.Indicator`, and `RadioGroup.Label`.
+
+### Composition Architecture
+
+```tsx
+import { RadioGroup } from "@krew/ui"
+
+;<RadioGroup value={selectedValue} onValueChange={setSelectedValue}>
+  <RadioGroup.Item value="full-day">
+    <RadioGroup.Indicator />
+    <RadioGroup.Label>Full Day</RadioGroup.Label>
+  </RadioGroup.Item>
+  <RadioGroup.Item value="first-half">
+    <RadioGroup.Indicator />
+    <RadioGroup.Label>First Half</RadioGroup.Label>
+  </RadioGroup.Item>
+</RadioGroup>
+```
+
+### Specifications & Design Tokens
+
+- **Unchecked:** Background `bg-surface`, border `border-border`, circular radius (`rounded-full`).
+- **Checked:** Background `bg-brand-strong`, no border, inner 8px bullet in `bg-surface` (`dark:bg-bg`).
+- **Disabled:** Background `bg-border`, 50% opacity, `cursor-not-allowed`.
+- **Keyboard Navigation:** Arrow keys (<kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>) navigate options via roving tabIndex.
+- **Orientations:** Supports vertical (default) and horizontal layouts.
+
+<Story of={RadioGroupStories.Default} />
