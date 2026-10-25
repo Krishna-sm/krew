@@ -263,7 +263,7 @@ export const PrefixAndSuffix: Story = {
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                <Button.Icon name={showPassword ? "EyeSlash" : "Eye"} />
+                <Icon name={showPassword ? "EyeSlash" : "Eye"} size={20} />
               </Button>
             </InputGroup.Suffix>
           </InputGroup>
@@ -316,7 +316,7 @@ export const PrefixAndSuffix: Story = {
             <InputGroup.Input placeholder="6-digit code..." />
             <InputGroup.Suffix inset="button">
               <Button size="sm" variant="secondary" type="button">
-                <Button.Label>Send OTP</Button.Label>
+                Send OTP
               </Button>
             </InputGroup.Suffix>
           </InputGroup>
@@ -439,7 +439,7 @@ export const ValidationWithReactHookForm: Story = {
                 size="md"
                 disabled={isSubmitting}
               >
-                <Button.Label>Submit Application</Button.Label>
+                Submit Application
               </Button>
               <Button
                 type="button"
@@ -450,7 +450,7 @@ export const ValidationWithReactHookForm: Story = {
                   setSubmittedData(null)
                 }}
               >
-                <Button.Label>Reset</Button.Label>
+                Reset
               </Button>
             </div>
           </form>
@@ -542,7 +542,7 @@ export const FormWorkflow: Story = {
                     setReason("")
                   }}
                 >
-                  <Button.Label>Submit Another Request</Button.Label>
+                  Submit Another Request
                 </Button>
               </div>
             </div>
@@ -609,7 +609,7 @@ export const FormWorkflow: Story = {
                   size="md"
                   onClick={() => setReason("")}
                 >
-                  <Button.Label>Cancel</Button.Label>
+                  Cancel
                 </Button>
                 <Button
                   type="submit"
@@ -617,12 +617,10 @@ export const FormWorkflow: Story = {
                   size="md"
                   disabled={status === "submitting"}
                 >
-                  <Button.Icon name="CalendarCheck" />
-                  <Button.Label>
-                    {status === "submitting"
-                      ? "Submitting..."
-                      : "Confirm & Submit"}
-                  </Button.Label>
+                  <Icon name="CalendarCheck" size={20} />
+                  {status === "submitting"
+                    ? "Submitting..."
+                    : "Confirm & Submit"}
                 </Button>
               </div>
             </form>

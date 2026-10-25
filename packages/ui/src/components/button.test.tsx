@@ -1,13 +1,14 @@
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { Button, type ButtonSize, type ButtonVariant } from "./button"
+import { Icon } from "./icon"
 
 describe("Button (Web)", () => {
-  it("renders with composable subcomponents (Icon + Label)", () => {
+  it("renders with composable children (Icon + text)", () => {
     const html = renderToString(
       <Button variant="primary" size="md">
-        <Button.Icon name="Plus" />
-        <Button.Label>Apply Leave</Button.Label>
+        <Icon name="Plus" size={20} />
+        <span>Apply Leave</span>
       </Button>
     )
 
@@ -23,25 +24,23 @@ describe("Button (Web)", () => {
   it("renders all 4 variants with correct style tokens", () => {
     const variants: Record<
       ButtonVariant,
-      { bgClass: string; labelColorClass: string }
+      { bgClass: string; textColorClass: string }
     > = {
-      primary: { bgClass: "bg-brand-strong", labelColorClass: "text-surface" },
-      secondary: { bgClass: "bg-surface", labelColorClass: "text-text" },
-      ghost: { bgClass: "bg-transparent", labelColorClass: "text-brand-text" },
+      primary: { bgClass: "bg-brand-strong", textColorClass: "text-surface" },
+      secondary: { bgClass: "bg-surface", textColorClass: "text-text" },
+      ghost: { bgClass: "bg-transparent", textColorClass: "text-brand-text" },
       destructive: {
         bgClass: "bg-status-rejected-bg",
-        labelColorClass: "text-status-rejected",
+        textColorClass: "text-status-rejected",
       },
     }
 
     for (const [variant, expected] of Object.entries(variants)) {
       const html = renderToString(
-        <Button variant={variant as ButtonVariant}>
-          <Button.Label>{variant}</Button.Label>
-        </Button>
+        <Button variant={variant as ButtonVariant}>{variant}</Button>
       )
       expect(html).toContain(expected.bgClass)
-      expect(html).toContain(expected.labelColorClass)
+      expect(html).toContain(expected.textColorClass)
     }
   })
 
@@ -57,9 +56,7 @@ describe("Button (Web)", () => {
 
     for (const [size, expected] of Object.entries(sizes)) {
       const html = renderToString(
-        <Button size={size as ButtonSize}>
-          <Button.Label>{size}</Button.Label>
-        </Button>
+        <Button size={size as ButtonSize}>{size}</Button>
       )
       expect(html).toContain(expected.heightClass)
       expect(html).toContain(expected.typographyClass)
@@ -69,8 +66,8 @@ describe("Button (Web)", () => {
   it("supports loading state with accessibility attributes and disabled state", () => {
     const html = renderToString(
       <Button loading>
-        <Button.Icon name="ArrowsClockwise" className="animate-spin" />
-        <Button.Label>Submitting...</Button.Label>
+        <Icon name="ArrowsClockwise" className="animate-spin" />
+        Submitting...
       </Button>
     )
 
@@ -81,25 +78,12 @@ describe("Button (Web)", () => {
   })
 
   it("supports disabled state with muted color token and pointer-events-none", () => {
-    const html = renderToString(
-      <Button disabled>
-        <Button.Label>Disabled</Button.Label>
-      </Button>
-    )
+    const html = renderToString(<Button disabled>Disabled</Button>)
 
     expect(html).toContain("disabled")
     expect(html).toContain('aria-disabled="true"')
     expect(html).toContain("pointer-events-none")
-    expect(html).toContain("text-text-muted")
-  })
-
-  it("throws descriptive error when subcomponents are used outside <Button>", () => {
-    expect(() => renderToString(<Button.Label>Orphan</Button.Label>)).toThrow(
-      "[Button] Subcomponents must be used within a <Button>."
-    )
-    expect(() => renderToString(<Button.Icon name="Plus" />)).toThrow(
-      "[Button] Subcomponents must be used within a <Button>."
-    )
+    expect(html).toContain("disabled:text-text-muted")
   })
 
   it("passes HTML button attributes through", () => {

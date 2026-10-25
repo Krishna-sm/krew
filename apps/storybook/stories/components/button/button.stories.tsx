@@ -1,4 +1,4 @@
-import { Button, Typography } from "@krew/ui"
+import { Button, Icon, Typography } from "@krew/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
 const meta = {
@@ -43,10 +43,10 @@ export const Documentation: Story = {
           className="mt-2 max-w-3xl leading-relaxed"
         >
           The Button primitive for Web (<code>@krew/ui</code>) adheres to{" "}
-          <code>docs/design.md §6 Component 1: Button</code>. It uses a
-          composable wrapper pattern with <code>Button.Label</code> (powered by{" "}
-          <code>Typography</code>) and <code>Button.Icon</code> (powered by the
-          Lucide registry).
+          <code>docs/design.md §6 Component 1: Button</code>. It is a
+          lightweight semantic wrapper around <code>&lt;button&gt;</code> that
+          allows direct children to inherit styling and typography naturally
+          without context overhead.
         </Typography>
       </div>
 
@@ -60,16 +60,15 @@ export const Documentation: Story = {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="rounded-card border border-border bg-surface p-4">
             <Typography variant="body-14-medium" color="brand-text">
-              1. Composition Over Bloat
+              1. Semantic Wrapper
             </Typography>
             <Typography
               variant="caption-12"
               color="text-muted"
               className="mt-1"
             >
-              Eliminates prop explosions like <code>iconLeft</code>,{" "}
-              <code>iconRight</code>, and <code>loadingText</code>. Compose with{" "}
-              <code>Button.Label</code> and <code>Button.Icon</code>.
+              Direct children inherit font-family, font-size, line-height, and
+              text color through native CSS inheritance.
             </Typography>
           </div>
           <div className="rounded-card border border-border bg-surface p-4">
@@ -121,8 +120,8 @@ export const Documentation: Story = {
             </Typography>
             <div className="pt-2">
               <Button variant="primary" size="md">
-                <Button.Icon name="Plus" />
-                <Button.Label>Primary Action</Button.Label>
+                <Icon name="Plus" size={20} />
+                Primary Action
               </Button>
             </div>
           </div>
@@ -137,8 +136,8 @@ export const Documentation: Story = {
             </Typography>
             <div className="pt-2">
               <Button variant="secondary" size="md">
-                <Button.Icon name="Filter" />
-                <Button.Label>Secondary Action</Button.Label>
+                <Icon name="Filter" size={20} />
+                Secondary Action
               </Button>
             </div>
           </div>
@@ -154,8 +153,8 @@ export const Documentation: Story = {
             </Typography>
             <div className="pt-2">
               <Button variant="ghost" size="md">
-                <Button.Icon name="Heart" />
-                <Button.Label>Ghost Action</Button.Label>
+                <Icon name="Heart" size={20} />
+                Ghost Action
               </Button>
             </div>
           </div>
@@ -171,8 +170,8 @@ export const Documentation: Story = {
             </Typography>
             <div className="pt-2">
               <Button variant="destructive" size="md">
-                <Button.Icon name="XCircle" />
-                <Button.Label>Destructive Action</Button.Label>
+                <Icon name="XCircle" size={20} />
+                Destructive Action
               </Button>
             </div>
           </div>
@@ -197,8 +196,8 @@ export const Documentation: Story = {
             </Typography>
             <div className="pt-2">
               <Button variant="primary" size="sm">
-                <Button.Icon name="CalendarCheck" />
-                <Button.Label>Small (36px)</Button.Label>
+                <Icon name="CalendarCheck" size={20} />
+                Small (36px)
               </Button>
             </div>
           </div>
@@ -213,8 +212,8 @@ export const Documentation: Story = {
             </Typography>
             <div className="pt-2">
               <Button variant="primary" size="md">
-                <Button.Icon name="CalendarCheck" />
-                <Button.Label>Medium (44px)</Button.Label>
+                <Icon name="CalendarCheck" size={20} />
+                Medium (44px)
               </Button>
             </div>
           </div>
@@ -229,8 +228,8 @@ export const Documentation: Story = {
             </Typography>
             <div className="pt-2">
               <Button variant="primary" size="lg">
-                <Button.Icon name="CalendarCheck" />
-                <Button.Label>Large (52px)</Button.Label>
+                <Icon name="CalendarCheck" size={22} />
+                Large (52px)
               </Button>
             </div>
           </div>
@@ -250,7 +249,7 @@ export const Documentation: Story = {
               Default State
             </Typography>
             <Button variant="primary" size="md">
-              <Button.Label>Default</Button.Label>
+              Default
             </Button>
           </div>
 
@@ -259,7 +258,7 @@ export const Documentation: Story = {
               Hover State (Opacity 0.9)
             </Typography>
             <Button variant="primary" size="md" className="opacity-90">
-              <Button.Label>Hovered</Button.Label>
+              Hovered
             </Button>
           </div>
 
@@ -272,7 +271,7 @@ export const Documentation: Story = {
               size="md"
               className="scale-[0.98] opacity-85"
             >
-              <Button.Label>Pressed</Button.Label>
+              Pressed
             </Button>
           </div>
 
@@ -281,7 +280,7 @@ export const Documentation: Story = {
               Disabled State (Opacity 0.5)
             </Typography>
             <Button variant="primary" size="md" disabled>
-              <Button.Label>Disabled</Button.Label>
+              Disabled
             </Button>
           </div>
 
@@ -290,8 +289,8 @@ export const Documentation: Story = {
               Loading State (aria-busy)
             </Typography>
             <Button variant="primary" size="md" loading>
-              <Button.Icon name="ArrowsClockwise" className="animate-spin" />
-              <Button.Label>Loading...</Button.Label>
+              <Icon name="ArrowsClockwise" size={20} className="animate-spin" />
+              Loading...
             </Button>
           </div>
         </div>
@@ -309,8 +308,8 @@ export const Default: Story = {
   },
   render: (args) => (
     <Button {...args}>
-      <Button.Icon name="Plus" />
-      <Button.Label>Apply Leave</Button.Label>
+      <Icon name="Plus" size={20} />
+      Apply Leave
     </Button>
   ),
 }
@@ -319,20 +318,20 @@ export const AllVariants: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-4 p-4">
       <Button variant="primary">
-        <Button.Icon name="Plus" />
-        <Button.Label>Primary</Button.Label>
+        <Icon name="Plus" size={20} />
+        Primary
       </Button>
       <Button variant="secondary">
-        <Button.Icon name="Filter" />
-        <Button.Label>Secondary</Button.Label>
+        <Icon name="Filter" size={20} />
+        Secondary
       </Button>
       <Button variant="ghost">
-        <Button.Icon name="Heart" />
-        <Button.Label>Ghost</Button.Label>
+        <Icon name="Heart" size={20} />
+        Ghost
       </Button>
       <Button variant="destructive">
-        <Button.Icon name="XCircle" />
-        <Button.Label>Destructive</Button.Label>
+        <Icon name="XCircle" size={20} />
+        Destructive
       </Button>
     </div>
   ),
@@ -342,16 +341,16 @@ export const AllSizes: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-4 p-4">
       <Button size="sm">
-        <Button.Icon name="Plus" />
-        <Button.Label>Small (36px)</Button.Label>
+        <Icon name="Plus" size={20} />
+        Small (36px)
       </Button>
       <Button size="md">
-        <Button.Icon name="Plus" />
-        <Button.Label>Medium (44px)</Button.Label>
+        <Icon name="Plus" size={20} />
+        Medium (44px)
       </Button>
       <Button size="lg">
-        <Button.Icon name="Plus" />
-        <Button.Label>Large (52px)</Button.Label>
+        <Icon name="Plus" size={22} />
+        Large (52px)
       </Button>
     </div>
   ),
@@ -361,54 +360,46 @@ export const States: Story = {
   render: () => (
     <div className="flex flex-col gap-4 p-4">
       <div className="flex items-center gap-4">
-        <Button variant="primary">
-          <Button.Label>Default</Button.Label>
-        </Button>
+        <Button variant="primary">Default</Button>
         <Button variant="primary" disabled>
-          <Button.Label>Disabled</Button.Label>
+          Disabled
         </Button>
         <Button variant="primary" loading>
-          <Button.Icon name="ArrowsClockwise" className="animate-spin" />
-          <Button.Label>Loading...</Button.Label>
+          <Icon name="ArrowsClockwise" size={20} className="animate-spin" />
+          Loading...
         </Button>
       </div>
 
       <div className="flex items-center gap-4">
-        <Button variant="secondary">
-          <Button.Label>Default</Button.Label>
-        </Button>
+        <Button variant="secondary">Default</Button>
         <Button variant="secondary" disabled>
-          <Button.Label>Disabled</Button.Label>
+          Disabled
         </Button>
         <Button variant="secondary" loading>
-          <Button.Icon name="ArrowsClockwise" className="animate-spin" />
-          <Button.Label>Loading...</Button.Label>
+          <Icon name="ArrowsClockwise" size={20} className="animate-spin" />
+          Loading...
         </Button>
       </div>
 
       <div className="flex items-center gap-4">
-        <Button variant="ghost">
-          <Button.Label>Default</Button.Label>
-        </Button>
+        <Button variant="ghost">Default</Button>
         <Button variant="ghost" disabled>
-          <Button.Label>Disabled</Button.Label>
+          Disabled
         </Button>
         <Button variant="ghost" loading>
-          <Button.Icon name="ArrowsClockwise" className="animate-spin" />
-          <Button.Label>Loading...</Button.Label>
+          <Icon name="ArrowsClockwise" size={20} className="animate-spin" />
+          Loading...
         </Button>
       </div>
 
       <div className="flex items-center gap-4">
-        <Button variant="destructive">
-          <Button.Label>Default</Button.Label>
-        </Button>
+        <Button variant="destructive">Default</Button>
         <Button variant="destructive" disabled>
-          <Button.Label>Disabled</Button.Label>
+          Disabled
         </Button>
         <Button variant="destructive" loading>
-          <Button.Icon name="ArrowsClockwise" className="animate-spin" />
-          <Button.Label>Loading...</Button.Label>
+          <Icon name="ArrowsClockwise" size={20} className="animate-spin" />
+          Loading...
         </Button>
       </div>
     </div>
@@ -428,15 +419,15 @@ export const CompositionGallery: Story = {
         </Typography>
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="primary" size="md">
-            <Button.Icon name="Plus" />
-            <Button.Label>Left Icon</Button.Label>
+            <Icon name="Plus" size={20} />
+            Left Icon
           </Button>
           <Button variant="primary" size="md">
-            <Button.Label>Right Icon</Button.Label>
-            <Button.Icon name="ChevronRight" />
+            Right Icon
+            <Icon name="ChevronRight" size={20} />
           </Button>
           <Button variant="secondary" size="md">
-            <Button.Icon name="Search" />
+            <Icon name="Search" size={20} />
           </Button>
         </div>
       </div>
@@ -451,16 +442,16 @@ export const CompositionGallery: Story = {
         </Typography>
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="primary" size="md">
-            <Button.Icon name="CalendarCheck" />
-            <Button.Label>Swipe to Check In</Button.Label>
+            <Icon name="CalendarCheck" size={20} />
+            Swipe to Check In
           </Button>
           <Button variant="secondary" size="md">
-            <Button.Icon name="FirstAid" />
-            <Button.Label>Apply Medical Leave</Button.Label>
+            <Icon name="FirstAid" size={20} />
+            Apply Medical Leave
           </Button>
           <Button variant="destructive" size="sm">
-            <Button.Icon name="X" />
-            <Button.Label>Reject Request</Button.Label>
+            <Icon name="X" size={20} />
+            Reject Request
           </Button>
         </div>
       </div>

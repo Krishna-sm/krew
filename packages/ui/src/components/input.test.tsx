@@ -30,7 +30,7 @@ describe("Input & InputGroup (Web)", () => {
         <InputGroup.Input placeholder="you@company.com" type="email" />
         <InputGroup.Suffix inset="button">
           <Button variant="ghost" size="sm" type="button">
-            <Button.Label>Verify</Button.Label>
+            Verify
           </Button>
         </InputGroup.Suffix>
       </InputGroup>
