@@ -1,0 +1,264 @@
+name: Deploy API
+
+on:
+  pull_request:
+    types:
+      [
+        opened,
+        labeled,
+        unlabeled,
+        synchronize,
+        reopened,
+        ready_for_review,
+        converted_to_draft,
+        closed,
+      ]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: "1.4.3"
+  VERCEL_CLI_VERSION: "53.4.0"
+  PRODUCTION_URL: "https://krew-api.vercel.app"
+
+jobs:
+  changes:
+    # `labeled` fires for any label, so a preview deploys only when the Preview
+    # label itself is added, or on a code event while the label is present.
+    if: >-
+      github.event_name == 'push' || (
+        github.event.pull_request.state == 'open' &&
+        github.event.pull_request.draft == false &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        contains(github.event.pull_request.labels.*.name, 'Preview') &&
+        contains(fromJSON('["opened","synchronize","reopened","ready_for_review","labeled"]'), github.event.action) &&
+        (github.event.action != 'labeled' || github.event.label.name == 'Preview')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      target: ${{ steps.diff.outputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changes the API depends on
+        id: diff
+        env:
+          BASE: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
+          TARGET: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- \
+            apps/api packages/db packages/env packages/infra packages/typescript-config \
+            package.json bun.lock .github/workflows/deploy-api.yml .github/workflows/ci.yml; then
+            echo "No API changes since $BASE, skipping deploy"
+          else
+            echo "target=$TARGET" >> "$GITHUB_OUTPUT"
+          fi
+
+  verify:
+    needs: changes
+    if: needs.changes.outputs.target != ''
+    uses: ./.github/workflows/ci.yml
+
+  preview:
+    needs: [changes, verify]
+    if: needs.changes.outputs.target == 'preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: preview
+      url: https://krew-api-pr-${{ github.event.number }}.vercel.app
+    concurrency:
+      group: deploy-api-pr-${{ github.event.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      PR: ${{ github.event.number }}
+      PREVIEW_HOST: krew-api-pr-${{ github.event.number }}.vercel.app
+      GH_TOKEN: ${{ github.token }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # The event payload is from before verify ran. If the PR was closed,
+      # drafted or unlabeled since, a cleanup may already have finished (or been
+      # cancelled by this job), so re-read the PR and clean up instead of deploying.
+      - name: Check the PR still wants a preview
+        id: live
+        run: |
+          wanted=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" \
+            --jq '.state == "open" and (.draft | not) and ([.labels[].name] | index("Preview") != null)')
+          echo "wanted=$wanted" >> "$GITHUB_OUTPUT"
+
+      - name: Clean up instead
+        if: steps.live.outputs.wanted != 'true'
+        run: |
+          bun apps/api/scripts/vercel-remove-preview.ts --pr "$PR"
+          bun apps/api/scripts/neon-preview-branch.ts close "pr-$PR"
+
+      - name: Install Vercel CLI
+        if: steps.live.outputs.wanted == 'true'
+        run: npm install --global vercel@${{ env.VERCEL_CLI_VERSION }}
+
+      - name: Open Neon branch for this PR
+        if: steps.live.outputs.wanted == 'true'
+        run: bun apps/api/scripts/neon-preview-branch.ts open "pr-$PR"
+
+      - name: Migrate preview database
+        if: steps.live.outputs.wanted == 'true'
+        run: DATABASE_URL="$DATABASE_MIGRATION_URL" bun run --cwd packages/db db:migrate
+
+      - name: Bundle API
+        if: steps.live.outputs.wanted == 'true'
+        run: bun run --cwd apps/api build:vercel
+
+      - name: Deploy
+        id: deploy
+        if: steps.live.outputs.wanted == 'true'
+        env:
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          BETTER_AUTH_URL: https://${{ env.PREVIEW_HOST }}
+          WEB_APP_URL: ${{ vars.WEB_APP_URL }}
+          CORS_ORIGINS: ${{ vars.CORS_ORIGINS }}
+          LOG_LEVEL: ${{ vars.LOG_LEVEL }}
+          OTEL_SAMPLING_RATE: ${{ vars.OTEL_SAMPLING_RATE }}
+          OTEL_SERVICE_VERSION: ${{ github.event.pull_request.head.sha }}
+        run: |
+          url=$(bun apps/api/scripts/vercel-deploy.ts --pr "$PR")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test the new deployment
+        if: steps.live.outputs.wanted == 'true'
+        run: bun apps/api/scripts/smoke-health.ts "${{ steps.deploy.outputs.url }}"
+
+      - name: Alias to stable PR host
+        if: steps.live.outputs.wanted == 'true'
+        run: |
+          vercel alias set "${{ steps.deploy.outputs.url }}" "$PREVIEW_HOST"
+          bun apps/api/scripts/smoke-health.ts "https://$PREVIEW_HOST"
+
+      - name: Post preview URL on the PR
+        if: steps.live.outputs.wanted == 'true'
+        env:
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          marker="<!-- deploy-api-preview -->"
+          body="$marker
+          **API preview:** https://$PREVIEW_HOST
+          Commit: $SHA"
+          id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body"
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body"
+          fi
+
+  cleanup:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository && (
+        github.event.action == 'closed' ||
+        github.event.action == 'converted_to_draft' ||
+        (github.event.action == 'unlabeled' && github.event.label.name == 'Preview')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: preview
+    concurrency:
+      group: deploy-api-pr-${{ github.event.number }}
+      cancel-in-progress: true
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Remove Vercel preview
+        run: bun apps/api/scripts/vercel-remove-preview.ts --pr ${{ github.event.number }}
+
+      - name: Delete Neon branch for this PR
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+        run: bun apps/api/scripts/neon-preview-branch.ts close pr-${{ github.event.number }}
+
+  production:
+    needs: [changes, verify]
+    if: needs.changes.outputs.target == 'production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ env.PRODUCTION_URL }}
+    concurrency:
+      group: deploy-api-prod
+      cancel-in-progress: false
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@${{ env.VERCEL_CLI_VERSION }}
+
+      - name: Migrate production database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_MIGRATION_URL }}
+        run: bun run --cwd packages/db db:migrate
+
+      - name: Bundle API
+        run: bun run --cwd apps/api build:vercel
+
+      - name: Deploy
+        id: deploy
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          BETTER_AUTH_URL: ${{ env.PRODUCTION_URL }}
+          WEB_APP_URL: ${{ vars.WEB_APP_URL }}
+          CORS_ORIGINS: ${{ vars.CORS_ORIGINS }}
+          LOG_LEVEL: ${{ vars.LOG_LEVEL }}
+          OTEL_SAMPLING_RATE: ${{ vars.OTEL_SAMPLING_RATE }}
+          OTEL_SERVICE_VERSION: ${{ github.sha }}
+        run: |
+          url=$(bun apps/api/scripts/vercel-deploy.ts --prod)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test
+        run: bun apps/api/scripts/smoke-health.ts "${{ steps.deploy.outputs.url }}" "$PRODUCTION_URL"
