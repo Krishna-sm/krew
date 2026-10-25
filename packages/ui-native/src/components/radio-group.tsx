@@ -105,7 +105,7 @@ export interface RadioGroupItemProps extends Omit<PressableProps, "children"> {
 }
 
 export function RadioGroupItem({
-  value: _value,
+  value,
   disabled = false,
   selected = false,
   onSelect,
@@ -122,9 +122,7 @@ export function RadioGroupItem({
 
   const handlePress = (e?: GestureResponderEvent) => {
     if (disabled) return
-    if (e && onPress) {
-      onPress(e)
-    }
+    onPress?.(e as GestureResponderEvent)
     onSelect?.()
   }
 

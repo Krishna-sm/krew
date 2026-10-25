@@ -43,9 +43,7 @@ export function CheckboxRoot({
 
   const handlePress = (e?: GestureResponderEvent) => {
     if (disabled) return
-    if (e && onPress) {
-      onPress(e)
-    }
+    onPress?.(e as GestureResponderEvent)
     onCheckedChange?.(!isChecked)
   }
 

@@ -47,7 +47,6 @@ describe("Checkbox (Native)", () => {
     expect(indicator.props.className).toContain("bg-brand-strong")
     expect(indicator.props.className).toContain("rounded-[4px]")
 
-    // Check inner icon
     const indicatorElement = Checkbox.Indicator({ checked: true })
     const iconElement = indicatorElement.props.children as TestElement
     expect(iconElement.props.name).toBe("Check")
@@ -102,7 +101,6 @@ describe("Checkbox (Native)", () => {
     expect(element.props.accessibilityState?.disabled).toBe(true)
     expect(element.props.className).toContain("opacity-50")
 
-    // Attempt press
     element.props.onPress?.()
     expect(onCheckedChange).not.toHaveBeenCalled()
 
