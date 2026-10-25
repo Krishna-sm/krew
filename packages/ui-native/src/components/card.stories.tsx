@@ -99,7 +99,9 @@ function CardDocumentationScreen() {
               </Typography>
             </Card.Content>
             <Card.Footer>
-              <Button variant="secondary" size="sm" label="Secondary Action" />
+              <Button variant="secondary" size="sm">
+                <Button.Label>Secondary Action</Button.Label>
+              </Button>
             </Card.Footer>
           </Card>
 
@@ -120,7 +122,9 @@ function CardDocumentationScreen() {
               </Typography>
             </Card.Content>
             <Card.Footer>
-              <Button variant="primary" size="sm" label="Primary Action" />
+              <Button variant="primary" size="sm">
+                <Button.Label>Primary Action</Button.Label>
+              </Button>
             </Card.Footer>
           </Card>
         </View>
@@ -201,7 +205,9 @@ export const Default: Story = {
           </View>
         </Card.Content>
         <Card.Footer>
-          <Button variant="ghost" size="sm" label="View details" />
+          <Button variant="ghost" size="sm">
+            <Button.Label>View details</Button.Label>
+          </Button>
         </Card.Footer>
       </Card>
     </View>
@@ -228,7 +234,9 @@ export const HighlightVariant: Story = {
           </Typography>
         </Card.Content>
         <Card.Footer>
-          <Button variant="primary" size="sm" label="Take Break" />
+          <Button variant="primary" size="sm">
+            <Button.Label>Take Break</Button.Label>
+          </Button>
         </Card.Footer>
       </Card>
     </View>
@@ -359,8 +367,12 @@ export const RealWorldContexts: Story = {
           </Typography>
         </Card.Content>
         <Card.Footer className="justify-end">
-          <Button variant="secondary" size="sm" label="Reject" />
-          <Button variant="primary" size="sm" label="Approve" />
+          <Button variant="secondary" size="sm">
+            <Button.Label>Reject</Button.Label>
+          </Button>
+          <Button variant="primary" size="sm">
+            <Button.Label>Approve</Button.Label>
+          </Button>
         </Card.Footer>
       </Card>
 
@@ -383,12 +395,9 @@ export const RealWorldContexts: Story = {
           </Typography>
         </Card.Content>
         <Card.Footer>
-          <Button
-            variant="primary"
-            size="md"
-            className="w-full justify-center"
-            label="Swipe to check out"
-          />
+          <Button variant="primary" size="md" className="w-full justify-center">
+            <Button.Label>Swipe to check out</Button.Label>
+          </Button>
         </Card.Footer>
       </Card>
     </ScrollView>
