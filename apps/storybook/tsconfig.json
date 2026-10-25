@@ -8,5 +8,10 @@
       "@krew/brand/*": ["../../docs/brand/*"]
     }
   },
-  "include": [".storybook/**/*", "stories/**/*", "vite-env.d.ts"]
+  "include": [
+    ".storybook/**/*",
+    "stories/**/*",
+    "scripts/**/*",
+    "vite-env.d.ts"
+  ]
 }
