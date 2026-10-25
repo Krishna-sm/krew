@@ -15,8 +15,23 @@ describe("createInfraEnv", () => {
     expect(env.LOG_LEVEL).toBe("debug")
   })
 
-  it.each(Object.keys(valid))("throws when %s is missing", (key) => {
+  it.each(
+    Object.keys(valid).filter((key) => key !== "OTEL_EXPORTER_OTLP_ENDPOINT")
+  )("throws when %s is missing", (key) => {
     expect(() => createInfraEnv({ ...valid, [key]: undefined })).toThrow()
+  })
+
+  it("leaves OTEL_EXPORTER_OTLP_ENDPOINT unset when export is off", () => {
+    expect(
+      createInfraEnv({ ...valid, OTEL_EXPORTER_OTLP_ENDPOINT: undefined })
+        .OTEL_EXPORTER_OTLP_ENDPOINT
+    ).toBeUndefined()
+  })
+
+  it("throws when OTEL_EXPORTER_OTLP_ENDPOINT is set but not a url", () => {
+    expect(() =>
+      createInfraEnv({ ...valid, OTEL_EXPORTER_OTLP_ENDPOINT: "collector" })
+    ).toThrow()
   })
 
   it.each(["-0.1", "1.1"])("throws when OTEL_SAMPLING_RATE is %s", (rate) => {

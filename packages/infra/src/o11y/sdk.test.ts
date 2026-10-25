@@ -61,6 +61,24 @@ describe("startO11y", () => {
     expect(bodiesAt("/v1/metrics").join("")).toContain("probe_counter")
   })
 
+  it("starts no exporter and records no spans without an endpoint", async () => {
+    const o11y = startO11y({
+      serviceName: "krew-test",
+      serviceVersion: "9.9.9",
+      otlpEndpoint: undefined,
+      samplingRate: 1,
+      logLevel: "info",
+    })
+    const span = trace.getTracer("test").startSpan("local-span")
+    o11y.logger.info("local-log")
+    span.end()
+
+    await o11y.shutdown()
+
+    expect(span.isRecording()).toBe(false)
+    expect(received).toEqual([])
+  })
+
   it("exports no spans when the sampling rate is 0", async () => {
     const o11y = start(0)
     trace.getTracer("test").startSpan("dropped-span").end()

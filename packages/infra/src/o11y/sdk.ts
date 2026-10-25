@@ -19,12 +19,17 @@ import { createLogger } from "./logger"
 export interface O11yOptions {
   serviceName: string
   serviceVersion: string
-  otlpEndpoint: string
+  otlpEndpoint: string | undefined
   samplingRate: number
   logLevel: pino.Level
 }
 
 export function startO11y(options: O11yOptions) {
+  const logger = createLogger(options.serviceName, options.logLevel)
+  if (!options.otlpEndpoint) {
+    return { logger, shutdown: () => Promise.resolve() }
+  }
+
   const sdk = new NodeSDK({
     resource: resourceFromAttributes({
       [ATTR_SERVICE_NAME]: options.serviceName,
@@ -54,8 +59,5 @@ export function startO11y(options: O11yOptions) {
   })
   sdk.start()
 
-  return {
-    logger: createLogger(options.serviceName, options.logLevel),
-    shutdown: () => sdk.shutdown(),
-  }
+  return { logger, shutdown: () => sdk.shutdown() }
 }
