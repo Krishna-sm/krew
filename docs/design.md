@@ -185,6 +185,8 @@ React Native notes:
 
 Every component has variants and states (Default, Pressed, Disabled, Loading) in Light and Dark, built with Figma Auto Layout.
 
+What is built in code, on which platform, and how to use it: [components.md](./components.md).
+
 ### Component 1: Button
 
 - **Figma Naming:** `Button / [Variant] / [Size] / [State]`
