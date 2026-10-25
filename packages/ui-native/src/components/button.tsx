@@ -120,7 +120,6 @@ export function ButtonLabel({
     </Typography>
   )
 }
-ButtonLabel.__buttonSubcomponent = "label" as const
 
 export interface ButtonIconProps {
   name: IconName
@@ -151,7 +150,6 @@ export function ButtonIcon({
     />
   )
 }
-ButtonIcon.__buttonSubcomponent = "icon" as const
 
 export interface ButtonProps {
   variant?: ButtonVariant
