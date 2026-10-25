@@ -1,5 +1,6 @@
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+import { COLOR_TEXT_CLASSES } from "../utils/color-classes"
 import {
   Icon,
   ICON_REGISTRY,
@@ -17,7 +18,9 @@ describe("Icon (Web)", () => {
     expect(html).toContain('height="22"')
     expect(html).toContain('stroke-width="1.5"')
     expect(html).toContain('stroke="currentColor"')
-    expect(html).not.toContain("text-text")
+    const colorClasses = Object.values(COLOR_TEXT_CLASSES)
+    const classes = /class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? []
+    expect(classes.filter((c) => colorClasses.includes(c))).toEqual([])
   })
 
   it("supports dot-notation usage <Icon.Component />", () => {

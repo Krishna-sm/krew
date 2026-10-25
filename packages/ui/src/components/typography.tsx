@@ -41,7 +41,7 @@ export type TypographyProps<E extends React.ElementType = "p"> =
 export function Typography<E extends React.ElementType = "p">({
   as,
   variant = "body-14",
-  color = "text",
+  color,
   className,
   children,
   ...restProps

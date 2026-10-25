@@ -1,15 +1,22 @@
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+import { COLOR_TEXT_CLASSES } from "../utils/color-classes"
 import { Typography, type TypographyVariant } from "./typography"
 
 describe("Typography (Web)", () => {
-  it("renders default body-14 variant with semantic p tag and text color", () => {
+  it("renders default body-14 variant with semantic p tag", () => {
     const html = renderToString(<Typography>Hello world</Typography>)
     expect(html).toContain("<p")
     expect(html).toContain("font-sans")
     expect(html).toContain("text-body-14")
-    expect(html).toContain("text-text")
     expect(html).toContain("Hello world")
+  })
+
+  it("adds no color class without color, so the text takes its parent's color", () => {
+    const html = renderToString(<Typography>Inherited</Typography>)
+    const colorClasses = Object.values(COLOR_TEXT_CLASSES)
+    const classes = /class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? []
+    expect(classes.filter((c) => colorClasses.includes(c))).toEqual([])
   })
 
   it("supports polymorphic rendering via as prop", () => {
