@@ -4,7 +4,7 @@ import { z } from "zod"
 export const createApiEnv = (runtimeEnv: Record<string, string | undefined>) =>
   createEnv({
     server: {
-      PORT: z.coerce.number().int().positive(),
+      PORT: z.coerce.number().int().positive().default(3001),
       BETTER_AUTH_SECRET: z.string().min(32),
       BETTER_AUTH_URL: z.url(),
       WEB_APP_URL: z.url(),
