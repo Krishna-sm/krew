@@ -4,6 +4,13 @@
 
 @source "../..";
 
+html,
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
 @keyframes skeleton-shimmer {
   0% {
     background-position: 200% 0;
