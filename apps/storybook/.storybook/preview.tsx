@@ -1,3 +1,4 @@
+import { colors, fonts, radius } from "@krew/tokens"
 import "@krew/ui/globals.css"
 import {
   DocsContainer,
@@ -13,70 +14,70 @@ import "./preview.css"
 
 const krewLightTheme = create({
   base: "light",
-  colorPrimary: "#1e9e6a",
-  colorSecondary: "#0f5c43",
+  colorPrimary: colors.brand.light,
+  colorSecondary: colors["brand-strong"].light,
 
   // UI
-  appBg: "#f6f8f7",
-  appContentBg: "#ffffff",
-  appPreviewBg: "#f6f8f7",
-  appBorderColor: "#e5e7eb",
-  appBorderRadius: 12,
+  appBg: colors.bg.light,
+  appContentBg: colors.surface.light,
+  appPreviewBg: colors.bg.light,
+  appBorderColor: colors.border.light,
+  appBorderRadius: radius.button,
 
   // Typography
-  fontBase: "'Outfit', sans-serif",
+  fontBase: fonts.web.sans,
   fontCode: "ui-monospace, monospace",
 
   // Text colors
-  textColor: "#111827",
-  textInverseColor: "#ffffff",
-  textMutedColor: "#4b5563",
+  textColor: colors.text.light,
+  textInverseColor: colors.surface.light,
+  textMutedColor: colors["text-muted"].light,
 
   // Toolbar default and active colors
-  barTextColor: "#4b5563",
-  barSelectedColor: "#1e9e6a",
-  barHoverColor: "#0f5c43",
-  barBg: "#ffffff",
+  barTextColor: colors["text-muted"].light,
+  barSelectedColor: colors.brand.light,
+  barHoverColor: colors["brand-strong"].light,
+  barBg: colors.surface.light,
 
   // Form colors
-  inputBg: "#ffffff",
-  inputBorder: "#e5e7eb",
-  inputTextColor: "#111827",
-  inputBorderRadius: 12,
+  inputBg: colors.surface.light,
+  inputBorder: colors.border.light,
+  inputTextColor: colors.text.light,
+  inputBorderRadius: radius.button,
 })
 
 const krewDarkTheme = create({
   base: "dark",
-  colorPrimary: "#34c88a",
-  colorSecondary: "#2bb27b",
+  colorPrimary: colors.brand.dark,
+  colorSecondary: colors["brand-strong"].dark,
 
   // UI
-  appBg: "#0e1211",
-  appContentBg: "#171c1a",
-  appPreviewBg: "#0e1211",
-  appBorderColor: "#262c2a",
-  appBorderRadius: 12,
+  appBg: colors.bg.dark,
+  appContentBg: colors.surface.dark,
+  appPreviewBg: colors.bg.dark,
+  appBorderColor: colors.border.dark,
+  appBorderRadius: radius.button,
 
   // Typography
-  fontBase: "'Outfit', sans-serif",
+  fontBase: fonts.web.sans,
   fontCode: "ui-monospace, monospace",
 
   // Text colors
-  textColor: "#f3f4f6",
-  textInverseColor: "#111827",
-  textMutedColor: "#9ca3af",
+  textColor: colors.text.dark,
+  textInverseColor: colors.text.light,
+  textMutedColor: colors["text-muted"].dark,
 
   // Toolbar default and active colors
-  barTextColor: "#9ca3af",
-  barSelectedColor: "#34c88a",
-  barHoverColor: "#2bb27b",
-  barBg: "#171c1a",
+  barTextColor: colors["text-muted"].dark,
+  barSelectedColor: colors.brand.dark,
+  barHoverColor: colors["brand-strong"].dark,
+  barBg: colors.surface.dark,
 
   // Form colors
-  inputBg: "#171c1a",
-  inputBorder: "#262c2a",
-  inputTextColor: "#f3f4f6",
-  inputBorderRadius: 12,
+  inputBg: colors.surface.dark,
+  inputBorder: colors.border.dark,
+  inputTextColor: colors.text.dark,
+  inputBorderRadius: radius.button,
 })
 
 interface ExtendedDocsContext {
@@ -167,8 +168,8 @@ const preview: Preview = {
     backgrounds: {
       default: "light",
       values: [
-        { name: "light", value: "#f6f8f7" },
-        { name: "dark", value: "#0e1211" },
+        { name: "light", value: colors.bg.light },
+        { name: "dark", value: colors.bg.dark },
       ],
     },
     docs: {
