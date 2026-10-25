@@ -8,6 +8,10 @@ export function View(props: Record<string, unknown>) {
   return React.createElement("RNView", props)
 }
 
+export function Image(props: Record<string, unknown>) {
+  return React.createElement("RNImage", props)
+}
+
 export function Pressable(
   props: Record<string, unknown> & {
     children?:
