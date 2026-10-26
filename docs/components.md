@@ -91,6 +91,9 @@ The app imports `@krew/ui/globals.css` once.
 - Parts: `Modal.Trigger`, `Modal.Backdrop`, `Modal.Content`, `Modal.Header`, `Modal.Title`, `Modal.Description`, `Modal.CloseButton`, `Modal.Body`, `Modal.Footer`
 - `open` / `onOpenChange` · `dismissible` · `Modal.Trigger asChild` wraps a `Button`
 - Always render a `Modal.Title`; it names the dialog.
+- Below `sm`, `Modal.Content` opens as a bottom sheet: full width, pinned to the bottom with top corners rounded, a drag handle, and a slide-up open (a fade with reduced motion). Its height caps at 85% of the screen so `Modal.Body` scrolls, and it pads the bottom safe area when the page sets `viewport-fit=cover`. Dragging the handle down more than 120px, or flicking it, closes it, unless `dismissible={false}`. At `sm` and wider it is a centered dialog.
+- Nest a `Modal` inside `Modal.Content` for a confirm step; its own `Modal.Backdrop` dims the parent. `Modal.Body` becomes focusable while its content overflows, so keyboard users can scroll it. Long unbroken text (emails, IDs) wraps inside the popup.
+- Stories under `Components/Modal/*` cover nested, large data, recipes (form, unsaved-changes guard) and resilience cases, each with a mobile variant.
 
 ### RadioGroup
 
