@@ -263,6 +263,7 @@
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@krew/tokens": "*",
+        "@krew/ui-shared": "*",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "lucide-react": "catalog:",
@@ -293,6 +294,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@krew/tokens": "*",
+        "@krew/ui-shared": "*",
         "lucide-react-native": "catalog:native",
       },
       "devDependencies": {
@@ -322,6 +324,18 @@
         "react-native-gesture-handler": ">=2.16.1",
         "react-native-reanimated": ">=4.0.0",
         "react-native-svg": ">= 12.0.0",
+      },
+    },
+    "packages/ui-shared": {
+      "name": "@krew/ui-shared",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@krew/eslint-config": "*",
+        "@krew/typescript-config": "*",
+        "@types/node": "catalog:",
+        "eslint": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
       },
     },
   },
@@ -837,6 +851,8 @@
     "@krew/ui": ["@krew/ui@workspace:packages/ui"],
 
     "@krew/ui-native": ["@krew/ui-native@workspace:packages/ui-native"],
+
+    "@krew/ui-shared": ["@krew/ui-shared@workspace:packages/ui-shared"],
 
     "@krew/web": ["@krew/web@workspace:apps/web"],
 
