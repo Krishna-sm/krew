@@ -5,7 +5,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 ## Rules
 
 - Use these components. Never re-implement one in an app.
-- No raw `Text`, `Button`, `TouchableOpacity`, `TouchableHighlight` or `Pressable` from `react-native`, and no raw `<button>`, `<h1>`–`<h6>` or `<p>` on web. Use `Typography` and `Button`. ESLint enforces this.
+- No raw `Text`, `Button`, `TouchableOpacity`, `TouchableHighlight` or `Pressable` from `react-native`, and no raw `<button>`, `<h1>`–`<h6>` or `<p>` on web, with or without a `className`. Use `Typography` and `Button`. ESLint enforces this in every workspace, including `packages/ui`, `packages/ui-native`, their stories and tests, and `apps/storybook`. Only the files that wrap a raw element are exempt, each listed by name in its package's `eslint.config.js`: `packages/ui/src/components/button.tsx`, and in `packages/ui-native/src/components/`: `typography.tsx`, `button.tsx`, `bottom-sheet.tsx`, `carousel.tsx`, `checkbox.tsx`, `input.tsx`, `radio-group.tsx`.
 - Tokens only: no hard-coded colors, sizes or fonts (`@krew/tokens`, [design.md](./design.md)).
 - A new or changed component ships with its `.test.tsx`, its story and its section here, in the same PR. `bun run check:components-doc` fails when a component has no section.
 

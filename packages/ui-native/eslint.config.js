@@ -3,7 +3,15 @@ import base from "@krew/eslint-config/base"
 export default [
   ...base,
   {
-    files: ["src/components/*"],
+    files: [
+      "src/components/typography.tsx",
+      "src/components/button.tsx",
+      "src/components/bottom-sheet.tsx",
+      "src/components/carousel.tsx",
+      "src/components/checkbox.tsx",
+      "src/components/input.tsx",
+      "src/components/radio-group.tsx",
+    ],
     rules: {
       "no-restricted-imports": "off",
     },
