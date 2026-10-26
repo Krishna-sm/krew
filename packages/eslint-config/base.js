@@ -30,6 +30,22 @@ export const restrictedImportsRule = {
   ],
 }
 
+export const webTextRestrictionRule = {
+  "no-restricted-syntax": [
+    "error",
+    {
+      selector: "JSXOpeningElement[name.name=/^(h[1-6]|p)$/]",
+      message:
+        "Use <Typography> from '@krew/ui' instead of raw <h1>-<h6> or <p> elements.",
+    },
+    {
+      selector: "JSXOpeningElement[name.name='button']",
+      message:
+        "Import and use Button from '@krew/ui' instead of raw <button> elements.",
+    },
+  ],
+}
+
 export const baseConfig = [
   js.configs.recommended,
   eslintConfigPrettier,
@@ -48,6 +64,7 @@ export const baseConfig = [
         { ignoreRestSiblings: true },
       ],
       ...restrictedImportsRule,
+      ...webTextRestrictionRule,
     },
   },
   {

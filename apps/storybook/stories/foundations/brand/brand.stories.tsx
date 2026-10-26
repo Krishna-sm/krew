@@ -9,6 +9,7 @@ import iconSquareSvgUrl from "@krew/brand/krew-icon-square.svg"
 import iconSvgUrl from "@krew/brand/krew-icon.svg"
 import wordmarkDarkUrl from "@krew/brand/krew-wordmark-dark.svg"
 import wordmarkLightUrl from "@krew/brand/krew-wordmark-light.svg"
+import { Button, Typography } from "@krew/ui"
 
 // Master vector path definitions for inline inspection rendering
 const WORDMARK_PATH_D =
@@ -233,22 +234,24 @@ function WordmarkStory() {
     <div className="min-h-full space-y-8 bg-bg p-6 text-text">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
         <div>
-          <h1 className="text-display-28 font-semibold tracking-tight text-text">
+          <Typography variant="display-28" color="text">
             Krew Wordmark
-          </h1>
-          <p className="mt-1 text-body-14 text-text-muted">
+          </Typography>
+          <Typography variant="body-14" color="text-muted" className="mt-1">
             Lowercase Outfit SemiBold letterforms followed by the baseline
             check-in dot.
-          </p>
+          </Typography>
         </div>
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-pressed={showGuides}
           onClick={() => setShowGuides((prev) => !prev)}
-          className={`inline-flex items-center gap-2 rounded-button border px-3 py-1.5 text-caption-12 font-medium transition-colors ${
+          className={
             showGuides
               ? "border-brand bg-brand-soft text-brand-text"
-              : "border-border bg-surface text-text hover:bg-bg"
-          }`}
+              : undefined
+          }
           data-testid="toggle-guides-button"
         >
           <span
@@ -257,7 +260,7 @@ function WordmarkStory() {
             }`}
           />
           {showGuides ? "Hide Clear Space Guides" : "Show Clear Space Guides"}
-        </button>
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -366,32 +369,42 @@ function WordmarkStory() {
 
       {/* Clear Space & Sizing Guidance Card */}
       <div className="rounded-card border border-border bg-surface p-6">
-        <h2 className="text-heading-20 font-semibold text-text">
+        <Typography variant="heading-20" color="text">
           Geometry & Minimum Sizing
-        </h2>
+        </Typography>
         <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div className="rounded-card border border-border bg-bg p-4">
             <div className="text-body-14-medium text-text">
               Clear Space Rule (1h)
             </div>
-            <p className="mt-1 text-caption-12 text-text-muted">
+            <Typography
+              as="p"
+              variant="caption-12"
+              color="text-muted"
+              className="mt-1"
+            >
               Always maintain an exclusion zone equal to the diameter of the dot
               (<code className="font-mono text-text">h = 136 units</code>) on
               all four sides. No adjacent typography, borders, or UI elements
               may encroach inside this perimeter.
-            </p>
+            </Typography>
           </div>
           <div className="rounded-card border border-border bg-bg p-4">
             <div className="text-body-14-medium text-text">
               Minimum Size Threshold
             </div>
-            <p className="mt-1 text-caption-12 text-text-muted">
+            <Typography
+              as="p"
+              variant="caption-12"
+              color="text-muted"
+              className="mt-1"
+            >
               Wordmark minimum display width is{" "}
               <strong className="text-text">64px</strong> on digital screens to
               preserve dot legibility. For smaller containers, avatar bars, or
               mobile viewports below 64px, switch to the standalone{" "}
               <strong className="text-text">Krew Icon</strong>.
-            </p>
+            </Typography>
           </div>
         </div>
       </div>
@@ -463,22 +476,24 @@ function AppIconsStory() {
     <div className="min-h-full space-y-8 bg-bg p-6 text-text">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
         <div>
-          <h1 className="text-display-28 font-semibold tracking-tight text-text">
+          <Typography variant="display-28" color="text">
             App Icons & Platform Exports
-          </h1>
-          <p className="mt-1 text-body-14 text-text-muted">
+          </Typography>
+          <Typography variant="body-14" color="text-muted" className="mt-1">
             Platform-compliant vector icons matching docs/design.md §9.2 and
             §9.3.
-          </p>
+          </Typography>
         </div>
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-pressed={showAndroidSafeCircle}
           onClick={() => setShowAndroidSafeCircle((prev) => !prev)}
-          className={`inline-flex items-center gap-2 rounded-button border px-3 py-1.5 text-caption-12 font-medium transition-colors ${
+          className={
             showAndroidSafeCircle
               ? "border-brand bg-brand-soft text-brand-text"
-              : "border-border bg-surface text-text hover:bg-bg"
-          }`}
+              : undefined
+          }
           data-testid="toggle-safe-zone-button"
         >
           <span
@@ -489,7 +504,7 @@ function AppIconsStory() {
           {showAndroidSafeCircle
             ? "Safe Circle: Visible"
             : "Safe Circle: Hidden"}
-        </button>
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -501,9 +516,9 @@ function AppIconsStory() {
           >
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <h2 className="text-subhead-16 font-semibold text-text">
+                <Typography as="h2" variant="subhead-16" color="text">
                   {item.title}
-                </h2>
+                </Typography>
                 <span className="font-mono text-caption-12 text-text-muted">
                   {item.file} ({item.viewBox})
                 </span>
@@ -521,9 +536,14 @@ function AppIconsStory() {
               <div className="h-32 w-32 shrink-0">{item.element}</div>
             </div>
 
-            <p className="mt-auto text-caption-12 text-text-muted">
+            <Typography
+              as="p"
+              variant="caption-12"
+              color="text-muted"
+              className="mt-auto"
+            >
               {item.notes}
-            </p>
+            </Typography>
 
             <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-caption-12">
               <span className="text-text-muted">Direct SVG Mount:</span>
@@ -577,13 +597,13 @@ function ScaleBenchStory() {
   return (
     <div className="min-h-full space-y-8 bg-bg p-6 text-text">
       <div className="border-b border-border pb-4">
-        <h1 className="text-display-28 font-semibold tracking-tight text-text">
+        <Typography variant="display-28" color="text">
           Scale Benchmark
-        </h1>
-        <p className="mt-1 text-body-14 text-text-muted">
+        </Typography>
+        <Typography variant="body-14" color="text-muted" className="mt-1">
           Evaluating optical centering, vector sharp rendering, and dot
           legibility across critical platform resolutions.
-        </p>
+        </Typography>
       </div>
 
       <div className="space-y-6">
@@ -746,13 +766,13 @@ function DosAndDontsStory() {
   return (
     <div className="min-h-full space-y-8 bg-bg p-6 text-text">
       <div className="border-b border-border pb-4">
-        <h1 className="text-display-28 font-semibold tracking-tight text-text">
+        <Typography variant="display-28" color="text">
           Brand Usage: Do's and Don'ts
-        </h1>
-        <p className="mt-1 text-body-14 text-text-muted">
+        </Typography>
+        <Typography variant="body-14" color="text-muted" className="mt-1">
           Protecting brand integrity with strict visual constraints and
           prohibited anti-patterns.
-        </p>
+        </Typography>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -782,8 +802,22 @@ function DosAndDontsStory() {
                 {c.preview}
               </div>
 
-              <h2 className="mt-2 text-body-14-medium text-text">{c.title}</h2>
-              <p className="mt-1 text-caption-12 text-text-muted">{c.desc}</p>
+              <Typography
+                as="h2"
+                variant="body-14-medium"
+                color="text"
+                className="mt-2"
+              >
+                {c.title}
+              </Typography>
+              <Typography
+                as="p"
+                variant="caption-12"
+                color="text-muted"
+                className="mt-1"
+              >
+                {c.desc}
+              </Typography>
             </div>
           )
         })}

@@ -1,4 +1,5 @@
 import { colorGroups, colors, getColorGroup } from "@krew/tokens"
+import { Typography } from "@krew/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect } from "storybook/test"
 
@@ -13,22 +14,24 @@ function ColorsGallery() {
   return (
     <div className="min-h-full space-y-10 bg-bg p-6 text-text">
       <div>
-        <h1 className="text-display-28 font-semibold tracking-tight text-text">
+        <Typography variant="display-28" color="text">
           Color Foundations
-        </h1>
-        <p className="mt-2 text-body-14 text-text-muted">
+        </Typography>
+        <Typography variant="body-14" color="text-muted" className="mt-2">
           All {Object.keys(colors).length} design tokens defined in{" "}
           <code className="rounded border border-border bg-surface px-1.5 py-0.5 text-xs">
             packages/tokens/src/tokens.ts
           </code>
           . Swatches resolve dynamically via CSS custom properties.
-        </p>
+        </Typography>
       </div>
 
       {groupedTokens.map(({ group, tokens }) => (
         <section key={group} className="space-y-4">
           <div className="flex items-center gap-3 border-b border-border pb-2">
-            <h2 className="text-heading-20 font-semibold text-text">{group}</h2>
+            <Typography variant="heading-20" color="text">
+              {group}
+            </Typography>
             <span className="rounded-chip border border-border bg-surface px-2 py-0.5 text-caption-12 text-text-muted">
               {tokens.length} {tokens.length === 1 ? "token" : "tokens"}
             </span>

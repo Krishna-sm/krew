@@ -14,7 +14,7 @@ The Web Card is a composition-based primitive (`@krew/ui`) for surface container
 ### Composition Architecture
 
 ```tsx
-import { Card, Button } from "@krew/ui"
+import { Card, Button, Typography } from "@krew/ui"
 
 ;<Card variant="base" padding="md">
   <Card.Header>
@@ -22,7 +22,7 @@ import { Card, Button } from "@krew/ui"
     <Card.Description>Your scheduled time off</Card.Description>
   </Card.Header>
   <Card.Content>
-    <p>Modular Content / Bento Tile metrics</p>
+    <Typography>Modular Content / Bento Tile metrics</Typography>
   </Card.Content>
   <Card.Footer>
     <Button variant="ghost" size="sm">

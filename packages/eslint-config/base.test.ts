@@ -1,4 +1,5 @@
 import { ESLint } from "eslint"
+import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 import baseConfig, { restrictedImportsRule } from "./base.js"
 import nextJsConfig from "./next.js"
@@ -93,7 +94,7 @@ describe("ESLint Config (Base)", () => {
     expect(restrictedImportError).toBeUndefined()
   })
 
-  it("fails lint when unstyled heading or paragraph elements are used on web", async () => {
+  it("fails lint when raw heading or paragraph elements are used on web", async () => {
     const eslint = new ESLint({
       overrideConfigFile: true,
       overrideConfig: nextJsConfig,
@@ -109,9 +110,39 @@ describe("ESLint Config (Base)", () => {
       (m) => m.ruleId === "no-restricted-syntax"
     )
     expect(syntaxError).toBeDefined()
-    expect(syntaxError?.message).toContain(
-      "Prefer using <Typography> from '@krew/ui'"
+    expect(syntaxError?.message).toContain("Use <Typography> from '@krew/ui'")
+  })
+
+  it("fails lint in baseConfig when a raw heading or paragraph has a className", async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: baseConfig,
+    })
+
+    const [result] = await eslint.lintText(
+      'export const Story = () => (\n  <>\n    <h1 className="text-display-28">Title</h1>\n    <p className="text-body-14">Body</p>\n    <button type="button">Go</button>\n  </>\n)\n',
+      { filePath: "story.tsx" }
     )
+
+    const syntaxErrors = result.messages.filter(
+      (m) => m.ruleId === "no-restricted-syntax"
+    )
+    expect(syntaxErrors).toHaveLength(3)
+  })
+
+  it("fails lint for a ui-native story importing Pressable from react-native", async () => {
+    const eslint = new ESLint({
+      cwd: fileURLToPath(new URL("../ui-native", import.meta.url)),
+    })
+
+    const [result] = await eslint.lintText(
+      'import { Pressable } from "react-native"\nexport const x = Pressable\n',
+      { filePath: "src/components/button.stories.tsx" }
+    )
+
+    expect(
+      result.messages.some((m) => m.ruleId === "no-restricted-imports")
+    ).toBe(true)
   })
 
   it("fails lint when raw button element is used on web", async () => {

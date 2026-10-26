@@ -1,6 +1,7 @@
 import * as React from "react"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+import { Button } from "./button"
 import {
   Card,
   CARD_PADDING_CLASSES,
@@ -20,7 +21,7 @@ describe("Card (Web)", () => {
           <span>2 days requested</span>
         </Card.Content>
         <Card.Footer>
-          <button type="button">View details</button>
+          <Button>View details</Button>
         </Card.Footer>
       </Card>
     )

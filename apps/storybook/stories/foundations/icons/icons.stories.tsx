@@ -5,6 +5,7 @@ import {
   type IconColor,
   type IconName,
   type IconProps,
+  Typography,
 } from "@krew/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect } from "storybook/test"
@@ -62,25 +63,30 @@ function IconsGallery() {
   return (
     <div className="min-h-full space-y-10 bg-bg p-6 text-text">
       <div>
-        <h1 className="text-display-28 font-sans text-text">
+        <Typography variant="display-28" color="text">
           Icon Foundations
-        </h1>
-        <p className="mt-2 text-body-14 text-text-muted">
+        </Typography>
+        <Typography variant="body-14" color="text-muted" className="mt-2">
           Unified Lucide icon registry across web and mobile. Every icon maps a
           design-system identifier with its semantic glyph, action, and
           description.
-        </p>
+        </Typography>
       </div>
 
       <section className="space-y-4">
         <div className="border-b border-border pb-2">
-          <h2 className="text-heading-20 font-sans text-text">
+          <Typography variant="heading-20" color="text">
             Standard Sizes
-          </h2>
-          <p className="mt-1 text-caption-12 text-text-muted">
+          </Typography>
+          <Typography
+            as="p"
+            variant="caption-12"
+            color="text-muted"
+            className="mt-1"
+          >
             Strict design tokens matching docs/design.md §5: sm (20px), md
             (22px), lg (24px).
-          </p>
+          </Typography>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -109,13 +115,18 @@ function IconsGallery() {
 
       <section className="space-y-4">
         <div className="border-b border-border pb-2">
-          <h2 className="text-heading-20 font-sans text-text">
+          <Typography variant="heading-20" color="text">
             Tokenized Colors
-          </h2>
-          <p className="mt-1 text-caption-12 text-text-muted">
+          </Typography>
+          <Typography
+            as="p"
+            variant="caption-12"
+            color="text-muted"
+            className="mt-1"
+          >
             Colors map strictly to @krew/tokens names with zero hardcoded hex
             values.
-          </p>
+          </Typography>
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -142,7 +153,9 @@ function IconsGallery() {
 
       <section className="space-y-4">
         <div className="flex items-center justify-between border-b border-border pb-2">
-          <h2 className="text-heading-20 font-sans text-text">Icon Registry</h2>
+          <Typography variant="heading-20" color="text">
+            Icon Registry
+          </Typography>
           <span className="rounded-chip border border-border bg-surface px-2.5 py-0.5 text-caption-12 font-medium text-text-muted">
             {ICON_NAMES.length} registered icons
           </span>
