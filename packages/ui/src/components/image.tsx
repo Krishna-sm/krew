@@ -137,8 +137,8 @@ function ImageFrame({
     <div
       data-testid={testID}
       className={cn(
-        "relative overflow-hidden",
-        fill && "absolute inset-0",
+        fill ? "absolute inset-0" : "relative",
+        "overflow-hidden",
         aspectRatio !== undefined && width === undefined && "w-full",
         RADIUS_CLASSES[radius],
         className
