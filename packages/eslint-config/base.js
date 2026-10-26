@@ -73,6 +73,7 @@ export const baseConfig = [
       "build/**",
       ".next/**",
       "storybook-static/**",
+      ".vercel/**",
       "node_modules/**",
       "coverage/**",
     ],

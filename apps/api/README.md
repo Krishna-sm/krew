@@ -20,7 +20,8 @@ verify (ci.yml) → migrate (Neon) → bundle → vercel deploy --prebuilt -e �
 ```
 
 - `bun run build:vercel` bundles `src/vercel.ts` into `.vercel/output/functions/api.func/index.mjs` (Build Output API v3). The build fails if the bundle is not one file or imports anything other than a Node built-in.
-- `scripts/vercel-deploy.ts` checks the runtime env against the `@krew/env` schemas and fails if a secret value appears in the bundle. It then deploys with every value passed as `--env`, so values are only set on that deployment.
+- `scripts/vercel-deploy.ts` checks that `VERCEL_PROJECT_ID` is `krew-api` and checks the runtime env against the `@krew/env` schemas. It fails if a secret value or a Vercel id appears in the output. It then deploys with every value passed as `--env`, so values are only set on that deployment.
+- Cleanup and the smoke test are shared with Storybook in `@krew/deploy` (`packages/deploy`).
 - OTLP export is off on Vercel. `OTEL_EXPORTER_OTLP_ENDPOINT` is not injected, and pino logs to stdout, which shows up in the Vercel logs.
 
 ### Preview, per PR
@@ -33,7 +34,7 @@ New pushes redeploy. Draft PRs never deploy, and marking one ready for review de
 
 `scripts/neon-preview-branch.ts` connects as Neon's default database `neondb` and role `neondb_owner`, so `krew-preview` must keep both. The preview project is separate from `krew-prod`, which means prod data is never copied into a preview branch.
 
-A deploy is skipped when nothing the API depends on changed: `apps/api`, `packages/{db,env,infra,typescript-config}`, the root `package.json`, `bun.lock`, or the two workflows.
+A deploy is skipped when nothing the API depends on changed: `apps/api`, `packages/{db,env,infra,deploy,typescript-config}`, the root `package.json`, `bun.lock`, or the two workflows.
 
 ### Production
 

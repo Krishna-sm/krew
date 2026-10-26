@@ -16,6 +16,7 @@ Bun + Turborepo monorepo for an internal HR and attendance app. Product, archite
 | `packages/env`               | `@krew/env`: zod env schemas per app                           |
 | `packages/db`                | `@krew/db`: Drizzle schema and client                          |
 | `packages/infra`             | `@krew/infra`: logging and OpenTelemetry                       |
+| `packages/deploy`            | `@krew/deploy`: Vercel deploy, preview cleanup and smoke tests |
 | `packages/eslint-config`     | Shared lint rules, including the restricted UI imports         |
 | `packages/typescript-config` | Shared tsconfig bases                                          |
 
