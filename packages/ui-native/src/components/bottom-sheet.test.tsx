@@ -144,7 +144,7 @@ describe("drag release", () => {
 })
 
 describe("partitionSheetChildren", () => {
-  it("lifts backdrop, handle and footer out of the content", () => {
+  it("lifts backdrop, handle, header and footer out of the content", () => {
     const parts = partitionSheetChildren([
       <BottomSheet.Backdrop key="b" dismissible={false} />,
       <BottomSheet.Handle key="h" />,
@@ -154,8 +154,9 @@ describe("partitionSheetChildren", () => {
     ])
     expect(parts.backdrop?.props.dismissible).toBe(false)
     expect(parts.handle).not.toBeNull()
+    expect(parts.header).not.toBeNull()
     expect(parts.footer?.props.children).toBe("Save")
-    expect(parts.content).toHaveLength(2)
+    expect(parts.content).toHaveLength(1)
   })
 })
 
@@ -171,10 +172,26 @@ describe("BottomSheet (Native)", () => {
     })
   })
 
-  it("sizes to content when no snap points are given", () => {
-    expect(
-      renderSheet({ snapPoints: undefined }).props.enableDynamicSizing
-    ).toBe(true)
+  it("stacks a nested sheet over its parent instead of hiding the parent", () => {
+    expect(renderSheet().props.stackBehavior).toBe("push")
+  })
+
+  it("opens at the content height, never below 25%, when no snap points are given", () => {
+    const sheet = renderSheet({ snapPoints: undefined, initialSnapIndex: 0 })
+    expect(sheet.props.enableDynamicSizing).toBe(true)
+    expect(sheet.props.snapPoints).toEqual(["25%"])
+    expect(sheet.props.index).toBe(1)
+  })
+
+  it("opens at the given snap index when snap points are set", () => {
+    expect(renderSheet({ initialSnapIndex: 2 }).props.index).toBe(2)
+  })
+
+  it("renders the header in the handle slot so content-fit sheets count its height", () => {
+    const slot = (renderSheet().props.handleComponent as Render)({})
+    const [handle, header] = childrenOf(slot)
+    expect(handle?.type).toBe(BottomSheet.Handle)
+    expect(header?.type).toBe(BottomSheet.Header)
   })
 
   it("swaps the spring for a 150ms timing when Reduce Motion is on", () => {
@@ -206,7 +223,8 @@ describe("BottomSheet (Native)", () => {
   })
 
   it("draws a 36x4 border-colored handle 8px from the top", () => {
-    const handle = render((renderSheet().props.handleComponent as Render)({}))
+    const slot = (renderSheet().props.handleComponent as Render)({})
+    const handle = render(childrenOf(slot)[0] as Node)
     expect(handle.props.className).toContain("pt-2")
     expect(handle.props.accessibilityRole).toBe("adjustable")
     const pill = childrenOf(handle)[0] as Node
