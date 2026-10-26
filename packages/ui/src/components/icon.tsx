@@ -2,6 +2,7 @@ import type { ColorName } from "@krew/tokens"
 import {
   Bell,
   BriefcaseMedical,
+  Calendar,
   CalendarCheck,
   Check,
   CheckCircle,
@@ -71,6 +72,12 @@ export const ICON_REGISTRY = {
     glyph: "house",
     action: "Navigate to home space and primary dashboard",
     description: "Primary home silhouette for bottom nav and dashboard",
+  },
+  CalendarBlank: {
+    Component: Calendar,
+    glyph: "calendar-blank",
+    action: "Open a date picker or show a date field",
+    description: "Plain calendar page for date inputs",
   },
   CalendarCheck: {
     Component: CalendarCheck,

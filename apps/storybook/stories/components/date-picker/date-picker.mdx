@@ -1,0 +1,67 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as DatePickerStories from "./date-picker.stories"
+
+<Meta of={DatePickerStories} />
+
+# DatePicker
+
+Picks one date. The field looks like `Input`, with a calendar icon, and opens a `Modal`: a centered dialog from `sm` up, a bottom sheet on phones. Nothing changes until **Save**; closing discards the pick.
+
+```tsx
+import { DatePicker, Field } from "@krew/ui"
+
+return (
+  <Field invalid={Boolean(error)}>
+    <Field.Label>Leave date</Field.Label>
+    <DatePicker
+      value={date}
+      onValueChange={setDate}
+      min={today}
+      isDateDisabled={isHoliday}
+    />
+    <Field.Error>{error}</Field.Error>
+  </Field>
+)
+```
+
+The value is a plain `YYYY-MM-DD` string with no time and no timezone. A value that isn't one throws.
+
+<Story of={DatePickerStories.WithValue} />
+
+## Day, month and year views
+
+| View  | Open it            | Arrows               | Picking                           |
+| :---- | :----------------- | :------------------- | :-------------------------------- |
+| Day   | Default            | One month            | Selects the day; Save commits it  |
+| Month | Tap the month name | None                 | Goes back to that month's days    |
+| Year  | Tap the year       | 21 years (x−10…x+10) | Opens the month view for the year |
+
+On touch, swipe the day grid left or right to change month.
+
+| State       | Look                                                                       |
+| :---------- | :------------------------------------------------------------------------- |
+| Selected    | `brand-strong` fill, `surface` text                                        |
+| Today       | `brand` ring                                                               |
+| Other month | `text-muted`                                                               |
+| Unavailable | Muted and struck through; can't be picked (`min`, `max`, `isDateDisabled`) |
+
+<Story of={DatePickerStories.MinAndMax} />
+
+## Keyboard
+
+| Key                 | Moves               |
+| :------------------ | :------------------ |
+| Arrow left / right  | One day             |
+| Arrow up / down     | One week            |
+| Home / End          | Start / end of week |
+| Page up / Page down | One month           |
+| Enter / Space       | Selects the day     |
+
+## Do and don't
+
+| Do                                                                   | Don't                                         |
+| :------------------------------------------------------------------- | :-------------------------------------------- |
+| Put it in a `Field` so the label and error are announced             | Use a bare `DatePicker` without `aria-label`  |
+| Use `min`, `max` and `isDateDisabled` for dates that can't be picked | Accept any date and reject it after Save      |
+| Pass `YYYY-MM-DD` strings                                            | Pass a `Date` or an ISO timestamp with a time |
+| Set `weekStartsOn` to match the user's week                          | Assume every week starts on Sunday            |
