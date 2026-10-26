@@ -196,6 +196,21 @@ describe("Image (Native)", () => {
     expect(byTestID(frame, "image-error")).toBeDefined()
   })
 
+  it("positions a fill frame absolutely and never also relative, so it keeps its size", () => {
+    withHooks()
+    const outer = Image({ src: remote, alt: "", fill: true }) as Node
+    const classes = String(
+      (outer.type as Render)(outer.props).props.className
+    ).split(" ")
+
+    expect(classes).toContain("absolute")
+    expect(classes).toContain("inset-0")
+    expect(classes).not.toContain("relative")
+    expect(String(renderImage().props.className).split(" ")).toContain(
+      "relative"
+    )
+  })
+
   it("accepts a bundled asset as src", () => {
     expect(
       byTestID(renderImage({ src: 12 }), "image-source")?.props.source

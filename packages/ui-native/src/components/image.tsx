@@ -93,8 +93,8 @@ function ImageFrame({
   }
 
   const frameClassName = [
-    "relative overflow-hidden",
-    fill && "absolute inset-0",
+    fill ? "absolute inset-0" : "relative",
+    "overflow-hidden",
     aspectRatio !== undefined && width === undefined && "w-full",
     IMAGE_RADIUS_CLASSES[radius],
     className,
