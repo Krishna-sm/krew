@@ -11,14 +11,18 @@ export const colors = {
   border: { light: "#e5e7eb", dark: "#262c2a" },
   overlay: { light: "#000000", dark: "#000000" },
 
-  "module-attendance": { light: "#3b6fe0", dark: "#6895f7" },
-  "module-attendance-soft": { light: "#eaf1ff", dark: "#16213e" },
-  "module-leave": { light: "#d9701a", dark: "#f9a454" },
-  "module-leave-soft": { light: "#fff3e6", dark: "#332012" },
-  "module-feedback": { light: "#7c4dff", dark: "#9b77ff" },
-  "module-feedback-soft": { light: "#f1eaff", dark: "#24183e" },
-  "module-kudos": { light: "#e0457b", dark: "#ec6f9b" },
-  "module-kudos-soft": { light: "#fdebf2", dark: "#351522" },
+  "accent-blue": { light: "#3b6fe0", dark: "#6895f7" },
+  "accent-blue-text": { light: "#2f5bc4", dark: "#6895f7" },
+  "accent-blue-soft": { light: "#eaf1ff", dark: "#16213e" },
+  "accent-orange": { light: "#d9701a", dark: "#f9a454" },
+  "accent-orange-text": { light: "#a8530f", dark: "#f9a454" },
+  "accent-orange-soft": { light: "#fff3e6", dark: "#332012" },
+  "accent-violet": { light: "#7c4dff", dark: "#9b77ff" },
+  "accent-violet-text": { light: "#6a3ce0", dark: "#9b77ff" },
+  "accent-violet-soft": { light: "#f1eaff", dark: "#24183e" },
+  "accent-pink": { light: "#e0457b", dark: "#ec6f9b" },
+  "accent-pink-text": { light: "#b8285c", dark: "#ec6f9b" },
+  "accent-pink-soft": { light: "#fdebf2", dark: "#351522" },
 
   "status-approved": { light: "#0f7a50", dark: "#34c88a" },
   "status-approved-bg": { light: "#e7f6ef", dark: "#12291f" },
@@ -39,18 +43,18 @@ export const colors = {
 } as const
 
 export type ColorName = keyof typeof colors
-export type ColorGroup = "Brand" | "Neutral" | "Module" | "Status"
+export type ColorGroup = "Brand" | "Neutral" | "Accent" | "Status"
 
 export const colorGroups: readonly ColorGroup[] = [
   "Brand",
   "Neutral",
-  "Module",
+  "Accent",
   "Status",
 ] as const
 
 export function getColorGroup(name: string): ColorGroup {
   if (name.startsWith("brand")) return "Brand"
-  if (name.startsWith("module-")) return "Module"
+  if (name.startsWith("accent-")) return "Accent"
   if (name.startsWith("status-")) return "Status"
   return "Neutral"
 }

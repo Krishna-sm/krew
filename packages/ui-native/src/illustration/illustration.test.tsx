@@ -50,7 +50,7 @@ describe("illustrationColors", () => {
 
     expect(light.surface).toBe(colors.surface.light)
     expect(dark.surface).toBe(colors.surface.dark)
-    expect(light.kudos).toBe(colors["module-kudos"].light)
+    expect(light.kudos).toBe(colors["accent-pink"].light)
     expect(dark.brandStrong).toBe(colors["brand-strong"].dark)
   })
 
@@ -147,7 +147,10 @@ describe("Sticker", () => {
       palette,
     } as const
 
-    const withDot = Sticker({ ...base, dot: "module-leave" }) as unknown as Node
+    const withDot = Sticker({
+      ...base,
+      dot: "accent-orange",
+    }) as unknown as Node
     const withoutDot = Sticker(base) as unknown as Node
 
     expect(JSON.stringify(withDot.props.children)).toContain("sticker-dot")

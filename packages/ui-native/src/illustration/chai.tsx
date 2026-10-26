@@ -191,7 +191,7 @@ export function ChaiIllustration({
         top="8%"
         rotate={-4}
         index={1}
-        dot="module-leave"
+        dot="accent-orange"
         palette={palette}
       />
       <Sticker

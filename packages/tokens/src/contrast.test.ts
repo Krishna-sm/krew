@@ -3,6 +3,8 @@ import { contrastRatio } from "./contrast"
 import { colors } from "./tokens"
 
 describe("WCAG 2.1 contrast verification (docs/design.md)", () => {
+  const accents = ["blue", "orange", "violet", "pink"] as const
+
   describe("body and muted text pairs (AA normal text >= 4.5:1)", () => {
     it("body text on surface (light and dark)", () => {
       const light = contrastRatio(colors.text.light, colors.surface.light)
@@ -81,6 +83,18 @@ describe("WCAG 2.1 contrast verification (docs/design.md)", () => {
     })
   })
 
+  describe("accent-*-text on soft tint and surface (AA normal text >= 4.5:1)", () => {
+    for (const accent of accents) {
+      it(`accent-${accent}-text meets AA in light and dark`, () => {
+        const fg = colors[`accent-${accent}-text`]
+        for (const bg of [colors[`accent-${accent}-soft`], colors.surface]) {
+          expect(contrastRatio(fg.light, bg.light)).toBeGreaterThanOrEqual(4.5)
+          expect(contrastRatio(fg.dark, bg.dark)).toBeGreaterThanOrEqual(4.5)
+        }
+      })
+    }
+  })
+
   describe("status chips foreground on soft tint (AA normal text >= 4.5:1)", () => {
     const statuses = [
       "approved",
@@ -112,15 +126,12 @@ describe("WCAG 2.1 contrast verification (docs/design.md)", () => {
       expect(ratio).toBeCloseTo(3.41, 1)
     })
 
-    const modules = ["attendance", "leave", "feedback", "kudos"] as const
-    for (const mod of modules) {
-      it(`module-${mod} icon on soft tint in light and dark`, () => {
-        const fg = colors[`module-${mod}`]
-        const bg = colors[`module-${mod}-soft`]
-        const lightRatio = contrastRatio(fg.light, bg.light)
-        const darkRatio = contrastRatio(fg.dark, bg.dark)
-        expect(lightRatio).toBeGreaterThanOrEqual(3.0)
-        expect(darkRatio).toBeGreaterThanOrEqual(3.0)
+    for (const accent of accents) {
+      it(`accent-${accent} icon on soft tint in light and dark`, () => {
+        const fg = colors[`accent-${accent}`]
+        const bg = colors[`accent-${accent}-soft`]
+        expect(contrastRatio(fg.light, bg.light)).toBeGreaterThanOrEqual(3.0)
+        expect(contrastRatio(fg.dark, bg.dark)).toBeGreaterThanOrEqual(3.0)
       })
     }
   })

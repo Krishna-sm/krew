@@ -30,12 +30,12 @@ const ILLUSTRATIONS = [
   {
     name: "Chai break",
     Illustration: ChaiIllustration,
-    tint: "bg-module-leave-soft",
+    tint: "bg-accent-orange-soft",
   },
   {
     name: "Postcard",
     Illustration: PostcardIllustration,
-    tint: "bg-module-kudos-soft",
+    tint: "bg-accent-pink-soft",
   },
 ] as const
 

@@ -32,10 +32,10 @@ export function illustrationColors(scheme: IllustrationScheme) {
     brand: pick("brand"),
     brandText: pick("brand-text"),
     brandStrong: pick("brand-strong"),
-    attendance: pick("module-attendance"),
-    leave: pick("module-leave"),
-    feedback: pick("module-feedback"),
-    kudos: pick("module-kudos"),
+    attendance: pick("accent-blue"),
+    leave: pick("accent-orange"),
+    feedback: pick("accent-violet"),
+    kudos: pick("accent-pink"),
     dot: colors.brand.dark,
   }
 }

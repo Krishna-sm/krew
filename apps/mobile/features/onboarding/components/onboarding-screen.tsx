@@ -32,14 +32,14 @@ export const ONBOARDING_SLIDES: readonly OnboardingSlide[] = [
     key: "chai",
     title: "Pull up a chair",
     body: "Every good team runs on chai and good people. Welcome to yours.",
-    tintClassName: "bg-module-leave-soft",
+    tintClassName: "bg-accent-orange-soft",
     Illustration: ChaiIllustration,
   },
   {
     key: "postcard",
     title: "A little note for you",
     body: "Before you sign in, your team wanted to say something.",
-    tintClassName: "bg-module-kudos-soft",
+    tintClassName: "bg-accent-pink-soft",
     Illustration: PostcardIllustration,
   },
 ]

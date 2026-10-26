@@ -18,10 +18,10 @@ function IconsScreen() {
     icon: IconName
   }> = [
     { label: "Brand", color: "brand-text", icon: "House" },
-    { label: "Attendance", color: "module-attendance", icon: "CalendarCheck" },
-    { label: "Leave", color: "module-leave", icon: "Umbrella" },
-    { label: "Feedback", color: "module-feedback", icon: "ChatTeardrop" },
-    { label: "Kudos", color: "module-kudos", icon: "Heart" },
+    { label: "Attendance", color: "accent-blue", icon: "CalendarCheck" },
+    { label: "Leave", color: "accent-orange", icon: "Umbrella" },
+    { label: "Feedback", color: "accent-violet", icon: "ChatTeardrop" },
+    { label: "Kudos", color: "accent-pink", icon: "Heart" },
     { label: "Approved", color: "status-approved", icon: "Check" },
     { label: "Pending", color: "status-pending", icon: "Clock" },
     { label: "Rejected", color: "status-rejected", icon: "X" },

@@ -140,8 +140,8 @@ function CardDocumentationScreen() {
 
         <View className="gap-3">
           <Card padding="none">
-            <View className="bg-module-attendance-soft p-3">
-              <Typography variant="body-14-medium" color="module-attendance">
+            <View className="bg-accent-blue-soft p-3">
+              <Typography variant="body-14-medium" color="accent-blue-text">
                 Flush Top Header
               </Typography>
             </View>
@@ -261,12 +261,8 @@ export const BentoGrid: Story = {
           <Card variant="base" className="flex-1 justify-between min-h-[140px]">
             <Card.Header>
               <View className="flex-row items-center justify-between">
-                <View className="h-9 w-9 items-center justify-center rounded-button bg-module-attendance-soft">
-                  <Icon
-                    name="CalendarCheck"
-                    size="sm"
-                    color="module-attendance"
-                  />
+                <View className="h-9 w-9 items-center justify-center rounded-button bg-accent-blue-soft">
+                  <Icon name="CalendarCheck" size="sm" color="accent-blue" />
                 </View>
                 <Badge variant="neutral" label="Nov 01" />
               </View>
@@ -285,8 +281,8 @@ export const BentoGrid: Story = {
           <Card variant="base" className="flex-1 justify-between min-h-[140px]">
             <Card.Header>
               <View className="flex-row items-center justify-between">
-                <View className="h-9 w-9 items-center justify-center rounded-button bg-module-leave-soft">
-                  <Icon name="Umbrella" size="sm" color="module-leave" />
+                <View className="h-9 w-9 items-center justify-center rounded-button bg-accent-orange-soft">
+                  <Icon name="Umbrella" size="sm" color="accent-orange" />
                 </View>
                 <Badge variant="success" label="Active" />
               </View>
@@ -346,8 +342,8 @@ export const RealWorldContexts: Story = {
         <Card.Header>
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2.5">
-              <View className="h-9 w-9 items-center justify-center rounded-button bg-module-leave-soft">
-                <Typography variant="body-14-medium" color="module-leave">
+              <View className="h-9 w-9 items-center justify-center rounded-button bg-accent-orange-soft">
+                <Typography variant="body-14-medium" color="accent-orange-text">
                   RS
                 </Typography>
               </View>

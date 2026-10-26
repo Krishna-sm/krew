@@ -253,12 +253,8 @@ export const BentoGridShowcase: Story = {
         <Card variant="base" className="aspect-square justify-between">
           <Card.Header>
             <div className="flex items-center justify-between">
-              <div className="flex h-10 w-10 items-center justify-center rounded-button bg-module-attendance-soft">
-                <Icon
-                  name="CalendarCheck"
-                  size="md"
-                  color="module-attendance"
-                />
+              <div className="flex h-10 w-10 items-center justify-center rounded-button bg-accent-blue-soft">
+                <Icon name="CalendarCheck" size="md" color="accent-blue" />
               </div>
               <Badge variant="neutral">
                 <Badge.Label>Upcoming</Badge.Label>
@@ -280,8 +276,8 @@ export const BentoGridShowcase: Story = {
         <Card variant="base" className="aspect-square justify-between">
           <Card.Header>
             <div className="flex items-center justify-between">
-              <div className="flex h-10 w-10 items-center justify-center rounded-button bg-module-leave-soft">
-                <Icon name="Umbrella" size="md" color="module-leave" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-button bg-accent-orange-soft">
+                <Icon name="Umbrella" size="md" color="accent-orange" />
               </div>
               <Badge variant="success">
                 <Badge.Label>Available</Badge.Label>
@@ -323,7 +319,11 @@ export const BentoGridShowcase: Story = {
               <Typography variant="caption-12" color="text-muted">
                 On Leave
               </Typography>
-              <Typography as="p" variant="heading-20" color="module-leave">
+              <Typography
+                as="p"
+                variant="heading-20"
+                color="accent-orange-text"
+              >
                 3
               </Typography>
             </div>
@@ -379,13 +379,11 @@ export const BentoGridShowcase: Story = {
 }
 
 export const PaddingScale: Story = {
-  // module-* text on module-*-soft is below WCAG AA in light mode: https://github.com/Krishna-sm/krew/issues/53
-  parameters: { a11y: { test: "todo" } },
   render: () => (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-4 p-6 bg-bg">
       <Card padding="none">
-        <div className="bg-module-attendance-soft p-4">
-          <Typography variant="body-14-medium" color="module-attendance">
+        <div className="bg-accent-blue-soft p-4">
+          <Typography variant="body-14-medium" color="accent-blue-text">
             Flush Header
           </Typography>
         </div>
@@ -435,8 +433,6 @@ export const PaddingScale: Story = {
 }
 
 export const RealWorldContexts: Story = {
-  // module-* text on module-*-soft is below WCAG AA in light mode: https://github.com/Krishna-sm/krew/issues/53
-  parameters: { a11y: { test: "todo" } },
   render: () => (
     <div className="max-w-xl space-y-6 p-6 bg-bg">
       {/* Leave Approval Card */}
@@ -444,8 +440,8 @@ export const RealWorldContexts: Story = {
         <Card.Header>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-button bg-module-leave-soft">
-                <Typography variant="body-14-medium" color="module-leave">
+              <div className="flex h-10 w-10 items-center justify-center rounded-button bg-accent-orange-soft">
+                <Typography variant="body-14-medium" color="accent-orange-text">
                   RS
                 </Typography>
               </div>
