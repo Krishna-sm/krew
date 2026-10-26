@@ -25,12 +25,31 @@ export const restrictedImportsRule = {
           message:
             "Import Button from '@krew/ui-native' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'.",
         },
+        {
+          name: "react-native",
+          importNames: ["Image", "ImageBackground"],
+          message: "Use Image from '@krew/ui-native'.",
+        },
+        {
+          name: "expo-image",
+          message: "Use Image from '@krew/ui-native'.",
+        },
+        {
+          name: "next/image",
+          message:
+            "Use Image from '@krew/ui', or from '@/components/image' in apps/web. Only apps/web/components/image.tsx imports next/image.",
+        },
+        {
+          name: "next/legacy/image",
+          message:
+            "Use Image from '@krew/ui', or from '@/components/image' in apps/web. Only apps/web/components/image.tsx imports next/image.",
+        },
       ],
     },
   ],
 }
 
-export const webTextRestrictionRule = {
+export const restrictedSyntaxRule = {
   "no-restricted-syntax": [
     "error",
     {
@@ -42,6 +61,21 @@ export const webTextRestrictionRule = {
       selector: "JSXOpeningElement[name.name='button']",
       message:
         "Import and use Button from '@krew/ui' instead of raw <button> elements.",
+    },
+    {
+      selector: "JSXOpeningElement[name.name='img']",
+      message:
+        "Use Image from '@krew/ui', or from '@/components/image' in apps/web.",
+    },
+    {
+      selector:
+        ":matches(MemberExpression, JSXMemberExpression)[object.name='Animated'][property.name=/^(Image|ImageBackground)$/]",
+      message: "Use Image from '@krew/ui-native'.",
+    },
+    {
+      selector:
+        "CallExpression[callee.property.name='createAnimatedComponent'][arguments.0.name=/^(Image|ImageBackground)$/]",
+      message: "Use Image from '@krew/ui-native'.",
     },
   ],
 }
@@ -64,7 +98,7 @@ export const baseConfig = [
         { ignoreRestSiblings: true },
       ],
       ...restrictedImportsRule,
-      ...webTextRestrictionRule,
+      ...restrictedSyntaxRule,
     },
   },
   {

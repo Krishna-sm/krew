@@ -9,6 +9,7 @@ export default [
       "src/components/bottom-sheet.tsx",
       "src/components/carousel.tsx",
       "src/components/checkbox.tsx",
+      "src/components/image.tsx",
       "src/components/input.tsx",
       "src/components/radio-group.tsx",
     ],

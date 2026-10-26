@@ -5,7 +5,9 @@ Read this before you build any UI. It lists only components that exist in code. 
 ## Rules
 
 - Use these components. Never re-implement one in an app.
-- No raw `Text`, `Button`, `TouchableOpacity`, `TouchableHighlight` or `Pressable` from `react-native`, and no raw `<button>`, `<h1>`–`<h6>` or `<p>` on web, with or without a `className`. Use `Typography` and `Button`. ESLint enforces this in every workspace, including `packages/ui`, `packages/ui-native`, their stories and tests, and `apps/storybook`. Only the files that wrap a raw element are exempt, each listed by name in its package's `eslint.config.js`: `packages/ui/src/components/button.tsx`, and in `packages/ui-native/src/components/`: `typography.tsx`, `button.tsx`, `bottom-sheet.tsx`, `carousel.tsx`, `checkbox.tsx`, `input.tsx`, `radio-group.tsx`.
+- No raw `Text`, `Button`, `TouchableOpacity`, `TouchableHighlight` or `Pressable` from `react-native`, and no raw `<button>`, `<h1>`–`<h6>` or `<p>` on web, with or without a `className`. Use `Typography` and `Button`. ESLint enforces this in every workspace, including `packages/ui`, `packages/ui-native`, their stories and tests, and `apps/storybook`. Only the files that wrap a raw element are exempt, each listed by name in its package's `eslint.config.js`: `packages/ui/src/components/button.tsx`, and in `packages/ui-native/src/components/`: `typography.tsx`, `button.tsx`, `bottom-sheet.tsx`, `carousel.tsx`, `checkbox.tsx`, `image.tsx`, `input.tsx`, `radio-group.tsx`.
+- `Image` is the only way to render an image. ESLint blocks `<img>`, `next/image`, `next/legacy/image`, `expo-image`, `Image` and `ImageBackground` from `react-native`, and `Animated.Image` / `Animated.createAnimatedComponent(Image)`. The exempt files are `packages/ui/src/components/image.tsx`, `packages/ui-native/src/components/image.tsx` and `apps/web/components/image.tsx`.
+- In `apps/web`, import `Image` from `@/components/image` and `Avatar` / `AvatarGroup` from `@/components/avatar`. They render through `next/image`. ESLint blocks importing these from `@krew/ui` anywhere else in `apps/web`.
 - Tokens only: no hard-coded colors, sizes or fonts (`@krew/tokens`, [design.md](./design.md)).
 - A new or changed component ships with its `.test.tsx`, its story and its section here, in the same PR. `bun run check:components-doc` fails when a component has no section.
 
@@ -13,6 +15,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 
 | Component   | Web `@krew/ui` | Native `@krew/ui-native` |
 | :---------- | :------------: | :----------------------: |
+| Avatar      |       ✓        |            ✓             |
 | Badge       |       ✓        |            ✓             |
 | BottomSheet |                |            ✓             |
 | Button      |       ✓        |            ✓             |
@@ -21,6 +24,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Checkbox    |       ✓        |            ✓             |
 | Field       |       ✓        |            ✓             |
 | Icon        |       ✓        |            ✓             |
+| Image       |       ✓        |            ✓             |
 | Input       |       ✓        |            ✓             |
 | Modal       |       ✓        |                          |
 | RadioGroup  |       ✓        |            ✓             |
@@ -32,6 +36,15 @@ Import everything from the package root: `import { Button, Card } from "@krew/ui
 ## Web — `@krew/ui`
 
 The app imports `@krew/ui/globals.css` once.
+
+### Avatar
+
+**Source:** [`packages/ui/src/components/avatar.tsx`](../packages/ui/src/components/avatar.tsx)
+
+- `src` · `name` (label and initials) · `size`: `xs` 24 | `sm` 32 | `md` 40 (default) | `lg` 64 · `fallback` · `decorative`
+- Renders `Image`. The fallback (initials in `brand-text` on `brand-soft`, or a `User` icon with no name) shows at once and on error; the photo fades in over it. No skeleton, no status dot.
+- `AvatarGroup`: `max` · `size` (applies to every avatar) · `label`. Overlaps by 8px with a `surface` ring, shows `+N` past `max`, and has one accessible name ("Approvers: Aarav Sharma, Priya Nair and 3 more").
+- In `apps/web`, import from `@/components/avatar`.
 
 ### Badge
 
@@ -77,6 +90,16 @@ The app imports `@krew/ui/globals.css` once.
 - `name`: an `IconName` key of `ICON_REGISTRY` · `size`: `sm` | `md` | `lg` | number · `color`
 - Each name is also a part: `<Icon.Plus />`. Decorative unless you pass `aria-label`.
 
+### Image
+
+**Source:** [`packages/ui/src/components/image.tsx`](../packages/ui/src/components/image.tsx)
+
+- `src` · `alt` (required; `""` is decorative) · a box: `width` + `height`, `aspectRatio` (optionally with `width`), or `fill` · `fit`: `cover` | `contain` · `radius`: `none` | `button` | `card` | `sheet` | `chip` · `priority`
+- `placeholder` (default `Skeleton`; `null` for none) · `errorFallback`: a node or `({ retry }) => node` · `onLoad` · `onError`
+- The image stays mounted while it loads and fades in over 150ms. A cached image starts loaded with no placeholder. An empty `src` shows the error view without a request.
+- Lazy by default; `priority` loads eagerly with high fetch priority.
+- `ImageProvider component={...}` swaps the rendered element. In `apps/web`, import `Image` from `@/components/image`, which renders through `next/image`.
+
 ### Input
 
 **Source:** [`packages/ui/src/components/input.tsx`](../packages/ui/src/components/input.tsx)
@@ -120,6 +143,13 @@ The app imports `@krew/ui/globals.css` once.
 ## Native — `@krew/ui-native`
 
 Styled with NativeWind `className`.
+
+### Avatar
+
+**Source:** [`packages/ui-native/src/components/avatar.tsx`](../packages/ui-native/src/components/avatar.tsx)
+
+- Same API as web, plus `recyclingKey` for `FlatList` rows. `src` also takes a bundled `require()` asset.
+- `AvatarGroup` is one accessible element whose label names the people; the avatars inside are hidden from VoiceOver and TalkBack.
 
 ### Badge
 
@@ -181,6 +211,14 @@ Styled with NativeWind `className`.
 
 - Same names and `size` as web; each name is also a part (`<Icon.Plus />`). `color` is a token name.
 - No accessibility props: label the button or text around it.
+
+### Image
+
+**Source:** [`packages/ui-native/src/components/image.tsx`](../packages/ui-native/src/components/image.tsx)
+
+- Same API as web, built on `expo-image` (memory and disk cache). `src` also takes a bundled `require()` asset. Pass `recyclingKey` in `FlatList` rows so a reused row never flashes the previous image.
+- Fades in over 150ms, or at once with Reduce Motion. A uri that already loaded this session starts loaded with no placeholder; one cached on disk from an earlier launch shows the placeholder for about a frame.
+- No viewport lazy loading in React Native: off-screen rows are handled by `FlatList` virtualization. `priority` raises the fetch priority from `low` to `high` for the visible hero.
 
 ### Input
 

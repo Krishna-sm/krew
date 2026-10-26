@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
-import { Image, ScrollView, View } from "react-native"
+import { ScrollView, View } from "react-native"
 import { BRAND } from "../../../../apps/mobile/lib/brand"
 import { Badge } from "../components/badge"
+import { Image } from "../components/image"
 import { Typography } from "../components/typography"
 
 const FOUNDATIONS = [
@@ -56,9 +57,12 @@ function WelcomeScreen() {
       <View className="mb-6 rounded-2xl border border-border bg-surface p-5">
         <View className="mb-3 flex-row items-center gap-3">
           <Image
-            source={BRAND.icon}
-            className="h-11 w-11 rounded-xl"
-            accessibilityLabel={`${BRAND.name} logo`}
+            src={BRAND.icon}
+            alt={`${BRAND.name} logo`}
+            width={44}
+            height={44}
+            radius="button"
+            placeholder={null}
           />
           <View className="flex-1">
             <View className="mb-1 flex-row">

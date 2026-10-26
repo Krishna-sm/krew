@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
-import { expect, within } from "storybook/test"
+import { expect, waitFor, within } from "storybook/test"
 
 // Master SVG Asset URLs from docs/brand/
 import androidForegroundSvgUrl from "@krew/brand/android-icon-foreground.svg"
@@ -9,7 +9,17 @@ import iconSquareSvgUrl from "@krew/brand/krew-icon-square.svg"
 import iconSvgUrl from "@krew/brand/krew-icon.svg"
 import wordmarkDarkUrl from "@krew/brand/krew-wordmark-dark.svg"
 import wordmarkLightUrl from "@krew/brand/krew-wordmark-light.svg"
-import { Button, Typography } from "@krew/ui"
+import { Button, Image, Typography } from "@krew/ui"
+
+const WORDMARK_ASPECT_RATIO = 2598 / 933
+
+async function expectImageLoaded(wrapper: Element) {
+  await waitFor(() => {
+    const img = wrapper.querySelector("img")
+    expect(img?.complete).toBe(true)
+    expect(img?.naturalWidth).toBeGreaterThan(0)
+  })
+}
 
 // Master vector path definitions for inline inspection rendering
 const WORDMARK_PATH_D =
@@ -306,11 +316,13 @@ function WordmarkStory() {
             </div>
             <div className="flex justify-between">
               <span>Master SVG File:</span>
-              <img
+              <Image
                 src={wordmarkLightUrl}
                 alt="Light Wordmark Asset"
-                className="h-4 w-auto object-contain"
-                data-testid="master-wordmark-light-asset"
+                width={45}
+                aspectRatio={WORDMARK_ASPECT_RATIO}
+                fit="contain"
+                testID="master-wordmark-light-asset"
               />
             </div>
           </div>
@@ -356,11 +368,13 @@ function WordmarkStory() {
             </div>
             <div className="flex justify-between">
               <span>Master SVG File:</span>
-              <img
+              <Image
                 src={wordmarkDarkUrl}
                 alt="Dark Wordmark Asset"
-                className="h-4 w-auto object-contain"
-                data-testid="master-wordmark-dark-asset"
+                width={45}
+                aspectRatio={WORDMARK_ASPECT_RATIO}
+                fit="contain"
+                testID="master-wordmark-dark-asset"
               />
             </div>
           </div>
@@ -547,11 +561,15 @@ function AppIconsStory() {
 
             <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-caption-12">
               <span className="text-text-muted">Direct SVG Mount:</span>
-              <img
+              <Image
                 src={item.assetUrl}
                 alt={item.title}
-                className="h-8 w-8 rounded object-contain bg-[#0F5C43]/10 p-0.5"
-                data-testid={`master-icon-asset-${item.id}`}
+                width={32}
+                height={32}
+                fit="contain"
+                radius="button"
+                className="bg-brand-soft"
+                testID={`master-icon-asset-${item.id}`}
               />
             </div>
           </div>
@@ -850,18 +868,8 @@ export const Wordmark: StoryObj = {
     expect(darkCard).toBeInTheDocument()
 
     // Assert master SVG image assets mount without error
-    const lightImg = canvas.getByTestId(
-      "master-wordmark-light-asset"
-    ) as HTMLImageElement
-    const darkImg = canvas.getByTestId(
-      "master-wordmark-dark-asset"
-    ) as HTMLImageElement
-    expect(lightImg).toBeInTheDocument()
-    expect(darkImg).toBeInTheDocument()
-    expect(lightImg.complete).toBe(true)
-    expect(darkImg.complete).toBe(true)
-    expect(lightImg.naturalWidth).toBeGreaterThan(0)
-    expect(darkImg.naturalWidth).toBeGreaterThan(0)
+    await expectImageLoaded(canvas.getByTestId("master-wordmark-light-asset"))
+    await expectImageLoaded(canvas.getByTestId("master-wordmark-dark-asset"))
 
     // Assert vector renders
     const lightVector = canvas.getByTestId("brand-wordmark-vector-light")
@@ -889,11 +897,7 @@ export const AppIcons: StoryObj = {
       '[data-testid^="master-icon-asset-"]'
     )
     expect(masterAssets.length).toBe(4)
-    masterAssets.forEach((asset) => {
-      const img = asset as HTMLImageElement
-      expect(img.complete).toBe(true)
-      expect(img.naturalWidth).toBeGreaterThan(0)
-    })
+    for (const asset of masterAssets) await expectImageLoaded(asset)
   },
 }
 

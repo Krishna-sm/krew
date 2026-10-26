@@ -1,0 +1,64 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as ImageStories from "./image.stories"
+
+<Meta of={ImageStories} />
+
+# Image
+
+The only way to render an image. It keeps the image mounted while it loads, shows a placeholder and an error view as overlays, and fades the image in over 150ms (instantly under `prefers-reduced-motion`).
+
+```tsx
+import { Image } from "@krew/ui"
+
+<Image src={user.coverUrl} alt="Team offsite, Goa" width={640} height={360} radius="card" />
+
+<Image
+  src={doc.previewUrl}
+  alt="Medical certificate"
+  aspectRatio={3 / 4}
+  errorFallback={({ retry }) => (
+    <Button variant="secondary" size="sm" onClick={retry}>Retry</Button>
+  )}
+/>
+```
+
+In `apps/web`, import `Image` from `@/components/image`. It renders through `next/image` (optimized, `srcset`, AVIF/WebP). ESLint blocks `Image` from `@krew/ui`, `next/image` and `<img>` everywhere else.
+
+## Load states
+
+| State     | When                                    | What shows                                                                          |
+| :-------- | :-------------------------------------- | :---------------------------------------------------------------------------------- |
+| `loading` | Mount, a new `src`, or `retry()`        | `placeholder` over the hidden image (default `Skeleton`)                            |
+| `loaded`  | The image loaded, or was already cached | The image                                                                           |
+| `error`   | The image failed, or `src` is empty     | `errorFallback` (default `ImageOff` icon on `bg-bg`), no request for an empty `src` |
+
+<Story of={ImageStories.States} />
+
+## Layout
+
+A box is required: `width` + `height`, `aspectRatio` (optionally with `width`), or `fill` inside a positioned parent. That means no layout shift, and the overlays always have something to cover.
+
+<Story of={ImageStories.Layout} />
+
+## Slots
+
+`placeholder={null}` shows nothing while loading. `errorFallback` takes a node, or a function that receives `retry`.
+
+<Story of={ImageStories.CustomSlots} />
+
+## Lazy loading
+
+Web images load lazily (`loading="lazy"`). Pass `priority` for the above-the-fold or LCP image: it loads eagerly with high fetch priority, and preloads through `next/image`.
+
+On mobile there is no viewport-based lazy loading. Off-screen rows are handled by `FlatList` virtualization; pass `recyclingKey` in list rows, and `priority` for the visible hero.
+
+## Do and don't
+
+| Do                                                                  | Don't                                          |
+| :------------------------------------------------------------------ | :--------------------------------------------- |
+| Give every image a box: `width` + `height`, `aspectRatio` or `fill` | Let the image size itself and shift the layout |
+| Write `alt` that says what the image shows                          | Repeat the caption or file name in `alt`       |
+| Pass `alt=""` when nearby text already says it                      | Leave a decorative image announced twice       |
+| Put a real `Button` in `errorFallback` to retry                     | Make the whole image clickable to retry        |
+| Use `priority` for the one hero image on a screen                   | Mark every image `priority`                    |
+| Import from `@/components/image` in `apps/web`                      | Import `next/image` or write `<img>`           |

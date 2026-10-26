@@ -49,6 +49,10 @@ export default defineConfig({
         find: "expo-haptics",
         replacement: path.resolve(dirname, "src/__mocks__/expo-haptics.ts"),
       },
+      {
+        find: "expo-image",
+        replacement: path.resolve(dirname, "src/__mocks__/expo-image.ts"),
+      },
     ],
   },
 })

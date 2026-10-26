@@ -166,3 +166,102 @@ describe("ESLint Config (Base)", () => {
     )
   })
 })
+
+describe("ESLint Config (Image is the only image)", () => {
+  const lintBase = async (code: string) => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: baseConfig,
+    })
+    const [result] = await eslint.lintText(code, { filePath: "sample.tsx" })
+    return result.messages
+      .filter(
+        (m) =>
+          m.ruleId === "no-restricted-imports" ||
+          m.ruleId === "no-restricted-syntax"
+      )
+      .map((m) => m.message)
+  }
+
+  const workspaceDir = (path: string) =>
+    fileURLToPath(new URL(path, import.meta.url))
+
+  it.each([
+    'import { Image } from "react-native"\nexport const x = Image\n',
+    'import { ImageBackground } from "react-native"\nexport const x = ImageBackground\n',
+    'import { Image } from "expo-image"\nexport const x = Image\n',
+  ])("blocks a raw native image import: %s", async (code) => {
+    const messages = await lintBase(code)
+    expect(messages).toHaveLength(1)
+    expect(messages[0]).toContain("Use Image from '@krew/ui-native'")
+  })
+
+  it.each([
+    'import NextImage from "next/image"\nexport const x = NextImage\n',
+    'import LegacyImage from "next/legacy/image"\nexport const x = LegacyImage\n',
+  ])("blocks next/image outside the web Image component: %s", async (code) => {
+    const messages = await lintBase(code)
+    expect(messages).toHaveLength(1)
+    expect(messages[0]).toContain("Only apps/web/components/image.tsx")
+  })
+
+  it("blocks a raw <img>", async () => {
+    expect(
+      await lintBase('export const P = () => <img src="/a.png" alt="" />\n')
+    ).toEqual([
+      "Use Image from '@krew/ui', or from '@/components/image' in apps/web.",
+    ])
+  })
+
+  it("blocks Animated.Image and an animated Image component", async () => {
+    const messages = await lintBase(
+      [
+        'import { Animated } from "react-native"',
+        "declare const Image: unknown",
+        "export const A = () => <Animated.Image />",
+        "export const B = Animated.ImageBackground",
+        "export const C = Animated.createAnimatedComponent(Image)",
+      ].join("\n")
+    )
+    expect(messages).toEqual([
+      "Use Image from '@krew/ui-native'.",
+      "Use Image from '@krew/ui-native'.",
+      "Use Image from '@krew/ui-native'.",
+    ])
+  })
+
+  it.each([
+    ["../ui", "src/components/image.tsx"],
+    ["../ui-native", "src/components/image.tsx"],
+    ["../../apps/web", "components/image.tsx"],
+    ["../../apps/web", "components/avatar.tsx"],
+  ])("lints the allow-listed %s/%s clean", async (dir, file) => {
+    const eslint = new ESLint({ cwd: workspaceDir(dir) })
+    const [result] = await eslint.lintFiles([file])
+    expect(result.messages).toEqual([])
+  })
+
+  it("makes apps/web import Image and Avatar from its own components", async () => {
+    const eslint = new ESLint({ cwd: workspaceDir("../../apps/web") })
+    const [result] = await eslint.lintText(
+      'import { Avatar, Image } from "@krew/ui"\nexport const x = [Avatar, Image]\n',
+      { filePath: "app/page.tsx" }
+    )
+    const messages = result.messages.filter(
+      (m) => m.ruleId === "no-restricted-imports"
+    )
+    expect(messages).toHaveLength(2)
+    expect(messages[0]?.message).toContain("'@/components/image'")
+  })
+
+  it("keeps next/image out of apps/web/components/avatar.tsx", async () => {
+    const eslint = new ESLint({ cwd: workspaceDir("../../apps/web") })
+    const [result] = await eslint.lintText(
+      'import NextImage from "next/image"\nexport const x = NextImage\n',
+      { filePath: "components/avatar.tsx" }
+    )
+    expect(
+      result.messages.some((m) => m.ruleId === "no-restricted-imports")
+    ).toBe(true)
+  })
+})

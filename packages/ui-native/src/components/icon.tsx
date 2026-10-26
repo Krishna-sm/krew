@@ -18,6 +18,7 @@ import {
   Filter,
   Heart,
   House,
+  ImageOff,
   Mail,
   MessageSquare,
   Minus,
@@ -229,6 +230,12 @@ export const ICON_REGISTRY = {
     glyph: "user",
     action: "View employee profile, contact info, and documents",
     description: "Single user silhouette for profile avatar",
+  },
+  ImageBroken: {
+    Component: ImageOff,
+    glyph: "image-off",
+    action: "Show that an image or photo failed to load",
+    description: "Crossed-out picture frame for a broken image",
   },
   Sparkle: {
     Component: Sparkles,

@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
-import { Image, ScrollView, View } from "react-native"
+import { ScrollView, View } from "react-native"
 import { BRAND } from "../../../../apps/mobile/lib/brand"
 import { Button } from "../components/button"
+import { Image } from "../components/image"
 import { Typography } from "../components/typography"
 
 type MaskShape = "squircle" | "circle" | "square"
@@ -161,15 +162,19 @@ function BrandScreen() {
           >
             {/* Background Layer */}
             <Image
-              source={BRAND.androidBackground}
-              style={{ width: "100%", height: "100%", position: "absolute" }}
-              resizeMode="cover"
+              src={BRAND.androidBackground}
+              alt=""
+              fill
+              fit="cover"
+              placeholder={null}
             />
             {/* Foreground Layer */}
             <Image
-              source={BRAND.androidForeground}
-              style={{ width: "100%", height: "100%", position: "absolute" }}
-              resizeMode="contain"
+              src={BRAND.androidForeground}
+              alt=""
+              fill
+              fit="contain"
+              placeholder={null}
             />
             {/* 66dp Safe Zone Overlay */}
             {showSafeZone && (
@@ -269,9 +274,11 @@ function BrandScreen() {
                 }`}
               >
                 <Image
-                  source={card.source}
-                  style={{ width: "100%", height: "100%" }}
-                  resizeMode="contain"
+                  src={card.source}
+                  alt={card.title}
+                  aspectRatio={1}
+                  fit="contain"
+                  placeholder={null}
                 />
               </View>
               <View className="flex-1">
