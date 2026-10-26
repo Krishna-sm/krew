@@ -5,12 +5,12 @@ const config: StorybookConfig = {
     "../stories/**/*.mdx",
     "../stories/**/*.stories.@(js|jsx|mjs|ts|tsx)",
     {
-      directory: "../../web/features",
-      files: "**/*.mdx",
+      directory: "../../web",
+      files: "!(node_modules|.next)/**/*.mdx",
     },
     {
-      directory: "../../web/features",
-      files: "**/*.stories.@(js|jsx|mjs|ts|tsx)",
+      directory: "../../web",
+      files: "!(node_modules|.next)/**/*.stories.@(js|jsx|mjs|ts|tsx)",
     },
   ],
   addons: [
