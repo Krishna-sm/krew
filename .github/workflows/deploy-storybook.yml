@@ -1,0 +1,249 @@
+name: Deploy Storybook
+
+on:
+  pull_request:
+    types:
+      [
+        opened,
+        labeled,
+        unlabeled,
+        synchronize,
+        reopened,
+        ready_for_review,
+        converted_to_draft,
+        closed,
+      ]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: "1.4.3"
+  VERCEL_CLI_VERSION: "53.4.0"
+  PRODUCTION_URL: "https://krew-storybook.vercel.app"
+
+jobs:
+  changes:
+    # `labeled` fires for any label, so a preview deploys only when the Preview
+    # label itself is added, or on a code event while the label is present.
+    if: >-
+      github.event_name == 'push' || (
+        github.event.pull_request.state == 'open' &&
+        github.event.pull_request.draft == false &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        contains(github.event.pull_request.labels.*.name, 'Preview') &&
+        contains(fromJSON('["opened","synchronize","reopened","ready_for_review","labeled"]'), github.event.action) &&
+        (github.event.action != 'labeled' || github.event.label.name == 'Preview')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      target: ${{ steps.diff.outputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Keep this a superset of storybook.yml's paths: that workflow skips the
+      # PRs this one deploys.
+      - name: Detect changes Storybook depends on
+        id: diff
+        env:
+          BASE: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
+          TARGET: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- \
+            apps/storybook packages/ui packages/tokens docs/brand \
+            ':(glob)apps/web/**/*.stories.tsx' \
+            ':(glob)apps/web/features/*/components/**' \
+            packages/deploy package.json bun.lock .github/actions/lfs-pull \
+            .github/workflows/deploy-storybook.yml .github/workflows/storybook.yml \
+            .github/workflows/ci.yml; then
+            echo "No Storybook changes since $BASE, skipping deploy"
+          else
+            echo "target=$TARGET" >> "$GITHUB_OUTPUT"
+          fi
+
+  verify:
+    needs: changes
+    if: needs.changes.outputs.target != ''
+    uses: ./.github/workflows/ci.yml
+
+  storybook:
+    needs: changes
+    if: needs.changes.outputs.target != ''
+    uses: ./.github/workflows/storybook.yml
+
+  preview:
+    needs: [changes, verify, storybook]
+    if: needs.changes.outputs.target == 'preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: preview
+      url: https://krew-storybook-pr-${{ github.event.number }}.vercel.app
+    concurrency:
+      group: deploy-storybook-pr-${{ github.event.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      PR: ${{ github.event.number }}
+      PREVIEW_HOST: krew-storybook-pr-${{ github.event.number }}.vercel.app
+      GH_TOKEN: ${{ github.token }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_STORYBOOK_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # The event payload is from before verify ran. If the PR was closed,
+      # drafted or unlabeled since, a cleanup may already have finished (or been
+      # cancelled by this job), so re-read the PR and clean up instead of deploying.
+      - name: Check the PR still wants a preview
+        id: live
+        run: |
+          wanted=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" \
+            --jq '.state == "open" and (.draft | not) and ([.labels[].name] | index("Preview") != null)')
+          echo "wanted=$wanted" >> "$GITHUB_OUTPUT"
+
+      - name: Clean up instead
+        if: steps.live.outputs.wanted != 'true'
+        run: bun packages/deploy/src/cli/remove-preview.ts --pr "$PR" --host "$PREVIEW_HOST"
+
+      # The build the storybook job tested, not a second one.
+      - name: Download the tested Storybook build
+        if: steps.live.outputs.wanted == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: storybook-static
+          path: apps/storybook/storybook-static
+
+      - name: Install Vercel CLI
+        if: steps.live.outputs.wanted == 'true'
+        run: npm install --global vercel@${{ env.VERCEL_CLI_VERSION }}
+
+      - name: Write Vercel output
+        if: steps.live.outputs.wanted == 'true'
+        run: bun run --cwd apps/storybook build:vercel
+
+      - name: Deploy
+        id: deploy
+        if: steps.live.outputs.wanted == 'true'
+        run: |
+          url=$(bun apps/storybook/scripts/vercel-deploy.ts --pr "$PR")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test the new deployment
+        if: steps.live.outputs.wanted == 'true'
+        run: bun packages/deploy/src/cli/smoke.ts --path / --path /iframe.html "${{ steps.deploy.outputs.url }}"
+
+      - name: Alias to stable PR host
+        if: steps.live.outputs.wanted == 'true'
+        run: |
+          vercel alias set "${{ steps.deploy.outputs.url }}" "$PREVIEW_HOST"
+          bun packages/deploy/src/cli/smoke.ts --path / --path /iframe.html "https://$PREVIEW_HOST"
+
+      - name: Post preview URL on the PR
+        if: steps.live.outputs.wanted == 'true'
+        env:
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          marker="<!-- deploy-storybook-preview -->"
+          body="$marker
+          **Storybook preview:** https://$PREVIEW_HOST
+          Commit: $SHA"
+          id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body"
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body"
+          fi
+
+  cleanup:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository && (
+        github.event.action == 'closed' ||
+        github.event.action == 'converted_to_draft' ||
+        (github.event.action == 'unlabeled' && github.event.label.name == 'Preview')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: preview
+    concurrency:
+      group: deploy-storybook-pr-${{ github.event.number }}
+      cancel-in-progress: true
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_STORYBOOK_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Remove Vercel preview
+        run: bun packages/deploy/src/cli/remove-preview.ts --pr ${{ github.event.number }} --host krew-storybook-pr-${{ github.event.number }}.vercel.app
+
+  production:
+    needs: [changes, verify, storybook]
+    if: needs.changes.outputs.target == 'production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: ${{ env.PRODUCTION_URL }}
+    concurrency:
+      group: deploy-storybook-prod
+      cancel-in-progress: false
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_STORYBOOK_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Download the tested Storybook build
+        uses: actions/download-artifact@v4
+        with:
+          name: storybook-static
+          path: apps/storybook/storybook-static
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@${{ env.VERCEL_CLI_VERSION }}
+
+      - name: Write Vercel output
+        run: bun run --cwd apps/storybook build:vercel
+
+      - name: Deploy
+        id: deploy
+        run: |
+          url=$(bun apps/storybook/scripts/vercel-deploy.ts --prod)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test
+        run: bun packages/deploy/src/cli/smoke.ts --path / --path /iframe.html "${{ steps.deploy.outputs.url }}" "$PRODUCTION_URL"

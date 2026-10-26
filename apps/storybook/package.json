@@ -8,7 +8,8 @@
     "build": "storybook build",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:vercel": "bun scripts/vercel-output.ts"
   },
   "dependencies": {
     "@krew/tokens": "*",
@@ -18,6 +19,7 @@
   },
   "devDependencies": {
     "@hookform/resolvers": "catalog:",
+    "@krew/deploy": "*",
     "@krew/eslint-config": "*",
     "@krew/typescript-config": "*",
     "@storybook/addon-a11y": "^10.4.6",

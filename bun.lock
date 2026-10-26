@@ -96,6 +96,7 @@
       },
       "devDependencies": {
         "@hookform/resolvers": "catalog:",
+        "@krew/deploy": "*",
         "@krew/eslint-config": "*",
         "@krew/typescript-config": "*",
         "@storybook/addon-a11y": "^10.4.6",

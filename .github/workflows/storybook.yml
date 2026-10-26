@@ -1,11 +1,23 @@
 name: Storybook
 
+# Keep these paths a subset of the changes job in deploy-storybook.yml: the
+# standalone run skips PRs that workflow deploys, and it runs this suite for them.
 on:
   pull_request:
     paths:
-      - "packages/ui/**"
       - "apps/storybook/**"
-      - "apps/web/features/**"
+      - "packages/ui/**"
+      - "packages/tokens/**"
+      - "docs/brand/**"
+      - "apps/web/**/*.stories.tsx"
+      - "apps/web/features/*/components/**"
+  workflow_call:
+
+# Called from deploy-storybook.yml, github.workflow is the caller's name, so its
+# gate never cancels (or is cancelled by) this workflow's own run on the same ref.
+concurrency:
+  group: storybook-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -15,6 +27,14 @@ env:
 
 jobs:
   storybook:
+    # deploy-storybook.yml calls this workflow for same-repo, ready PRs labeled
+    # Preview, so the standalone run would test the same commit twice.
+    if: >-
+      github.workflow != 'Storybook' || !(
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.draft == false &&
+        contains(github.event.pull_request.labels.*.name, 'Preview')
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
