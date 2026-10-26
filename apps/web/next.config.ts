@@ -2,10 +2,11 @@ import { createWebEnv } from "@krew/env/web"
 import type { NextConfig } from "next"
 import path from "node:path"
 
-createWebEnv({
+const env = createWebEnv({
   API_INTERNAL_URL: process.env.API_INTERNAL_URL,
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
   NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+  NEXT_PUBLIC_IMAGE_HOST: process.env.NEXT_PUBLIC_IMAGE_HOST,
 })
 
 const nextConfig: NextConfig = {
@@ -13,6 +14,11 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    remotePatterns: env.NEXT_PUBLIC_IMAGE_HOST
+      ? [{ protocol: "https", hostname: env.NEXT_PUBLIC_IMAGE_HOST }]
+      : [],
+  },
   turbopack: {
     rules: {
       "*.css": {

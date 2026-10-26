@@ -1,0 +1,53 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as AvatarStories from "./avatar.stories"
+
+<Meta of={AvatarStories} />
+
+# Avatar
+
+A circle that renders `Image`. The fallback (initials in `brand-text` on `brand-soft`, or a `User` icon when there is no name) shows straight away, and the photo fades in over it. There is no skeleton, and no online or status indicator.
+
+```tsx
+import { Avatar, AvatarGroup } from "@krew/ui"
+
+<Avatar src={user.photoUrl} name="Aarav Sharma" size="md" />
+<Avatar src={null} name="Priya Nair" size="sm" />
+
+<AvatarGroup max={3} size="sm" label="Approvers">
+  {approvers.map((a) => <Avatar key={a.id} src={a.photoUrl} name={a.name} />)}
+</AvatarGroup>
+```
+
+In `apps/web`, import both from `@/components/avatar`.
+
+## Sizes
+
+| Size | px  | Use                      |
+| :--- | :-- | :----------------------- |
+| `xs` | 24  | Dense rows, inline names |
+| `sm` | 32  | Top bar, groups          |
+| `md` | 40  | List rows (default)      |
+| `lg` | 64  | Profile header           |
+
+<Story of={AvatarStories.Sizes} />
+
+## Fallback
+
+A broken photo or an empty `src` shows the fallback. Pass `fallback` to replace the initials.
+
+<Story of={AvatarStories.Fallback} />
+
+## AvatarGroup
+
+Avatars overlap by 8px with a 1.5px `surface` ring. Past `max`, a `+N` counter appears. The group has one accessible name, such as "Approvers: Aarav Sharma, Priya Nair and 3 more", and the avatars inside are hidden from screen readers.
+
+<Story of={AvatarStories.Group} />
+
+## Do and don't
+
+| Do                                                      | Don't                                                    |
+| :------------------------------------------------------ | :------------------------------------------------------- |
+| Pass `name`, so the avatar has a label and initials     | Leave an avatar with no name and no `decorative`         |
+| Pass `decorative` when the name is printed next to it   | Have the name read twice by a screen reader              |
+| Give the group a `label` that says who these people are | Render a row of separate, individually announced avatars |
+| Pass `recyclingKey` for avatars in mobile list rows     | Let a recycled row flash the previous person's photo     |

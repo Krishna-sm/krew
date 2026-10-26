@@ -1,7 +1,5 @@
 import nextPlugin from "@next/eslint-plugin-next"
-import baseConfig, { webTextRestrictionRule } from "./base.js"
-
-export { webTextRestrictionRule }
+import baseConfig, { restrictedSyntaxRule } from "./base.js"
 
 export const nextJsConfig = [
   ...baseConfig,
@@ -12,7 +10,7 @@ export const nextJsConfig = [
     rules: {
       ...nextPlugin.configs.recommended.rules,
       ...nextPlugin.configs["core-web-vitals"].rules,
-      ...webTextRestrictionRule,
+      ...restrictedSyntaxRule,
     },
   },
 ]

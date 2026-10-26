@@ -1,6 +1,6 @@
-import { Typography, useReducedMotion } from "@krew/ui-native"
+import { Image, Typography, useReducedMotion } from "@krew/ui-native"
 import * as React from "react"
-import { Animated, Image, Platform, View } from "react-native"
+import { Animated, Platform, View } from "react-native"
 import { BRAND } from "../../../lib/brand"
 import { useSplashTimer } from "../hooks/use-splash-timer"
 import type { SplashScreenProps } from "../types"
@@ -53,9 +53,12 @@ export function SplashScreen({ onFinish, durationMs }: SplashScreenProps) {
         }}
       >
         <Image
-          source={BRAND.splashIcon}
-          style={{ width: ICON_SIZE, height: ICON_SIZE }}
-          accessibilityIgnoresInvertColors
+          src={BRAND.splashIcon}
+          alt=""
+          width={ICON_SIZE}
+          height={ICON_SIZE}
+          priority
+          placeholder={null}
         />
       </Animated.View>
       <View className="flex-row items-end">

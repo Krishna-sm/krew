@@ -1,13 +1,11 @@
-import type { ImageSourcePropType } from "react-native"
-
 export interface BrandAssets {
   name: string
-  icon: ImageSourcePropType
-  splashIcon: ImageSourcePropType
-  favicon: ImageSourcePropType
-  androidForeground: ImageSourcePropType
-  androidBackground: ImageSourcePropType
-  androidMonochrome: ImageSourcePropType
+  icon: number
+  splashIcon: number
+  favicon: number
+  androidForeground: number
+  androidBackground: number
+  androidMonochrome: number
 }
 
 export const BRAND: BrandAssets = {

@@ -1,0 +1,5 @@
+import * as React from "react"
+
+export function Image(props: Record<string, unknown>) {
+  return React.createElement("ExpoImage", props)
+}
