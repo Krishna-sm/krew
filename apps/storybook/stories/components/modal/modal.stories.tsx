@@ -2,6 +2,11 @@ import { Button, Field, Input, Modal, Typography } from "@krew/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 import { expect, userEvent, waitFor, within } from "storybook/test"
+import {
+  expectBottomSheet,
+  expectWithinViewport,
+  mobileViewport,
+} from "./modal-fixtures"
 
 const meta = {
   title: "Components/Modal",
@@ -65,6 +70,9 @@ export const Default: Story = {
     const dialog = await screen.findByRole("dialog")
     await expect(dialog).toHaveAttribute("aria-modal", "true")
     await expect(dialog).toHaveAccessibleName("Apply for leave")
+    await expect(
+      within(dialog).getByTestId("modal-drag-handle")
+    ).not.toBeVisible()
     await waitFor(() =>
       expect(dialog.contains(document.activeElement)).toBe(true)
     )
@@ -173,5 +181,75 @@ export const NotDismissible: Story = {
 
     await userEvent.click(screen.getByRole("button", { name: "Keep editing" }))
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  },
+}
+
+export const Mobile: Story = {
+  globals: mobileViewport,
+  render: Default.render,
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Apply for leave" })
+    )
+    await expect(window.innerWidth).toBeLessThan(640)
+    const dialog = await screen.findByRole("dialog")
+    await expect(dialog).toHaveAccessibleName("Apply for leave")
+
+    await waitFor(() => {
+      const sheet = dialog.getBoundingClientRect()
+      expect(sheet.bottom).toBe(window.innerHeight)
+      expect(sheet.left).toBe(0)
+      expect(sheet.width).toBe(window.innerWidth)
+    })
+    const style = getComputedStyle(dialog)
+    await expect(style.borderTopLeftRadius).toBe("24px")
+    await expect(style.borderBottomLeftRadius).toBe("0px")
+
+    const handle = within(dialog).getByTestId("modal-drag-handle")
+    await expect(handle).toBeVisible()
+    await expect(
+      handle.firstElementChild?.getBoundingClientRect()
+    ).toMatchObject({ width: 36, height: 4 })
+  },
+}
+
+export const ScrollableMobile: Story = {
+  globals: mobileViewport,
+  render: Scrollable.render,
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Read leave policy" })
+    )
+    const dialog = await screen.findByRole("dialog")
+    await expectBottomSheet(dialog)
+    await expect(dialog.getBoundingClientRect().height).toBeLessThanOrEqual(
+      window.innerHeight * 0.85 + 1
+    )
+    const body = within(dialog).getByTestId("modal-body")
+    await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight)
+    await waitFor(() => expect(body).toHaveAttribute("tabindex", "0"))
+    await expectWithinViewport(
+      within(dialog).getByRole("button", { name: "Got it" })
+    )
+  },
+}
+
+export const NotDismissibleMobile: Story = {
+  globals: mobileViewport,
+  args: NotDismissible.args,
+  render: NotDismissible.render,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Discard draft" }))
+    const dialog = await screen.findByRole("dialog")
+    await expectBottomSheet(dialog)
+
+    await userEvent.keyboard("{Escape}")
+    await userEvent.pointer({
+      keys: "[MouseLeft]",
+      target: screen.getByTestId("modal-backdrop"),
+      coords: { clientX: 20, clientY: 20 },
+    })
+    await expect(screen.getByRole("dialog")).toBeInTheDocument()
+    await expect(within(dialog).getByTestId("modal-drag-handle")).toBeVisible()
   },
 }

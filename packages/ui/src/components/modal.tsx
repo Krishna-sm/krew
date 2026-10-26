@@ -4,6 +4,19 @@ import { cn } from "../lib/utils"
 import { Icon } from "./icon"
 import { Typography } from "./typography"
 
+const DRAG_DISMISS_DISTANCE = 120
+const FLICK_MIN_DISTANCE = 24
+const FLICK_VELOCITY = 0.5
+
+function shouldDismissDrag(distance: number, velocity: number) {
+  return (
+    distance > DRAG_DISMISS_DISTANCE ||
+    (distance > FLICK_MIN_DISTANCE && velocity >= FLICK_VELOCITY)
+  )
+}
+
+const ModalDismissContext = React.createContext<(() => void) | null>(null)
+
 export interface ModalProps {
   open?: boolean
   defaultOpen?: boolean
@@ -20,8 +33,12 @@ function ModalRoot({
   dismissible = true,
   children,
 }: ModalProps) {
+  const actionsRef = React.useRef<Dialog.Root.Actions>(null)
+  const dismiss = dismissible ? () => actionsRef.current?.close() : null
+
   return (
     <Dialog.Root
+      actionsRef={actionsRef}
       open={open}
       defaultOpen={defaultOpen}
       disablePointerDismissal={!dismissible}
@@ -33,7 +50,9 @@ function ModalRoot({
         onOpenChange?.(nextOpen)
       }}
     >
-      {children}
+      <ModalDismissContext.Provider value={dismiss}>
+        {children}
+      </ModalDismissContext.Provider>
     </Dialog.Root>
   )
 }
@@ -59,6 +78,7 @@ function ModalBackdrop({ className }: ModalBackdropProps) {
   return (
     <Dialog.Portal>
       <Dialog.Backdrop
+        forceRender
         data-testid="modal-backdrop"
         className={cn(
           "fixed inset-0 z-50 min-h-dvh bg-overlay/45 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
@@ -74,21 +94,91 @@ export interface ModalContentProps extends React.HTMLAttributes<HTMLDivElement> 
 }
 
 function ModalContent({ className, children, ...props }: ModalContentProps) {
+  const popupRef = React.useRef<HTMLDivElement>(null)
+
   return (
     <Dialog.Portal>
-      <Dialog.Viewport className="fixed inset-0 z-50 grid place-items-center p-4">
+      <Dialog.Viewport className="fixed inset-0 z-50 flex items-end justify-center sm:grid sm:place-items-center sm:p-4">
         <Dialog.Popup
+          ref={popupRef}
           aria-modal="true"
           className={cn(
-            "flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-sheet border border-border bg-surface text-text outline-none transition-[opacity,scale] duration-200 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:transition-opacity",
+            "flex max-h-[85dvh] w-full flex-col overflow-hidden wrap-anywhere rounded-t-sheet border border-border bg-surface pb-[env(safe-area-inset-bottom)] text-text outline-none transition-[opacity,translate,scale,transform] duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:max-sm:data-ending-style:translate-y-full motion-safe:max-sm:data-starting-style:translate-y-full motion-reduce:transition-opacity sm:max-h-[calc(100dvh-2rem)] sm:max-w-lg sm:rounded-sheet sm:pb-0 sm:data-ending-style:scale-[0.98] sm:data-starting-style:scale-[0.98]",
             className
           )}
           {...props}
         >
+          <ModalDragHandle popupRef={popupRef} />
           {children}
         </Dialog.Popup>
       </Dialog.Viewport>
     </Dialog.Portal>
+  )
+}
+
+interface DragStart {
+  pointerId: number
+  y: number
+  time: number
+}
+
+function ModalDragHandle({
+  popupRef,
+}: {
+  popupRef: React.RefObject<HTMLDivElement | null>
+}) {
+  const dismiss = React.useContext(ModalDismissContext)
+  const startRef = React.useRef<DragStart | null>(null)
+
+  function moveSheet(distance: number | null) {
+    const popup = popupRef.current
+    if (!popup) return
+    popup.style.transition = distance === null ? "" : "none"
+    popup.style.transform = distance === null ? "" : `translateY(${distance}px)`
+  }
+
+  function distanceFrom(event: React.PointerEvent, start: DragStart) {
+    return Math.max(0, event.clientY - start.y)
+  }
+
+  const dragHandlers = dismiss && {
+    onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => {
+      event.currentTarget.setPointerCapture(event.pointerId)
+      startRef.current = {
+        pointerId: event.pointerId,
+        y: event.clientY,
+        time: event.timeStamp,
+      }
+    },
+    onPointerMove: (event: React.PointerEvent<HTMLDivElement>) => {
+      const start = startRef.current
+      if (start?.pointerId !== event.pointerId) return
+      moveSheet(distanceFrom(event, start))
+    },
+    onPointerUp: (event: React.PointerEvent<HTMLDivElement>) => {
+      const start = startRef.current
+      if (start?.pointerId !== event.pointerId) return
+      startRef.current = null
+      moveSheet(null)
+      const distance = distanceFrom(event, start)
+      const elapsed = Math.max(event.timeStamp - start.time, 1)
+      if (shouldDismissDrag(distance, distance / elapsed)) dismiss()
+    },
+    onPointerCancel: () => {
+      startRef.current = null
+      moveSheet(null)
+    },
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      data-testid="modal-drag-handle"
+      className="flex h-6 shrink-0 touch-none justify-center pt-2 sm:hidden"
+      {...dragHandlers}
+    >
+      <span className="h-1 w-9 rounded-full bg-border" />
+    </div>
   )
 }
 
@@ -100,7 +190,7 @@ function ModalHeader({ className, children, ...props }: ModalHeaderProps) {
   return (
     <div
       className={cn(
-        "relative flex flex-col gap-1 px-5 pt-5 pb-3 pr-14",
+        "relative flex flex-col gap-1 px-5 py-3 pr-14 sm:pt-5",
         className
       )}
       {...props}
@@ -167,7 +257,7 @@ function ModalCloseButton({
     <Dialog.Close
       aria-label={ariaLabel}
       className={cn(
-        "absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-chip border border-border bg-bg text-text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+        "absolute top-2 right-4 inline-flex size-8 items-center justify-center rounded-chip border border-border bg-bg text-text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:top-4",
         className
       )}
       {...props}
@@ -181,11 +271,38 @@ export interface ModalBodyProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: React.ReactNode
 }
 
+function useOverflowing(ref: React.RefObject<HTMLElement | null>) {
+  const [overflowing, setOverflowing] = React.useState(false)
+
+  React.useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const update = () =>
+      setOverflowing(element.scrollHeight > element.clientHeight)
+    const resizeObserver = new ResizeObserver(update)
+    resizeObserver.observe(element)
+    const mutationObserver = new MutationObserver(update)
+    mutationObserver.observe(element, { childList: true, subtree: true })
+    update()
+    return () => {
+      resizeObserver.disconnect()
+      mutationObserver.disconnect()
+    }
+  }, [ref])
+
+  return overflowing
+}
+
 function ModalBody({ className, children, ...props }: ModalBodyProps) {
+  const bodyRef = React.useRef<HTMLDivElement>(null)
+  const overflowing = useOverflowing(bodyRef)
+
   return (
     <div
+      ref={bodyRef}
+      tabIndex={overflowing ? 0 : undefined}
       className={cn(
-        "min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-2",
+        "min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset",
         className
       )}
       {...props}
