@@ -31,6 +31,7 @@ export const SHEET_DISMISS_DISTANCE = 120
 export const SHEET_FLICK_VELOCITY = 1000
 export const SHEET_OVERLAY_OPACITY = 0.45
 export const SHEET_REDUCED_MOTION_DURATION = 150
+export const SHEET_MIN_SNAP_POINT = "25%"
 
 const SHEET_SHADOW = {
   shadowOffset: { width: 0, height: -4 },
@@ -283,6 +284,7 @@ const BottomSheetFooterSlot: React.FC<BottomSheetFooterProps> = () => null
 interface SheetParts {
   backdrop: React.ReactElement<BottomSheetBackdropProps> | null
   handle: React.ReactElement<BottomSheetHandleProps> | null
+  header: React.ReactElement<BottomSheetHeaderProps> | null
   footer: React.ReactElement<BottomSheetFooterProps> | null
   content: React.ReactNode[]
 }
@@ -294,17 +296,23 @@ function isSlot<P>(
   return React.isValidElement(child) && child.type === slot
 }
 
-/** Gorhom renders backdrop, handle and footer through props, so lift them out of the children. */
+/**
+ * Gorhom renders backdrop, handle and footer through props, so lift them out of the children.
+ * The header rides in the handle slot: gorhom sizes a content-fit sheet as handle + scroll content,
+ * so a header outside the handle would be clipped.
+ */
 export function partitionSheetChildren(children: React.ReactNode): SheetParts {
   const parts: SheetParts = {
     backdrop: null,
     handle: null,
+    header: null,
     footer: null,
     content: [],
   }
   React.Children.forEach(children, (child) => {
     if (isSlot(child, BottomSheetBackdropSlot)) parts.backdrop = child
     else if (isSlot(child, BottomSheetHandle)) parts.handle = child
+    else if (isSlot(child, BottomSheetHeader)) parts.header = child
     else if (isSlot(child, BottomSheetFooterSlot)) parts.footer = child
     else parts.content.push(child)
   })
@@ -340,9 +348,9 @@ export function createHeightStore(): HeightStore {
 export interface BottomSheetProps {
   open: boolean
   onOpenChange?: (open: boolean) => void
-  /** Ascending snap points. Omit to size the sheet to its content. */
+  /** Ascending snap points. Omit to open at the content height, never below 25% of the screen. */
   snapPoints?: Array<string | number>
-  /** Snap point the sheet opens at. */
+  /** Snap point the sheet opens at, when `snapPoints` is set. */
   initialSnapIndex?: number
   /** When false, drag-to-dismiss and backdrop taps are disabled. */
   dismissible?: boolean
@@ -373,6 +381,11 @@ function BottomSheetRoot({
   // Gorhom restarts the open animation whenever its props change identity, so every prop below is memoized.
   const snapKey = snapPoints ? JSON.stringify(snapPoints) : undefined
   const stableSnapPoints = React.useMemo(() => snapPoints, [snapKey])
+  const sizesToContent = !stableSnapPoints
+  const detents = React.useMemo(
+    () => stableSnapPoints ?? [SHEET_MIN_SNAP_POINT],
+    [stableSnapPoints]
+  )
 
   React.useEffect(() => {
     if (open) {
@@ -390,7 +403,7 @@ function BottomSheetRoot({
     [close, footerHeight]
   )
 
-  const { backdrop, handle, footer, content } = React.useMemo(
+  const { backdrop, handle, header, footer, content } = React.useMemo(
     () => partitionSheetChildren(children),
     [children]
   )
@@ -408,8 +421,13 @@ function BottomSheetRoot({
   )
 
   const renderHandle = React.useCallback(
-    () => <BottomSheetHandle className={handleClassName} />,
-    [handleClassName]
+    () => (
+      <BottomSheetContext.Provider value={contextValue}>
+        <BottomSheetHandle className={handleClassName} />
+        {header}
+      </BottomSheetContext.Provider>
+    ),
+    [contextValue, handleClassName, header]
   )
 
   const renderFooter = React.useMemo(
@@ -463,10 +481,12 @@ function BottomSheetRoot({
   return (
     <BottomSheetModal
       ref={ref}
-      index={initialSnapIndex}
-      snapPoints={stableSnapPoints}
-      enableDynamicSizing={!stableSnapPoints}
+      // Content-fit sheets get two detents, 25% and the content height; index 1 is the taller one.
+      index={sizesToContent ? 1 : initialSnapIndex}
+      snapPoints={detents}
+      enableDynamicSizing={sizesToContent}
       enablePanDownToClose={dismissible}
+      stackBehavior="push"
       gestureEventsHandlersHook={useDismissThresholdHandlers}
       animationConfigs={reduceMotion ? fade : spring}
       overrideReduceMotion={ReduceMotion.Never}

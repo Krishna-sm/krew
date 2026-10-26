@@ -134,7 +134,9 @@ Styled with NativeWind `className`.
 
 - Parts: `BottomSheet.Backdrop`, `BottomSheet.Handle`, `BottomSheet.Header`, `BottomSheet.Title`, `BottomSheet.CloseButton`, `BottomSheet.Body`, `BottomSheet.Footer`
 - `open` (required) / `onOpenChange` · `snapPoints` · `dismissible`
-- `Backdrop`, `Handle` and `Footer` must be direct children. Needs `GestureHandlerRootView` and `BottomSheetModalProvider` at the app root, which `apps/mobile/app/_layout.tsx` already provides.
+- Without `snapPoints` the sheet opens at its content height, never below 25% of the screen, and can be dragged down to 25%. For a content-fit sheet, put everything except `Header` and `Footer` inside `Body`, or it isn't counted in the height.
+- A sheet opened while another is open stacks on top, and its backdrop dims the one below.
+- `Backdrop`, `Handle`, `Header` and `Footer` must be direct children. Needs `GestureHandlerRootView` and `BottomSheetModalProvider` at the app root, which `apps/mobile/app/_layout.tsx` already provides.
 
 ### Button
 
