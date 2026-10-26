@@ -53,7 +53,7 @@ jobs:
           TARGET: ${{ github.event_name == 'push' && 'production' || 'preview' }}
         run: |
           if git diff --quiet "$BASE" HEAD -- \
-            apps/api packages/db packages/env packages/infra packages/typescript-config \
+            apps/api packages/db packages/env packages/infra packages/deploy packages/typescript-config \
             package.json bun.lock .github/workflows/deploy-api.yml .github/workflows/ci.yml; then
             echo "No API changes since $BASE, skipping deploy"
           else
@@ -111,7 +111,7 @@ jobs:
       - name: Clean up instead
         if: steps.live.outputs.wanted != 'true'
         run: |
-          bun apps/api/scripts/vercel-remove-preview.ts --pr "$PR"
+          bun packages/deploy/src/cli/remove-preview.ts --pr "$PR" --host "$PREVIEW_HOST"
           bun apps/api/scripts/neon-preview-branch.ts close "pr-$PR"
 
       - name: Install Vercel CLI
@@ -147,13 +147,13 @@ jobs:
 
       - name: Smoke test the new deployment
         if: steps.live.outputs.wanted == 'true'
-        run: bun apps/api/scripts/smoke-health.ts "${{ steps.deploy.outputs.url }}"
+        run: bun packages/deploy/src/cli/smoke.ts --path /health "${{ steps.deploy.outputs.url }}"
 
       - name: Alias to stable PR host
         if: steps.live.outputs.wanted == 'true'
         run: |
           vercel alias set "${{ steps.deploy.outputs.url }}" "$PREVIEW_HOST"
-          bun apps/api/scripts/smoke-health.ts "https://$PREVIEW_HOST"
+          bun packages/deploy/src/cli/smoke.ts --path /health "https://$PREVIEW_HOST"
 
       - name: Post preview URL on the PR
         if: steps.live.outputs.wanted == 'true'
@@ -201,7 +201,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Remove Vercel preview
-        run: bun apps/api/scripts/vercel-remove-preview.ts --pr ${{ github.event.number }}
+        run: bun packages/deploy/src/cli/remove-preview.ts --pr ${{ github.event.number }} --host krew-api-pr-${{ github.event.number }}.vercel.app
 
       - name: Delete Neon branch for this PR
         env:
@@ -261,4 +261,4 @@ jobs:
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Smoke test
-        run: bun apps/api/scripts/smoke-health.ts "${{ steps.deploy.outputs.url }}" "$PRODUCTION_URL"
+        run: bun packages/deploy/src/cli/smoke.ts --path /health "${{ steps.deploy.outputs.url }}" "$PRODUCTION_URL"
