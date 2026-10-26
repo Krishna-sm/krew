@@ -26,11 +26,11 @@ describe("Icon (Native)", () => {
 
     const calendarElement = Icon.CalendarCheck({
       size: "sm",
-      color: "module-attendance",
+      color: "accent-blue",
     })
     expect(calendarElement).toBeDefined()
     expect(calendarElement?.props.size).toBe(20)
-    expect(calendarElement?.props.className).toContain("text-module-attendance")
+    expect(calendarElement?.props.className).toContain("text-accent-blue")
   })
 
   it("throws an error when an unknown icon name is supplied", () => {
@@ -61,14 +61,10 @@ describe("Icon (Native)", () => {
 
     const attendanceElement = Icon({
       name: "CalendarCheck",
-      color: "module-attendance",
+      color: "accent-blue",
     })
-    expect(attendanceElement?.props.className).toContain(
-      "text-module-attendance"
-    )
-    expect(attendanceElement?.props.color).toBe(
-      colors["module-attendance"].light
-    )
+    expect(attendanceElement?.props.className).toContain("text-accent-blue")
+    expect(attendanceElement?.props.color).toBe(colors["accent-blue"].light)
 
     const statusElement = Icon({ name: "Check", color: "status-approved" })
     expect(statusElement?.props.className).toContain("text-status-approved")

@@ -32,11 +32,11 @@ describe("Icon (Web)", () => {
     expect(htmlHouse).toContain("text-brand-text")
 
     const htmlCalendar = renderToString(
-      <Icon.CalendarCheck size="sm" color="module-attendance" />
+      <Icon.CalendarCheck size="sm" color="accent-blue" />
     )
     expect(htmlCalendar).toContain("<svg")
     expect(htmlCalendar).toContain('width="20"')
-    expect(htmlCalendar).toContain("text-module-attendance")
+    expect(htmlCalendar).toContain("text-accent-blue")
   })
 
   it("throws an error when an unknown icon name is supplied", () => {
@@ -66,9 +66,9 @@ describe("Icon (Web)", () => {
     expect(htmlBrand).toContain("text-brand-text")
 
     const htmlAttendance = renderToString(
-      <Icon name="CalendarCheck" color="module-attendance" />
+      <Icon name="CalendarCheck" color="accent-blue" />
     )
-    expect(htmlAttendance).toContain("text-module-attendance")
+    expect(htmlAttendance).toContain("text-accent-blue")
 
     const htmlStatus = renderToString(
       <Icon name="Check" color="status-approved" />

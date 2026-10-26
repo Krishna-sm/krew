@@ -37,20 +37,26 @@ Values are defined in [`packages/tokens/src/tokens.ts`](../packages/tokens/src/t
 
 ---
 
-### 1.3 Module Color Pairs (Icon / Soft Surface)
+### 1.3 Accent Colors (Icon / Text / Soft Surface)
 
-Each module features an intentional accent color paired with a calibrated soft tint background. The solid color is for **icons, rings and dots** (non-text, ≥ 3:1 on its soft tint). Never set body text in a module solid; use `color/text` on the soft tint.
+Four accent hues, not tied to any feature: pick one per module or category and use its three tokens together.
 
-| Module         | Solid Token         | Soft BG Token            | Icon on soft (L / D) | Target Ratio |
-| :------------- | :------------------ | :----------------------- | :------------------- | :----------- |
-| **Attendance** | `module-attendance` | `module-attendance-soft` | 4.08 / 5.47          | ≥ 3:1 (Pass) |
-| **Leave**      | `module-leave`      | `module-leave-soft`      | 3.06 / 7.72          | ≥ 3:1 (Pass) |
-| **Feedback**   | `module-feedback`   | `module-feedback-soft`   | 4.12 / 5.08          | ≥ 3:1 (Pass) |
-| **Kudos**      | `module-kudos`      | `module-kudos-soft`      | 3.46 / 5.71          | ≥ 3:1 (Pass) |
+| Token               | Role                                                                               |
+| :------------------ | :--------------------------------------------------------------------------------- |
+| `accent-<hue>`      | **Non-text only:** icons, rings, dots (≥ 3:1 on its soft tint)                     |
+| `accent-<hue>-text` | **Text only:** labels, initials, numbers (≥ 4.5:1 on its soft tint and on surface) |
+| `accent-<hue>-soft` | Icon containers, avatar circles, tinted cards                                      |
 
-> Leave solid is calibrated to pass ≥ 3:1 on its tint.
+| Hue        | Used by today | Icon on soft (L / D) | Text on soft (L / D) |
+| :--------- | :------------ | :------------------- | :------------------- |
+| **blue**   | Attendance    | 4.08 / 5.47          | 5.43 / 5.47          |
+| **orange** | Leave         | 3.06 / 7.72          | 4.92 / 7.72          |
+| **violet** | Feedback      | 4.12 / 5.08          | 5.38 / 5.08          |
+| **pink**   | Kudos         | 3.46 / 5.71          | 5.25 / 5.71          |
 
-**Leave-type rings** (leave balance tiles) all use the **Leave** module color. The type is told apart by its label and icon (Casual `Coffee`, Sick `FirstAid`, Earned `AirplaneTilt`, Comp-off `ArrowsClockwise`), not by a different ring color — so no leave type borrows the Attendance blue or the brand green.
+> **Rule:** like `color/brand`, an accent solid is too light for text in light mode. Any accent-colored text uses `accent-<hue>-text`. In dark mode the text token equals the solid.
+
+**Leave-type rings** (leave balance tiles) all use the **orange** accent (Leave). The type is told apart by its label and icon (Casual `Coffee`, Sick `FirstAid`, Earned `AirplaneTilt`, Comp-off `ArrowsClockwise`), not by a different ring color — so no leave type borrows the blue accent or the brand green.
 
 ---
 
@@ -177,7 +183,7 @@ React Native notes:
 - **Icon Containers:**
   - Soft-tinted circle or rounded square (`radius: 12px`).
   - Inset padding: `10px` or `12px`.
-  - Background matches the respective module soft tint (e.g., `module-attendance-soft` for attendance icon).
+  - Background is the soft tint of the icon's accent (e.g., `accent-blue-soft` behind an `accent-blue` attendance icon).
 
 ---
 
@@ -394,7 +400,7 @@ What is built in code, on which platform, and how to use it: [components.md](./c
 
 ### Component 17: Kudos Card
 
-- **Container:** Radius `16px`, Background `color/module-kudos-soft`, 1px border `color/module-kudos` (25% opacity), Padding `16px`.
+- **Container:** Radius `16px`, Background `color/accent-pink-soft`, 1px border `color/accent-pink` (25% opacity), Padding `16px`.
 - **Header:** Sender Avatar (`32px`) → Recipient Avatar (`32px`) + Badge Tag (🌟 `Team Player`).
 - **Message Body:** Body 14, regular text: _"Thank you for helping unblock the deployment on Friday night!"_
 - **Footer:** Timestamp (`2 hours ago`) + Heart reaction button with live counter.

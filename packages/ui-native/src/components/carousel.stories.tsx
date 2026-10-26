@@ -12,10 +12,10 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 const SAMPLE_SLIDES = [
-  { title: "Attendance", tint: "bg-module-attendance-soft" },
-  { title: "Leave", tint: "bg-module-leave-soft" },
-  { title: "Kudos", tint: "bg-module-kudos-soft" },
-  { title: "Feedback", tint: "bg-module-feedback-soft" },
+  { title: "Attendance", tint: "bg-accent-blue-soft" },
+  { title: "Leave", tint: "bg-accent-orange-soft" },
+  { title: "Kudos", tint: "bg-accent-pink-soft" },
+  { title: "Feedback", tint: "bg-accent-violet-soft" },
 ] as const
 
 function SampleSlide({ title, tint }: (typeof SAMPLE_SLIDES)[number]) {
