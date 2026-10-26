@@ -332,6 +332,12 @@ What is built in code, on which platform, and how to use it: [components.md](./c
     - Present `color/brand` | Leave `modules/leave` | Late `status/late` | Absent `status/absent` | Half-day `status/half-day` | Holiday / week-off `status/holiday`.
     - A late half-day shows two dots (half-day + late).
   - Selected state: Rounded rectangle outline in `color/brand`.
+- **Date picker (single date, `DatePicker`):** the same header, weekday row and 40 × 44 pt cells, always 6 weeks so the sheet keeps its height when the month changes. No dot row.
+  - Selected: Rounded rectangle (`radius/button`) filled `color/brand-strong`, day number in `color/surface`, Body 14-Medium.
+  - Today: 1px `color/brand` ring, unless it is also selected.
+  - Other month: day number in `color/text-muted`; tapping it moves to that month.
+  - Unavailable (outside `min`/`max`, or rejected): `color/text-muted`, struck through, 50% opacity; not pickable.
+  - Tapping the month opens a 3 × 4 month grid; tapping the year opens years x−10…x+10. The selected month or year uses the selected-day fill.
 
 ---
 

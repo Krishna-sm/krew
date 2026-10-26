@@ -46,6 +46,20 @@ export default defineConfig({
         ),
       },
       {
+        find: "react-native-worklets",
+        replacement: path.resolve(
+          dirname,
+          "src/__mocks__/react-native-worklets.ts"
+        ),
+      },
+      {
+        find: "react-native-gesture-handler",
+        replacement: path.resolve(
+          dirname,
+          "src/__mocks__/react-native-gesture-handler.ts"
+        ),
+      },
+      {
         find: "expo-haptics",
         replacement: path.resolve(dirname, "src/__mocks__/expo-haptics.ts"),
       },
