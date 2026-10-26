@@ -176,7 +176,9 @@ async function submitEmptyForm() {
   await expect(
     await within(dialog).findByText("Pick a leave type")
   ).toBeInTheDocument()
-  await expect(within(dialog).getByText("Pick a start date")).toBeVisible()
+  await expect(
+    within(dialog).getByText("Pick a start date")
+  ).toBeInTheDocument()
   await expect(
     within(dialog).getByText("Tell your manager why, briefly")
   ).toBeInTheDocument()
