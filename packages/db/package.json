@@ -6,18 +6,22 @@
   "exports": {
     "./schema": "./src/schema.ts",
     "./client": "./src/index.ts",
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts",
+    "./seed/super-admin": "./src/seed/super-admin.ts"
   },
   "scripts": {
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:seed:super-admin": "bun ./src/seed/run-super-admin.ts"
   },
   "dependencies": {
     "@krew/env": "*",
-    "drizzle-orm": "^0.45.2",
+    "@krew/infra": "*",
+    "drizzle-orm": "catalog:",
     "postgres": "^3.4.5"
   },
   "devDependencies": {
