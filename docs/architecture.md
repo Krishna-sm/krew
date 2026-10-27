@@ -12,7 +12,7 @@
 | Mobile    | **Expo (React Native)** + Expo Router, EAS Build, EAS Update                                          | One TypeScript codebase for iOS + Android; OTA fixes without store review |
 | Mobile UI | NativeWind v4, react-native-reusables, Reanimated, @gorhom/bottom-sheet, expo-haptics, Phosphor icons | See [design.md](./design.md)                                              |
 | API       | **Hono** + Hono RPC (`hc` client) + `@hono/zod-validator`                                             | End-to-end types without a second RPC layer (no tRPC on top)              |
-| Auth      | **Better Auth** (email OTP plugin, Expo plugin)                                                       | Works with Hono, Expo and the admin web; invite-only sign-in              |
+| Auth      | **Better Auth** (phone OTP plugin, Expo plugin)                                                       | Works with Hono, Expo and the admin web; invite-only sign-in              |
 | Database  | **Postgres** + **Drizzle ORM** + drizzle-kit migrations                                               | Typed queries, SQL-first migrations                                       |
 | Admin web | **Vite + React + TanStack Router** + shadcn/ui (Next.js also fine if the team prefers it)             | Behind login, no SEO, no need for server components                       |
 | Monorepo  | **Turborepo** + Bun workspaces                                                                        | Shared contract, tokens and DB package                                    |
@@ -48,34 +48,15 @@ Rules
 
 ## 3. Auth (Better Auth)
 
-- **Sign-in:** email OTP only. No passwords, no self sign-up — `disableSignUp: true`; an admin invites a user from the admin panel, which creates the user.
+- **Sign-in:** phone OTP only (Better Auth `phoneNumber` plugin). No passwords, no self sign-up. `send-otp` and `verify` answer `400 NO_ACCOUNT_FOR_PHONE` for a number with no active `user` row, so an unknown number never gets a code or an account. Numbers are stored and sent as E.164 (`+919988776655`).
+- **OTP:** 6 digits, valid 10 minutes, 3 wrong attempts burn the code. In production, 3 sends and 5 verifies per client per 10 minutes.
+- **Delivery:** behind the `OtpSender` interface. Until an SMS provider exists, `consoleOtpSender` writes the code to the API's stdout only (never pino, which exports to OpenTelemetry).
+- **First user:** `bun run db:seed:super-admin` creates the one `super_admin` (override with `SEED_SUPER_ADMIN_NAME` / `_EMAIL` / `_PHONE`). A partial unique index allows only one `super_admin` row.
 - **Mobile:** `@better-auth/expo` client, session stored in `expo-secure-store`. The Hono RPC client sends the session cookie from `authClient.getCookie()`.
 - **Admin web:** same Better Auth instance, cookie session.
-- **Employee record is separate from the auth user.** Better Auth owns `user` / `session` / `account` / `verification`. HR data (role, manager, office, status) lives in our own `employee` table, linked by `user_id`. Deactivating an employee blocks the API even if a session exists.
+- **Employee record is separate from the auth user.** Better Auth owns `user` / `session` / `account` / `verification`. HR data (manager, office, status) lives in our own tables, linked by `user_id`.
 
-```ts
-// apps/api/src/auth.ts
-export const auth = betterAuth({
-  database: drizzleAdapter(db, { provider: "pg" }),
-  trustedOrigins: ["krew://", env.ADMIN_URL],
-  plugins: [
-    expo(),
-    emailOTP({
-      disableSignUp: true,
-      async sendVerificationOTP({ email, otp }) {
-        await mailer.send({
-          to: email,
-          subject: "Your Krew code",
-          text: `Code: ${otp}`,
-        })
-      },
-    }),
-  ],
-})
-
-// apps/api/src/index.ts
-app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw))
-```
+The auth feature lives in `packages/features/auth` (`@krew/feature-auth/server`): `createAuth(db, { secret, baseURL, trustedOrigins, otpSender })`. `apps/api/src/auth.ts` composes it and `createApp` mounts it at `/api/auth/*`.
 
 ---
 
