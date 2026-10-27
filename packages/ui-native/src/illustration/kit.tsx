@@ -1,4 +1,5 @@
-import { type ColorName, colors, illustration } from "@krew/tokens"
+import { type ColorName, colors, illustration, krewMark } from "@krew/tokens"
+import { MARK } from "@krew/ui-shared/state-illustration"
 import * as React from "react"
 import {
   Animated,
@@ -36,7 +37,8 @@ export function illustrationColors(scheme: IllustrationScheme) {
     leave: pick("accent-orange"),
     feedback: pick("accent-violet"),
     kudos: pick("accent-pink"),
-    dot: colors.brand.dark,
+    pending: pick("status-pending"),
+    dot: krewMark.dot,
   }
 }
 
@@ -369,12 +371,6 @@ export function Sparkle({
   )
 }
 
-export const KREW_MARK = {
-  background: colors["brand-strong"].light,
-  letter: colors.surface.light,
-  dot: colors.brand.dark,
-} as const
-
 export function KrewMark({
   x,
   y,
@@ -387,13 +383,22 @@ export function KrewMark({
   const s = size / 1024
   return (
     <G transform={`translate(${x} ${y}) scale(${s})`}>
-      <Rect width={1024} height={1024} rx={224} fill={KREW_MARK.background} />
-      <G transform="translate(281.5, 797.5) scale(0.79)">
-        <Path
-          fill={KREW_MARK.letter}
-          d="M526 0L366 0L179-249L291-390L439-390L298-219L303-283L526 0M189 0L58 0L58-723L189-723Z"
+      <Rect
+        width={MARK.size}
+        height={MARK.size}
+        rx={MARK.radius}
+        fill={krewMark.background}
+      />
+      <G
+        transform={`translate(${MARK.glyph.x}, ${MARK.glyph.y}) scale(${MARK.glyph.scale})`}
+      >
+        <Path fill={krewMark.letter} d={MARK.glyph.d} />
+        <Circle
+          cx={MARK.dot.cx}
+          cy={MARK.dot.cy}
+          r={MARK.dot.r}
+          fill={krewMark.dot}
         />
-        <Circle cx={439} cy={-484} r={75} fill={KREW_MARK.dot} />
       </G>
     </G>
   )

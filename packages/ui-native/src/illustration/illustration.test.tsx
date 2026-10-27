@@ -1,4 +1,4 @@
-import { colors } from "@krew/tokens"
+import { colors, krewMark } from "@krew/tokens"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
 import { ChaiIllustration, STEAM_DURATION_MS, STEAM_WISPS } from "./chai"
@@ -7,14 +7,7 @@ import {
   CrewRingIllustration,
   orbitPosition,
 } from "./crew-ring"
-import {
-  artFrame,
-  illustrationColors,
-  KREW_MARK,
-  Pop,
-  shade,
-  Sticker,
-} from "./kit"
+import { artFrame, illustrationColors, Pop, shade, Sticker } from "./kit"
 import { NAMASTE_GREETINGS, NamasteIllustration } from "./namaste"
 import { PostcardIllustration } from "./postcard"
 
@@ -59,9 +52,9 @@ describe("illustrationColors", () => {
   })
 })
 
-describe("KREW_MARK", () => {
+describe("krewMark", () => {
   it("uses the fixed brand colors from design.md §9 in every mode", () => {
-    expect(KREW_MARK).toEqual({
+    expect(krewMark).toEqual({
       background: colors["brand-strong"].light,
       letter: colors.surface.light,
       dot: colors.brand.dark,
