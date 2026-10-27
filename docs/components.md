@@ -267,3 +267,28 @@ Styled with NativeWind `className`.
 
 - Same `variant`s as web · `color`
 - No role by default: pass `accessibilityRole="header"` on titles.
+
+## System-state illustrations
+
+Animated art for network errors, empty lists, not-found and app updates, led by the krew mark or wordmark (no characters). Each one is decorative (hidden from screen readers), fills its parent's width at 4:3, and takes a `className` to size it. Put the heading, body and buttons next to it with `Typography` and `Button`; the art carries no text.
+
+Geometry, timing and keyframes live once in [`packages/ui-shared/state-illustration`](../packages/ui-shared/state-illustration/scenes.ts). Web turns them into CSS keyframes and mobile into `Animated` layers, so both platforms move the same way. Reduced motion shows each illustration at rest. The mark colors come from `krewMark` in `@krew/tokens`.
+
+| Illustration                  | State      | Web | Native | Props                                           |
+| :---------------------------- | :--------- | :-: | :----: | :---------------------------------------------- |
+| `SignalHuntIllustration`      | Network    |  ✓  |   ✓    | `status`: `offline` · `reconnecting` · `online` |
+| `UnpluggedDotIllustration`    | Network    |  ✓  |   ✓    | `status`                                        |
+| `RadarIllustration`           | Network    |  ✓  |   ✓    | `status`                                        |
+| `KudosHeartIllustration`      | Empty      |  ✓  |   ✓    |                                                 |
+| `FourOhFourIllustration`      | Not found  |  ✓  |   ✓    |                                                 |
+| `FallenDotIllustration`       | Not found  |  ✓  |   ✓    |                                                 |
+| `WanderingPeriodIllustration` | Not found  |  ✓  |   ✓    |                                                 |
+| `RingFillIllustration`        | App update |     |   ✓    | `progress` (0–1; leave unset while idle)        |
+| `ForcedUpdateIllustration`    | App update |     |   ✓    |                                                 |
+
+- Network art: pass `status="reconnecting"` while a retry is in flight (the search speeds up) and `"online"` when it succeeds (the dot turns green and settles).
+- `RingFillIllustration`: a short arc circles the ring until `progress` is set, then the ring tracks it and a check pops at `1`.
+- Where each one goes: a full screen or page (`SignalHunt`, `FourOhFour`, `WanderingPeriod`), inside a `Card` (`UnpluggedDot`, `KudosHeart`), or in a `Modal` on web and a `BottomSheet` on mobile (`Radar`, `FallenDot`, `RingFill`, `ForcedUpdate`). Make the forced-update sheet `dismissible={false}` with no handle.
+- Stories: `Illustrations/System states` shows each one alone; `Illustrations/System states/Recipes` shows it in its screen, card, dialog or sheet.
+
+**Sources:** [`packages/ui/src/illustration`](../packages/ui/src/illustration/index.ts) · [`packages/ui-native/src/illustration`](../packages/ui-native/src/illustration/index.ts)
