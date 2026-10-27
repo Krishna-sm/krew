@@ -154,7 +154,8 @@
       "version": "0.0.0",
       "dependencies": {
         "@krew/env": "*",
-        "drizzle-orm": "^0.45.2",
+        "@krew/infra": "*",
+        "drizzle-orm": "catalog:",
         "postgres": "^3.4.5",
       },
       "devDependencies": {
@@ -353,6 +354,7 @@
     "@types/node": "^26.6.5",
     "@types/react": "~19.3.0",
     "@types/react-dom": "~19.3.0",
+    "drizzle-orm": "^0.45.2",
     "eslint": "^9.20.0",
     "lucide-react": "^1.61.0",
     "playwright": "^1.64.1",
