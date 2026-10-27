@@ -270,21 +270,15 @@ export const ComposedWithField: Story = {
       setCode(val)
       if (val.length < 6) {
         setError(null)
-      } else if (val.length === 6) {
-        if (val !== "123456") {
-          setError("Invalid verification code (hint: try 123456)")
-        } else {
-          setError(null)
-        }
       }
     }
 
     const handleComplete = (completedCode: string) => {
-      if (completedCode !== "123456") {
-        setError("Invalid verification code (hint: try 123456)")
-      } else {
-        setError(null)
-      }
+      setError(
+        completedCode !== "123456"
+          ? "Invalid verification code (hint: try 123456)"
+          : null
+      )
     }
 
     return (
