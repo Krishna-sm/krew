@@ -1,0 +1,55 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as OtpInputStories from "./otp-input.stories"
+
+<Meta of={OtpInputStories} />
+
+# InputOTP Primitive
+
+Adheres to `docs/design.md §6 Component 21: OtpInput`.
+
+The `InputOTPGroup` and `InputOTPSlot` primitives provide a focused 6-digit (default) verification code entry experience built on Base UI's `OTPField` on web.
+
+### Composable Usage
+
+```tsx
+import { InputOTPGroup, InputOTPSlot, Typography } from "@krew/ui"
+
+;<InputOTPGroup
+  type="number"
+  value={code}
+  onValueChange={setCode}
+  onComplete={handleVerify}
+>
+  <InputOTPSlot index={0} />
+  <InputOTPSlot index={1} />
+  <InputOTPSlot index={2} />
+  <InputOTPSlot index={3} />
+  <InputOTPSlot index={4} />
+  <InputOTPSlot index={5} />
+</InputOTPGroup>
+
+{
+  error && (
+    <Typography variant="caption-12" color="status-rejected">
+      {error}
+    </Typography>
+  )
+}
+```
+
+### Form Composition with Field
+
+```tsx
+<Field invalid={Boolean(error)}>
+  <Field.Label>Verification code</Field.Label>
+  <InputOTPGroup value={code} onValueChange={setCode}>
+    <InputOTPSlot />
+    <InputOTPSlot />
+    <InputOTPSlot />
+    <InputOTPSlot />
+    <InputOTPSlot />
+    <InputOTPSlot />
+  </InputOTPGroup>
+  <Field.Error>{error}</Field.Error>
+</Field>
+```
