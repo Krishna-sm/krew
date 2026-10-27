@@ -4,6 +4,9 @@
   "type": "module",
   "private": true,
   "exports": {
+    "./errors": "./src/errors/index.ts",
+    "./forms": "./src/forms/index.ts",
+    "./validation": "./src/validation/index.ts",
     "./o11y": "./src/o11y/index.ts",
     ".": "./src/index.ts"
   },
@@ -13,6 +16,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@hookform/resolvers": "catalog:",
     "@opentelemetry/api": "catalog:",
     "@opentelemetry/exporter-logs-otlp-http": "^0.300.0",
     "@opentelemetry/exporter-metrics-otlp-http": "^0.300.0",
@@ -24,12 +28,14 @@
     "@opentelemetry/sdk-trace": "^3.0.0",
     "@opentelemetry/semantic-conventions": "^1.43.0",
     "pino": "^10.4.0",
+    "react-hook-form": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@krew/eslint-config": "*",
     "@krew/typescript-config": "*",
     "@types/node": "catalog:",
+    "@types/react": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

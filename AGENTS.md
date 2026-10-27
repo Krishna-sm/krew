@@ -4,22 +4,22 @@ Bun + Turborepo monorepo for an internal HR and attendance app. Product, archite
 
 ## Layout
 
-| Path                         | What it is                                                     |
-| :--------------------------- | :------------------------------------------------------------- |
-| `apps/api`                   | Hono API: Bun locally and in Docker, Node serverless on Vercel |
-| `apps/web`                   | Next.js admin panel (read `apps/web/AGENTS.md` first)          |
-| `apps/mobile`                | Expo app (read `apps/mobile/AGENTS.md` first)                  |
-| `apps/storybook`             | Web Storybook for `@krew/ui`                                   |
-| `packages/ui`                | `@krew/ui`: web components                                     |
-| `packages/ui-native`         | `@krew/ui-native`: React Native components                     |
-| `packages/tokens`            | `@krew/tokens`: design tokens shared by both                   |
-| `packages/ui-shared`         | `@krew/ui-shared`: logic both UI packages share, per subpath   |
-| `packages/env`               | `@krew/env`: zod env schemas per app                           |
-| `packages/db`                | `@krew/db`: Drizzle schema and client                          |
-| `packages/infra`             | `@krew/infra`: logging and OpenTelemetry                       |
-| `packages/deploy`            | `@krew/deploy`: Vercel deploy, preview cleanup and smoke tests |
-| `packages/eslint-config`     | Shared lint rules, including the restricted UI imports         |
-| `packages/typescript-config` | Shared tsconfig bases                                          |
+| Path                         | What it is                                                                                       |
+| :--------------------------- | :----------------------------------------------------------------------------------------------- |
+| `apps/api`                   | Hono API: Bun locally and in Docker, Node serverless on Vercel (read `apps/api/AGENTS.md` first) |
+| `apps/web`                   | Next.js admin panel (read `apps/web/AGENTS.md` first)                                            |
+| `apps/mobile`                | Expo app (read `apps/mobile/AGENTS.md` first)                                                    |
+| `apps/storybook`             | Web Storybook for `@krew/ui`                                                                     |
+| `packages/ui`                | `@krew/ui`: web components                                                                       |
+| `packages/ui-native`         | `@krew/ui-native`: React Native components                                                       |
+| `packages/tokens`            | `@krew/tokens`: design tokens shared by both                                                     |
+| `packages/ui-shared`         | `@krew/ui-shared`: logic both UI packages share, per subpath                                     |
+| `packages/env`               | `@krew/env`: zod env schemas per app                                                             |
+| `packages/db`                | `@krew/db`: Drizzle schema and client                                                            |
+| `packages/infra`             | `@krew/infra`: domain errors, validation, forms, and o11y (read `docs/infra.md` first)           |
+| `packages/deploy`            | `@krew/deploy`: Vercel deploy, preview cleanup and smoke tests                                   |
+| `packages/eslint-config`     | Shared lint rules, including the restricted UI imports                                           |
+| `packages/typescript-config` | Shared tsconfig bases                                                                            |
 
 ## Commands
 
@@ -40,6 +40,7 @@ Run lint, typecheck and test before you say a change is done.
 
 ## Rules
 
+- **Before you write or modify backend routes, API handlers, or database updates, read [docs/infra.md](docs/infra.md)**. Use domain errors (`DomainError`, `NotFoundError`, etc.), `mapDomainErrorToHttp`, and validation helpers (`commaSeparatedArray`, `buildRowPatch`) from `@krew/infra` instead of ad-hoc error shapes or manual diffs.
 - **Before you use, change or add a UI component, read [docs/components.md](docs/components.md)**. Use an existing component before writing markup, and ship a new or changed component's test, story and doc section in the same PR.
 - **Before you open an issue or a PR, read [docs/git-labels.md](docs/git-labels.md)**. A feature or bug-fix PR needs an issue.
 - **Binary files go through Git LFS** (see `.gitattributes` and [docs/README.md](docs/README.md#git-lfs)). Never commit an image, font or video while `git-lfs` is missing.
