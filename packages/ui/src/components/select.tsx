@@ -71,7 +71,7 @@ export function Select({
   open,
   defaultOpen,
   onOpenChange,
-  placeholder = "Select...",
+  placeholder = "Select",
   disabled,
   invalid,
   required,
@@ -130,9 +130,9 @@ export function Select({
             "group relative flex h-12 w-full cursor-pointer flex-row items-center justify-between gap-2 rounded-button border border-border bg-surface px-4 text-left font-sans text-body-14 text-text transition-colors",
             !isDisabled && !isInvalid && "hover:border-text-muted/40",
             !isDisabled &&
-              "focus-visible:border-brand focus-visible:outline-none focus-visible:ring-[0.5px] focus-visible:ring-brand data-[popup-open]:ring-[0.5px] data-[popup-open]:ring-brand",
+              "focus-visible:border-brand focus-visible:outline-none focus-visible:ring-[0.5px] focus-visible:ring-brand",
             isInvalid &&
-              "border-status-rejected ring-[0.5px] ring-status-rejected focus-visible:ring-status-rejected",
+              "border-status-rejected ring-[0.5px] ring-status-rejected",
             isDisabled && "cursor-not-allowed bg-bg opacity-50",
             triggerClassName
           )}
@@ -155,7 +155,7 @@ export function Select({
               name="CaretDown"
               size="sm"
               color="text-muted"
-              className="transition-transform duration-200 group-data-[popup-open]:rotate-180"
+              className="transition-transform duration-200 group-data-popup-open:rotate-180"
             />
           </BaseSelect.Icon>
         </BaseSelect.Trigger>
