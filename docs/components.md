@@ -22,7 +22,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Card          |       ✓        |            ✓             |
 | Carousel      |                |            ✓             |
 | Checkbox      |       ✓        |            ✓             |
-| CountryPicker |                |            ✓             |
+| CountryPicker |       ✓        |            ✓             |
 | DatePicker    |       ✓        |            ✓             |
 | Field         |       ✓        |            ✓             |
 | Icon          |       ✓        |            ✓             |
@@ -30,6 +30,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Input         |       ✓        |            ✓             |
 | Modal         |       ✓        |                          |
 | RadioGroup    |       ✓        |            ✓             |
+| Select        |       ✓        |                          |
 | Skeleton      |       ✓        |            ✓             |
 | Typography    |       ✓        |            ✓             |
 
@@ -76,6 +77,14 @@ The app imports `@krew/ui/globals.css` once.
 
 - Parts: `Checkbox.Indicator`, `Checkbox.Label`
 - `checked` / `defaultChecked` / `onCheckedChange` · `indeterminate` · `disabled`
+
+### CountryPicker
+
+**Source:** [`packages/ui/src/components/country-picker.tsx`](../packages/ui/src/components/country-picker.tsx)
+
+- `value` / `defaultValue` (default `"IN"`) / `onValueChange` · `preferredCountries` (pinned to top, default `["IN"]`) · `allowedCountries` · `formatTrigger`: `full` (default) | `dial` | `name` · `renderTrigger` · `placeholder` · `disabled` · `invalid` · `required`
+- Accessible dropdown built on `Select` wrapping `@base-ui/react/select`. Renders as standard dropdown on both desktop and mobile web (no search/filter inputs). All text renders through `Typography`.
+- Data sourced from `@krew/infra/phoneNumber` (9 supported nations).
 
 ### DatePicker
 
@@ -137,6 +146,14 @@ The app imports `@krew/ui/globals.css` once.
 
 - Parts: `RadioGroup.Item` (`value` required), `RadioGroup.Indicator`, `RadioGroup.Label`
 - `value` / `defaultValue` / `onValueChange` · `orientation`: `vertical` | `horizontal`
+
+### Select
+
+**Source:** [`packages/ui/src/components/select.tsx`](../packages/ui/src/components/select.tsx)
+
+- Parts: `Select` and `SelectOption` (directly exported, no compound namespace).
+- `value` / `defaultValue` / `onValueChange` · `open` / `defaultOpen` / `onOpenChange` · `placeholder` · `disabled` · `invalid` · `required` · `renderValue` · `triggerClassName` · `popupClassName`
+- Accessible dropdown wrapping `@base-ui/react/select`. Encapsulates Base UI positioning, portaling, popups, and keyboard navigation. Inherits `controlId`, `invalid`, `disabled`, and `aria-describedby` from parent `Field` context.
 
 ### Skeleton
 
