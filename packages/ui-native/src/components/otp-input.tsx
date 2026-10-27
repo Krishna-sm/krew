@@ -175,7 +175,7 @@ export function InputOTPGroup({
   )
 
   const mappedChildren = React.Children.map(children, (child, idx) => {
-    if (!React.isValidElement(child)) return child
+    if (!React.isValidElement(child)) return null
     const slotProps = child.props as InputOTPSlotProps
     return React.cloneElement(child as React.ReactElement<InputOTPSlotProps>, {
       index: slotProps.index ?? idx,
@@ -236,6 +236,7 @@ export function InputOTPSlot({
   index = 0,
   className,
   testID = "input-otp-slot",
+  children: _children,
   ...props
 }: InputOTPSlotProps) {
   const group = useInputOTPGroup()

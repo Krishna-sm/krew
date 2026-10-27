@@ -173,9 +173,22 @@ function BadgeRoot({
 
   let renderedChildren: React.ReactNode = children
 
-  if (children) {
+  if (typeof children === "string" || typeof children === "number") {
+    renderedChildren = (
+      <BadgeLabel color={contentColor} testID="badge-label">
+        {children}
+      </BadgeLabel>
+    )
+  } else if (children) {
     renderedChildren = React.Children.map(children, (child) => {
-      if (!React.isValidElement(child)) return child
+      if (typeof child === "string" || typeof child === "number") {
+        return (
+          <BadgeLabel color={contentColor} testID="badge-label">
+            {child}
+          </BadgeLabel>
+        )
+      }
+      if (!React.isValidElement(child)) return null
       const childType = child.type as { __badgeSubcomponent?: string }
 
       if (childType === BadgeDot || childType.__badgeSubcomponent === "dot") {

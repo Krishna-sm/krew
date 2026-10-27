@@ -164,15 +164,41 @@ export const Disabled: Story = {
 export const ComposedWithField: Story = {
   render: () => {
     const [code, setCode] = React.useState("")
-    const hasError = code.length > 0 && code.length < 6
+    const [error, setError] = React.useState<string | null>(null)
+
+    const handleValueChange = (val: string) => {
+      setCode(val)
+      if (val.length < 6) {
+        setError(null)
+      } else if (val.length === 6) {
+        if (val !== "123456") {
+          setError("Invalid verification code (hint: try 123456)")
+        } else {
+          setError(null)
+        }
+      }
+    }
+
+    const handleComplete = (completedCode: string) => {
+      if (completedCode !== "123456") {
+        setError("Invalid verification code (hint: try 123456)")
+      } else {
+        setError(null)
+      }
+    }
+
     return (
       <div className="mx-auto max-w-sm p-6">
-        <Field id="otp-composed" invalid={hasError}>
+        <Field id="otp-composed" invalid={Boolean(error)}>
           <Field.Label>Mobile verification code</Field.Label>
           <Field.Description>
             Enter the 6-digit code sent to your phone
           </Field.Description>
-          <InputOTPGroup value={code} onValueChange={setCode}>
+          <InputOTPGroup
+            value={code}
+            onValueChange={handleValueChange}
+            onComplete={handleComplete}
+          >
             <InputOTPSlot index={0} />
             <InputOTPSlot index={1} />
             <InputOTPSlot index={2} />
@@ -180,9 +206,7 @@ export const ComposedWithField: Story = {
             <InputOTPSlot index={4} />
             <InputOTPSlot index={5} />
           </InputOTPGroup>
-          {hasError && (
-            <Field.Error>Please enter all 6 digits of your code</Field.Error>
-          )}
+          {error && <Field.Error>{error}</Field.Error>}
         </Field>
       </div>
     )
