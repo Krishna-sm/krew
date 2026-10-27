@@ -5,7 +5,8 @@
   "private": true,
   "exports": {
     "./calendar": "./calendar/index.ts",
-    "./state-illustration": "./state-illustration/index.ts"
+    "./state-illustration": "./state-illustration/index.ts",
+    "./otp": "./otp/index.ts"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",
