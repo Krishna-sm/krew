@@ -416,6 +416,29 @@ What is built in code, on which platform, and how to use it: [components.md](./c
   - Timestamp: `Today at 09:14 AM` (Caption 12, `color/text-muted`).
   - Note / Tag: `On-time • In office (42m from Cyber City office)`.
 
+### Component 21: One-Time Password (OTP) Input
+
+- **Primitives:** Composed of semantic `<InputOTPGroup>` and `<InputOTPSlot>` (Web: `@krew/ui`, Native: `@krew/ui-native`).
+- **Dimensions & Touch Targets:**
+  - Standard slot: 48×56px (`w-12 h-14`), 12px border radius (`rounded-button`), 8px gap between slots.
+  - Mobile compact: scales to 40×52px on viewports `< 360px` to guarantee zero overflow on 320px screens.
+- **States & Tokens:**
+  - Idle/Default: `bg-surface`, `border border-border`.
+  - Focused/Active: `border-brand`, `ring-4 ring-brand/12`, blinking brand cursor.
+  - Filled: `border-brand`, font `heading-20` Outfit Semibold, `tabular-nums`, `text-text`.
+  - Error: `border-status-rejected bg-status-rejected-bg text-status-rejected`.
+  - Disabled: `opacity-50`, non-editable.
+- **Keyboard & Validation (`type` prop):**
+  - `type="number"` (default): Numeric keypad (`inputMode="numeric"` on Web, `keyboardType="number-pad"` on Native), strips non-digits.
+  - `type="text"`: Standard keyboard, strips non-alphanumeric, auto-capitalizes to uppercase.
+- **Native Implementation:**
+  - Strictly follows workspace rules: Built using own `Input` and `Button` (no raw `TextInput` or `Pressable` from `react-native`).
+  - Invisible single `Input` (`opacity: 0`, pointer-events none) supports seamless 1-tap SMS autofill (`textContentType="oneTimeCode"`, `autoComplete="sms-otp"`).
+  - Tapping any `InputOTPSlot` focuses the internal input.
+- **Feedback & Motion:**
+  - Haptics: `Haptics.selectionAsync()` on typing/deletion; `Haptics.notificationAsync(Error)` on invalid code.
+  - Shake Animation: Spring shake sequence on error. Respects `useReducedMotion()` / `prefers-reduced-motion: reduce`.
+
 ---
 
 ## 7. Token Source of Truth

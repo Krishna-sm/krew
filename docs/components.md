@@ -26,6 +26,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Icon        |       ✓        |            ✓             |
 | Image       |       ✓        |            ✓             |
 | Input       |       ✓        |            ✓             |
+| InputOTP    |       ✓        |            ✓             |
 | Modal       |       ✓        |                          |
 | RadioGroup  |       ✓        |            ✓             |
 | Skeleton    |       ✓        |            ✓             |
@@ -106,6 +107,17 @@ The app imports `@krew/ui/globals.css` once.
 
 - `Input` for a plain field. `InputGroup` with `InputGroup.Prefix`, `InputGroup.Input` and `InputGroup.Suffix` for adornments.
 - `invalid`. Outside a `Field`, give it an `aria-label`.
+
+### InputOTP
+
+**Source:** [`packages/ui/src/components/otp-input.tsx`](../packages/ui/src/components/otp-input.tsx)
+
+- Primitives: `InputOTPGroup`, `InputOTPSlot`.
+- `type`: `number` (numeric keyboard and validation, default) | `text` (alphanumeric keyboard and uppercase validation).
+- `length` (defaults to child count or 6) · `value` / `defaultValue` · `onValueChange` · `onComplete` · `invalid` · `disabled` · `readOnly` · `autoFocus`.
+- Built on `@base-ui/react`'s `OTPField`. Slots support arrow keys (`←`/`→`), backspace across empty slots, and clipboard paste.
+- Error state triggers an accessible shake animation that honors `prefers-reduced-motion: reduce`.
+- Responsive layout scales down smoothly on small screens down to 320px without overflow.
 
 ### Modal
 
@@ -227,6 +239,17 @@ Styled with NativeWind `className`.
 - `Input`, or `InputGroup` with `InputGroup.Prefix`, `InputGroup.Input` and `InputGroup.Suffix`.
 - `invalid` · `disabled` · `readOnly`. Outside a `Field`, pass `accessibilityLabel`.
 - The focus border shows only with `forceFocused`.
+
+### InputOTP
+
+**Source:** [`packages/ui-native/src/components/otp-input.tsx`](../packages/ui-native/src/components/otp-input.tsx)
+
+- Primitives: `InputOTPGroup`, `InputOTPSlot`. Built using own `Input` and `Button` components (no raw `TextInput` or `Pressable`).
+- `type`: `number` (`number-pad` keyboard, default) | `text` (alphanumeric keyboard).
+- `length` (defaults to child count or 6) · `value` / `defaultValue` · `onValueChange` · `onComplete` · `invalid` · `disabled` · `readOnly` · `autoFocus`.
+- Hidden own `Input` receives SMS 1-tap autofill (`textContentType="oneTimeCode"`, `autoComplete="sms-otp"`). Tapping any `InputOTPSlot` focuses the input.
+- Digits rendered in `Typography` (`heading-20`, `tabular-nums`).
+- Error state triggers haptic feedback (`Haptics.notificationAsync`) and spring shake animation (respects `useReducedMotion()`).
 
 ### RadioGroup
 
