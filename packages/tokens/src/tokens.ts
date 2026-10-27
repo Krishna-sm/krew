@@ -42,6 +42,12 @@ export const colors = {
   "status-holiday-bg": { light: "#f3f4f6", dark: "#1f2423" },
 } as const
 
+export const krewMark = {
+  background: colors["brand-strong"].light,
+  letter: colors.surface.light,
+  dot: colors.brand.dark,
+} as const
+
 export type ColorName = keyof typeof colors
 export type ColorGroup = "Brand" | "Neutral" | "Accent" | "Status"
 

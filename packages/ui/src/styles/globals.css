@@ -47,3 +47,24 @@ body {
     background-image: none !important;
   }
 }
+
+@keyframes krew-illustration-pop {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.94;
+  }
+}
+
+.krew-illustration {
+  overflow: visible;
+  animation: krew-illustration-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .krew-illustration,
+  .krew-illustration * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
