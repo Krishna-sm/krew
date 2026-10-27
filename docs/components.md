@@ -82,9 +82,10 @@ The app imports `@krew/ui/globals.css` once.
 
 **Source:** [`packages/ui/src/components/country-picker.tsx`](../packages/ui/src/components/country-picker.tsx)
 
-- `value` / `defaultValue` (default `"IN"`) / `onValueChange` · `preferredCountries` (pinned to top, default `["IN"]`) · `allowedCountries` · `formatTrigger`: `full` (default) | `dial` | `name` · `renderTrigger` · `placeholder` · `disabled` · `invalid` · `required`
-- Accessible dropdown built on `Select` wrapping `@base-ui/react/select`. Renders as standard dropdown on both desktop and mobile web (no search/filter inputs). All text renders through `Typography`.
-- Data sourced from `@krew/infra/phoneNumber` (9 supported nations).
+- Anatomy: Dropdown selector component rendering a trigger button (flag, name, dial code, and chevron) and an option list popup.
+- Props: `value` / `defaultValue` (default `"IN"`) / `onValueChange` · `preferredCountries` (pinned to top, default `["IN"]`) · `allowedCountries` · `formatTrigger`: `full` (default) | `dial` | `name` · `renderTrigger` · `placeholder` · `disabled` · `invalid` · `required` · `className`
+- Usage: Accessible country selector for phone authentication and regional forms. Pinned preferred countries appear first, followed by remaining nations sorted alphabetically. The trigger formats as full (`[Flag] [Name] ([Dial])`), compact dial (`[Flag] [Dial]`), name only, or custom layout via `renderTrigger`. All text renders with `Typography`. Automatically integrates with parent `Field`.
+- Data sourced from `@krew/infra/phoneNumber` (9 supported nations: `IN`, `US`, `GB`, `CA`, `AU`, `DE`, `FR`, `SG`, `AE`).
 
 ### DatePicker
 
@@ -151,9 +152,9 @@ The app imports `@krew/ui/globals.css` once.
 
 **Source:** [`packages/ui/src/components/select.tsx`](../packages/ui/src/components/select.tsx)
 
-- Parts: `Select` and `SelectOption` (directly exported, no compound namespace).
-- `value` / `defaultValue` / `onValueChange` · `open` / `defaultOpen` / `onOpenChange` · `placeholder` · `disabled` · `invalid` · `required` · `renderValue` · `triggerClassName` · `popupClassName`
-- Accessible dropdown wrapping `@base-ui/react/select`. Encapsulates Base UI positioning, portaling, popups, and keyboard navigation. Inherits `controlId`, `invalid`, `disabled`, and `aria-describedby` from parent `Field` context.
+- Anatomy: Two-part component composed of `Select` (trigger button and portaled popup container) and `SelectOption` (individual selectable item with value, label, and active checkmark indicator).
+- Props: `value` / `defaultValue` / `onValueChange` · `open` / `defaultOpen` / `onOpenChange` · `placeholder` (default `"Select..."`) · `disabled` · `invalid` · `required` · `renderValue` · `triggerClassName` · `popupClassName` · `aria-label`
+- Usage: Dropdown selector with standard 48px trigger (`h-12`), floating collision-aware popup, and checkmark indicators. Full keyboard navigation: ArrowUp/ArrowDown, Enter/Space to select, Escape to close, Home/End, and character typeahead search. Automatically integrates with parent `Field` to inherit `controlId`, `invalid`, `disabled`, and `aria-describedby`. When used outside `Field`, provide an `aria-label`.
 
 ### Skeleton
 

@@ -1,4 +1,12 @@
-import { Badge, Card, Field, Select, SelectOption, Typography } from "@krew/ui"
+import {
+  Badge,
+  Button,
+  Card,
+  Field,
+  Select,
+  SelectOption,
+  Typography,
+} from "@krew/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 
@@ -22,8 +30,8 @@ export const Documentation: Story = {
           <Typography as="h1" variant="display-28" color="text">
             Select
           </Typography>
-          <Badge variant="neutral">Web Primitive</Badge>
-          <Badge variant="success">@base-ui/react wrapper</Badge>
+          <Badge variant="info">Web Component</Badge>
+          <Badge variant="neutral">Form Control</Badge>
         </div>
         <Typography
           as="p"
@@ -31,110 +39,143 @@ export const Documentation: Story = {
           color="text-muted"
           className="mt-2 max-w-3xl leading-relaxed"
         >
-          An accessible dropdown selector component for web applications
-          wrapping <code>@base-ui/react/select</code>. Provides a clean 2-piece
-          API (<code>Select</code> and <code>SelectOption</code>) that
-          completely encapsulates Base UI positioning, portal, popups, and
-          keyboard navigation boilerplate.
+          An accessible dropdown selector component for single-item selection.
+          Provides a clean 2-piece API (<code>Select</code> and{" "}
+          <code>SelectOption</code>) with floating collision-aware popups, full
+          keyboard navigation, and automated <code>&lt;Field&gt;</code>{" "}
+          integration.
         </Typography>
       </div>
 
-      {/* Key Architectural Decisions */}
+      {/* Component Anatomy */}
       <section className="space-y-4">
         <div className="border-b border-border pb-2">
           <Typography as="h2" variant="heading-20" color="text">
-            Key Architectural Decisions
+            Component Anatomy
+          </Typography>
+        </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="rounded-card border border-border bg-surface p-4 space-y-2">
+            <Typography as="h3" variant="subhead-16" color="text">
+              1. Select (Trigger &amp; Popup Root)
+            </Typography>
+            <Typography
+              as="p"
+              variant="caption-12"
+              color="text-muted"
+              className="leading-relaxed"
+            >
+              The root container and interactive trigger button. Renders
+              standard 48px height (<code>h-12</code>), current value label or
+              placeholder, and a rotating chevron indicator. Manages popover
+              positioning, portaling to the document body, and collision
+              detection.
+            </Typography>
+          </div>
+
+          <div className="rounded-card border border-border bg-surface p-4 space-y-2">
+            <Typography as="h3" variant="subhead-16" color="text">
+              2. SelectOption (List Item)
+            </Typography>
+            <Typography
+              as="p"
+              variant="caption-12"
+              color="text-muted"
+              className="leading-relaxed"
+            >
+              The individual selectable item rendered inside the portaled popup.
+              Accepts <code>value</code>, <code>label</code>, and optional{" "}
+              <code>disabled</code> state. Displays active selection checkmark
+              and token-based hover/focus highlights.
+            </Typography>
+          </div>
+        </div>
+      </section>
+
+      {/* Usage Guidelines */}
+      <section className="space-y-4">
+        <div className="border-b border-border pb-2">
+          <Typography as="h2" variant="heading-20" color="text">
+            Usage Guidelines
           </Typography>
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="rounded-card border border-border bg-surface p-4">
             <Typography as="h3" variant="subhead-16" color="text">
-              D1: Simplified 2-Piece API
+              Form Field Integration
             </Typography>
             <Typography
               as="p"
               variant="caption-12"
               color="text-muted"
-              className="mt-1"
-            >
-              Consumers compose <code>&lt;Select&gt;</code> and{" "}
-              <code>&lt;SelectOption&gt;</code> directly without dealing with
-              Base UI parts (<code>Root</code>, <code>Trigger</code>,{" "}
-              <code>Value</code>, <code>Icon</code>, <code>Portal</code>,{" "}
-              <code>Positioner</code>, <code>Popup</code>, <code>List</code>,{" "}
-              <code>Item</code>).
-            </Typography>
-          </div>
-
-          <div className="rounded-card border border-border bg-surface p-4">
-            <Typography as="h3" variant="subhead-16" color="text">
-              D2: Field Context Integration
-            </Typography>
-            <Typography
-              as="p"
-              variant="caption-12"
-              color="text-muted"
-              className="mt-1"
+              className="mt-1 leading-relaxed"
             >
               Automatically inherits <code>controlId</code>,{" "}
               <code>invalid</code>, <code>disabled</code>, and{" "}
-              <code>aria-describedby</code> from parent{" "}
-              <code>&lt;Field&gt;</code> context for zero-friction form wiring.
+              <code>aria-describedby</code> when placed inside a{" "}
+              <code>&lt;Field&gt;</code> wrapper.
             </Typography>
           </div>
 
           <div className="rounded-card border border-border bg-surface p-4">
             <Typography as="h3" variant="subhead-16" color="text">
-              D3: Token Compliance
+              Keyboard Navigation &amp; ARIA
             </Typography>
             <Typography
               as="p"
               variant="caption-12"
               color="text-muted"
-              className="mt-1"
+              className="mt-1 leading-relaxed"
             >
-              Trigger uses standard 48px (<code>h-12</code>),{" "}
-              <code>border-border</code>, <code>bg-surface</code>, and{" "}
-              <code>rounded-button</code>. Active options highlight with{" "}
+              Renders standard <code>combobox</code> and <code>listbox</code>{" "}
+              roles. Supports ArrowUp/ArrowDown, Enter/Space to select, Escape
+              to close, Home/End, and alphanumeric typeahead search.
+            </Typography>
+          </div>
+
+          <div className="rounded-card border border-border bg-surface p-4">
+            <Typography as="h3" variant="subhead-16" color="text">
+              Design Token Compliance
+            </Typography>
+            <Typography
+              as="p"
+              variant="caption-12"
+              color="text-muted"
+              className="mt-1 leading-relaxed"
+            >
+              Uses <code>h-12</code> (48px touch target),{" "}
+              <code>bg-surface</code>, <code>border-border</code>, and{" "}
+              <code>rounded-button</code>. Active items highlight with{" "}
               <code>bg-brand-soft</code> and <code>text-brand-text</code>.
             </Typography>
           </div>
 
           <div className="rounded-card border border-border bg-surface p-4">
             <Typography as="h3" variant="subhead-16" color="text">
-              D4: Standard Accessibility (WAI-ARIA)
+              Standalone Usage
             </Typography>
             <Typography
               as="p"
               variant="caption-12"
               color="text-muted"
-              className="mt-1"
+              className="mt-1 leading-relaxed"
             >
-              Renders standard <code>combobox</code> role on the trigger and{" "}
-              <code>listbox</code> / <code>option</code> in the portaled
-              dropdown. Full keyboard navigation with Arrow keys, Enter, and
-              Escape.
+              When used without an enclosing <code>&lt;Field&gt;</code>, provide
+              an explicit <code>aria-label</code> for screen reader
+              accessibility.
             </Typography>
           </div>
         </div>
       </section>
 
-      {/* Anatomy & API */}
+      {/* Code Example */}
       <section className="space-y-4">
         <div className="border-b border-border pb-2">
           <Typography as="h2" variant="heading-20" color="text">
-            Component Anatomy & API
+            Usage Pattern
           </Typography>
         </div>
         <Card className="p-4">
-          <Typography
-            as="h3"
-            variant="subhead-16"
-            color="text"
-            className="mb-2"
-          >
-            Usage Pattern
-          </Typography>
           <pre className="overflow-x-auto rounded-button bg-bg p-3 font-mono text-caption-12 text-text">
             {`import { Select, SelectOption, Typography } from "@krew/ui"
 
@@ -218,7 +259,7 @@ export const Controlled: Story = {
   render: () => {
     const [val, setVal] = React.useState("fe")
     return (
-      <div className="w-80 space-y-3">
+      <div className="w-80 space-y-4">
         <Select
           value={val}
           onValueChange={setVal}
@@ -240,9 +281,24 @@ export const Controlled: Story = {
             </Typography>
           </SelectOption>
         </Select>
-        <Typography variant="caption-12" color="text-muted">
-          Active selection: <strong>{val}</strong>
-        </Typography>
+
+        <div className="flex items-center justify-between rounded-card border border-border bg-surface p-3">
+          <Typography variant="caption-12" color="text-muted">
+            Selected: <strong className="text-text">{val}</strong>
+          </Typography>
+          <div className="flex gap-2">
+            <Button size="sm" variant="ghost" onClick={() => setVal("fe")}>
+              FE
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setVal("fullstack")}
+            >
+              Fullstack
+            </Button>
+          </div>
+        </div>
       </div>
     )
   },
@@ -264,10 +320,27 @@ export const InField: Story = {
               Operations & Logistics
             </Typography>
           </SelectOption>
+          <SelectOption value="finance" label="Finance">
+            <Typography as="span" variant="body-14">
+              Finance & Accounting
+            </Typography>
+          </SelectOption>
         </Select>
         <Field.Description>
           Assigns default access permissions and report hierarchy.
         </Field.Description>
+      </Field>
+    </div>
+  ),
+}
+
+export const Invalid: Story = {
+  render: () => (
+    <div className="w-80 space-y-4">
+      <Field invalid id="invalid-dept-field">
+        <Field.Label>Department</Field.Label>
+        <Select placeholder="Please select..." />
+        <Field.Error>You must select a department to continue.</Field.Error>
       </Field>
     </div>
   ),
@@ -287,14 +360,117 @@ export const Disabled: Story = {
   ),
 }
 
-export const Invalid: Story = {
+export const DisabledOption: Story = {
   render: () => (
-    <div className="w-80 space-y-4">
-      <Field invalid id="invalid-dept-field">
-        <Field.Label>Department</Field.Label>
-        <Select placeholder="Please select..." />
-        <Field.Error>You must select a department to continue.</Field.Error>
-      </Field>
+    <div className="w-80">
+      <Select defaultValue="available" aria-label="Subscription plan">
+        <SelectOption value="available" label="Starter Plan">
+          <Typography as="span" variant="body-14">
+            Starter Plan (Active)
+          </Typography>
+        </SelectOption>
+        <SelectOption value="enterprise" label="Enterprise Plan" disabled>
+          <Typography as="span" variant="body-14">
+            Enterprise Plan (Contact Sales)
+          </Typography>
+        </SelectOption>
+        <SelectOption value="pro" label="Pro Plan">
+          <Typography as="span" variant="body-14">
+            Pro Plan ($49/mo)
+          </Typography>
+        </SelectOption>
+      </Select>
+    </div>
+  ),
+}
+
+export const CustomRenderValue: Story = {
+  render: () => (
+    <div className="w-80">
+      <Select
+        defaultValue="active"
+        aria-label="Account status"
+        renderValue={(val) => (
+          <div className="flex items-center gap-2">
+            <span
+              className={`h-2.5 w-2.5 rounded-full ${
+                val === "active"
+                  ? "bg-status-success"
+                  : val === "pending"
+                    ? "bg-status-warning"
+                    : "bg-text-muted"
+              }`}
+              aria-hidden="true"
+            />
+            <Typography as="span" variant="body-14">
+              {val === "active"
+                ? "Active Account"
+                : val === "pending"
+                  ? "Pending Verification"
+                  : "Inactive"}
+            </Typography>
+          </div>
+        )}
+      >
+        <SelectOption value="active" label="Active Account">
+          <div className="flex items-center gap-2">
+            <span
+              className="h-2.5 w-2.5 rounded-full bg-status-success"
+              aria-hidden="true"
+            />
+            <Typography as="span" variant="body-14">
+              Active Account
+            </Typography>
+          </div>
+        </SelectOption>
+        <SelectOption value="pending" label="Pending Verification">
+          <div className="flex items-center gap-2">
+            <span
+              className="h-2.5 w-2.5 rounded-full bg-status-warning"
+              aria-hidden="true"
+            />
+            <Typography as="span" variant="body-14">
+              Pending Verification
+            </Typography>
+          </div>
+        </SelectOption>
+        <SelectOption value="inactive" label="Inactive">
+          <div className="flex items-center gap-2">
+            <span
+              className="h-2.5 w-2.5 rounded-full bg-text-muted"
+              aria-hidden="true"
+            />
+            <Typography as="span" variant="body-14">
+              Inactive
+            </Typography>
+          </div>
+        </SelectOption>
+      </Select>
+    </div>
+  ),
+}
+
+export const LongList: Story = {
+  render: () => (
+    <div className="w-80">
+      <Select
+        defaultValue="tz-05"
+        placeholder="Select timezone"
+        aria-label="Timezone"
+      >
+        {Array.from({ length: 15 }, (_, i) => {
+          const id = `tz-${String(i).padStart(2, "0")}`
+          const offset = i - 7
+          const label = `UTC${offset >= 0 ? "+" : ""}${offset}:00 Region ${i + 1}`
+          return (
+            <SelectOption key={id} value={id} label={label}>
+              <Typography as="span" variant="body-14">
+                {label}
+              </Typography>
+            </SelectOption>
+          )
+        })}
+      </Select>
     </div>
   ),
 }
