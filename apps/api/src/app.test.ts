@@ -1,9 +1,17 @@
+import { createDb } from "@krew/db"
+import { consoleOtpSender, createAuth } from "@krew/feature-auth/server"
 import { describe, expect, it } from "vitest"
 import { createApp } from "./app"
 
 const app = createApp({
   corsOrigins: ["http://localhost:3000"],
   serviceVersion: "0.0.0-test",
+  auth: createAuth(createDb("postgres://nobody:nothing@127.0.0.1:1/none"), {
+    secret: "a".repeat(32),
+    baseURL: "http://localhost:3001",
+    trustedOrigins: ["http://localhost:3000"],
+    otpSender: consoleOtpSender,
+  }),
 })
 
 const preflight = (origin: string) =>
@@ -32,5 +40,27 @@ describe("createApp CORS", () => {
     })
     expect(res.status).toBe(200)
     expect(res.headers.get("access-control-allow-origin")).toBeNull()
+  })
+})
+
+describe("createApp auth mount", () => {
+  it("serves better-auth under /api/auth", async () => {
+    const res = await app.request("/api/auth/ok")
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ok: true })
+  })
+
+  it("lets the web app call auth with credentials", async () => {
+    const res = await app.request("/api/auth/phone-number/send-otp", {
+      method: "OPTIONS",
+      headers: {
+        Origin: "http://localhost:3000",
+        "Access-Control-Request-Method": "POST",
+      },
+    })
+    expect(res.headers.get("access-control-allow-origin")).toBe(
+      "http://localhost:3000"
+    )
+    expect(res.headers.get("access-control-allow-credentials")).toBe("true")
   })
 })

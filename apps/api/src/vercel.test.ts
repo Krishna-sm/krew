@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 const env = {
   PORT: "",
+  DATABASE_URL: "postgres://nobody:nothing@127.0.0.1:1/none",
   BETTER_AUTH_SECRET: "a".repeat(32),
   BETTER_AUTH_URL: "https://krew-api-pr-1.vercel.app",
   WEB_APP_URL: "https://web.test",

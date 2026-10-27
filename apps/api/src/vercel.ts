@@ -1,10 +1,14 @@
+import { createDb, serverlessPool } from "@krew/db"
 import { createApiEnv } from "@krew/env/api"
+import { createDbEnv } from "@krew/env/db"
 import { createInfraEnv } from "@krew/env/infra"
 import { startO11y } from "@krew/infra"
 import { createApp } from "./app"
+import { createApiAuth } from "./auth"
 
 const apiEnv = createApiEnv(process.env)
 const infraEnv = createInfraEnv(process.env)
+const db = createDb(createDbEnv(process.env).DATABASE_URL, serverlessPool)
 
 const o11y = startO11y({
   serviceName: "krew-api",
@@ -21,4 +25,5 @@ o11y.logger.info(
 export default createApp({
   corsOrigins: apiEnv.CORS_ORIGINS,
   serviceVersion: infraEnv.OTEL_SERVICE_VERSION,
+  auth: createApiAuth(db, apiEnv),
 })

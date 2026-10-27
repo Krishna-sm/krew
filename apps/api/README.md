@@ -6,10 +6,13 @@ Hono API. Locally and in Docker it runs on Bun (`src/index.ts`). On Vercel it ru
 
 ```sh
 bun install
+bun run db:up                 # also needed by bun run test (db and auth tests use real Postgres)
+bun run db:migrate
+bun run db:seed:super-admin   # +919988776655 / krishna.web18@gmail.com, safe to rerun
 bun run dev
 ```
 
-Open http://localhost:3001/health.
+Open http://localhost:3001/health. To sign in, `POST /api/auth/phone-number/send-otp` with `{ "phoneNumber": "+919988776655" }`, read the code from the API's console (`[Phone OTP] +919988776655: 123456`), then `POST /api/auth/phone-number/verify` with `{ "phoneNumber", "code" }`.
 
 ## Deploying to Vercel
 
