@@ -13,24 +13,25 @@ Read this before you build any UI. It lists only components that exist in code. 
 
 ## At a glance
 
-| Component   | Web `@krew/ui` | Native `@krew/ui-native` |
-| :---------- | :------------: | :----------------------: |
-| Avatar      |       ✓        |            ✓             |
-| Badge       |       ✓        |            ✓             |
-| BottomSheet |                |            ✓             |
-| Button      |       ✓        |            ✓             |
-| Card        |       ✓        |            ✓             |
-| Carousel    |                |            ✓             |
-| Checkbox    |       ✓        |            ✓             |
-| DatePicker  |       ✓        |            ✓             |
-| Field       |       ✓        |            ✓             |
-| Icon        |       ✓        |            ✓             |
-| Image       |       ✓        |            ✓             |
-| Input       |       ✓        |            ✓             |
-| Modal       |       ✓        |                          |
-| RadioGroup  |       ✓        |            ✓             |
-| Skeleton    |       ✓        |            ✓             |
-| Typography  |       ✓        |            ✓             |
+| Component     | Web `@krew/ui` | Native `@krew/ui-native` |
+| :------------ | :------------: | :----------------------: |
+| Avatar        |       ✓        |            ✓             |
+| Badge         |       ✓        |            ✓             |
+| BottomSheet   |                |            ✓             |
+| Button        |       ✓        |            ✓             |
+| Card          |       ✓        |            ✓             |
+| Carousel      |                |            ✓             |
+| Checkbox      |       ✓        |            ✓             |
+| CountryPicker |                |            ✓             |
+| DatePicker    |       ✓        |            ✓             |
+| Field         |       ✓        |            ✓             |
+| Icon          |       ✓        |            ✓             |
+| Image         |       ✓        |            ✓             |
+| Input         |       ✓        |            ✓             |
+| Modal         |       ✓        |                          |
+| RadioGroup    |       ✓        |            ✓             |
+| Skeleton      |       ✓        |            ✓             |
+| Typography    |       ✓        |            ✓             |
 
 Import everything from the package root: `import { Button, Card } from "@krew/ui"` or `"@krew/ui-native"`.
 
@@ -208,6 +209,16 @@ Styled with NativeWind `className`.
 
 - Parts: `Checkbox.Indicator`, `Checkbox.Label`
 - `checked` / `defaultChecked` / `onCheckedChange` · `indeterminate` · `disabled`
+
+### CountryPicker
+
+**Source:** [`packages/ui-native/src/components/country-picker.tsx`](../packages/ui-native/src/components/country-picker.tsx)
+
+- Compound parts: `CountryPicker.Trigger`, `CountryPicker.Content`, `CountryPicker.List`
+- Context hook: `useCountryPicker`
+- Props on root: `value` / `defaultValue` / `onValueChange` · `preferredCountries` · `disabled` · `onSearch`
+- Opens a `BottomSheet` with a list of supported countries, each row displaying `[Flag] [Name] (RadioButton)` with 48px touch targets.
+- Trigger renders `@krew/ui-native` `Button` (`variant="secondary"` by default) and accepts all `ButtonProps` to adapt to any form layout or custom styling.
 
 ### DatePicker
 
