@@ -14,12 +14,14 @@
     "@krew/env": "*",
     "@krew/infra": "*",
     "@krew/ui": "*",
+    "better-auth": "catalog:",
     "next": "16.4.2",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
   "devDependencies": {
     "@krew/eslint-config": "*",
+    "@krew/feature-auth": "*",
     "@krew/typescript-config": "*",
     "@opentelemetry/api": "catalog:",
     "@playwright/test": "catalog:",
