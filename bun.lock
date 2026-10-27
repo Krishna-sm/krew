@@ -339,6 +339,18 @@
         "vitest": "catalog:",
       },
     },
+    "packages/ui-shared": {
+      "name": "@krew/ui-shared",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@krew/eslint-config": "*",
+        "@krew/typescript-config": "*",
+        "@types/node": "catalog:",
+        "eslint": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
   },
   "catalog": {
     "@hookform/resolvers": "^6.0.0",

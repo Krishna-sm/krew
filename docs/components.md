@@ -5,7 +5,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 ## Rules
 
 - Use these components. Never re-implement one in an app.
-- No raw `Text`, `Button`, `TouchableOpacity`, `TouchableHighlight` or `Pressable` from `react-native`, and no raw `<button>`, `<h1>`–`<h6>` or `<p>` on web, with or without a `className`. Use `Typography` and `Button`. ESLint enforces this in every workspace, including `packages/ui`, `packages/ui-native`, their stories and tests, and `apps/storybook`. Only the files that wrap a raw element are exempt, each listed by name in its package's `eslint.config.js`: `packages/ui/src/components/button.tsx`, and in `packages/ui-native/src/components/`: `typography.tsx`, `button.tsx`, `bottom-sheet.tsx`, `carousel.tsx`, `checkbox.tsx`, `image.tsx`, `input.tsx`, `radio-group.tsx`.
+- No raw `Text`, `Button`, `TouchableOpacity`, `TouchableHighlight` or `Pressable` from `react-native`, and no raw `<button>`, `<h1>`–`<h6>` or `<p>` on web, with or without a `className`. Use `Typography` and `Button`. ESLint enforces this in every workspace, including `packages/ui`, `packages/ui-native`, their stories and tests, and `apps/storybook`. Only the files that wrap a raw element are exempt, each listed by name in its package's `eslint.config.js`: `packages/ui/src/components/button.tsx`, and in `packages/ui-native/src/components/`: `typography.tsx`, `button.tsx`, `bottom-sheet.tsx`, `carousel.tsx`, `checkbox.tsx`, `date-picker.tsx`, `image.tsx`, `input.tsx`, `radio-group.tsx`.
 - `Image` is the only way to render an image. ESLint blocks `<img>`, `next/image`, `next/legacy/image`, `expo-image`, `Image` and `ImageBackground` from `react-native`, and `Animated.Image` / `Animated.createAnimatedComponent(Image)`. The exempt files are `packages/ui/src/components/image.tsx`, `packages/ui-native/src/components/image.tsx` and `apps/web/components/image.tsx`.
 - In `apps/web`, import `Image` from `@/components/image` and `Avatar` / `AvatarGroup` from `@/components/avatar`. They render through `next/image`. ESLint blocks importing these from `@krew/ui` anywhere else in `apps/web`.
 - Tokens only: no hard-coded colors, sizes or fonts (`@krew/tokens`, [design.md](./design.md)).
@@ -22,6 +22,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Card        |       ✓        |            ✓             |
 | Carousel    |                |            ✓             |
 | Checkbox    |       ✓        |            ✓             |
+| DatePicker  |       ✓        |            ✓             |
 | Field       |       ✓        |            ✓             |
 | Icon        |       ✓        |            ✓             |
 | Image       |       ✓        |            ✓             |
@@ -75,6 +76,17 @@ The app imports `@krew/ui/globals.css` once.
 
 - Parts: `Checkbox.Indicator`, `Checkbox.Label`
 - `checked` / `defaultChecked` / `onCheckedChange` · `indeterminate` · `disabled`
+
+### DatePicker
+
+**Source:** [`packages/ui/src/components/date-picker.tsx`](../packages/ui/src/components/date-picker.tsx)
+
+- `value` / `defaultValue` / `onValueChange` · `min` / `max` · `isDateDisabled` · `weekStartsOn` (`1` Monday, default; `0` Sunday) · `placeholder` · `disabled` · `invalid` · `title` (default "Date") · `today`
+- Dates are plain `YYYY-MM-DD` strings with no time or timezone. Anything else throws.
+- The field looks like `Input` with a `CalendarBlank` icon and opens a `Modal` (a bottom sheet below `sm`). Only **Save** commits; closing discards the pick.
+- Day view with `< Month Year >`; tap the month for a 3 × 4 month grid, or the year for x−10…x+10 (arrows page by 21). Swipe on touch, or use the ARIA grid keys: arrows, `Home`/`End`, `PageUp`/`PageDown`, `Enter`/`Space`.
+- Inside a `Field` it takes the label, error and description. Outside one, pass `aria-label`.
+- Date logic lives in `@krew/ui-shared/calendar`, shared with native.
 
 ### Field
 
@@ -208,6 +220,14 @@ Styled with NativeWind `className`.
 
 - Parts: `Checkbox.Indicator`, `Checkbox.Label`
 - `checked` / `defaultChecked` / `onCheckedChange` · `indeterminate` · `disabled`
+
+### DatePicker
+
+**Source:** [`packages/ui-native/src/components/date-picker.tsx`](../packages/ui-native/src/components/date-picker.tsx)
+
+- Same API as web, with `accessibilityLabel` / `accessibilityHint` in place of `aria-label`. Opens a `BottomSheet`.
+- A direct child of `Field`, like `Input`: `Field` passes the label, hint, `invalid` and `disabled`.
+- Swipe the day grid left or right to change month; a vertical drag still moves the sheet. Each day is a button named with its full date ("Saturday, 7 December 2024, today, selected").
 
 ### Field
 
