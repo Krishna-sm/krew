@@ -93,7 +93,7 @@ export function FieldRoot({
 
   // Map children to pass accessibility & state props directly
   const mappedChildren = React.Children.map(children, (child) => {
-    if (!React.isValidElement(child)) return child
+    if (!React.isValidElement(child)) return null
     const childType = child.type as {
       __inputPrimitive?: string
       __fieldPart?: string

@@ -46,9 +46,10 @@ function OtpInputDocumentationScreen() {
           <Typography variant="heading-20" color="text">
             Interactive Verification Demo
           </Typography>
-          <Badge variant={completedCode ? "success" : "neutral"}>
-            {completedCode ? "Completed" : "Awaiting Code"}
-          </Badge>
+          <Badge
+            variant={completedCode ? "success" : "neutral"}
+            label={completedCode ? "Completed" : "Awaiting Code"}
+          />
         </View>
 
         <Typography variant="body-14" color="text-muted" className="mb-4">
@@ -84,7 +85,7 @@ function OtpInputDocumentationScreen() {
           )}
         </Field>
 
-        {completedCode && !isInvalid ? (
+        {Boolean(completedCode) && !isInvalid ? (
           <View className="mt-4 rounded-button bg-status-approved-bg p-3">
             <Typography variant="body-14" color="status-approved">
               Code verified successfully: {completedCode}
@@ -255,6 +256,58 @@ export const AlphanumericText: Story = {
           <InputOTPSlot />
           <InputOTPSlot />
         </InputOTPGroup>
+      </View>
+    )
+  },
+}
+
+export const ComposedWithField: Story = {
+  render: () => {
+    const [code, setCode] = React.useState("")
+    const [error, setError] = React.useState<string | null>(null)
+
+    const handleValueChange = (val: string) => {
+      setCode(val)
+      if (val.length < 6) {
+        setError(null)
+      } else if (val.length === 6) {
+        if (val !== "123456") {
+          setError("Invalid verification code (hint: try 123456)")
+        } else {
+          setError(null)
+        }
+      }
+    }
+
+    const handleComplete = (completedCode: string) => {
+      if (completedCode !== "123456") {
+        setError("Invalid verification code (hint: try 123456)")
+      } else {
+        setError(null)
+      }
+    }
+
+    return (
+      <View className="flex-1 items-center justify-center bg-bg p-4">
+        <Field id="otp-composed" invalid={Boolean(error)}>
+          <Field.Label>Mobile verification code</Field.Label>
+          <Field.Description>
+            Enter the 6-digit code sent to your phone
+          </Field.Description>
+          <InputOTPGroup
+            value={code}
+            onValueChange={handleValueChange}
+            onComplete={handleComplete}
+          >
+            <InputOTPSlot />
+            <InputOTPSlot />
+            <InputOTPSlot />
+            <InputOTPSlot />
+            <InputOTPSlot />
+            <InputOTPSlot />
+          </InputOTPGroup>
+          {error ? <Field.Error>{error}</Field.Error> : null}
+        </Field>
       </View>
     )
   },
