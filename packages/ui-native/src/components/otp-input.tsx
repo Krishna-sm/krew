@@ -192,11 +192,10 @@ export function InputOTPGroup({
         testID={testID}
         {...props}
       >
-        <View
-          testID={`${testID}-hidden-wrapper`}
-          style={styles.hiddenInput}
-          pointerEvents="none"
-        >
+        <View className="flex-row items-center justify-center gap-2">
+          {mappedChildren}
+        </View>
+        <View testID={`${testID}-hidden-wrapper`} style={styles.hiddenWrapper}>
           <Input
             ref={inputRef}
             value={currentValue}
@@ -212,10 +211,9 @@ export function InputOTPGroup({
             onBlur={() => setIsFocused(false)}
             accessibilityLabel={`Verification code, ${resolvedLength} digits`}
             testID={`${testID}-hidden-input`}
+            wrapperClassName="h-full w-full border-0 bg-transparent min-h-0"
+            className="h-full w-full opacity-0 text-transparent"
           />
-        </View>
-        <View className="flex-row items-center justify-center gap-2">
-          {mappedChildren}
         </View>
       </Animated.View>
     </InputOTPGroupContext.Provider>
@@ -235,6 +233,7 @@ export interface InputOTPSlotProps extends Omit<
 export function InputOTPSlot({
   index = 0,
   className,
+  style,
   testID = "input-otp-slot",
   children: _children,
   ...props
@@ -253,7 +252,7 @@ export function InputOTPSlot({
         index === (group?.slotsCount ?? 1) - 1))
 
   const baseClassName = [
-    "h-14 w-12 min-h-0 min-w-0 p-0 items-center justify-center rounded-button border bg-surface",
+    "h-14 w-12 min-h-0 min-w-0 items-center justify-center rounded-button border bg-surface",
     "border-border",
     isFilled && "border-brand",
     isActive && "border-brand ring-4 ring-brand/12",
@@ -270,6 +269,10 @@ export function InputOTPSlot({
       onPress={group?.focusInput}
       disabled={isDisabled}
       className={baseClassName}
+      style={[
+        styles.slotButton,
+        typeof style === "function" ? undefined : style,
+      ]}
       testID={testID}
       {...props}
     >
@@ -277,6 +280,7 @@ export function InputOTPSlot({
         <Typography
           variant="heading-20"
           color={isInvalid ? "status-rejected" : "text"}
+          style={styles.digitText}
           className="tabular-nums font-semibold"
         >
           {digit}
@@ -289,11 +293,24 @@ export function InputOTPSlot({
 }
 
 const styles = StyleSheet.create({
-  hiddenInput: {
+  hiddenWrapper: {
     position: "absolute",
-    width: 1,
-    height: 1,
-    opacity: 0,
-    overflow: "hidden",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    opacity: 0.01,
+  },
+  slotButton: {
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    width: 48,
+    height: 56,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  digitText: {
+    textAlign: "center",
+    includeFontPadding: false,
   },
 })

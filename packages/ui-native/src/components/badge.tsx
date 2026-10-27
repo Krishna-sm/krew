@@ -173,13 +173,7 @@ function BadgeRoot({
 
   let renderedChildren: React.ReactNode = children
 
-  if (typeof children === "string" || typeof children === "number") {
-    renderedChildren = (
-      <BadgeLabel color={contentColor} testID="badge-label">
-        {children}
-      </BadgeLabel>
-    )
-  } else if (children) {
+  if (children) {
     renderedChildren = React.Children.map(children, (child) => {
       if (typeof child === "string" || typeof child === "number") {
         return (

@@ -120,7 +120,6 @@ describe("InputOTPGroup & InputOTPSlot (Native)", () => {
       type: "number",
       slotsCount: 6,
       focusInput: vi.fn(),
-      registerSlot: () => 0,
     })
 
     const slot = InputOTPSlot({ index: 0 })
@@ -161,7 +160,6 @@ describe("InputOTPGroup & InputOTPSlot (Native)", () => {
       type: "number",
       slotsCount: 6,
       focusInput: vi.fn(),
-      registerSlot: () => 0,
     })
 
     const slot = InputOTPSlot({ index: 0 })
