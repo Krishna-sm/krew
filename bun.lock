@@ -24,9 +24,10 @@
         "@better-auth/expo": "^1.7.12",
         "@hono/otel": "^1.2.0",
         "@hono/zod-validator": "^0.9.1",
+        "@krew/db": "*",
         "@krew/env": "*",
+        "@krew/feature-auth": "*",
         "@krew/infra": "*",
-        "better-auth": "catalog:",
         "hono": "^4.13.13",
       },
       "devDependencies": {

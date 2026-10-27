@@ -18,6 +18,7 @@ const freePort = () =>
 const baseEnv = (port: number) => ({
   PATH: process.env.PATH,
   PORT: String(port),
+  DATABASE_URL: "postgres://nobody:nothing@127.0.0.1:1/none",
   BETTER_AUTH_SECRET: "a".repeat(32),
   BETTER_AUTH_URL: "http://localhost:3001",
   WEB_APP_URL: "http://localhost:3000",
