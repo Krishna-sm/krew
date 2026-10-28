@@ -13,6 +13,7 @@ const config: StorybookConfig = {
       files: "!(node_modules|.next)/**/*.stories.@(js|jsx|mjs|ts|tsx)",
     },
   ],
+  staticDirs: ["../../web/public"],
   addons: [
     "@storybook/addon-docs",
     "@storybook/addon-a11y",

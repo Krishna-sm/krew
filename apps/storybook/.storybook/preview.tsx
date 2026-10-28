@@ -1,5 +1,4 @@
 import { colors, fonts, radius } from "@krew/tokens"
-import "@krew/ui/globals.css"
 import {
   DocsContainer,
   type DocsContainerProps,
@@ -10,6 +9,7 @@ import { useEffect, useState } from "react"
 import { GLOBALS_UPDATED } from "storybook/internal/core-events"
 import { addons } from "storybook/preview-api"
 import { create } from "storybook/theming"
+import "./globals.css"
 import "./preview.css"
 
 const krewLightTheme = create({
