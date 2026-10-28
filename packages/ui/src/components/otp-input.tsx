@@ -7,6 +7,7 @@ export interface InputOTPGroupContextValue {
   invalid: boolean
   disabled: boolean
   readOnly: boolean
+  autoFocus: boolean
   type: "number" | "text"
 }
 
@@ -82,9 +83,10 @@ export const InputOTPGroup = React.forwardRef<
       invalid: isInvalid,
       disabled: isDisabled,
       readOnly: isReadOnly,
+      autoFocus: autoFocus ?? false,
       type,
     }),
-    [isInvalid, isDisabled, isReadOnly, type]
+    [isInvalid, isDisabled, isReadOnly, autoFocus, type]
   )
 
   return (
@@ -100,7 +102,6 @@ export const InputOTPGroup = React.forwardRef<
         onValueComplete={onComplete}
         disabled={isDisabled}
         readOnly={isReadOnly}
-        autoFocus={autoFocus}
         validationType={type === "number" ? "numeric" : "alphanumeric"}
         inputMode={type === "number" ? "numeric" : "text"}
         aria-invalid={isInvalid ? "true" : undefined}
@@ -146,6 +147,7 @@ export const InputOTPSlot = React.forwardRef<
     <OTPField.Input
       ref={ref}
       aria-label={ariaLabel}
+      autoFocus={group?.autoFocus && index === 0}
       data-testid={testID}
       data-index={index}
       className={cn(
