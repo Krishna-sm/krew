@@ -9,6 +9,18 @@ export type SupportedCountryCode =
   | "SG" // Singapore
   | "AE" // United Arab Emirates
 
+export const SUPPORTED_COUNTRY_CODES = [
+  "IN",
+  "US",
+  "GB",
+  "CA",
+  "AU",
+  "DE",
+  "FR",
+  "SG",
+  "AE",
+] as const satisfies readonly SupportedCountryCode[]
+
 export interface CountryConfig {
   code: SupportedCountryCode
   name: string
@@ -120,9 +132,9 @@ export const isValidPhoneNumberForCountry = (
   nationalNumber: string,
   countryCode: SupportedCountryCode
 ): boolean => {
-  const config = COUNTRIES[countryCode]
-  if (!config) return false
-  return config.valid(nationalNumber)
+  return COUNTRIES[countryCode].valid(
+    toNationalNumber(nationalNumber, countryCode)
+  )
 }
 
 /**
@@ -132,9 +144,57 @@ export const normalizeToE164 = (
   nationalNumber: string,
   countryCode: SupportedCountryCode
 ): string => {
-  const config = COUNTRIES[countryCode]
-  const cleanDigits = nationalNumber.replace(/\D/g, "")
-  return `${config.dial}${cleanDigits}`
+  return `${COUNTRIES[countryCode].dial}${toNationalNumber(nationalNumber, countryCode)}`
+}
+
+/**
+ * Reduces typed or pasted input to the national digits: drops formatting, a
+ * leading `+<dial>` or `00<dial>`, and a trunk `0` the national length can't hold.
+ */
+export const toNationalNumber = (
+  input: string,
+  countryCode: SupportedCountryCode
+): string => {
+  const { dial, length } = COUNTRIES[countryCode]
+  const dialDigits = dial.slice(1)
+  const maxLength = Math.max(...[length].flat())
+  const trimmed = input.trim()
+  const international = trimmed.startsWith("+") || trimmed.startsWith("00")
+
+  let digits = trimmed.replace(/\D/g, "")
+  if (trimmed.startsWith("00")) digits = digits.slice(2)
+  if (
+    (international || digits.length > maxLength) &&
+    digits.startsWith(dialDigits)
+  ) {
+    digits = digits.slice(dialDigits.length)
+  }
+  if (digits.length > maxLength && digits.startsWith("0")) {
+    digits = digits.slice(1)
+  }
+  return digits
+}
+
+/**
+ * Formats input for display as `+<dial> <national>`, grouped like the country's placeholder.
+ */
+export const formatPhoneNumber = (
+  input: string,
+  countryCode: SupportedCountryCode
+): string => {
+  const { dial, placeholder } = COUNTRIES[countryCode]
+  const national = toNationalNumber(input, countryCode)
+  const groups = placeholder.split(" ").map((group) => group.length)
+  if (groups.reduce((sum, size) => sum + size, 0) !== national.length) {
+    return `${dial} ${national}`
+  }
+  let start = 0
+  const parts = groups.map((size) => {
+    const part = national.slice(start, start + size)
+    start += size
+    return part
+  })
+  return `${dial} ${parts.join(" ")}`
 }
 
 /**
