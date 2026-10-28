@@ -24,6 +24,7 @@ import {
   MessageSquare,
   Minus,
   Moon,
+  Pencil,
   Plane,
   Plus,
   RotateCw,
@@ -345,6 +346,12 @@ export const ICON_REGISTRY = {
     glyph: "eye-slash",
     action: "Mask sensitive text or password",
     description: "Slashed eye for hide password",
+  },
+  PencilSimple: {
+    Component: Pencil,
+    glyph: "pencil-simple",
+    action: "Edit a value already entered",
+    description: "Pencil for editing a field or detail",
   },
 } as const satisfies Record<string, IconDefinition>
 
