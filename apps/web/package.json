@@ -11,13 +11,15 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@krew/contracts-auth": "*",
     "@krew/env": "*",
     "@krew/infra": "*",
     "@krew/ui": "*",
     "better-auth": "catalog:",
     "next": "16.4.2",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "react-hook-form": "catalog:"
   },
   "devDependencies": {
     "@krew/eslint-config": "*",
@@ -25,12 +27,14 @@
     "@krew/typescript-config": "*",
     "@opentelemetry/api": "catalog:",
     "@playwright/test": "catalog:",
+    "@storybook/react-vite": "catalog:",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "eslint": "catalog:",
     "eslint-config-next": "16.4.2",
+    "storybook": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

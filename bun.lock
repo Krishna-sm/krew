@@ -106,7 +106,7 @@
         "@storybook/addon-themes": "^10.4.6",
         "@storybook/addon-vitest": "^10.4.6",
         "@storybook/react": "^10.4.6",
-        "@storybook/react-vite": "^10.4.6",
+        "@storybook/react-vite": "catalog:",
         "@tailwindcss/vite": "^4.1.18",
         "@types/node": "catalog:",
         "@types/react": "catalog:",
@@ -127,6 +127,7 @@
       "name": "@krew/web",
       "version": "0.1.0",
       "dependencies": {
+        "@krew/contracts-auth": "*",
         "@krew/env": "*",
         "@krew/infra": "*",
         "@krew/ui": "*",
@@ -134,6 +135,7 @@
         "next": "16.4.2",
         "react": "catalog:",
         "react-dom": "catalog:",
+        "react-hook-form": "catalog:",
       },
       "devDependencies": {
         "@krew/eslint-config": "*",
@@ -141,13 +143,31 @@
         "@krew/typescript-config": "*",
         "@opentelemetry/api": "catalog:",
         "@playwright/test": "catalog:",
+        "@storybook/react-vite": "catalog:",
         "@tailwindcss/turbopack": "^4",
         "@types/node": "catalog:",
         "@types/react": "catalog:",
         "@types/react-dom": "catalog:",
         "eslint": "catalog:",
         "eslint-config-next": "16.4.2",
+        "storybook": "catalog:",
         "tailwindcss": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
+    "packages/contracts/auth": {
+      "name": "@krew/contracts-auth",
+      "version": "0.0.0",
+      "dependencies": {
+        "@krew/infra": "*",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@krew/eslint-config": "*",
+        "@krew/typescript-config": "*",
+        "@types/node": "catalog:",
+        "eslint": "catalog:",
         "typescript": "catalog:",
         "vitest": "catalog:",
       },
@@ -373,6 +393,7 @@
     "@next/eslint-plugin-next": "16.4.2",
     "@opentelemetry/api": "^1.10.0",
     "@playwright/test": "^1.64.1",
+    "@storybook/react-vite": "^10.4.6",
     "@types/node": "^26.6.5",
     "@types/react": "~19.3.0",
     "@types/react-dom": "~19.3.0",
@@ -860,6 +881,8 @@
     "@js-sdsl/ordered-map": ["@js-sdsl/ordered-map@4.4.2", "", {}, "sha512-iUKgm52T8HOE/makSxjqoWhe95ZJA1/G1sYsGev2JDKUSS14KAgg1LHb+Ba+IPow0xflbnSkOsZcO08C7w1gYw=="],
 
     "@krew/api": ["@krew/api@workspace:apps/api"],
+
+    "@krew/contracts-auth": ["@krew/contracts-auth@workspace:packages/contracts/auth"],
 
     "@krew/db": ["@krew/db@workspace:packages/db"],
 

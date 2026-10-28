@@ -27,7 +27,7 @@
     "@storybook/addon-themes": "^10.4.6",
     "@storybook/addon-vitest": "^10.4.6",
     "@storybook/react": "^10.4.6",
-    "@storybook/react-vite": "^10.4.6",
+    "@storybook/react-vite": "catalog:",
     "@tailwindcss/vite": "^4.1.18",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
