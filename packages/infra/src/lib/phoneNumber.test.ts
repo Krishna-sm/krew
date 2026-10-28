@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   COUNTRIES,
   COUNTRY_LIST,
+  formatPhoneNumber,
   getCountry,
   getCountryByDial,
   isValidE164,
@@ -9,6 +10,7 @@ import {
   isValidPhoneNumberForCountry,
   maskPhoneNumber,
   normalizeToE164,
+  toNationalNumber,
   type SupportedCountryCode,
 } from "./phoneNumber"
 
@@ -84,6 +86,30 @@ describe("phoneNumber foundation", () => {
   it("normalizes national phone numbers to E.164", () => {
     expect(normalizeToE164("98765 43210", "IN")).toBe("+919876543210")
     expect(normalizeToE164("(415) 555-2671", "US")).toBe("+14155552671")
+  })
+
+  it("reduces pasted international and trunk-prefixed input to national digits", () => {
+    expect(toNationalNumber("+91 98765 43210", "IN")).toBe("9876543210")
+    expect(toNationalNumber("0091 98765 43210", "IN")).toBe("9876543210")
+    expect(toNationalNumber("919876543210", "IN")).toBe("9876543210")
+    expect(toNationalNumber("098765 43210", "IN")).toBe("9876543210")
+    expect(toNationalNumber("+44 07911 123456", "GB")).toBe("7911123456")
+    expect(toNationalNumber("+1 (415) 555-2671", "US")).toBe("4155552671")
+    expect(toNationalNumber("9198765432", "IN")).toBe("9198765432")
+    expect(toNationalNumber("+1 415 555 2671", "IN")).toBe("14155552671")
+  })
+
+  it("validates and normalizes pasted international input", () => {
+    expect(isValidPhoneNumberForCountry("+91 98765 43210", "IN")).toBe(true)
+    expect(normalizeToE164("+91 98765 43210", "IN")).toBe("+919876543210")
+    expect(isValidPhoneNumberForCountry("+1 415 555 2671", "IN")).toBe(false)
+  })
+
+  it("formats a number for display in the country's grouping", () => {
+    expect(formatPhoneNumber("9876543210", "IN")).toBe("+91 98765 43210")
+    expect(formatPhoneNumber("+1 (415) 555-2671", "US")).toBe("+1 415 555 2671")
+    expect(formatPhoneNumber("15123456789", "DE")).toBe("+49 151 23456789")
+    expect(formatPhoneNumber("1512345678", "DE")).toBe("+49 1512345678")
   })
 
   it("validates E.164 international numbers", () => {
