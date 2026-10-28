@@ -1,6 +1,7 @@
 import { Field, InputOTPGroup, InputOTPSlot } from "@krew/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
+import { expect } from "storybook/test"
 
 const meta = {
   title: "Components/InputOTP",
@@ -49,6 +50,9 @@ export const Default: Story = {
         </Field>
       </div>
     )
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole("textbox")[0]).toHaveFocus()
   },
 }
 
