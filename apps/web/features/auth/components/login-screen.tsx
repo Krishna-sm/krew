@@ -86,7 +86,7 @@ export function LoginScreen({
           loading={isSubmitting}
           className="w-full"
         >
-          {isSubmitting ? "Sending code…" : "Send code"}
+          Send code
         </Button>
         {errors.root?.message ? (
           <Typography

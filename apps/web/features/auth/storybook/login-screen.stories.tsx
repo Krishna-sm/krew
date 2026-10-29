@@ -114,9 +114,9 @@ export const Sending: Story = {
   play: async ({ canvas, args }) => {
     await userEvent.type(canvas.getByLabelText("Mobile number"), "9876543210")
     await userEvent.click(canvas.getByRole("button", { name: "Send code" }))
-    await expect(
-      await canvas.findByRole("button", { name: "Sending code…" })
-    ).toBeDisabled()
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Send code" })).toBeDisabled()
+    )
     await userEvent.type(canvas.getByLabelText("Mobile number"), "{Enter}")
     await expect(args.onSendCode).toHaveBeenCalledTimes(1)
   },
