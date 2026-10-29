@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
+import { createStorybookAction } from "../../auth/storybook/mock-actions"
 import { OnboardingScreen } from "../components/onboarding-screen"
 
 const meta = {
@@ -10,5 +11,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
-  args: { onContinue: () => {} },
+  args: {
+    onContinue: createStorybookAction("Sign In tapped (router.push('/login'))"),
+  },
 }

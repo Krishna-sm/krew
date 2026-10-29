@@ -30,6 +30,8 @@ export function runHook<T>(hook: () => T) {
       const cleanup = effect()
       if (cleanup) cleanups.push(cleanup)
     },
+    useCallback: <T extends (...args: unknown[]) => unknown>(fn: T) => fn,
+    useMemo: <V>(factory: () => V) => factory(),
   }
 
   const result = hook()
