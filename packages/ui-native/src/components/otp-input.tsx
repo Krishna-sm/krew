@@ -255,7 +255,7 @@ export function InputOTPSlot({
     "h-14 w-12 min-h-0 min-w-0 items-center justify-center rounded-button border bg-surface",
     "border-border",
     isFilled && "border-brand",
-    isActive && "border-brand ring-4 ring-brand/12",
+    isActive && "border-[1.5px] border-brand",
     isInvalid && "border-status-rejected bg-status-rejected-bg",
     isDisabled && "opacity-50",
     className,
