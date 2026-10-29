@@ -5,6 +5,7 @@ import { ActivityIndicator, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import StorybookUI from "../.rnstorybook"
 import { mobileEnv } from "../env"
+import { ThemeSystemUI } from "../features/theme/components/theme-system-ui"
 import "../global.css"
 
 export default function RootLayout() {
@@ -32,7 +33,14 @@ function RootContent() {
     )
   }
 
-  if (mobileEnv.EXPO_PUBLIC_STORYBOOK) return <StorybookUI />
-
-  return <Stack screenOptions={{ headerShown: false }} />
+  return (
+    <>
+      <ThemeSystemUI />
+      {mobileEnv.EXPO_PUBLIC_STORYBOOK ? (
+        <StorybookUI />
+      ) : (
+        <Stack screenOptions={{ headerShown: false }} />
+      )}
+    </>
+  )
 }
