@@ -45,12 +45,10 @@ export const BUTTON_SPINNER_COLORS: Record<ButtonVariant, string> = {
 }
 
 export const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: "bg-brand-strong active:opacity-85 active:scale-[0.98]",
-  secondary:
-    "bg-surface border border-border active:opacity-85 active:scale-[0.98]",
-  ghost:
-    "bg-transparent active:bg-brand-soft active:opacity-85 active:scale-[0.98]",
-  destructive: "bg-status-rejected-bg active:opacity-85 active:scale-[0.98]",
+  primary: "bg-brand-strong",
+  secondary: "bg-surface border border-border",
+  ghost: "bg-transparent",
+  destructive: "bg-status-rejected-bg",
 }
 
 export const VARIANT_DISABLED_CLASSES: Record<ButtonVariant, string> = {
@@ -269,7 +267,14 @@ export function ButtonRoot({
         testID={testID}
         className={combinedClassName}
         style={[
-          pressed && !isDisabled && styles.pressed,
+          pressed &&
+            !isDisabled && [
+              styles.pressed,
+              variant === "ghost" && {
+                backgroundColor:
+                  colors["brand-soft"][isDark ? "dark" : "light"],
+              },
+            ],
           typeof style === "function" ? style({ pressed }) : style,
         ]}
       >
