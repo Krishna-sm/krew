@@ -1,0 +1,65 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as TimePickerStories from "./time-picker.stories"
+
+<Meta of={TimePickerStories} />
+
+# TimePicker
+
+Picks a time of day. The field looks like `Input`, with a clock icon, and opens a `Modal`: a centered dialog from `sm` up, a bottom sheet on phones. Three wheels pick the hour, minute and AM/PM. Nothing changes until **Save**; closing discards the pick.
+
+```tsx
+import { Field, TimePicker } from "@krew/ui"
+
+return (
+  <Field invalid={Boolean(error)}>
+    <Field.Label>Shift start</Field.Label>
+    <TimePicker
+      value={start}
+      onValueChange={setStart}
+      minuteStep={15}
+      min="09:00"
+      max="18:00"
+    />
+    <Field.Error>{error}</Field.Error>
+  </Field>
+)
+```
+
+The value is a 24-hour `HH:mm` string; the 12-hour wheels are only for display. A value, `min` or `max` that isn't one throws, and so does a `minuteStep` that doesn't divide 60. An empty field opens at 09:00 AM.
+
+<Story of={TimePickerStories.WithValue} />
+
+## Wheels
+
+| Column | Values                   | Loops |
+| :----- | :----------------------- | :---: |
+| Hour   | 12, 01 … 11              |  Yes  |
+| Minute | 00 … 59, by `minuteStep` |  Yes  |
+| AM/PM  | AM, PM                   |  No   |
+
+The columns are independent: the minute looping from 59 to 00 doesn't change the hour. Scroll with the mouse wheel or drag on touch; the wheel snaps to one row, and a flick carries on a few rows unless reduced motion is on. Tap a row to center it.
+
+With `min` or `max`, a row that has no time inside the window is muted and struck through, and the wheels won't stop on it. A change that leaves the window, such as switching AM to PM, moves the time to the nearest edge.
+
+<Story of={TimePickerStories.MinMaxWindow} />
+
+## Keyboard
+
+Each column is a `spinbutton`. `Tab` moves between them.
+
+| Key                 | Does                                               |
+| :------------------ | :------------------------------------------------- |
+| Arrow up / down     | Next / previous value                              |
+| Page up / Page down | 3 hours, or 10 minutes (one step when it's larger) |
+| Home / End          | First / last value                                 |
+| Digits              | Type the hour or minute: `1` then `0` is 10        |
+| `a` / `p`           | AM / PM                                            |
+
+## Do and don't
+
+| Do                                                       | Don't                                              |
+| :------------------------------------------------------- | :------------------------------------------------- |
+| Put it in a `Field` so the label and error are announced | Use a bare `TimePicker` without `aria-label`       |
+| Use `min` and `max` for times that can't be picked       | Accept any time and reject it after Save           |
+| Pass and store `HH:mm` strings                           | Pass `9:30 AM` or a `Date`                         |
+| Pick a `minuteStep` that matches how the time is used    | Make people scroll 60 minutes for a 15-minute slot |
