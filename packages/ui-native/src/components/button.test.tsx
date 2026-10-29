@@ -26,6 +26,7 @@ function withHooks() {
   if (internals) {
     internals.H = {
       useMemo: <T,>(fn: () => T) => fn(),
+      useState: <T,>(initial: T) => [initial, () => {}],
       useContext: (ctx: unknown) => {
         if (ctx === ButtonContext) return activeContext
         return null
