@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, fn, userEvent, waitFor, within } from "storybook/test"
+import { AuthShell } from "../components/auth-shell"
 import { LoginScreen } from "../components/login-screen"
 import type { SendCodeResult } from "../lib/auth-gateway"
 
@@ -10,6 +11,13 @@ const meta = {
   title: "Features/Auth/Login",
   component: LoginScreen,
   parameters: { layout: "fullscreen" },
+  decorators: [
+    (Story) => (
+      <AuthShell>
+        <Story />
+      </AuthShell>
+    ),
+  ],
   args: { onSendCode: sendCode("sent") },
 } satisfies Meta<typeof LoginScreen>
 
