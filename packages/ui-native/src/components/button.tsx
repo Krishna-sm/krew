@@ -185,6 +185,9 @@ export function ButtonRoot({
 }: ButtonProps) {
   const isDark = useColorScheme() === "dark"
   const isDisabled = disabled || loading
+  // NativeWind drops a function `style` on a Pressable that also has a
+  // className, so track the pressed state here and pass a plain style array.
+  const [pressed, setPressed] = React.useState(false)
   const contentColor: ColorName = isDisabled
     ? "text-muted"
     : variant === "primary"
@@ -261,9 +264,11 @@ export function ButtonRoot({
         }
         disabled={isDisabled}
         onPress={onPress}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
         testID={testID}
         className={combinedClassName}
-        style={({ pressed }) => [
+        style={[
           pressed && !isDisabled && styles.pressed,
           typeof style === "function" ? style({ pressed }) : style,
         ]}
