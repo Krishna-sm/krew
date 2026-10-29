@@ -1,4 +1,4 @@
-import { Login } from "@/features/auth/components/login"
+import { LoginView } from "@/features/auth/components/login-view"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 }
 
 export default function LoginPage() {
-  return <Login />
+  return <LoginView />
 }

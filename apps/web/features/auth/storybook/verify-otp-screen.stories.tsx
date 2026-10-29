@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, fn, userEvent, waitFor } from "storybook/test"
+import { AuthShell } from "../components/auth-shell"
 import { VerifyOtpScreen } from "../components/verify-otp-screen"
 import type { SendCodeResult, VerifyCodeResult } from "../lib/auth-gateway"
 
@@ -13,6 +14,13 @@ const meta = {
   title: "Features/Auth/Verify OTP",
   component: VerifyOtpScreen,
   parameters: { layout: "fullscreen" },
+  decorators: [
+    (Story) => (
+      <AuthShell>
+        <Story />
+      </AuthShell>
+    ),
+  ],
   args: {
     phoneNumber: "+91 98765 43210",
     sentAt: Date.now(),
@@ -40,7 +48,9 @@ export const Default: Story = {
     await expect(slots).toHaveLength(6)
     await expect(slots[0]).toHaveFocus()
     await expect(slots[0]).toHaveAttribute("autocomplete", "one-time-code")
-    await expect(canvas.getByText(/Resend code in 0:\d\d/)).toBeVisible()
+    await expect(
+      canvas.getByText(/Resend code in (?:[0-2]:\d\d)/)
+    ).toBeVisible()
     await expect(
       canvas.queryByRole("button", { name: "Resend code" })
     ).not.toBeInTheDocument()

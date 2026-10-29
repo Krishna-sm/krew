@@ -1,3 +1,5 @@
+"use client"
+
 import { Image } from "@/components/image"
 import { Card, Typography } from "@krew/ui"
 import type { ReactNode } from "react"
