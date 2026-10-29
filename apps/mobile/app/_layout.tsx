@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler"
 import StorybookUI from "../.rnstorybook"
 import { mobileEnv } from "../env"
 import { ThemeSystemUI } from "../features/theme/components/theme-system-ui"
+import { useRestoredThemePreference } from "../features/theme/hooks/use-restored-theme-preference"
 import "../global.css"
 
 export default function RootLayout() {
@@ -19,13 +20,14 @@ export default function RootLayout() {
 }
 
 function RootContent() {
+  const themeRestored = useRestoredThemePreference()
   const [fontsLoaded] = useFonts({
     Outfit_400Regular: require("../assets/fonts/Outfit_400Regular.ttf"),
     Outfit_500Medium: require("../assets/fonts/Outfit_500Medium.ttf"),
     Outfit_600SemiBold: require("../assets/fonts/Outfit_600SemiBold.ttf"),
   })
 
-  if (!fontsLoaded) {
+  if (!fontsLoaded || !themeRestored) {
     return (
       <View className="flex-1 items-center justify-center bg-bg">
         <ActivityIndicator />
