@@ -370,8 +370,10 @@ function WheelColumn<T extends string | number>({
     shift(pending.from, pending.glide)
   })
 
-  const commit = (steps: number, glideFrom: number) => {
+  const commit = (steps: number, distance: number) => {
     const option = steps === 0 ? undefined : options[indexAt(valueIndex, steps)]
+    const limit = neighbors * rowHeight()
+    const glideFrom = Math.max(-limit, Math.min(limit, distance))
     if (option === undefined && dragIndex === null) {
       shift(glideFrom, true)
       return
