@@ -32,6 +32,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | RadioGroup    |       ✓        |            ✓             |
 | Select        |       ✓        |                          |
 | Skeleton      |       ✓        |            ✓             |
+| TimePicker    |       ✓        |                          |
 | Typography    |       ✓        |            ✓             |
 
 Import everything from the package root: `import { Button, Card } from "@krew/ui"` or `"@krew/ui-native"`.
@@ -172,6 +173,19 @@ The app imports `@krew/ui/globals.css` once.
 **Source:** [`packages/ui/src/components/skeleton.tsx`](../packages/ui/src/components/skeleton.tsx)
 
 - `variant`: `text` | `circular` | `rectangular` · `width` · `height` · `radius`: `card` | `button` | `chip` | `none`
+
+### TimePicker
+
+**Source:** [`packages/ui/src/components/time-picker.tsx`](../packages/ui/src/components/time-picker.tsx)
+
+- `value` / `defaultValue` / `onValueChange` · `minuteStep` (default 1; must divide 60) · `min` / `max` · `placeholder` · `disabled` · `invalid` · `title` (default "Time")
+- Times are 24-hour `HH:mm` strings; the 12-hour wheels are only for display. Anything else throws, as does `min` after `max`. An empty field opens at 09:00 AM.
+- The field looks like `Input` with a `Clock` icon and opens a `Modal` (a bottom sheet below `sm`). Only **Save** commits; closing discards the pick.
+- Three wheels: hour (12, 01–11) and minute loop, AM/PM doesn't. The columns are independent, so 59 → 00 doesn't change the hour. Mouse wheel and touch drag snap to one row; a flick carries on unless reduced motion is on. Tapping a row centers it.
+- `min` / `max`: a row with no time inside the window is muted and struck through, and the wheels won't stop on it. A change that leaves the window (AM → PM) moves the time to the nearest edge.
+- Each column is a `spinbutton` in a group named by `title`: arrows step, `PageUp`/`PageDown` jump 3 hours or 10 minutes, `Home`/`End`, digits type the value (`1` then `0` is 10), `a`/`p` set AM/PM, `Tab` moves between columns.
+- Inside a `Field` it takes the label, error and description. Outside one, pass `aria-label`.
+- Time logic lives in `@krew/ui-shared/time`, shared with native.
 
 ### Typography
 
