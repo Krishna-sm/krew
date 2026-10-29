@@ -1,0 +1,211 @@
+import { OTP_CODE_LENGTH } from "@krew/contracts-auth"
+import {
+  Button,
+  Field,
+  Icon,
+  InputOTPGroup,
+  InputOTPSlot,
+  Typography,
+} from "@krew/ui-native"
+import * as React from "react"
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  TouchableWithoutFeedback,
+  View,
+} from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { useResendCountdown } from "../hooks/use-resend-countdown"
+import type { VerifyOtpScreenProps } from "../types"
+
+export function VerifyOtpScreen({
+  phoneNumber,
+  codeLength = OTP_CODE_LENGTH,
+  loading = false,
+  errorMessage = null,
+  attemptsLeft,
+  onVerify,
+  onResend,
+  onChangeNumber,
+}: VerifyOtpScreenProps) {
+  const insets = useSafeAreaInsets()
+  const [code, setCode] = React.useState("")
+  const [localError, setLocalError] = React.useState<string | null>(null)
+  const { formattedTime, isExpired, reset } = useResendCountdown(120)
+
+  const isLockedOut = attemptsLeft !== undefined && attemptsLeft <= 0
+  const activeError = errorMessage ?? localError
+
+  const handleVerify = (codeToVerify: string) => {
+    if (codeToVerify.length !== codeLength || loading || isLockedOut) return
+    Keyboard.dismiss()
+    setLocalError(null)
+    onVerify(codeToVerify)
+  }
+
+  const handleResend = () => {
+    if (!isExpired || loading || isLockedOut) return
+    setCode("")
+    setLocalError(null)
+    reset(120)
+    onResend()
+  }
+
+  const handleCodeChange = (val: string) => {
+    setCode(val)
+    if (activeError) setLocalError(null)
+  }
+
+  const slots = Array.from({ length: codeLength }, (_, i) => i)
+
+  return (
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+      <View
+        testID="verify-otp-screen"
+        className="flex-1 bg-bg"
+        style={{
+          paddingTop: insets.top + 8,
+          paddingBottom: insets.bottom + 16,
+        }}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          className="flex-1"
+        >
+          <ScrollView
+            className="flex-1 px-5"
+            contentContainerStyle={{ flexGrow: 1 }}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View className="flex-row items-center">
+              <Button
+                variant="ghost"
+                size="sm"
+                onPress={onChangeNumber}
+                accessibilityLabel="Go back to mobile number"
+                className="h-11 w-11 -ml-3 items-center justify-center p-0"
+              >
+                <Icon name="ChevronLeft" size="md" color="text" />
+              </Button>
+            </View>
+
+            <View className="mt-6 gap-2">
+              <Typography variant="display-28" color="text">
+                Verify phone
+              </Typography>
+              <View className="flex-row flex-wrap items-center gap-1.5">
+                <Typography variant="body-14" color="text-muted">
+                  Code sent to
+                </Typography>
+                <Typography variant="body-14-medium" color="text">
+                  {phoneNumber}
+                </Typography>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onPress={onChangeNumber}
+                  accessibilityLabel="Edit phone number"
+                  className="h-7 w-7 min-h-0 items-center justify-center p-0"
+                >
+                  <Icon name="PencilSimple" size="sm" color="brand-text" />
+                </Button>
+              </View>
+            </View>
+
+            <View className="mt-8">
+              <Field id="verify-otp-input" invalid={Boolean(activeError)}>
+                <Field.Label>Enter 6-digit code</Field.Label>
+
+                <View className="py-2">
+                  <InputOTPGroup
+                    type="number"
+                    value={code}
+                    onValueChange={handleCodeChange}
+                    onComplete={handleVerify}
+                    invalid={Boolean(activeError)}
+                    disabled={loading || isLockedOut}
+                    autoFocus
+                    className="justify-between"
+                  >
+                    {slots.map((idx) => (
+                      <InputOTPSlot key={idx} index={idx} />
+                    ))}
+                  </InputOTPGroup>
+                </View>
+
+                {activeError ? (
+                  <View className="mt-1 flex-row items-center gap-1.5">
+                    <Icon
+                      name="WarningCircle"
+                      size="sm"
+                      color="status-rejected"
+                    />
+                    <Typography
+                      variant="caption-12-medium"
+                      color="status-rejected"
+                    >
+                      {activeError}
+                    </Typography>
+                  </View>
+                ) : null}
+              </Field>
+            </View>
+
+            <View className="mt-6 flex-row items-center justify-center">
+              {!isExpired && !isLockedOut ? (
+                <View className="flex-row items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 border border-border">
+                  <Icon name="Clock" size="sm" color="text-muted" />
+                  <Typography
+                    variant="caption-12-medium"
+                    color="text-muted"
+                    style={{ fontVariant: ["tabular-nums"] }}
+                  >
+                    Resend in {formattedTime}
+                  </Typography>
+                </View>
+              ) : !isLockedOut ? (
+                <View className="flex-row items-center gap-2">
+                  <Typography variant="body-14" color="text-muted">
+                    Didn’t get the code?
+                  </Typography>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onPress={handleResend}
+                    disabled={loading}
+                    accessibilityLabel="Resend verification code"
+                    className="h-8 min-h-0 px-2 py-0"
+                  >
+                    <Button.Label>Resend code</Button.Label>
+                  </Button>
+                </View>
+              ) : (
+                <Typography variant="caption-12" color="status-rejected">
+                  Too many attempts. Please try again later.
+                </Typography>
+              )}
+            </View>
+
+            <View className="flex-1 min-h-[40px]" />
+
+            <View className="pt-4">
+              <Button
+                variant="primary"
+                size="lg"
+                disabled={code.length !== codeLength || loading || isLockedOut}
+                loading={loading}
+                onPress={() => handleVerify(code)}
+                testID="verify-submit-button"
+                className="w-full"
+              >
+                <Button.Label>Verify</Button.Label>
+              </Button>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </View>
+    </TouchableWithoutFeedback>
+  )
+}
