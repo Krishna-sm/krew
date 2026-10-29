@@ -6,7 +6,8 @@
   "exports": {
     "./calendar": "./calendar/index.ts",
     "./state-illustration": "./state-illustration/index.ts",
-    "./otp": "./otp/index.ts"
+    "./otp": "./otp/index.ts",
+    "./time": "./time/index.ts"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",
