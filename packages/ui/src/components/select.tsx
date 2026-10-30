@@ -58,6 +58,7 @@ export interface SelectProps {
   className?: string
   triggerClassName?: string
   popupClassName?: string
+  modal?: boolean
   renderValue?: (value: string | null) => React.ReactNode
   "aria-label"?: string
   "aria-describedby"?: string
@@ -80,6 +81,7 @@ export function Select({
   className,
   triggerClassName,
   popupClassName,
+  modal,
   renderValue,
   "aria-label": ariaLabel,
   "aria-describedby": ariaDescribedBy,
@@ -120,6 +122,7 @@ export function Select({
         required={isRequired}
         name={name}
         id={resolvedId}
+        modal={modal}
       >
         <BaseSelect.Trigger
           aria-invalid={isInvalid ? "true" : undefined}
@@ -174,7 +177,11 @@ export function Select({
                 popupClassName
               )}
             >
-              <BaseSelect.List className="flex flex-col gap-0.5">
+              <BaseSelect.List
+                aria-label={ariaLabel ?? (field ? undefined : placeholder)}
+                aria-labelledby={field ? field.labelId : undefined}
+                className="flex flex-col gap-0.5"
+              >
                 {children}
               </BaseSelect.List>
             </BaseSelect.Popup>

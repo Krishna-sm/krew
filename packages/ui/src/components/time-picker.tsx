@@ -25,9 +25,9 @@ import {
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { Button } from "./button"
-import { useField } from "./field"
+import { FieldContext, useField } from "./field"
 import { Icon } from "./icon"
-import { Modal } from "./modal"
+import { Popover } from "./popover"
 import { Typography } from "./typography"
 
 export interface TimePickerProps {
@@ -100,11 +100,10 @@ export function TimePicker({
   }
 
   return (
-    <Modal open={open} onOpenChange={setOpen}>
-      <Modal.Trigger
+    <Popover open={open} onOpenChange={setOpen} showPlacement={false}>
+      <Popover.Trigger
         id={id ?? field?.controlId}
         disabled={isDisabled}
-        aria-haspopup="dialog"
         aria-invalid={isInvalid || undefined}
         aria-describedby={field?.errorId ?? field?.descriptionId}
         aria-labelledby={field ? `${field.labelId} ${valueId}` : undefined}
@@ -130,23 +129,33 @@ export function TimePicker({
         >
           {displayText}
         </Typography>
-      </Modal.Trigger>
-      <Modal.Backdrop />
-      <Modal.Content className="sm:max-w-sm">
-        <Modal.Header>
-          <Modal.Title>{title}</Modal.Title>
-          <Modal.CloseButton />
-        </Modal.Header>
-        <TimePickerPanel
-          start={pickerStartTime(selected, range, minuteStep)}
-          range={range}
-          minuteStep={minuteStep}
-          minutes={minutes}
-          label={title}
-          onSave={save}
-        />
-      </Modal.Content>
-    </Modal>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner
+          side="bottom"
+          align="start"
+          sideOffset={4}
+          collisionPadding={12}
+          className="max-w-[calc(100vw-24px)]"
+        >
+          <Popover.Popup
+            aria-label={title}
+            className="w-auto max-w-[calc(100vw-24px)] p-3 sm:p-4 sm:max-w-none"
+          >
+            <FieldContext.Provider value={null}>
+              <TimePickerPanel
+                start={pickerStartTime(selected, range, minuteStep)}
+                range={range}
+                minuteStep={minuteStep}
+                minutes={minutes}
+                label={title}
+                onSave={save}
+              />
+            </FieldContext.Provider>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover>
   )
 }
 
@@ -179,84 +188,83 @@ function TimePickerPanel({
     )
 
   return (
-    <>
-      <Modal.Body>
+    <div className="flex flex-col gap-3">
+      <div
+        role="group"
+        aria-label={label}
+        className="relative flex items-center justify-center gap-1 py-2"
+      >
         <div
-          role="group"
-          aria-label={label}
-          className="relative flex items-center justify-center gap-1 py-2"
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-1/2 h-11 -translate-y-1/2 rounded-button bg-bg"
+        />
+        <WheelColumn
+          label="Hour"
+          options={WHEEL_HOURS}
+          value={draft.hour}
+          loop
+          pageSize={HOUR_PAGE}
+          format={formatWheelNumber}
+          valueNow={(hour) => hour}
+          valueText={hourValueText}
+          match={(typed) =>
+            WHEEL_HOURS.find((hour) => hour === toDigits(typed))
+          }
+          isDisabled={(hour) => !available.hour(hour)}
+          onValueChange={(hour) => change({ hour })}
+        />
+        <Typography
+          as="span"
+          aria-hidden
+          variant="heading-20"
+          color="text"
+          className="relative"
         >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-1/2 h-11 -translate-y-1/2 rounded-button bg-bg"
-          />
-          <WheelColumn
-            label="Hour"
-            options={WHEEL_HOURS}
-            value={draft.hour}
-            loop
-            pageSize={HOUR_PAGE}
-            format={formatWheelNumber}
-            valueNow={(hour) => hour}
-            valueText={hourValueText}
-            match={(typed) =>
-              WHEEL_HOURS.find((hour) => hour === toDigits(typed))
-            }
-            isDisabled={(hour) => !available.hour(hour)}
-            onValueChange={(hour) => change({ hour })}
-          />
-          <Typography
-            as="span"
-            aria-hidden
-            variant="heading-20"
-            color="text"
-            className="relative"
-          >
-            :
-          </Typography>
-          <WheelColumn
-            label="Minute"
-            options={minutes}
-            value={draft.minute}
-            loop
-            pageSize={Math.max(1, Math.round(MINUTE_PAGE / minuteStep))}
-            format={formatWheelNumber}
-            valueNow={(minute) => minute}
-            valueText={minuteValueText}
-            match={(typed) => {
-              const minute = toDigits(typed)
-              if (minute === undefined || minute > 59) return undefined
-              return minute - (minute % minuteStep)
-            }}
-            isDisabled={(minute) => !available.minute(minute)}
-            onValueChange={(minute) => change({ minute })}
-          />
-          <WheelColumn
-            label="AM/PM"
-            options={MERIDIEMS}
-            value={draft.meridiem}
-            loop={false}
-            pageSize={1}
-            format={(meridiem) => meridiem}
-            valueNow={(meridiem) => MERIDIEMS.indexOf(meridiem)}
-            valueText={(meridiem) => meridiem}
-            match={(typed) =>
-              MERIDIEMS.find(
-                (meridiem) =>
-                  meridiem[0]?.toLowerCase() === typed.at(-1)?.toLowerCase()
-              )
-            }
-            isDisabled={(meridiem) => !available.meridiem(meridiem)}
-            onValueChange={(meridiem: Meridiem) => change({ meridiem })}
-          />
-        </div>
-      </Modal.Body>
-      <Modal.Footer>
-        <Button className="w-full" onClick={() => onSave(fromWheelTime(draft))}>
-          Save
-        </Button>
-      </Modal.Footer>
-    </>
+          :
+        </Typography>
+        <WheelColumn
+          label="Minute"
+          options={minutes}
+          value={draft.minute}
+          loop
+          pageSize={Math.max(1, Math.round(MINUTE_PAGE / minuteStep))}
+          format={formatWheelNumber}
+          valueNow={(minute) => minute}
+          valueText={minuteValueText}
+          match={(typed) => {
+            const minute = toDigits(typed)
+            if (minute === undefined || minute > 59) return undefined
+            return minute - (minute % minuteStep)
+          }}
+          isDisabled={(minute) => !available.minute(minute)}
+          onValueChange={(minute) => change({ minute })}
+        />
+        <WheelColumn
+          label="AM/PM"
+          options={MERIDIEMS}
+          value={draft.meridiem}
+          loop={false}
+          pageSize={1}
+          format={(meridiem) => meridiem}
+          valueNow={(meridiem) => MERIDIEMS.indexOf(meridiem)}
+          valueText={(meridiem) => meridiem}
+          match={(typed) =>
+            MERIDIEMS.find(
+              (meridiem) =>
+                meridiem[0]?.toLowerCase() === typed.at(-1)?.toLowerCase()
+            )
+          }
+          isDisabled={(meridiem) => !available.meridiem(meridiem)}
+          onValueChange={(meridiem: Meridiem) => change({ meridiem })}
+        />
+      </div>
+      <Button
+        className="w-full mt-1"
+        onClick={() => onSave(fromWheelTime(draft))}
+      >
+        Save
+      </Button>
+    </div>
   )
 }
 
@@ -435,8 +443,6 @@ function WheelColumn<T extends string | number>({
   React.useEffect(() => {
     const column = columnRef.current
     if (!column) return
-    // React registers wheel listeners as passive, so preventDefault there cannot
-    // stop the Modal body from scrolling: https://github.com/facebook/react/issues/14856
     const onWheel = (event: WheelEvent) => {
       event.preventDefault()
       const delta =

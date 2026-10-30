@@ -5,7 +5,7 @@ import * as DatePickerStories from "./date-picker.stories"
 
 # DatePicker
 
-Picks one date. The field looks like `Input`, with a calendar icon, and opens a `Modal`: a centered dialog from `sm` up, a bottom sheet on phones. Nothing changes until **Save**; closing discards the pick.
+Picks one date. The field looks like `Input`, with a calendar icon, and opens an anchored `Popover` under the trigger. Header dropdown `Select` menus allow fast Month and Year navigation while keeping the day grid in view. Nothing changes until **Save**; closing discards the pick.
 
 ```tsx
 import { DatePicker } from "@krew/ui/components/date-picker"
@@ -29,15 +29,9 @@ The value is a plain `YYYY-MM-DD` string with no time and no timezone. A value t
 
 <Story of={DatePickerStories.WithValue} />
 
-## Day, month and year views
+## Month and year dropdown navigation
 
-| View  | Open it            | Arrows               | Picking                           |
-| :---- | :----------------- | :------------------- | :-------------------------------- |
-| Day   | Default            | One month            | Selects the day; Save commits it  |
-| Month | Tap the month name | None                 | Goes back to that month's days    |
-| Year  | Tap the year       | 21 years (x−10…x+10) | Opens the month view for the year |
-
-On touch, swipe the day grid left or right to change month.
+The header provides `Select` dropdowns for the Month and Year, keeping the day grid visible at all times. Arrow buttons cycle through adjacent months. On touch, swipe the day grid left or right to change month.
 
 | State       | Look                                                                       |
 | :---------- | :------------------------------------------------------------------------- |

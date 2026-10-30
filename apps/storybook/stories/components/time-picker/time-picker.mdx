@@ -5,7 +5,7 @@ import * as TimePickerStories from "./time-picker.stories"
 
 # TimePicker
 
-Picks a time of day. The field looks like `Input`, with a clock icon, and opens a `Modal`: a centered dialog from `sm` up, a bottom sheet on phones. Three wheels pick the hour, minute and AM/PM. Nothing changes until **Save**; closing discards the pick.
+Picks a time of day. The field looks like `Input`, with a clock icon, and opens an anchored `Popover` under the trigger. Three wheels pick the hour, minute and AM/PM. Nothing changes until **Save**; closing discards the pick.
 
 ```tsx
 import { Field } from "@krew/ui/components/field"

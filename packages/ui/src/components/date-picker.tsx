@@ -3,8 +3,10 @@
 import {
   buildMonthGrid,
   canShowMonth,
+  clampDate,
   createPickerReducer,
   dayAccessibleName,
+  daysInMonth,
   formatIsoDate,
   formatMonthYear,
   formatShortDate,
@@ -13,14 +15,11 @@ import {
   isDayNavigationKey,
   isMonthDisabled,
   isSameDate,
-  isYearBlockDisabled,
   isYearDisabled,
   localToday,
   MONTH_NAMES,
   parseIsoDate,
   weekdayHeader,
-  YEAR_BLOCK_SIZE,
-  yearBlock,
   type CalendarDate,
   type DateConstraints,
   type MonthCell,
@@ -31,9 +30,10 @@ import {
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { Button } from "./button"
-import { useField } from "./field"
+import { FieldContext, useField } from "./field"
 import { Icon } from "./icon"
-import { Modal } from "./modal"
+import { Popover } from "./popover"
+import { Select, SelectOption } from "./select"
 import { Typography } from "./typography"
 
 export interface DatePickerProps {
@@ -63,6 +63,66 @@ function parseDateProp(name: string, value: string | null | undefined) {
     throw new Error(`[DatePicker] ${name} "${value}" is not a YYYY-MM-DD date`)
   }
   return date
+}
+
+type WebPickerEvent =
+  | PickerEvent
+  | { type: "setMonth"; month: number }
+  | { type: "setYear"; year: number }
+
+function webPickerReducer(constraints: DateConstraints) {
+  const baseReducer = createPickerReducer(constraints)
+
+  return function pickerReducer(
+    state: PickerState,
+    event: WebPickerEvent
+  ): PickerState {
+    if (event.type === "setMonth") {
+      const visible = { year: state.visible.year, month: event.month }
+      if (isMonthDisabled(visible, constraints)) return state
+      const maxDays = daysInMonth(visible.year, visible.month)
+      const focused = clampDate(
+        {
+          ...visible,
+          day: Math.min(state.focused.day, maxDays),
+        },
+        constraints
+      )
+      return { ...state, view: "day", visible, focused }
+    }
+
+    if (event.type === "setYear") {
+      if (isYearDisabled(event.year, constraints)) return state
+      let month = state.visible.month
+      if (
+        constraints.min &&
+        event.year === constraints.min.year &&
+        month < constraints.min.month
+      ) {
+        month = constraints.min.month
+      }
+      if (
+        constraints.max &&
+        event.year === constraints.max.year &&
+        month > constraints.max.month
+      ) {
+        month = constraints.max.month
+      }
+      const visible = { year: event.year, month }
+      if (isMonthDisabled(visible, constraints)) return state
+      const maxDays = daysInMonth(visible.year, visible.month)
+      const focused = clampDate(
+        {
+          ...visible,
+          day: Math.min(state.focused.day, maxDays),
+        },
+        constraints
+      )
+      return { ...state, view: "day", visible, focused }
+    }
+
+    return baseReducer(state, event)
+  }
 }
 
 export function DatePicker({
@@ -112,11 +172,10 @@ export function DatePicker({
   }
 
   return (
-    <Modal open={open} onOpenChange={setOpen}>
-      <Modal.Trigger
+    <Popover open={open} onOpenChange={setOpen} showPlacement={false}>
+      <Popover.Trigger
         id={id ?? field?.controlId}
         disabled={isDisabled}
-        aria-haspopup="dialog"
         aria-invalid={isInvalid || undefined}
         aria-describedby={field?.errorId ?? field?.descriptionId}
         aria-labelledby={field ? `${field.labelId} ${valueId}` : undefined}
@@ -142,22 +201,32 @@ export function DatePicker({
         >
           {displayText}
         </Typography>
-      </Modal.Trigger>
-      <Modal.Backdrop />
-      <Modal.Content className="sm:max-w-sm">
-        <Modal.Header>
-          <Modal.Title>{title}</Modal.Title>
-          <Modal.CloseButton />
-        </Modal.Header>
-        <DatePickerPanel
-          value={selected}
-          today={todayDate}
-          constraints={constraints}
-          weekStartsOn={weekStartsOn}
-          onSave={save}
-        />
-      </Modal.Content>
-    </Modal>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner
+          side="bottom"
+          align="start"
+          sideOffset={4}
+          collisionPadding={12}
+          className="max-w-[calc(100vw-24px)]"
+        >
+          <Popover.Popup
+            aria-label={title}
+            className="w-[calc(100vw-24px)] max-w-sm p-3 sm:w-[336px] sm:max-w-none sm:p-4"
+          >
+            <FieldContext.Provider value={null}>
+              <DatePickerPanel
+                value={selected}
+                today={todayDate}
+                constraints={constraints}
+                weekStartsOn={weekStartsOn}
+                onSave={save}
+              />
+            </FieldContext.Provider>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover>
   )
 }
 
@@ -169,12 +238,6 @@ interface PanelProps {
   onSave: (date: CalendarDate) => void
 }
 
-interface ViewProps<V extends PickerState["view"]> {
-  state: Extract<PickerState, { view: V }>
-  dispatch: React.Dispatch<PickerEvent>
-  constraints: DateConstraints
-}
-
 function DatePickerPanel({
   value,
   today,
@@ -183,65 +246,36 @@ function DatePickerPanel({
   onSave,
 }: PanelProps) {
   const [state, dispatch] = React.useReducer(
-    createPickerReducer(constraints),
+    webPickerReducer(constraints),
     null,
     () => initialPickerState(value, today, constraints)
   )
-  const bodyRef = React.useRef<HTMLDivElement>(null)
-  const previousView = React.useRef(state.view)
-
-  React.useEffect(() => {
-    if (previousView.current === state.view) return
-    previousView.current = state.view
-    bodyRef.current?.querySelector<HTMLElement>("[data-picker-focus]")?.focus()
-  }, [state.view])
 
   const draft = state.draft
 
   return (
-    <>
-      <Modal.Body>
-        <div ref={bodyRef} className="flex flex-col gap-3">
-          <PickerHeader
-            state={state}
-            dispatch={dispatch}
-            constraints={constraints}
-          />
-          {state.view === "day" && (
-            <DayGrid
-              state={state}
-              dispatch={dispatch}
-              constraints={constraints}
-              today={today}
-              weekStartsOn={weekStartsOn}
-            />
-          )}
-          {state.view === "month" && (
-            <MonthGrid
-              state={state}
-              dispatch={dispatch}
-              constraints={constraints}
-            />
-          )}
-          {state.view === "year" && (
-            <YearGrid
-              state={state}
-              dispatch={dispatch}
-              constraints={constraints}
-            />
-          )}
-        </div>
-      </Modal.Body>
-      <Modal.Footer>
-        <Button
-          className="w-full"
-          disabled={!draft}
-          onClick={() => draft && onSave(draft)}
-        >
-          Save
-        </Button>
-      </Modal.Footer>
-    </>
+    <div className="flex flex-col gap-3">
+      <PickerHeader
+        state={state}
+        dispatch={dispatch}
+        constraints={constraints}
+        today={today}
+      />
+      <DayGrid
+        state={state}
+        dispatch={dispatch}
+        constraints={constraints}
+        today={today}
+        weekStartsOn={weekStartsOn}
+      />
+      <Button
+        className="w-full mt-1"
+        disabled={!draft}
+        onClick={() => draft && onSave(draft)}
+      >
+        Save
+      </Button>
+    </div>
   )
 }
 
@@ -263,7 +297,7 @@ function ArrowButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="size-10 px-0 text-text"
+      className="size-9 shrink-0 px-0 text-text"
     >
       <Icon name={direction === "previous" ? "CaretLeft" : "CaretRight"} />
     </Button>
@@ -274,75 +308,94 @@ function PickerHeader({
   state,
   dispatch,
   constraints,
-}: ViewProps<PickerState["view"]>) {
+  today,
+}: {
+  state: PickerState
+  dispatch: React.Dispatch<WebPickerEvent>
+  constraints: DateConstraints
+  today: CalendarDate
+}) {
   const { year, month } = state.visible
 
-  const yearButton = (
-    <Button
-      variant="ghost"
-      size="sm"
-      aria-label={`${year}, choose year`}
-      onClick={() => dispatch({ type: "openYears" })}
-      className="text-text"
-    >
-      {year}
-      <Icon name="CaretDown" size="sm" />
-    </Button>
-  )
+  const minYear = constraints.min?.year ?? today.year - 50
+  const maxYear = constraints.max?.year ?? today.year + 50
+  const fromYear = Math.min(minYear, year) - (constraints.min ? 1 : 0)
+  const toYear = Math.max(maxYear, year) + (constraints.max ? 1 : 0)
 
-  if (state.view === "year") {
-    const block = yearBlock(state.blockCenter)
-    return (
-      <div className="flex items-center justify-between">
-        <ArrowButton
-          direction="previous"
-          label="Previous years"
-          disabled={isYearBlockDisabled(
-            state.blockCenter - YEAR_BLOCK_SIZE,
-            constraints
-          )}
-          onClick={() => dispatch({ type: "showYearBlock", offset: -1 })}
-        />
-        <Typography as="span" variant="subhead-16" color="text">
-          {block[0]} – {block[block.length - 1]}
-        </Typography>
-        <ArrowButton
-          direction="next"
-          label="Next years"
-          disabled={isYearBlockDisabled(
-            state.blockCenter + YEAR_BLOCK_SIZE,
-            constraints
-          )}
-          onClick={() => dispatch({ type: "showYearBlock", offset: 1 })}
-        />
-      </div>
-    )
-  }
-
-  if (state.view === "month") {
-    return <div className="flex items-center justify-center">{yearButton}</div>
+  const years: number[] = []
+  for (let y = fromYear; y <= toYear; y++) {
+    years.push(y)
   }
 
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex items-center justify-between gap-1">
       <ArrowButton
         direction="previous"
         label="Previous month"
         disabled={!canShowMonth(state.visible, -1, constraints)}
         onClick={() => dispatch({ type: "showMonth", offset: -1 })}
       />
-      <div className="flex items-center" aria-live="polite">
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label={`${MONTH_NAMES[month - 1]}, choose month`}
-          onClick={() => dispatch({ type: "openMonths" })}
-          className="text-text"
+      <div
+        className="flex flex-1 items-center justify-center gap-1 sm:flex-initial sm:gap-1.5"
+        aria-live="polite"
+      >
+        <Select
+          modal={false}
+          aria-label="Month"
+          value={String(month)}
+          onValueChange={(val) =>
+            dispatch({ type: "setMonth", month: Number(val) })
+          }
+          className="w-full flex-1 sm:w-auto sm:flex-initial"
+          triggerClassName="h-9 w-full min-w-[88px] sm:min-w-[115px] px-2 sm:px-2.5 text-body-14 font-medium border-border/80 bg-surface hover:border-text-muted/40 shadow-none"
+          popupClassName="min-w-36 max-h-56"
+          renderValue={(val) => (val ? MONTH_NAMES[Number(val) - 1] : "")}
         >
-          {MONTH_NAMES[month - 1]}
-          <Icon name="CaretDown" size="sm" />
-        </Button>
-        {yearButton}
+          {MONTH_NAMES.map((name, index) => {
+            const m = index + 1
+            const disabled = isMonthDisabled({ year, month: m }, constraints)
+            return (
+              <SelectOption
+                key={name}
+                value={String(m)}
+                label={name}
+                disabled={disabled}
+              >
+                <Typography as="span" variant="body-14">
+                  {name}
+                </Typography>
+              </SelectOption>
+            )
+          })}
+        </Select>
+        <Select
+          modal={false}
+          aria-label="Year"
+          value={String(year)}
+          onValueChange={(val) =>
+            dispatch({ type: "setYear", year: Number(val) })
+          }
+          className="w-full flex-1 sm:w-auto sm:flex-initial"
+          triggerClassName="h-9 w-full min-w-[72px] sm:min-w-[80px] px-2 sm:px-2.5 text-body-14 font-medium border-border/80 bg-surface hover:border-text-muted/40 shadow-none"
+          popupClassName="min-w-28 max-h-56"
+          renderValue={(val) => val ?? ""}
+        >
+          {years.map((y) => {
+            const disabled = isYearDisabled(y, constraints)
+            return (
+              <SelectOption
+                key={y}
+                value={String(y)}
+                label={String(y)}
+                disabled={disabled}
+              >
+                <Typography as="span" variant="body-14">
+                  {y}
+                </Typography>
+              </SelectOption>
+            )
+          })}
+        </Select>
       </div>
       <ArrowButton
         direction="next"
@@ -360,7 +413,13 @@ function DayGrid({
   constraints,
   today,
   weekStartsOn,
-}: ViewProps<"day"> & { today: CalendarDate; weekStartsOn: WeekStart }) {
+}: {
+  state: PickerState
+  dispatch: React.Dispatch<WebPickerEvent>
+  constraints: DateConstraints
+  today: CalendarDate
+  weekStartsOn: WeekStart
+}) {
   const gridRef = React.useRef<HTMLDivElement>(null)
   const swipeStartX = React.useRef<number | null>(null)
   const focusAfterMove = React.useRef(false)
@@ -460,7 +519,13 @@ function DayCell({
   dispatch,
   constraints,
   today,
-}: ViewProps<"day"> & { cell: MonthCell; today: CalendarDate }) {
+}: {
+  cell: MonthCell
+  state: PickerState
+  dispatch: React.Dispatch<WebPickerEvent>
+  constraints: DateConstraints
+  today: CalendarDate
+}) {
   const iso = formatIsoDate(cell.date)
   const disabled = isDayDisabled(cell.date, constraints, iso)
   const selected = isSameDate(cell.date, state.draft)
@@ -482,7 +547,7 @@ function DayCell({
       })}
       onClick={() => dispatch({ type: "selectDay", date: cell.date, disabled })}
       className={cn(
-        "mx-auto flex h-11 w-full max-w-12 min-w-10 cursor-pointer items-center justify-center rounded-button outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+        "mx-auto flex h-11 w-full max-w-12 min-w-0 cursor-pointer items-center justify-center rounded-button outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface sm:min-w-10",
         cell.inMonth ? "text-text" : "text-text-muted",
         isToday && !selected && "ring-1 ring-brand ring-inset",
         selected && "bg-brand-strong text-surface",
@@ -493,59 +558,6 @@ function DayCell({
       <Typography as="span" variant={selected ? "body-14-medium" : "body-14"}>
         {cell.date.day}
       </Typography>
-    </div>
-  )
-}
-
-function MonthGrid({ state, dispatch, constraints }: ViewProps<"month">) {
-  const { year } = state.visible
-  return (
-    <div
-      role="group"
-      aria-label={`Months in ${year}`}
-      className="grid grid-cols-3 gap-2"
-    >
-      {MONTH_NAMES.map((name, index) => {
-        const month = index + 1
-        const current = month === state.visible.month
-        return (
-          <Button
-            key={name}
-            variant={current ? "primary" : "ghost"}
-            aria-label={name}
-            aria-pressed={current}
-            data-picker-focus={current || undefined}
-            disabled={isMonthDisabled({ year, month }, constraints)}
-            onClick={() => dispatch({ type: "selectMonth", month })}
-            className={current ? undefined : "text-text"}
-          >
-            {name.slice(0, 3)}
-          </Button>
-        )
-      })}
-    </div>
-  )
-}
-
-function YearGrid({ state, dispatch, constraints }: ViewProps<"year">) {
-  return (
-    <div role="group" aria-label="Years" className="grid grid-cols-3 gap-2">
-      {yearBlock(state.blockCenter).map((year) => {
-        const current = year === state.visible.year
-        return (
-          <Button
-            key={year}
-            variant={current ? "primary" : "ghost"}
-            aria-pressed={current}
-            data-picker-focus={current || undefined}
-            disabled={isYearDisabled(year, constraints)}
-            onClick={() => dispatch({ type: "selectYear", year })}
-            className={current ? undefined : "text-text"}
-          >
-            {year}
-          </Button>
-        )
-      })}
     </div>
   )
 }
