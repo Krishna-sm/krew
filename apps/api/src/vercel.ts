@@ -5,6 +5,7 @@ import { createInfraEnv } from "@krew/env/infra"
 import { startO11y } from "@krew/infra"
 import { createApp } from "./app"
 import { createApiAuth } from "./auth"
+import { createServices } from "./services"
 
 const apiEnv = createApiEnv(process.env)
 const infraEnv = createInfraEnv(process.env)
@@ -26,4 +27,6 @@ export default createApp({
   corsOrigins: apiEnv.CORS_ORIGINS,
   serviceVersion: infraEnv.OTEL_SERVICE_VERSION,
   auth: createApiAuth(db, apiEnv),
+  services: createServices({ db }),
+  logger: o11y.logger,
 })

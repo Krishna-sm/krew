@@ -1,15 +1,39 @@
 import { httpInstrumentationMiddleware } from "@hono/otel"
 import type { Auth } from "@krew/feature-auth/server"
+import type { Logger } from "@krew/infra/o11y"
 import { Hono } from "hono"
 import { cors } from "hono/cors"
-import { healthRoute } from "./health"
+import { requestId } from "hono/request-id"
+import { healthRoute } from "./controllers/health"
+import { createMeRoutes } from "./controllers/me"
+import { createAuthMiddleware } from "./middleware/auth"
+import { createErrorHandler } from "./middleware/error-handler"
+import { createRequestLogger } from "./middleware/request-logger"
+import type { Services } from "./services"
+import type { PublicEnv, UserEnv } from "./types"
 
+/**
+ * krew API v1.
+ *
+ * Unversioned (intentional):
+ * - `/api/auth/*`: better-auth clients and cookie flows default here
+ * - `/health`: probe path at the root
+ *
+ * Versioned under `/api/v1`, behind a session:
+ * - `/me`: the signed-in user's profile
+ */
 export const createApp = (options: {
   corsOrigins: string[]
   serviceVersion: string
   auth: Auth
-}) =>
-  new Hono()
+  services: Services
+  logger: Logger
+}) => {
+  const v1 = new Hono<UserEnv>()
+    .use(createAuthMiddleware(options.auth))
+    .route("/me", createMeRoutes(options.services))
+
+  return new Hono<PublicEnv>()
     .use(
       httpInstrumentationMiddleware({
         serviceName: "krew-api",
@@ -17,7 +41,12 @@ export const createApp = (options: {
       })
     )
     .use("*", cors({ origin: options.corsOrigins, credentials: true }))
+    .use(requestId())
+    .use(createRequestLogger(options.logger))
     .route("/", healthRoute)
     .on(["GET", "POST"], "/api/auth/*", (c) => options.auth.handler(c.req.raw))
+    .route("/api/v1", v1)
+    .onError(createErrorHandler(options.logger))
+}
 
 export type AppType = ReturnType<typeof createApp>

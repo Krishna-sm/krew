@@ -5,6 +5,7 @@ import { createInfraEnv } from "@krew/env/infra"
 import { startO11y } from "@krew/infra"
 import { createApp } from "./app"
 import { createApiAuth } from "./auth"
+import { createServices } from "./services"
 
 const apiEnv = createApiEnv(process.env)
 const infraEnv = createInfraEnv(process.env)
@@ -24,6 +25,8 @@ const server = Bun.serve({
     corsOrigins: apiEnv.CORS_ORIGINS,
     serviceVersion: infraEnv.OTEL_SERVICE_VERSION,
     auth: createApiAuth(db, apiEnv),
+    services: createServices({ db }),
+    logger: o11y.logger,
   }).fetch,
 })
 o11y.logger.info({ port: server.port }, "krew-api listening")

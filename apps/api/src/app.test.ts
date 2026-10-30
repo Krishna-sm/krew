@@ -1,17 +1,22 @@
 import { createDb } from "@krew/db"
 import { consoleOtpSender, createAuth } from "@krew/feature-auth/server"
+import { createLogger } from "@krew/infra/o11y"
 import { describe, expect, it } from "vitest"
 import { createApp } from "./app"
+import { createServices } from "./services"
 
+const db = createDb("postgres://nobody:nothing@127.0.0.1:1/none")
 const app = createApp({
   corsOrigins: ["http://localhost:3000"],
   serviceVersion: "0.0.0-test",
-  auth: createAuth(createDb("postgres://nobody:nothing@127.0.0.1:1/none"), {
+  auth: createAuth(db, {
     secret: "a".repeat(32),
     baseURL: "http://localhost:3001",
     trustedOrigins: ["http://localhost:3000"],
     otpSender: consoleOtpSender,
   }),
+  services: createServices({ db }),
+  logger: createLogger("krew-api-test", "fatal"),
 })
 
 const preflight = (origin: string) =>

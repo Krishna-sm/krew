@@ -27,6 +27,7 @@
         "@krew/db": "*",
         "@krew/env": "*",
         "@krew/feature-auth": "*",
+        "@krew/feature-user": "*",
         "@krew/infra": "*",
         "hono": "^4.13.13",
       },
@@ -252,6 +253,24 @@
         "@krew/db": "*",
         "@krew/infra": "*",
         "better-auth": "catalog:",
+        "drizzle-orm": "catalog:",
+      },
+      "devDependencies": {
+        "@krew/env": "*",
+        "@krew/eslint-config": "*",
+        "@krew/typescript-config": "*",
+        "@types/node": "catalog:",
+        "eslint": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
+    "packages/features/user": {
+      "name": "@krew/feature-user",
+      "version": "0.0.0",
+      "dependencies": {
+        "@krew/db": "*",
+        "@krew/infra": "*",
         "drizzle-orm": "catalog:",
       },
       "devDependencies": {
@@ -895,6 +914,8 @@
     "@krew/eslint-config": ["@krew/eslint-config@workspace:packages/eslint-config"],
 
     "@krew/feature-auth": ["@krew/feature-auth@workspace:packages/features/auth"],
+
+    "@krew/feature-user": ["@krew/feature-user@workspace:packages/features/user"],
 
     "@krew/infra": ["@krew/infra@workspace:packages/infra"],
 
