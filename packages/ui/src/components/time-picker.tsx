@@ -5,16 +5,17 @@ import {
   clampToRange,
   formatDisplayTime,
   formatTime,
+  formatWheelNumber,
   fromWheelTime,
   hourValueText,
-  isTimeInRange,
   MERIDIEMS,
   minuteOptions,
   minuteValueText,
-  parseTimeOrThrow,
+  parseTimeProp,
   pickerStartTime,
   toWheelTime,
   WHEEL_HOURS,
+  wheelAvailability,
   wrapIndex,
   type ClockTime,
   type Meridiem,
@@ -56,13 +57,6 @@ const MAX_MOMENTUM_ROWS = 10
 const FLICK_WINDOW_MS = 100
 const TYPEAHEAD_MS = 1000
 
-const pad = (value: number) => String(value).padStart(2, "0")
-
-function parseTimeProp(name: string, value: string | null | undefined) {
-  if (value === null || value === undefined) return null
-  return parseTimeOrThrow(value, name)
-}
-
 export function TimePicker({
   value,
   defaultValue = null,
@@ -84,12 +78,12 @@ export function TimePicker({
   const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue)
 
   const selected = parseTimeProp(
-    "value",
-    value === undefined ? uncontrolledValue : value
+    value === undefined ? uncontrolledValue : value,
+    "value"
   )
   const range: TimeRange = {
-    min: parseTimeProp("min", min),
-    max: parseTimeProp("max", max),
+    min: parseTimeProp(min, "min"),
+    max: parseTimeProp(max, "max"),
   }
   assertTimeRange(range)
   const minutes = minuteOptions(minuteStep)
@@ -175,10 +169,7 @@ function TimePickerPanel({
 }: PanelProps) {
   const [draft, setDraft] = React.useState(() => toWheelTime(start))
 
-  const inRange = (wheel: WheelTime) =>
-    isTimeInRange(fromWheelTime(wheel), range)
-  const hasMinuteInRange = (wheel: Omit<WheelTime, "minute">) =>
-    minutes.some((minute) => inRange({ ...wheel, minute }))
+  const available = wheelAvailability(draft, range, minuteStep)
 
   const change = (patch: Partial<WheelTime>) =>
     setDraft((current) =>
@@ -205,13 +196,13 @@ function TimePickerPanel({
             value={draft.hour}
             loop
             pageSize={HOUR_PAGE}
-            format={pad}
+            format={formatWheelNumber}
             valueNow={(hour) => hour}
             valueText={hourValueText}
             match={(typed) =>
               WHEEL_HOURS.find((hour) => hour === toDigits(typed))
             }
-            isDisabled={(hour) => !hasMinuteInRange({ ...draft, hour })}
+            isDisabled={(hour) => !available.hour(hour)}
             onValueChange={(hour) => change({ hour })}
           />
           <Typography
@@ -229,7 +220,7 @@ function TimePickerPanel({
             value={draft.minute}
             loop
             pageSize={Math.max(1, Math.round(MINUTE_PAGE / minuteStep))}
-            format={pad}
+            format={formatWheelNumber}
             valueNow={(minute) => minute}
             valueText={minuteValueText}
             match={(typed) => {
@@ -237,7 +228,7 @@ function TimePickerPanel({
               if (minute === undefined || minute > 59) return undefined
               return minute - (minute % minuteStep)
             }}
-            isDisabled={(minute) => !inRange({ ...draft, minute })}
+            isDisabled={(minute) => !available.minute(minute)}
             onValueChange={(minute) => change({ minute })}
           />
           <WheelColumn
@@ -255,9 +246,7 @@ function TimePickerPanel({
                   meridiem[0]?.toLowerCase() === typed.at(-1)?.toLowerCase()
               )
             }
-            isDisabled={(meridiem) =>
-              !WHEEL_HOURS.some((hour) => hasMinuteInRange({ hour, meridiem }))
-            }
+            isDisabled={(meridiem) => !available.meridiem(meridiem)}
             onValueChange={(meridiem: Meridiem) => change({ meridiem })}
           />
         </div>
