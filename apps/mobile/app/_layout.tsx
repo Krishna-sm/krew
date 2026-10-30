@@ -1,8 +1,10 @@
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet"
+import { Toaster } from "@krew/ui-native/components/toast"
 import { useFonts } from "expo-font"
 import { Stack } from "expo-router"
 import { ActivityIndicator, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 import StorybookUI from "../.rnstorybook"
 import { mobileEnv } from "../env"
 import { ThemeSystemUI } from "../features/theme/components/theme-system-ui"
@@ -10,11 +12,14 @@ import { useRestoredThemePreference } from "../features/theme/hooks/use-restored
 import "../global.css"
 
 export default function RootLayout() {
+  const insets = useSafeAreaInsets()
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <BottomSheetModalProvider>
         <RootContent />
       </BottomSheetModalProvider>
+      <Toaster insets={insets} />
     </GestureHandlerRootView>
   )
 }
