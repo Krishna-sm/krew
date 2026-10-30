@@ -4,7 +4,8 @@
   "type": "module",
   "private": true,
   "exports": {
-    "./components/*": "./src/components/*.tsx",
+    "./components/*": "./src/components/*/index.ts",
+    "./hooks/*": "./src/hooks/*/index.ts",
     "./illustration": "./src/illustration/index.ts",
     "./lib/*": "./src/lib/*.ts",
     "./globals.css": "./src/styles/globals.css"
@@ -28,18 +29,25 @@
     "react-dom": ">=18"
   },
   "devDependencies": {
+    "@hookform/resolvers": "catalog:",
     "@krew/eslint-config": "*",
     "@krew/typescript-config": "*",
+    "@storybook/addon-docs": "catalog:",
+    "@storybook/react-vite": "catalog:",
     "@tailwindcss/postcss": "^4.1.18",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "eslint": "catalog:",
+    "eslint-plugin-storybook": "catalog:",
     "happy-dom": "^21.0.4",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-hook-form": "catalog:",
+    "storybook": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "zod": "catalog:"
   }
 }

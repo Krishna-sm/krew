@@ -17,9 +17,12 @@ describe("findTextOnOwnLine", () => {
 })
 
 describe("stories MDX", () => {
-  it("keeps every JSX text child on its tag's line", async () => {
-    expect(
-      await checkMdxText(path.join(import.meta.dirname, "../stories"))
-    ).toEqual([])
-  })
+  it.each(["../stories", "../../../packages/ui/src"])(
+    "keeps every JSX text child in %s on its tag's line",
+    async (dir) => {
+      expect(await checkMdxText(path.join(import.meta.dirname, dir))).toEqual(
+        []
+      )
+    }
+  )
 })

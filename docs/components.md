@@ -5,9 +5,9 @@ Read this before you build any UI. It lists only components that exist in code. 
 ## Rules
 
 - Use these components. Never re-implement one in an app.
-- No raw `Text`, `Button`, `TouchableOpacity`, `TouchableHighlight` or `Pressable` from `react-native`, and no raw `<button>`, `<h1>`–`<h6>` or `<p>` on web, with or without a `className`. Use `Typography` and `Button`. ESLint enforces this in every workspace, including `packages/ui`, `packages/ui-native`, their stories and tests, and `apps/storybook`. Only the files that wrap a raw element are exempt, each listed by name in its package's `eslint.config.js`: `packages/ui/src/components/button.tsx`, and in `packages/ui-native/src/components/`: `typography.tsx`, `button.tsx`, `bottom-sheet.tsx`, `carousel.tsx`, `checkbox.tsx`, `date-picker.tsx`, `image.tsx`, `input.tsx`, `radio-group.tsx`, `time-picker.tsx`.
+- No raw `Text`, `Button`, `TouchableOpacity`, `TouchableHighlight` or `Pressable` from `react-native`, and no raw `<button>`, `<h1>`–`<h6>` or `<p>` on web, with or without a `className`. Use `Typography` and `Button`. ESLint enforces this in every workspace, including `packages/ui`, `packages/ui-native`, their stories and tests, and `apps/storybook`. Only the files that wrap a raw element are exempt, each listed by name in its package's `eslint.config.js`: `packages/ui/src/components/button/button.tsx`, and in `packages/ui-native/src/components/`: `typography.tsx`, `button.tsx`, `bottom-sheet.tsx`, `carousel.tsx`, `checkbox.tsx`, `date-picker.tsx`, `image.tsx`, `input.tsx`, `radio-group.tsx`, `time-picker.tsx`.
 - No `Alert` from `react-native` on mobile (use `Alert` from `@krew/ui-native`), and no `window.alert`, `window.confirm`, or `window.prompt` on web (use `Alert` from `@krew/ui`). ESLint enforces this as an error across all workspaces.
-- `Image` is the only way to render an image. ESLint blocks `<img>`, `next/image`, `next/legacy/image`, `expo-image`, `Image` and `ImageBackground` from `react-native`, and `Animated.Image` / `Animated.createAnimatedComponent(Image)`. The exempt files are `packages/ui/src/components/image.tsx`, `packages/ui-native/src/components/image.tsx` and `apps/web/components/image.tsx`.
+- `Image` is the only way to render an image. ESLint blocks `<img>`, `next/image`, `next/legacy/image`, `expo-image`, `Image` and `ImageBackground` from `react-native`, and `Animated.Image` / `Animated.createAnimatedComponent(Image)`. The exempt files are `packages/ui/src/components/image/image.tsx`, `packages/ui-native/src/components/image.tsx` and `apps/web/components/image.tsx`.
 - In `apps/web`, import `Image` from `@/components/image` and `Avatar` / `AvatarGroup` from `@/components/avatar`. They render through `next/image`. ESLint blocks importing these from `@krew/ui` anywhere else in `apps/web`.
 - Tokens only: no hard-coded colors, sizes or fonts (`@krew/ui-shared/tokens`, [design.md](./design.md)).
 - A new or changed component ships with its `.test.tsx`, its story and its section here, in the same PR. `bun run check:components-doc` fails when a component has no section.
@@ -46,7 +46,7 @@ The app imports `@krew/ui/globals.css` once.
 
 ### Alert
 
-**Source:** [`packages/ui/src/components/alert.tsx`](../packages/ui/src/components/alert.tsx)
+**Source:** [`packages/ui/src/components/alert/alert.tsx`](../packages/ui/src/components/alert/alert.tsx)
 
 - `open` · `onOpenChange` · `brand` · `title` · `description` · `actions` (`children`, `variant`, `onPress`/`onClick`, `buttonProps`) · `dismissible` (default `true`)
 - Renders as a centered `role="alertdialog"` modal (composing `Modal`). Traps focus and binds accessible labels to title and description.
@@ -54,7 +54,7 @@ The app imports `@krew/ui/globals.css` once.
 
 ### Avatar
 
-**Source:** [`packages/ui/src/components/avatar.tsx`](../packages/ui/src/components/avatar.tsx)
+**Source:** [`packages/ui/src/components/avatar/avatar.tsx`](../packages/ui/src/components/avatar/avatar.tsx)
 
 - `src` · `name` (label and initials) · `size`: `xs` 24 | `sm` 32 | `md` 40 (default) | `lg` 64 · `fallback` · `decorative`
 - Renders `Image`. The fallback (initials in `brand-text` on `brand-soft`, or a `User` icon with no name) shows at once and on error; the photo fades in over it. No skeleton, no status dot.
@@ -63,14 +63,14 @@ The app imports `@krew/ui/globals.css` once.
 
 ### Badge
 
-**Source:** [`packages/ui/src/components/badge.tsx`](../packages/ui/src/components/badge.tsx)
+**Source:** [`packages/ui/src/components/badge/badge.tsx`](../packages/ui/src/components/badge/badge.tsx)
 
 - Parts: `Badge.Dot`, `Badge.Label`, `Badge.Icon`
 - `variant`: `success` | `warning` | `danger` | `info` | `neutral` (default `neutral`)
 
 ### Button
 
-**Source:** [`packages/ui/src/components/button.tsx`](../packages/ui/src/components/button.tsx)
+**Source:** [`packages/ui/src/components/button/button.tsx`](../packages/ui/src/components/button/button.tsx)
 
 - No parts: put an `Icon` and text in `children`.
 - `variant`: `primary` | `secondary` | `ghost` | `destructive` · `size`: `sm` | `md` | `lg` · `loading`
@@ -78,21 +78,21 @@ The app imports `@krew/ui/globals.css` once.
 
 ### Card
 
-**Source:** [`packages/ui/src/components/card.tsx`](../packages/ui/src/components/card.tsx)
+**Source:** [`packages/ui/src/components/card/card.tsx`](../packages/ui/src/components/card/card.tsx)
 
 - Parts: `Card.Header`, `Card.Title`, `Card.Description`, `Card.Content`, `Card.Footer`
 - `variant`: `base` | `highlight` · `padding`: `none` | `sm` | `md` | `lg`
 
 ### Checkbox
 
-**Source:** [`packages/ui/src/components/checkbox.tsx`](../packages/ui/src/components/checkbox.tsx)
+**Source:** [`packages/ui/src/components/checkbox/checkbox.tsx`](../packages/ui/src/components/checkbox/checkbox.tsx)
 
 - Parts: `Checkbox.Indicator`, `Checkbox.Label`
 - `checked` / `defaultChecked` / `onCheckedChange` · `indeterminate` · `disabled`
 
 ### CountryPicker
 
-**Source:** [`packages/ui/src/components/country-picker.tsx`](../packages/ui/src/components/country-picker.tsx)
+**Source:** [`packages/ui/src/components/country-picker/country-picker.tsx`](../packages/ui/src/components/country-picker/country-picker.tsx)
 
 - Anatomy: Dropdown selector component rendering a trigger button (flag, name, dial code, and chevron) and an option list popup.
 - Props: `value` / `defaultValue` (default `"IN"`) / `onValueChange` · `preferredCountries` (pinned to top, default `["IN"]`) · `allowedCountries` · `formatTrigger`: `full` (default) | `dial` | `name` · `renderTrigger` · `placeholder` · `disabled` · `invalid` · `required` · `className`
@@ -101,7 +101,7 @@ The app imports `@krew/ui/globals.css` once.
 
 ### DatePicker
 
-**Source:** [`packages/ui/src/components/date-picker.tsx`](../packages/ui/src/components/date-picker.tsx)
+**Source:** [`packages/ui/src/components/date-picker/date-picker.tsx`](../packages/ui/src/components/date-picker/date-picker.tsx)
 
 - `value` / `defaultValue` / `onValueChange` · `min` / `max` · `isDateDisabled` · `weekStartsOn` (`1` Monday, default; `0` Sunday) · `placeholder` · `disabled` · `invalid` · `title` (default "Date") · `today`
 - Dates are plain `YYYY-MM-DD` strings with no time or timezone. Anything else throws.
@@ -112,7 +112,7 @@ The app imports `@krew/ui/globals.css` once.
 
 ### Field
 
-**Source:** [`packages/ui/src/components/field.tsx`](../packages/ui/src/components/field.tsx)
+**Source:** [`packages/ui/src/components/field/field.tsx`](../packages/ui/src/components/field/field.tsx)
 
 - Wraps an `Input`, and links the label, description and error to it.
 - Parts: `Field.Label`, `Field.Description`, `Field.Error`
@@ -120,14 +120,14 @@ The app imports `@krew/ui/globals.css` once.
 
 ### Icon
 
-**Source:** [`packages/ui/src/components/icon.tsx`](../packages/ui/src/components/icon.tsx)
+**Source:** [`packages/ui/src/components/icon/icon.tsx`](../packages/ui/src/components/icon/icon.tsx)
 
 - `name`: an `IconName` key of `ICON_REGISTRY` · `size`: `sm` | `md` | `lg` | number · `color`
 - Each name is also a part: `<Icon.Plus />`. Decorative unless you pass `aria-label`.
 
 ### Image
 
-**Source:** [`packages/ui/src/components/image.tsx`](../packages/ui/src/components/image.tsx)
+**Source:** [`packages/ui/src/components/image/image.tsx`](../packages/ui/src/components/image/image.tsx)
 
 - `src` · `alt` (required; `""` is decorative) · a box: `width` + `height`, `aspectRatio` (optionally with `width`), or `fill` · `fit`: `cover` | `contain` · `radius`: `none` | `button` | `card` | `sheet` | `chip` · `priority`
 - `placeholder` (default `Skeleton`; `null` for none) · `errorFallback`: a node or `({ retry }) => node` · `onLoad` · `onError`
@@ -137,14 +137,14 @@ The app imports `@krew/ui/globals.css` once.
 
 ### Input
 
-**Source:** [`packages/ui/src/components/input.tsx`](../packages/ui/src/components/input.tsx)
+**Source:** [`packages/ui/src/components/input/input.tsx`](../packages/ui/src/components/input/input.tsx)
 
 - `Input` for a plain field. `InputGroup` with `InputGroup.Prefix`, `InputGroup.Input` and `InputGroup.Suffix` for adornments.
 - `invalid`. Outside a `Field`, give it an `aria-label`.
 
 ### InputOTP
 
-**Source:** [`packages/ui/src/components/otp-input.tsx`](../packages/ui/src/components/otp-input.tsx)
+**Source:** [`packages/ui/src/components/otp-input/otp-input.tsx`](../packages/ui/src/components/otp-input/otp-input.tsx)
 
 - Primitives: `InputOTPGroup`, `InputOTPSlot`.
 - `type`: `number` (numeric keyboard and validation, default) | `text` (alphanumeric keyboard and uppercase validation).
@@ -155,7 +155,7 @@ The app imports `@krew/ui/globals.css` once.
 
 ### Modal
 
-**Source:** [`packages/ui/src/components/modal.tsx`](../packages/ui/src/components/modal.tsx)
+**Source:** [`packages/ui/src/components/modal/modal.tsx`](../packages/ui/src/components/modal/modal.tsx)
 
 - Parts: `Modal.Trigger`, `Modal.Backdrop`, `Modal.Content`, `Modal.Header`, `Modal.Title`, `Modal.Description`, `Modal.CloseButton`, `Modal.Body`, `Modal.Footer`
 - `open` / `onOpenChange` · `dismissible` · `Modal.Trigger asChild` wraps a `Button`
@@ -166,7 +166,7 @@ The app imports `@krew/ui/globals.css` once.
 
 ### Popover
 
-**Source:** [`packages/ui/src/components/popover.tsx`](../packages/ui/src/components/popover.tsx)
+**Source:** [`packages/ui/src/components/popover/popover.tsx`](../packages/ui/src/components/popover/popover.tsx)
 
 - Parts: `Popover.Root`, `Popover.Trigger`, `Popover.Portal`, `Popover.Positioner`, `Popover.Popup` (or `Popover.Content`), `Popover.Arrow`, `Popover.Title`, `Popover.Description`, `Popover.Close`, `Popover.CloseButton`, `Popover.Backdrop`
 - Props: `open` / `defaultOpen` / `onOpenChange` · `dismissible` (default `true`) · `showPlacement` (default `true`) · `modal`: `boolean` | `'trap-focus'` (default `false`) · `side`: `top` | `bottom` (default) | `left` | `right` · `align`: `start` | `center` (default) | `end` · `sideOffset` (default 8) · `alignOffset` (default 0) · `collisionPadding` (default 12)
@@ -176,14 +176,14 @@ The app imports `@krew/ui/globals.css` once.
 
 ### RadioGroup
 
-**Source:** [`packages/ui/src/components/radio-group.tsx`](../packages/ui/src/components/radio-group.tsx)
+**Source:** [`packages/ui/src/components/radio-group/radio-group.tsx`](../packages/ui/src/components/radio-group/radio-group.tsx)
 
 - Parts: `RadioGroup.Item` (`value` required), `RadioGroup.Indicator`, `RadioGroup.Label`
 - `value` / `defaultValue` / `onValueChange` · `orientation`: `vertical` | `horizontal`
 
 ### Select
 
-**Source:** [`packages/ui/src/components/select.tsx`](../packages/ui/src/components/select.tsx)
+**Source:** [`packages/ui/src/components/select/select.tsx`](../packages/ui/src/components/select/select.tsx)
 
 - Anatomy: Two-part component composed of `Select` (trigger button and portaled popup container) and `SelectOption` (individual selectable item with value, label, and active checkmark indicator).
 - Props: `value` / `defaultValue` / `onValueChange` · `open` / `defaultOpen` / `onOpenChange` · `placeholder` (default `"Select..."`) · `disabled` · `invalid` · `required` · `renderValue` · `triggerClassName` · `popupClassName` · `aria-label`
@@ -191,13 +191,13 @@ The app imports `@krew/ui/globals.css` once.
 
 ### Skeleton
 
-**Source:** [`packages/ui/src/components/skeleton.tsx`](../packages/ui/src/components/skeleton.tsx)
+**Source:** [`packages/ui/src/components/skeleton/skeleton.tsx`](../packages/ui/src/components/skeleton/skeleton.tsx)
 
 - `variant`: `text` | `circular` | `rectangular` · `width` · `height` · `radius`: `card` | `button` | `chip` | `none`
 
 ### TimePicker
 
-**Source:** [`packages/ui/src/components/time-picker.tsx`](../packages/ui/src/components/time-picker.tsx)
+**Source:** [`packages/ui/src/components/time-picker/time-picker.tsx`](../packages/ui/src/components/time-picker/time-picker.tsx)
 
 - `value` / `defaultValue` / `onValueChange` · `minuteStep` (default 1; must divide 60) · `min` / `max` · `placeholder` · `disabled` · `invalid` · `title` (default "Time")
 - Times are 24-hour `HH:mm` strings; the 12-hour wheels are only for display. Anything else throws, as does `min` after `max`. An empty field opens at 09:00 AM.
@@ -210,7 +210,7 @@ The app imports `@krew/ui/globals.css` once.
 
 ### Typography
 
-**Source:** [`packages/ui/src/components/typography.tsx`](../packages/ui/src/components/typography.tsx)
+**Source:** [`packages/ui/src/components/typography/typography.tsx`](../packages/ui/src/components/typography/typography.tsx)
 
 - `variant`: `display-28` | `heading-20` | `subhead-16` | `body-14` | `body-14-medium` | `caption-12` | `caption-12-medium` · `color` · `as`
 - Headings render `h1`–`h3`. Set `as` to keep the page's heading order right, and `as="p"` for a large number that isn't a heading.
