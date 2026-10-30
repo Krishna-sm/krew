@@ -1,4 +1,4 @@
-import { colors, typography } from "@krew/tokens"
+import { colors, typography } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import {
   Pressable,

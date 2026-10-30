@@ -3,7 +3,7 @@ import {
   colors,
   getColorGroup,
   type ColorName,
-} from "@krew/tokens"
+} from "@krew/ui-shared/tokens"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { ScrollView, View } from "react-native"
 import { Typography } from "../components/typography"

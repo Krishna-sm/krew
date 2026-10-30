@@ -1,4 +1,4 @@
-import { colors, type ColorName } from "@krew/tokens"
+import { colors, type ColorName } from "@krew/ui-shared/tokens"
 
 type Scene = { sky: ColorName; hill: ColorName }
 

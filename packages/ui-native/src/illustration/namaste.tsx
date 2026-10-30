@@ -1,4 +1,4 @@
-import { illustration } from "@krew/tokens"
+import { illustration } from "@krew/ui-shared/tokens"
 import { Circle } from "react-native-svg"
 import {
   Art,

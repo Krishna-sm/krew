@@ -1,5 +1,5 @@
-import { typography } from "@krew/tokens"
 import { COLOR_TEXT_CLASSES } from "@krew/ui-shared/color"
+import { typography } from "@krew/ui-shared/tokens"
 import { describe, expect, it } from "vitest"
 import { Typography, type TypographyVariant } from "./typography"
 

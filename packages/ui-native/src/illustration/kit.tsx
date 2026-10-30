@@ -1,5 +1,10 @@
-import { type ColorName, colors, illustration, krewMark } from "@krew/tokens"
 import { MARK } from "@krew/ui-shared/state-illustration"
+import {
+  type ColorName,
+  colors,
+  illustration,
+  krewMark,
+} from "@krew/ui-shared/tokens"
 import * as React from "react"
 import {
   Animated,

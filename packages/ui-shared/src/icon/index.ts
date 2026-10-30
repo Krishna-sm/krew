@@ -1,4 +1,4 @@
-import type { ColorName } from "@krew/tokens"
+import type { ColorName } from "../tokens"
 
 export const ICON_SIZES = {
   sm: 20,

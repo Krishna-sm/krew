@@ -1,5 +1,5 @@
-import { typography, type ColorName } from "@krew/tokens"
 import { COLOR_TEXT_CLASSES } from "@krew/ui-shared/color"
+import { typography, type ColorName } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import {
   Text as RNText,

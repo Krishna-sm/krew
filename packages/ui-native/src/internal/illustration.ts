@@ -1,4 +1,4 @@
-import { colors, krewMark, type ColorName } from "@krew/tokens"
+import { colors, krewMark, type ColorName } from "@krew/ui-shared/tokens"
 import type { ViewStyle } from "react-native"
 
 export type IllustrationScheme = "light" | "dark"

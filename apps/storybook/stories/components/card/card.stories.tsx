@@ -94,9 +94,10 @@ export const Documentation: Story = {
               color="text-muted"
               className="mt-1"
             >
-              All styles map directly to <code>@krew/tokens</code> via Tailwind
-              utilities (<code>bg-surface</code>, <code>bg-brand-soft</code>,{" "}
-              <code>border-border</code>, <code>border-brand/30</code>).
+              All styles map directly to <code>@krew/ui-shared/tokens</code> via
+              Tailwind utilities (<code>bg-surface</code>,{" "}
+              <code>bg-brand-soft</code>, <code>border-border</code>,{" "}
+              <code>border-brand/30</code>).
             </Typography>
           </div>
         </div>

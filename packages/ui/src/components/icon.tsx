@@ -1,6 +1,6 @@
-import type { ColorName } from "@krew/tokens"
 import { COLOR_TEXT_CLASSES } from "@krew/ui-shared/color"
 import { ICON_SIZES, type IconColor, type IconSize } from "@krew/ui-shared/icon"
+import type { ColorName } from "@krew/ui-shared/tokens"
 import {
   Bell,
   BriefcaseMedical,

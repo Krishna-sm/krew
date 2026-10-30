@@ -1,4 +1,4 @@
-import { type ColorName, colors } from "@krew/tokens"
+import { type ColorName, colors } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import {
   ActivityIndicator,

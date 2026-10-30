@@ -1,4 +1,4 @@
-import { colors } from "@krew/tokens"
+import { colors } from "@krew/ui-shared/tokens"
 import { StatusBar } from "expo-status-bar"
 import * as SystemUI from "expo-system-ui"
 import * as React from "react"

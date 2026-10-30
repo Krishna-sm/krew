@@ -55,7 +55,7 @@ jobs:
           TARGET: ${{ github.event_name == 'push' && 'production' || 'preview' }}
         run: |
           if git diff --quiet "$BASE" HEAD -- \
-            apps/storybook packages/ui packages/tokens docs/brand \
+            apps/storybook packages/ui packages/ui-shared docs/brand \
             ':(glob)apps/web/**/*.stories.tsx' \
             ':(glob)apps/web/features/*/components/**' \
             packages/deploy package.json bun.lock .github/actions/lfs-pull \

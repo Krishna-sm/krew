@@ -1,4 +1,4 @@
-/* Generated from packages/tokens/src/tokens.ts by `bun run --cwd packages/tokens generate`. Do not edit. */
+/* Generated from packages/ui-shared/src/tokens/tokens.ts by `bun run --cwd packages/ui-shared generate:tokens`. Do not edit. */
 
 :root {
   --brand: #1e9e6a;

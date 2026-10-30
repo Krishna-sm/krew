@@ -1,4 +1,3 @@
-import { springs } from "@krew/tokens"
 import {
   assertMinuteStep,
   assertTimeRange,
@@ -21,6 +20,7 @@ import {
   type TimeRange,
   type WheelTime,
 } from "@krew/ui-shared/time"
+import { springs } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import { Pressable, View, type AccessibilityActionEvent } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"

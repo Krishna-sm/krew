@@ -1,4 +1,4 @@
-import { typography } from "@krew/tokens"
+import { typography } from "@krew/ui-shared/tokens"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { ScrollView, View } from "react-native"
 import { Typography, type TypographyVariant } from "../components/typography"

@@ -83,8 +83,8 @@ export const Documentation: Story = {
               className="mt-1"
             >
               Zero arbitrary hex values. Variants, sizes, and radii resolve
-              strictly from <code>@krew/tokens</code> and Tailwind semantic
-              utility classes.
+              strictly from <code>@krew/ui-shared/tokens</code> and Tailwind
+              semantic utility classes.
             </Typography>
           </div>
           <div className="rounded-card border border-border bg-surface p-4">

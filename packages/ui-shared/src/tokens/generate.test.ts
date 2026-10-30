@@ -3,7 +3,7 @@ import { outputs, staleOutputs } from "./generate"
 import { colors, fonts, typography } from "./tokens"
 
 describe("generated token files", () => {
-  it("match tokens.ts — run `bun run --cwd packages/tokens generate` if this fails", () => {
+  it("match tokens.ts — run `bun run --cwd packages/ui-shared generate:tokens` if this fails", () => {
     expect(staleOutputs()).toEqual([])
   })
 

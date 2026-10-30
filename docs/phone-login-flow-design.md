@@ -102,7 +102,7 @@ High-fidelity UI specification for the mobile-only (393 × 852 pt, iPhone 15) au
 ## 5. Token & Accessibility Compliance Matrix
 
 ```typescript
-// Token bindings from @krew/tokens (packages/tokens/src/tokens.ts)
+// Token bindings from @krew/ui-shared/tokens (packages/ui-shared/src/tokens/tokens.ts)
 export const loginTokens = {
   colors: {
     bg: colors.bg.light, // #F6F8F7

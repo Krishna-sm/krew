@@ -32,7 +32,7 @@ New pushes redeploy. Draft PRs never deploy, and marking one ready for review de
 
 A deploy is skipped when nothing Storybook depends on changed:
 
-- `apps/storybook`, `packages/ui`, `packages/tokens`, `docs/brand`, `packages/deploy`
+- `apps/storybook`, `packages/ui`, `packages/ui-shared`, `docs/brand`, `packages/deploy`
 - `apps/web/**/*.stories.tsx`, `apps/web/features/*/components/**`
 - the root `package.json`, `bun.lock`, `.github/actions/lfs-pull`
 - `deploy-storybook.yml`, `storybook.yml` and `ci.yml`

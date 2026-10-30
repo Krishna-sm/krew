@@ -1,4 +1,4 @@
-import { typography } from "@krew/tokens"
+import { typography } from "@krew/ui-shared/tokens"
 import { clsx, type ClassValue } from "clsx"
 import { extendTailwindMerge } from "tailwind-merge"
 

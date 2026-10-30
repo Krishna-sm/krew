@@ -1,6 +1,6 @@
-import type { ColorName } from "@krew/tokens"
 import type { BadgeVariant } from "@krew/ui-shared/badge"
 import type { IconSize } from "@krew/ui-shared/icon"
+import type { ColorName } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { Icon, type IconName } from "./icon"

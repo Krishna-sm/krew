@@ -1,4 +1,4 @@
-import { colors, illustration } from "@krew/tokens"
+import { colors, illustration } from "@krew/ui-shared/tokens"
 import { Animated } from "react-native"
 import Svg, { Circle, Ellipse, G, Path } from "react-native-svg"
 import {

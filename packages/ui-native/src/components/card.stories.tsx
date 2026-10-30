@@ -66,8 +66,9 @@ function CardDocumentationScreen() {
               3. Zero Hardcoded Colors
             </Typography>
             <Typography variant="caption-12" color="text-muted">
-              Resolves directly from @krew/tokens via NativeWind utilities
-              (bg-surface, bg-brand-soft, border-border, border-brand/30).
+              Resolves directly from @krew/ui-shared/tokens via NativeWind
+              utilities (bg-surface, bg-brand-soft, border-border,
+              border-brand/30).
             </Typography>
           </View>
         </View>

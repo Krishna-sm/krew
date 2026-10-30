@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@krew/infra": "*",
-    "@krew/tokens": "*",
     "@krew/ui-shared": "*",
     "lucide-react-native": "catalog:native"
   },

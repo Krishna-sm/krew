@@ -1,4 +1,4 @@
-import { krewMark } from "@krew/tokens"
+import { krewMark } from "@krew/ui-shared/tokens"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { keyframesCss } from "../internal/keyframes"

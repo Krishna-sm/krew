@@ -62,8 +62,8 @@ function BadgeDocumentationScreen() {
             </Typography>
             <Typography variant="caption-12" color="text-muted">
               Zero hardcoded colors. Every semantic variant maps directly to
-              frozen design tokens in @krew/tokens, guaranteeing ≥ 4.5:1 WCAG AA
-              contrast.
+              frozen design tokens in @krew/ui-shared/tokens, guaranteeing ≥
+              4.5:1 WCAG AA contrast.
             </Typography>
           </View>
 

@@ -1,5 +1,5 @@
-import { colors } from "@krew/tokens"
 import type { SkeletonRadius, SkeletonVariant } from "@krew/ui-shared/skeleton"
+import { colors } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import {
   Animated,

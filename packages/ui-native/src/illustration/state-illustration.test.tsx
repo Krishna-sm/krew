@@ -1,5 +1,5 @@
-import { krewMark } from "@krew/tokens"
 import { RING_FILL, SIGNAL_HUNT } from "@krew/ui-shared/state-illustration"
+import { krewMark } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
 import { KudosHeartIllustration } from "./empty"

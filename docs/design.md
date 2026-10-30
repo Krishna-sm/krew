@@ -10,7 +10,7 @@
 ## 1. Color Palette Tokens (Figma Variables)
 
 All tokens are defined as dual-mode variables (Mode 1: `Light`, Mode 2: `Dark`).
-Values are defined in [`packages/tokens/src/tokens.ts`](../packages/tokens/src/tokens.ts).
+Values are defined in [`packages/ui-shared/src/tokens/tokens.ts`](../packages/ui-shared/src/tokens/tokens.ts).
 
 ### 1.1 Brand Tokens
 
@@ -83,7 +83,7 @@ Used in status chips, notification tags, and calendar activity indicators. Chip 
 
 ## 2. Accessibility & WCAG Contrast Verification
 
-Every text and interactive color pair is checked against **WCAG 2.1 Level AA** (4.5:1 normal text, 3:1 large text and non-text UI) in [`packages/tokens/src/contrast.test.ts`](../packages/tokens/src/contrast.test.ts). Ratios below are computed with the WCAG relative-luminance formula, not estimated.
+Every text and interactive color pair is checked against **WCAG 2.1 Level AA** (4.5:1 normal text, 3:1 large text and non-text UI) in [`packages/ui-shared/src/tokens/contrast.test.ts`](../packages/ui-shared/src/tokens/contrast.test.ts). Ratios below are computed with the WCAG relative-luminance formula, not estimated.
 
 | Element Pair                             | Foreground Token   | Background Token     | Contrast Ratio | Compliance Level                   |
 | :--------------------------------------- | :----------------- | :------------------- | :------------- | :--------------------------------- |
@@ -449,15 +449,15 @@ What is built in code, on which platform, and how to use it: [components.md](./c
 
 ## 7. Token Source of Truth
 
-These values live once, in [`packages/tokens/src/tokens.ts`](../packages/tokens/src/tokens.ts) of the monorepo (see [architecture.md §2](./architecture.md#2-repo-layout)).
+These values live once, in [`packages/ui-shared/src/tokens/tokens.ts`](../packages/ui-shared/src/tokens/tokens.ts) of the monorepo (see [architecture.md §2](./architecture.md#2-repo-layout)).
 All web, native and preset files are generated from that one file:
 
 - Web: [`packages/ui/src/styles/tokens.css`](../packages/ui/src/styles/tokens.css)
 - Mobile: [`packages/ui-native/src/tokens.css`](../packages/ui-native/src/tokens.css)
 - Preset: [`packages/ui-native/src/tailwind-preset.cjs`](../packages/ui-native/src/tailwind-preset.cjs)
 
-Color contrast is tested automatically against WCAG AA in [`packages/tokens/src/contrast.test.ts`](../packages/tokens/src/contrast.test.ts).
-If a value changes, change it in `packages/tokens/src/tokens.ts` and regenerate with `bun run --cwd packages/tokens generate`.
+Color contrast is tested automatically against WCAG AA in [`packages/ui-shared/src/tokens/contrast.test.ts`](../packages/ui-shared/src/tokens/contrast.test.ts).
+If a value changes, change it in `packages/ui-shared/src/tokens/tokens.ts` and regenerate with `bun run --cwd packages/ui-shared generate:tokens`.
 
 ---
 

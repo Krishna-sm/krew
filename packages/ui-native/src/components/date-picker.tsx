@@ -1,4 +1,3 @@
-import { springs } from "@krew/tokens"
 import {
   buildMonthGrid,
   canShowMonth,
@@ -26,6 +25,7 @@ import {
   type WeekStart,
   type YearMonth,
 } from "@krew/ui-shared/calendar"
+import { springs } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import { Pressable, View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"

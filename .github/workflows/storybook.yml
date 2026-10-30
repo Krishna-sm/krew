@@ -7,7 +7,7 @@ on:
     paths:
       - "apps/storybook/**"
       - "packages/ui/**"
-      - "packages/tokens/**"
+      - "packages/ui-shared/**"
       - "docs/brand/**"
       - "apps/web/**/*.stories.tsx"
       - "apps/web/features/*/components/**"

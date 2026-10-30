@@ -1,4 +1,3 @@
-import { krewMark } from "@krew/tokens"
 import {
   ABSENT_DOT_OPACITY,
   ART,
@@ -20,6 +19,7 @@ import {
   WORDMARK,
   type WordmarkPlacement,
 } from "@krew/ui-shared/state-illustration"
+import { krewMark } from "@krew/ui-shared/tokens"
 import type * as React from "react"
 import { keyframesCss, motionStyle } from "../internal/keyframes"
 import { cn } from "../lib/utils"

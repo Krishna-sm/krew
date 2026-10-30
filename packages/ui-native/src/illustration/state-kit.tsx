@@ -1,4 +1,3 @@
-import { krewMark, springs } from "@krew/tokens"
 import {
   ABSENT_DOT_OPACITY,
   ART,
@@ -20,6 +19,7 @@ import {
   WORDMARK,
   type WordmarkPlacement,
 } from "@krew/ui-shared/state-illustration"
+import { krewMark, springs } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import {
   Animated,
