@@ -5,13 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { internal } from "../__mocks__/gorhom-bottom-sheet"
 import { reducedMotion } from "../__mocks__/react-native-reanimated"
 import {
-  BottomSheet,
   createHeightStore,
   isSnapChange,
   partitionSheetChildren,
   SHEET_OVERLAY_OPACITY,
   shouldDismissSheet,
-} from "./bottom-sheet"
+} from "../internal/bottom-sheet"
+import { BottomSheet } from "./bottom-sheet"
 
 const internals = (
   React as unknown as {

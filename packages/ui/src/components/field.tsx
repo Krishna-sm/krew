@@ -10,7 +10,7 @@ export interface FieldState {
   required?: boolean
 }
 
-export interface FieldContextValue extends Required<FieldState> {
+interface FieldContextValue extends Required<FieldState> {
   controlId: string
   labelId: string
   descriptionId: string | undefined
@@ -18,7 +18,7 @@ export interface FieldContextValue extends Required<FieldState> {
   register: (part: "description" | "error") => () => void
 }
 
-export const FieldContext = React.createContext<FieldContextValue | null>(null)
+const FieldContext = React.createContext<FieldContextValue | null>(null)
 
 export function useField(): FieldContextValue | null {
   return React.useContext(FieldContext)

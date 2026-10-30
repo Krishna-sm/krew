@@ -12,7 +12,6 @@ import {
   type MarkPlacement,
   markScale,
   type MotionEasing,
-  type MotionProp,
   sample,
   type Sparkle,
   SPARKLE_PATH,
@@ -22,6 +21,7 @@ import {
   type WordmarkPlacement,
 } from "@krew/ui-shared/state-illustration"
 import type * as React from "react"
+import { keyframesCss, motionStyle } from "../internal/keyframes"
 import { cn } from "../lib/utils"
 
 export interface StateIllustrationProps {
@@ -66,37 +66,6 @@ const CSS_EASING: Record<MotionEasing, string> = {
   linear: "linear",
   "ease-in-out": "ease-in-out",
   "ease-out": "ease-out",
-}
-
-function motionStyle(
-  props: MotionProp[],
-  values: Record<MotionProp, number>
-): React.CSSProperties {
-  return {
-    ...((props.includes("x") || props.includes("y")) && {
-      translate: `${values.x}px ${values.y}px`,
-    }),
-    ...(props.includes("scale") && { scale: String(values.scale) }),
-    ...(props.includes("rotate") && { rotate: `${values.rotate}deg` }),
-    ...(props.includes("opacity") && { opacity: values.opacity }),
-  }
-}
-
-function cssDeclarations(style: React.CSSProperties): string {
-  return Object.entries(style)
-    .map(([key, value]) => `${key}:${String(value)}`)
-    .join(";")
-}
-
-export function keyframesCss(name: string, loop: Loop): string {
-  const props = loopProps(loop)
-  const frames = loop.frames
-    .map(
-      (frame) =>
-        `${frame.at * 100}%{${cssDeclarations(motionStyle(props, sample(loop, frame.at)))}}`
-    )
-    .join("")
-  return `@keyframes ${name}{${frames}}`
 }
 
 export function Moving({

@@ -22,7 +22,7 @@ export const BADGE_DOT_CLASSES: Record<BadgeVariant, string> = {
   neutral: "bg-status-holiday",
 }
 
-export const BADGE_TEXT_COLORS: Record<BadgeVariant, ColorName> = {
+const BADGE_TEXT_COLORS: Record<BadgeVariant, ColorName> = {
   success: "status-approved",
   warning: "status-pending",
   danger: "status-rejected",

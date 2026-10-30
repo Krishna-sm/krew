@@ -12,7 +12,7 @@ export const restrictedImportsRule = {
           name: "react-native",
           importNames: ["Text"],
           message:
-            "Import Typography from '@krew/ui-native' instead of raw Text from 'react-native'.",
+            "Import Typography from '@krew/ui-native/components/typography' instead of raw Text from 'react-native'.",
         },
         {
           name: "react-native",
@@ -23,32 +23,39 @@ export const restrictedImportsRule = {
             "Pressable",
           ],
           message:
-            "Import Button from '@krew/ui-native' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'.",
+            "Import Button from '@krew/ui-native/components/button' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'.",
         },
         {
           name: "react-native",
           importNames: ["Alert"],
           message:
-            "Import Alert from '@krew/ui-native' instead of Alert from 'react-native'.",
+            "Import Alert from '@krew/ui-native/components/alert' instead of Alert from 'react-native'.",
         },
         {
           name: "react-native",
           importNames: ["Image", "ImageBackground"],
-          message: "Use Image from '@krew/ui-native'.",
+          message: "Use Image from '@krew/ui-native/components/image'.",
         },
         {
           name: "expo-image",
-          message: "Use Image from '@krew/ui-native'.",
+          message: "Use Image from '@krew/ui-native/components/image'.",
         },
         {
           name: "next/image",
           message:
-            "Use Image from '@krew/ui', or from '@/components/image' in apps/web. Only apps/web/components/image.tsx imports next/image.",
+            "Use Image from '@krew/ui/components/image', or from '@/components/image' in apps/web. Only apps/web/components/image.tsx imports next/image.",
         },
         {
           name: "next/legacy/image",
           message:
-            "Use Image from '@krew/ui', or from '@/components/image' in apps/web. Only apps/web/components/image.tsx imports next/image.",
+            "Use Image from '@krew/ui/components/image', or from '@/components/image' in apps/web. Only apps/web/components/image.tsx imports next/image.",
+        },
+      ],
+      patterns: [
+        {
+          regex: "^@krew/(ui|ui-native|ui-shared)$",
+          message:
+            "Import from the specific subpath (e.g. '@krew/ui/components/button') instead of the package root.",
         },
       ],
     },
@@ -61,44 +68,44 @@ export const restrictedSyntaxRule = {
     {
       selector: "JSXOpeningElement[name.name=/^(h[1-6]|p)$/]",
       message:
-        "Use <Typography> from '@krew/ui' instead of raw <h1>-<h6> or <p> elements.",
+        "Use <Typography> from '@krew/ui/components/typography' instead of raw <h1>-<h6> or <p> elements.",
     },
     {
       selector: "JSXOpeningElement[name.name='button']",
       message:
-        "Import and use Button from '@krew/ui' instead of raw <button> elements.",
+        "Import and use Button from '@krew/ui/components/button' instead of raw <button> elements.",
     },
     {
       selector: "JSXOpeningElement[name.name='img']",
       message:
-        "Use Image from '@krew/ui', or from '@/components/image' in apps/web.",
+        "Use Image from '@krew/ui/components/image', or from '@/components/image' in apps/web.",
     },
     {
       selector:
         ":matches(MemberExpression, JSXMemberExpression)[object.name='Animated'][property.name=/^(Image|ImageBackground)$/]",
-      message: "Use Image from '@krew/ui-native'.",
+      message: "Use Image from '@krew/ui-native/components/image'.",
     },
     {
       selector:
         "CallExpression[callee.property.name='createAnimatedComponent'][arguments.0.name=/^(Image|ImageBackground)$/]",
-      message: "Use Image from '@krew/ui-native'.",
+      message: "Use Image from '@krew/ui-native/components/image'.",
     },
     {
       selector:
         "MemberExpression[object.name=/^(window|globalThis)$/][property.name=/^(confirm|prompt|alert)$/]",
       message:
-        "Use Alert from '@krew/ui' instead of window.alert, window.confirm or window.prompt.",
+        "Use Alert from '@krew/ui/components/alert' instead of window.alert, window.confirm or window.prompt.",
     },
     {
       selector: "CallExpression[callee.name=/^(confirm|prompt|alert)$/]",
       message:
-        "Use Alert from '@krew/ui' instead of alert(), confirm() or prompt().",
+        "Use Alert from '@krew/ui/components/alert' instead of alert(), confirm() or prompt().",
     },
     {
       selector:
         "MemberExpression[property.name='Alert'][object.name=/^(ReactNative|RN)$/]",
       message:
-        "Import Alert from '@krew/ui-native' instead of Alert from 'react-native'.",
+        "Import Alert from '@krew/ui-native/components/alert' instead of Alert from 'react-native'.",
     },
   ],
 }

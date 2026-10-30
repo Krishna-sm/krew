@@ -1,12 +1,12 @@
+import { Button } from "@krew/ui/components/button"
 import {
-  Button,
   Image,
   ImageProvider,
-  Skeleton,
-  Typography,
   type ImageComponentProps,
   type ImageRadius,
-} from "@krew/ui"
+} from "@krew/ui/components/image"
+import { Skeleton } from "@krew/ui/components/skeleton"
+import { Typography } from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import type * as React from "react"
 import { expect, userEvent, waitFor, within } from "storybook/test"

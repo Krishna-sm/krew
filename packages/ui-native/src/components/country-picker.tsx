@@ -11,29 +11,11 @@ import { BottomSheet } from "./bottom-sheet"
 import { Button, type ButtonProps } from "./button"
 import { Typography } from "./typography"
 
-export interface CountryPickerContextValue {
-  value: SupportedCountryCode
-  selectedCountry: CountryConfig | undefined
-  open: boolean
-  setOpen: (open: boolean) => void
-  countries: CountryConfig[]
-  selectCountry: (code: SupportedCountryCode) => void
-  disabled: boolean
-  onSearch?: (search: string) => void
-}
-
-const CountryPickerContext =
-  React.createContext<CountryPickerContextValue | null>(null)
-
-export function useCountryPicker(): CountryPickerContextValue {
-  const context = React.useContext(CountryPickerContext)
-  if (!context) {
-    throw new Error(
-      "useCountryPicker must be used within a <CountryPicker> provider."
-    )
-  }
-  return context
-}
+import {
+  CountryPickerContext,
+  type CountryPickerContextValue,
+  useCountryPicker,
+} from "../internal/country-picker"
 
 export interface CountryPickerProps {
   value?: SupportedCountryCode

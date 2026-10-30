@@ -1,5 +1,8 @@
 import { typography } from "@krew/tokens"
-import { Typography, type TypographyProps } from "@krew/ui"
+import {
+  Typography,
+  type TypographyProps,
+} from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect } from "storybook/test"
 

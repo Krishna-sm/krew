@@ -11,7 +11,7 @@ import {
   type ViewStyle,
 } from "react-native"
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg"
-import { useReducedMotion } from "../utils/use-accessibility"
+import { useReducedMotion } from "../hooks/use-reduced-motion"
 
 export type SkeletonVariant = "text" | "circular" | "rectangular"
 
@@ -25,13 +25,13 @@ export interface SkeletonProps {
   testID?: string
 }
 
-export const SKELETON_VARIANT_CLASSES: Record<SkeletonVariant, string> = {
+const SKELETON_VARIANT_CLASSES: Record<SkeletonVariant, string> = {
   text: "rounded h-4 w-full",
   circular: "rounded-full w-10 h-10",
   rectangular: "rounded-card w-full h-[120px]",
 }
 
-export const SKELETON_RADIUS_CLASSES: Record<
+const SKELETON_RADIUS_CLASSES: Record<
   "card" | "button" | "chip" | "none",
   string
 > = {

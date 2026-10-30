@@ -4,7 +4,7 @@ import { cn } from "../lib/utils"
 import { Icon } from "./icon"
 import { Typography } from "./typography"
 
-export interface CheckboxContextValue {
+interface CheckboxContextValue {
   checked?: boolean
   defaultChecked?: boolean
   indeterminate?: boolean
@@ -21,7 +21,7 @@ export interface CheckboxContextValue {
 
 const CheckboxContext = React.createContext<CheckboxContextValue | null>(null)
 
-export function useCheckbox(): CheckboxContextValue | null {
+function useCheckbox(): CheckboxContextValue | null {
   return React.useContext(CheckboxContext)
 }
 

@@ -4,7 +4,7 @@ import * as React from "react"
 import { cn } from "../lib/utils"
 import { Typography } from "./typography"
 
-export interface RadioGroupContextValue {
+interface RadioGroupContextValue {
   disabled?: boolean
   readOnly?: boolean
   name?: string
@@ -14,11 +14,11 @@ const RadioGroupContext = React.createContext<RadioGroupContextValue | null>(
   null
 )
 
-export function useRadioGroup(): RadioGroupContextValue | null {
+function useRadioGroup(): RadioGroupContextValue | null {
   return React.useContext(RadioGroupContext)
 }
 
-export interface RadioItemContextValue {
+interface RadioItemContextValue {
   value: string
   disabled: boolean
   controlId: string
@@ -27,7 +27,7 @@ export interface RadioItemContextValue {
 
 const RadioItemContext = React.createContext<RadioItemContextValue | null>(null)
 
-export function useRadioItem(): RadioItemContextValue | null {
+function useRadioItem(): RadioItemContextValue | null {
   return React.useContext(RadioItemContext)
 }
 

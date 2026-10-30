@@ -1,4 +1,5 @@
-import { Field, InputOTPGroup, InputOTPSlot } from "@krew/ui"
+import { Field } from "@krew/ui/components/field"
+import { InputOTPGroup, InputOTPSlot } from "@krew/ui/components/otp-input"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 import { expect } from "storybook/test"

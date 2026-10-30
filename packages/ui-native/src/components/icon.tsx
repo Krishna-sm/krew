@@ -410,7 +410,7 @@ function IconRoot({
   )
 }
 
-export type IconElement = React.ReactElement<{
+type IconElement = React.ReactElement<{
   size?: number
   strokeWidth?: number
   color?: string

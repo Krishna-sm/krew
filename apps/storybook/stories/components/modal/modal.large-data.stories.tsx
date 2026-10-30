@@ -1,12 +1,10 @@
-import {
-  Badge,
-  Button,
-  Icon,
-  InputGroup,
-  Modal,
-  RadioGroup,
-  Typography,
-} from "@krew/ui"
+import { Badge } from "@krew/ui/components/badge"
+import { Button } from "@krew/ui/components/button"
+import { Icon } from "@krew/ui/components/icon"
+import { InputGroup } from "@krew/ui/components/input"
+import { Modal } from "@krew/ui/components/modal"
+import { RadioGroup } from "@krew/ui/components/radio-group"
+import { Typography } from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 import { expect, userEvent, waitFor, within } from "storybook/test"

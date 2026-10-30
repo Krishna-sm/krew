@@ -1,13 +1,13 @@
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
 import {
-  Carousel,
   isAutoPlaying,
   loopedOffset,
   nextIndex,
   scrollPage,
   slideFromOffset,
-} from "./carousel"
+} from "../internal/carousel"
+import { Carousel } from "./carousel"
 
 const internals = (
   React as unknown as {

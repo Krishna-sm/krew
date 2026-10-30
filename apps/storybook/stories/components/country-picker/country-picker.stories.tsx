@@ -1,13 +1,13 @@
+import { Badge } from "@krew/ui/components/badge"
+import { Button } from "@krew/ui/components/button"
+import { Card } from "@krew/ui/components/card"
 import {
-  Badge,
-  Button,
-  Card,
   CountryPicker,
-  Field,
-  Input,
-  Typography,
   type SupportedCountryCode,
-} from "@krew/ui"
+} from "@krew/ui/components/country-picker"
+import { Field } from "@krew/ui/components/field"
+import { Input } from "@krew/ui/components/input"
+import { Typography } from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 
@@ -177,7 +177,7 @@ export const Documentation: Story = {
         </div>
         <Card className="p-4">
           <pre className="overflow-x-auto rounded-button bg-bg p-3 font-mono text-caption-12 text-text">
-            {`import { CountryPicker } from "@krew/ui"
+            {`import { CountryPicker } from "@krew/ui/components/country-picker"
 
 // Default full trigger format
 <CountryPicker

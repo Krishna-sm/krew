@@ -30,8 +30,9 @@ import {
   View,
 } from "react-native"
 import Svg, { Circle, G, Path, Rect } from "react-native-svg"
-import { useReducedMotion } from "../utils/use-accessibility"
-import { type IllustrationColors, Pop, useLoop } from "./kit"
+import { useReducedMotion } from "../hooks/use-reduced-motion"
+import type { IllustrationColors } from "../internal/illustration"
+import { Pop, useLoop } from "./kit"
 
 export interface StateIllustrationProps {
   testID?: string

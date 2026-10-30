@@ -6,7 +6,7 @@ import {
   SignalHuntIllustration,
   UnpluggedDotIllustration,
   WanderingPeriodIllustration,
-} from "@krew/ui"
+} from "@krew/ui/illustration"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
 const meta = {

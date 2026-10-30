@@ -1,10 +1,10 @@
 import {
   Avatar,
   AvatarGroup,
-  Icon,
-  Typography,
   type AvatarSize,
-} from "@krew/ui"
+} from "@krew/ui/components/avatar"
+import { Icon } from "@krew/ui/components/icon"
+import { Typography } from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, waitFor, within } from "storybook/test"
 import { BROKEN_SRC, PEOPLE, portrait } from "../image/image-fixtures"

@@ -1,14 +1,20 @@
 import { colors, krewMark } from "@krew/tokens"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
-import { ChaiIllustration, STEAM_DURATION_MS, STEAM_WISPS } from "./chai"
 import {
+  artFrame,
   CREW_RING_MEMBERS,
-  CrewRingIllustration,
+  illustrationColors,
+  NAMASTE_GREETINGS,
   orbitPosition,
-} from "./crew-ring"
-import { artFrame, illustrationColors, Pop, shade, Sticker } from "./kit"
-import { NAMASTE_GREETINGS, NamasteIllustration } from "./namaste"
+  shade,
+  STEAM_DURATION_MS,
+  STEAM_WISPS,
+} from "../internal/illustration"
+import { ChaiIllustration } from "./chai"
+import { CrewRingIllustration } from "./crew-ring"
+import { Pop, Sticker } from "./kit"
+import { NamasteIllustration } from "./namaste"
 import { PostcardIllustration } from "./postcard"
 
 const internals = (

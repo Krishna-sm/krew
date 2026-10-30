@@ -14,66 +14,24 @@ import {
 } from "react-native"
 import Svg, { Circle, G, Path, Rect } from "react-native-svg"
 import { Typography } from "../components/typography"
-import { useReducedMotion } from "../utils/use-accessibility"
-
-export type IllustrationScheme = "light" | "dark"
+import { useReducedMotion } from "../hooks/use-reduced-motion"
+import {
+  ART_VIEWBOX,
+  artFrame,
+  type ArtFrame,
+  floatingShadow,
+  illustrationColors,
+  type IllustrationColors,
+  POP_STAGGER_MS,
+  shade,
+} from "../internal/illustration"
 
 export interface IllustrationProps {
   testID?: string
 }
 
-export function illustrationColors(scheme: IllustrationScheme) {
-  const pick = (name: ColorName) => colors[name][scheme]
-  return {
-    scheme,
-    surface: pick("surface"),
-    border: pick("border"),
-    text: pick("text"),
-    muted: pick("text-muted"),
-    brand: pick("brand"),
-    brandText: pick("brand-text"),
-    brandStrong: pick("brand-strong"),
-    attendance: pick("accent-blue"),
-    leave: pick("accent-orange"),
-    feedback: pick("accent-violet"),
-    kudos: pick("accent-pink"),
-    pending: pick("status-pending"),
-    dot: krewMark.dot,
-  }
-}
-
-export type IllustrationColors = ReturnType<typeof illustrationColors>
-
 export function useIllustrationColors(): IllustrationColors {
   return illustrationColors(useColorScheme() === "dark" ? "dark" : "light")
-}
-
-export function shade(hex: string, factor: number): string {
-  const value = Number.parseInt(hex.slice(1), 16)
-  const channel = (shift: number) =>
-    Math.round(((value >> shift) & 255) * factor)
-      .toString(16)
-      .padStart(2, "0")
-  return `#${channel(16)}${channel(8)}${channel(0)}`
-}
-
-export const ART_WIDTH = 280
-export const ART_HEIGHT = 330
-export const ART_VIEWBOX = `0 0 ${ART_WIDTH} ${ART_HEIGHT}`
-
-export interface ArtFrame {
-  scale: number
-  offsetX: number
-  offsetY: number
-}
-
-export function artFrame(width: number, height: number): ArtFrame {
-  const scale = Math.max(width / ART_WIDTH, height / ART_HEIGHT)
-  return {
-    scale,
-    offsetX: (width - ART_WIDTH * scale) / 2,
-    offsetY: height - ART_HEIGHT * scale,
-  }
 }
 
 export function useArtFrame(): [
@@ -161,10 +119,10 @@ export function IllustrationRoot({
   )
 }
 
-export type HairStyle = "short" | "long" | "bun" | "curly" | "turban"
-export type Pose = "none" | "wave" | "namaste" | "cup"
+type HairStyle = "short" | "long" | "bun" | "curly" | "turban"
+type Pose = "none" | "wave" | "namaste" | "cup"
 
-export interface PersonProps {
+interface PersonProps {
   x: number
   y: number
   scale?: number
@@ -404,7 +362,6 @@ export function KrewMark({
   )
 }
 
-export const POP_STAGGER_MS = 90
 const QUICK_SPRING = { damping: 20, stiffness: 220, mass: 0.7 }
 
 export function Pop({
@@ -467,17 +424,7 @@ export function Pop({
   )
 }
 
-export function floatingShadow(scheme: IllustrationScheme): ViewStyle {
-  return {
-    shadowColor: colors.text.light,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: scheme === "dark" ? 0.35 : 0.08,
-    shadowRadius: 16,
-    elevation: 4,
-  }
-}
-
-export interface StickerProps {
+interface StickerProps {
   label: string
   left: DimensionValue
   top: DimensionValue

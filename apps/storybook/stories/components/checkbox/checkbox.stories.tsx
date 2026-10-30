@@ -1,4 +1,5 @@
-import { Checkbox, Typography } from "@krew/ui"
+import { Checkbox } from "@krew/ui/components/checkbox"
+import { Typography } from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 

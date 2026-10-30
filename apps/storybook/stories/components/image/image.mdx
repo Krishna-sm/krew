@@ -8,7 +8,7 @@ import * as ImageStories from "./image.stories"
 The only way to render an image. It keeps the image mounted while it loads, shows a placeholder and an error view as overlays, and fades the image in over 150ms (instantly under `prefers-reduced-motion`).
 
 ```tsx
-import { Image } from "@krew/ui"
+import { Image } from "@krew/ui/components/image"
 
 <Image src={user.coverUrl} alt="Team offsite, Goa" width={640} height={360} radius="card" />
 
@@ -22,7 +22,7 @@ import { Image } from "@krew/ui"
 />
 ```
 
-In `apps/web`, import `Image` from `@/components/image`. It renders through `next/image` (optimized, `srcset`, AVIF/WebP). ESLint blocks `Image` from `@krew/ui`, `next/image` and `<img>` everywhere else.
+In `apps/web`, import `Image` from `@/components/image`. It renders through `next/image` (optimized, `srcset`, AVIF/WebP). ESLint blocks `Image` from `@krew/ui/components/image`, `next/image` and `<img>` everywhere else.
 
 ## Load states
 

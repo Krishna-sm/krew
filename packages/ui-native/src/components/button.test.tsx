@@ -1,14 +1,11 @@
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
-  Button,
   ButtonContext,
   type ButtonContextValue,
-  type ButtonSize,
-  type ButtonVariant,
   useButtonContext,
-  VARIANT_CLASSES,
-} from "./button"
+} from "../internal/button-context"
+import { Button, type ButtonSize, type ButtonVariant } from "./button"
 import { Icon } from "./icon"
 import { Typography } from "./typography"
 
@@ -222,9 +219,6 @@ describe("Button (Native)", () => {
       )
 
       expect(element.props.className).toContain(expected.expectedClass)
-      expect(VARIANT_CLASSES[variant as ButtonVariant]).toContain(
-        expected.expectedClass
-      )
       const children = React.Children.toArray(
         element.props.children
       ) as TestElement[]

@@ -1,0 +1,1 @@
+export const TIME_PICKER_ROW_HEIGHT = 44

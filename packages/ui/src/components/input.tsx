@@ -13,7 +13,7 @@ const InputGroupContext = React.createContext<InputGroupContextValue | null>(
   null
 )
 
-export function useInputGroup(): InputGroupContextValue | null {
+function useInputGroup(): InputGroupContextValue | null {
   return React.useContext(InputGroupContext)
 }
 

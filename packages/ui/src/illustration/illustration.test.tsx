@@ -1,8 +1,8 @@
 import { krewMark } from "@krew/tokens"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+import { keyframesCss } from "../internal/keyframes"
 import { KudosHeartIllustration } from "./empty"
-import { keyframesCss } from "./kit"
 import {
   RadarIllustration,
   SignalHuntIllustration,

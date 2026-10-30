@@ -1,11 +1,6 @@
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
-import {
-  Skeleton,
-  SKELETON_RADIUS_CLASSES,
-  SKELETON_VARIANT_CLASSES,
-  type SkeletonVariant,
-} from "./skeleton"
+import { Skeleton, type SkeletonVariant } from "./skeleton"
 
 const internals = (
   React as unknown as {
@@ -45,13 +40,15 @@ describe("Skeleton (Native)", () => {
   })
 
   it("renders all 3 variants with correct variant classes", () => {
-    const variants: SkeletonVariant[] = ["text", "circular", "rectangular"]
+    const cases: Array<[SkeletonVariant, string]> = [
+      ["text", "h-4 w-full"],
+      ["circular", "rounded-full"],
+      ["rectangular", "rounded-card"],
+    ]
 
-    for (const variant of variants) {
+    for (const [variant, expectedClass] of cases) {
       const element = Skeleton({ variant })
-      expect(element.props.className).toContain(
-        SKELETON_VARIANT_CLASSES[variant]
-      )
+      expect(element.props.className).toContain(expectedClass)
     }
   })
 
@@ -75,7 +72,7 @@ describe("Skeleton (Native)", () => {
       radius: "button",
     })
 
-    expect(element.props.className).toContain(SKELETON_RADIUS_CLASSES.button)
+    expect(element.props.className).toContain("rounded-button")
   })
 
   it("passes custom testID and className", () => {

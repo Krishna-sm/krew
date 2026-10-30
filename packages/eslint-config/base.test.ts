@@ -15,7 +15,7 @@ describe("ESLint Config (Base)", () => {
     expect(textRule).toBeDefined()
     expect(textRule.importNames).toContain("Text")
     expect(textRule.message).toContain(
-      "Import Typography from '@krew/ui-native' instead of raw Text from 'react-native'"
+      "Import Typography from '@krew/ui-native/components/typography' instead of raw Text from 'react-native'"
     )
   })
 
@@ -31,7 +31,7 @@ describe("ESLint Config (Base)", () => {
     expect(buttonRule.importNames).toContain("TouchableHighlight")
     expect(buttonRule.importNames).toContain("Pressable")
     expect(buttonRule.message).toContain(
-      "Import Button from '@krew/ui-native' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'"
+      "Import Button from '@krew/ui-native/components/button' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'"
     )
   })
 
@@ -52,7 +52,7 @@ describe("ESLint Config (Base)", () => {
     )
     expect(restrictedImportError).toBeDefined()
     expect(restrictedImportError?.message).toContain(
-      "Import Typography from '@krew/ui-native' instead of raw Text from 'react-native'"
+      "Import Typography from '@krew/ui-native/components/typography' instead of raw Text from 'react-native'"
     )
   })
 
@@ -73,7 +73,7 @@ describe("ESLint Config (Base)", () => {
     )
     expect(restrictedImportErrors.length).toBe(3)
     expect(restrictedImportErrors[0]?.message).toContain(
-      "Import Button from '@krew/ui-native' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'"
+      "Import Button from '@krew/ui-native/components/button' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'"
     )
   })
 
@@ -110,7 +110,9 @@ describe("ESLint Config (Base)", () => {
       (m) => m.ruleId === "no-restricted-syntax"
     )
     expect(syntaxError).toBeDefined()
-    expect(syntaxError?.message).toContain("Use <Typography> from '@krew/ui'")
+    expect(syntaxError?.message).toContain(
+      "Use <Typography> from '@krew/ui/components/typography'"
+    )
   })
 
   it("fails lint in baseConfig when a raw heading or paragraph has a className", async () => {
@@ -162,7 +164,7 @@ describe("ESLint Config (Base)", () => {
     )
     expect(syntaxError).toBeDefined()
     expect(syntaxError?.message).toContain(
-      "Import and use Button from '@krew/ui' instead of raw <button> elements"
+      "Import and use Button from '@krew/ui/components/button' instead of raw <button> elements"
     )
   })
 
@@ -175,7 +177,7 @@ describe("ESLint Config (Base)", () => {
     expect(alertRule).toBeDefined()
     expect(alertRule.importNames).toContain("Alert")
     expect(alertRule.message).toContain(
-      "Import Alert from '@krew/ui-native' instead of Alert from 'react-native'"
+      "Import Alert from '@krew/ui-native/components/alert' instead of Alert from 'react-native'"
     )
   })
 
@@ -197,7 +199,7 @@ describe("ESLint Config (Base)", () => {
     expect(error).toBeDefined()
     expect(error?.severity).toBe(2)
     expect(error?.message).toContain(
-      "Import Alert from '@krew/ui-native' instead of Alert from 'react-native'"
+      "Import Alert from '@krew/ui-native/components/alert' instead of Alert from 'react-native'"
     )
   })
 
@@ -219,7 +221,7 @@ describe("ESLint Config (Base)", () => {
     expect(syntaxErrors).toHaveLength(3)
     expect(syntaxErrors.every((e) => e.severity === 2)).toBe(true)
     expect(syntaxErrors[0]?.message).toContain(
-      "Use Alert from '@krew/ui' instead of window.alert, window.confirm or window.prompt"
+      "Use Alert from '@krew/ui/components/alert' instead of window.alert, window.confirm or window.prompt"
     )
   })
 
@@ -241,8 +243,29 @@ describe("ESLint Config (Base)", () => {
     expect(syntaxErrors).toHaveLength(3)
     expect(syntaxErrors.every((e) => e.severity === 2)).toBe(true)
     expect(syntaxErrors[0]?.message).toContain(
-      "Use Alert from '@krew/ui' instead of alert(), confirm() or prompt()"
+      "Use Alert from '@krew/ui/components/alert' instead of alert(), confirm() or prompt()"
     )
+  })
+
+  it("fails lint when importing from package root @krew/ui, @krew/ui-native, or @krew/ui-shared", async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: baseConfig,
+    })
+
+    for (const pkg of ["@krew/ui", "@krew/ui-native", "@krew/ui-shared"]) {
+      const [result] = await eslint.lintText(
+        `import { Something } from "${pkg}";\nexport const x = Something;\n`,
+        { filePath: "sample.ts" }
+      )
+
+      expect(result.errorCount).toBeGreaterThan(0)
+      const error = result.messages.find(
+        (m) => m.ruleId === "no-restricted-imports"
+      )
+      expect(error).toBeDefined()
+      expect(error?.message).toContain("Import from the specific subpath")
+    }
   })
 })
 
@@ -272,7 +295,9 @@ describe("ESLint Config (Image is the only image)", () => {
   ])("blocks a raw native image import: %s", async (code) => {
     const messages = await lintBase(code)
     expect(messages).toHaveLength(1)
-    expect(messages[0]).toContain("Use Image from '@krew/ui-native'")
+    expect(messages[0]).toContain(
+      "Use Image from '@krew/ui-native/components/image'"
+    )
   })
 
   it.each([
@@ -288,7 +313,7 @@ describe("ESLint Config (Image is the only image)", () => {
     expect(
       await lintBase('export const P = () => <img src="/a.png" alt="" />\n')
     ).toEqual([
-      "Use Image from '@krew/ui', or from '@/components/image' in apps/web.",
+      "Use Image from '@krew/ui/components/image', or from '@/components/image' in apps/web.",
     ])
   })
 
@@ -303,9 +328,9 @@ describe("ESLint Config (Image is the only image)", () => {
       ].join("\n")
     )
     expect(messages).toEqual([
-      "Use Image from '@krew/ui-native'.",
-      "Use Image from '@krew/ui-native'.",
-      "Use Image from '@krew/ui-native'.",
+      "Use Image from '@krew/ui-native/components/image'.",
+      "Use Image from '@krew/ui-native/components/image'.",
+      "Use Image from '@krew/ui-native/components/image'.",
     ])
   })
 
@@ -323,14 +348,19 @@ describe("ESLint Config (Image is the only image)", () => {
   it("makes apps/web import Image and Avatar from its own components", async () => {
     const eslint = new ESLint({ cwd: workspaceDir("../../apps/web") })
     const [result] = await eslint.lintText(
-      'import { Avatar, Image } from "@krew/ui"\nexport const x = [Avatar, Image]\n',
+      'import { Avatar } from "@krew/ui/components/avatar"\nimport { Image } from "@krew/ui/components/image"\nexport const x = [Avatar, Image]\n',
       { filePath: "app/page.tsx" }
     )
     const messages = result.messages.filter(
       (m) => m.ruleId === "no-restricted-imports"
     )
     expect(messages).toHaveLength(2)
-    expect(messages[0]?.message).toContain("'@/components/image'")
+    expect(
+      messages.some((m) => m?.message.includes("'@/components/image'"))
+    ).toBe(true)
+    expect(
+      messages.some((m) => m?.message.includes("'@/components/avatar'"))
+    ).toBe(true)
   })
 
   it("keeps next/image out of apps/web/components/avatar.tsx", async () => {

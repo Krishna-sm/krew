@@ -1,4 +1,6 @@
-import { Button, Icon, Typography } from "@krew/ui"
+import { Button } from "@krew/ui/components/button"
+import { Icon } from "@krew/ui/components/icon"
+import { Typography } from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
 const meta = {

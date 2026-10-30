@@ -1,12 +1,9 @@
-import {
-  Badge,
-  Button,
-  Card,
-  Field,
-  Select,
-  SelectOption,
-  Typography,
-} from "@krew/ui"
+import { Badge } from "@krew/ui/components/badge"
+import { Button } from "@krew/ui/components/button"
+import { Card } from "@krew/ui/components/card"
+import { Field } from "@krew/ui/components/field"
+import { Select, SelectOption } from "@krew/ui/components/select"
+import { Typography } from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 
@@ -177,7 +174,8 @@ export const Documentation: Story = {
         </div>
         <Card className="p-4">
           <pre className="overflow-x-auto rounded-button bg-bg p-3 font-mono text-caption-12 text-text">
-            {`import { Select, SelectOption, Typography } from "@krew/ui"
+            {`import { Select, SelectOption } from "@krew/ui/components/select"
+import { Typography } from "@krew/ui/components/typography"
 
 <Select
   value={department}

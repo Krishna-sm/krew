@@ -1,12 +1,12 @@
 import { OTP_CODE_LENGTH } from "@krew/contracts-auth"
+import { Button } from "@krew/ui-native/components/button"
+import { Field } from "@krew/ui-native/components/field"
+import { Icon } from "@krew/ui-native/components/icon"
 import {
-  Button,
-  Field,
-  Icon,
   InputOTPGroup,
   InputOTPSlot,
-  Typography,
-} from "@krew/ui-native"
+} from "@krew/ui-native/components/otp-input"
+import { Typography } from "@krew/ui-native/components/typography"
 import * as React from "react"
 import {
   Keyboard,

@@ -13,77 +13,53 @@ import {
 import { Icon, type IconName, type IconSize } from "./icon"
 import { Typography, type TypographyVariant } from "./typography"
 
+import {
+  ButtonContext,
+  type ButtonContextValue,
+  useButtonContext,
+} from "../internal/button-context"
+
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive"
 export type ButtonSize = "sm" | "md" | "lg"
 export type ButtonLoadingPosition = "left" | "right"
 
-export const BUTTON_ICON_SIZES: Record<ButtonSize, number> = {
+const BUTTON_ICON_SIZES: Record<ButtonSize, number> = {
   sm: 20,
   md: 20,
   lg: 22,
 }
 
-export const BUTTON_TYPOGRAPHY_VARIANTS: Record<ButtonSize, TypographyVariant> =
-  {
-    sm: "caption-12-medium",
-    md: "body-14-medium",
-    lg: "subhead-16",
-  }
+const BUTTON_TYPOGRAPHY_VARIANTS: Record<ButtonSize, TypographyVariant> = {
+  sm: "caption-12-medium",
+  md: "body-14-medium",
+  lg: "subhead-16",
+}
 
-export const BUTTON_CONTENT_COLORS: Record<ButtonVariant, ColorName> = {
+const BUTTON_CONTENT_COLORS: Record<ButtonVariant, ColorName> = {
   primary: "surface",
   secondary: "text",
   ghost: "brand-text",
   destructive: "status-rejected",
 }
 
-export const BUTTON_SPINNER_COLORS: Record<ButtonVariant, string> = {
-  primary: colors.surface.light,
-  secondary: colors.text.light,
-  ghost: colors["brand-text"].light,
-  destructive: colors["status-rejected"].light,
-}
-
-export const VARIANT_CLASSES: Record<ButtonVariant, string> = {
+const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: "bg-brand-strong",
   secondary: "bg-surface border border-border",
   ghost: "bg-transparent",
   destructive: "bg-status-rejected-bg",
 }
 
-export const VARIANT_DISABLED_CLASSES: Record<ButtonVariant, string> = {
+const VARIANT_DISABLED_CLASSES: Record<ButtonVariant, string> = {
   primary: "bg-border opacity-50",
   secondary: "bg-border opacity-50 border-transparent",
   ghost: "bg-transparent opacity-50",
   destructive: "bg-border opacity-50",
 }
 
-export const SIZE_CLASSES: Record<ButtonSize, string> = {
+const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: "min-h-[36px] px-3.5 py-2 gap-1.5",
   md: "min-h-[44px] px-[18px] py-2.5 gap-2",
   lg: "min-h-[52px] px-6 py-3.5 gap-2.5",
-}
-
-export interface ButtonContextValue {
-  variant: ButtonVariant
-  size: ButtonSize
-  disabled: boolean
-  loading: boolean
-  contentColor: ColorName
-  iconSize: number
-  className?: string
-}
-
-export const ButtonContext = React.createContext<ButtonContextValue | null>(
-  null
-)
-
-export function useButtonContext(): ButtonContextValue {
-  const context = React.useContext(ButtonContext)
-  if (!context) {
-    throw new Error("[Button] Subcomponents must be used within a <Button>.")
-  }
-  return context
 }
 
 export interface ButtonLabelProps extends RNTextProps {

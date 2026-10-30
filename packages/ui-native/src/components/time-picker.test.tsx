@@ -6,11 +6,8 @@ import type {
   PanEvent,
 } from "../__mocks__/react-native-gesture-handler"
 import { reducedMotion } from "../__mocks__/react-native-reanimated"
-import {
-  TIME_PICKER_ROW_HEIGHT,
-  TimePicker,
-  type TimePickerProps,
-} from "./time-picker"
+import { TIME_PICKER_ROW_HEIGHT } from "../internal/time-picker"
+import { TimePicker, type TimePickerProps } from "./time-picker"
 
 const internals = (
   React as unknown as {

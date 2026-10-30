@@ -10,13 +10,7 @@ import {
   type IllustrationProps,
 } from "./kit"
 
-export const NAMASTE_GREETINGS = [
-  { label: "Namaste 🙏", left: "6%", top: "8%", rotate: -5 },
-  { label: "Vanakkam", left: "60%", top: "6%", rotate: 4 },
-  { label: "Kem cho", left: "4%", top: "30%", rotate: 3 },
-  { label: "Sat Sri Akal", left: "56%", top: "30%", rotate: -4 },
-  { label: "Hello 👋", left: "66%", top: "52%", rotate: 5 },
-] as const
+import { NAMASTE_GREETINGS } from "../internal/illustration"
 
 export function NamasteIllustration({
   testID = "illustration-namaste",

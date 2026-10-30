@@ -63,10 +63,10 @@ export interface DatePickerProps {
   testID?: string
 }
 
-export const DATE_PICKER_SWIPE_DISTANCE = 48
-export const DATE_PICKER_SWIPE_VELOCITY = 500
-export const DATE_PICKER_SLIDE_OUT_MS = 180
-export const DATE_PICKER_RUBBER_BAND = 0.25
+const DATE_PICKER_SWIPE_DISTANCE = 48
+const DATE_PICKER_SWIPE_VELOCITY = 500
+const DATE_PICKER_SLIDE_OUT_MS = 180
+const DATE_PICKER_RUBBER_BAND = 0.25
 
 interface MonthSlide {
   offset: SharedValue<number>

@@ -1,14 +1,11 @@
 "use client"
 
 import { OTP_CODE_LENGTH, type VerifyCodeInput } from "@krew/contracts-auth"
-import {
-  Button,
-  Field,
-  Icon,
-  InputOTPGroup,
-  InputOTPSlot,
-  Typography,
-} from "@krew/ui"
+import { Button } from "@krew/ui/components/button"
+import { Field } from "@krew/ui/components/field"
+import { Icon } from "@krew/ui/components/icon"
+import { InputOTPGroup, InputOTPSlot } from "@krew/ui/components/otp-input"
+import { Typography } from "@krew/ui/components/typography"
 import { useEffect, useRef, useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { useSecondsLeft } from "../hooks/use-seconds-left"
