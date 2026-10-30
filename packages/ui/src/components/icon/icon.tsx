@@ -22,6 +22,7 @@ import {
   Heart,
   House,
   ImageOff,
+  Info,
   Mail,
   MessageSquare,
   Minus,
@@ -329,6 +330,12 @@ export const ICON_REGISTRY = {
     glyph: "warning-circle",
     action: "Indicate validation error or warning alert",
     description: "Circle with exclamation mark for warning or error states",
+  },
+  Info: {
+    Component: Info,
+    glyph: "info",
+    action: "Share a neutral tip or background detail",
+    description: "Circle with a lowercase i for informational notes",
   },
   Eye: {
     Component: Eye,

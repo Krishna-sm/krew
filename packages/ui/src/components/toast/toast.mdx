@@ -1,0 +1,68 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as ToastStories from "./toast.stories"
+
+<Meta of={ToastStories} />
+
+# Toast
+
+Short, non-blocking feedback such as "Copied to clipboard" or "Leave request sent". Call `toast` from anywhere, including outside React; one `<Toaster />` renders them.
+
+```tsx
+import { toast } from "@krew/ui/components/toast"
+
+toast("Copied to clipboard")
+toast.success("Leave request sent")
+toast.error("Could not save changes", {
+  action: { label: "Retry", onClick: save },
+})
+
+toast.success("Copied to clipboard", {
+  description: "The employee ID is ready to paste.",
+  action: { label: "Undo", onClick: restore },
+  duration: 4000,
+  dismissible: true,
+  id: "clipboard",
+  position: "top-right",
+})
+
+toast.dismiss(id)
+```
+
+Toasts render inverted: the `inverse` token scope gives them the other theme's `bg`, text and status colors, so they are dark on a light page and light on a dark page. In `apps/web`, render `<Toaster />` from `@krew/ui/components/toast` in a route group layout.
+
+---
+
+### Anatomy
+
+| Part        | Notes                                                                      |
+| :---------- | :------------------------------------------------------------------------- |
+| Icon        | Set by the variant. The neutral `toast()` has none.                        |
+| Title       | One line, truncated first when space runs out.                             |
+| Description | Up to 2 lines under the title, starting at the title's left edge.          |
+| Action      | One short verb, such as "Undo" or "Retry". Runs once and closes the toast. |
+| Close       | The "Dismiss" ✕. Always shown for `error` and for `duration: Infinity`.    |
+
+---
+
+### Behavior
+
+- **Duration:** 4s, 6s with a description or an action. `error` stays until dismissed.
+- **Deck:** at most 3 per position. The newest is in front, and older ones peek out behind it. Hover or focus expands the deck into a list.
+- **Repeats:** every call adds a toast. The same `id` replaces one instead.
+- **Pause:** hovering or focusing a deck pauses its timers.
+- **Keyboard:** a toast never takes focus. `F6` moves focus to the newest toast, then `Tab` reaches the action and ✕.
+- **Positions:** `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`. `top-right` is the default. Each has its own deck.
+
+---
+
+### Content
+
+- Title: sentence case, no trailing period, about 40 characters at most.
+- Description: optional, one or two short sentences.
+- Toasts never replace inline field errors. Form validation stays in `Field`.
+
+---
+
+### Interactive story
+
+<Story of={ToastStories.Full} />

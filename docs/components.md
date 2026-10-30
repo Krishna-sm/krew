@@ -36,6 +36,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Select        |       ✓        |                          |
 | Skeleton      |       ✓        |            ✓             |
 | TimePicker    |       ✓        |            ✓             |
+| Toast         |       ✓        |                          |
 | Typography    |       ✓        |            ✓             |
 
 Import from specific component subpaths: `import { Button } from "@krew/ui/components/button"` or `import { Button } from "@krew/ui-native/components/button"`. Root imports from `@krew/ui` or `@krew/ui-native` are forbidden.
@@ -220,6 +221,24 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 - Each column is a `spinbutton` in a group named by `title`: arrows step, `PageUp`/`PageDown` jump 3 hours or 10 minutes, `Home`/`End`, digits type the value (`1` then `0` is 10), `a`/`p` set AM/PM, `Tab` moves between columns.
 - Inside a `Field` it takes the label, error and description. Outside one, pass `aria-label`.
 - Time logic lives in `@krew/ui-shared/time`, shared with native.
+
+### Toast
+
+**Source:** [`packages/ui/src/components/toast/toast.tsx`](../packages/ui/src/components/toast/toast.tsx)
+
+- `toast(title, options?)` · `toast.success` · `toast.info` · `toast.warning` · `toast.error` · `toast.dismiss(id?)`. Each call returns the toast `id`. Works outside React (a mutation's `onError`); calls made before `<Toaster />` mounts are buffered, and their timers start on mount.
+- Options: `description` · `action` (`{ label, onClick }`) · `duration` (ms; `Infinity` keeps it) · `dismissible` (shows the "Dismiss" ✕) · `id` · `position`.
+- `<Toaster position />`: `top-left` | `top-center` | `top-right` (default) | `bottom-left` | `bottom-center` | `bottom-right`. A per-call `position` wins for that toast. Each position has its own deck of at most 3; the oldest is dropped, not queued.
+- In `apps/web`, render `<Toaster />` from `@krew/ui/components/toast` in a route group's layout, never the root layout. Import `toast` from the same path anywhere.
+- Look: no toast-only colors. The toast sets the `inverse` class, a generated token scope in which every token takes the other theme's value. It is the dark-theme `bg` on a light page and the light-theme `bg` on a dark page, with `text`, `text-muted`, a `brand-text` action and a `border-border` edge from that same theme. Corners use `rounded-toast` (4px). It is 384px wide (`w-96`) and full width minus 16px gutters below `sm`. Variants change only the icon: `CheckCircle` in `status-approved`, `Info` in `status-upcoming`, `WarningCircle` in `status-pending`, `XCircle` in `status-rejected`. Neutral has no icon. Every pair passes AA in both themes (`contrast.test.ts`).
+- Layout: 16px padding. `[icon] [title] [action] [✕]` sit on one 20px row, and the title truncates first. The action and ✕ keep 44×44 targets through negative margins, so they don't stretch the row. The description sits directly under the title with no margin (as in Sonner), wraps to 2 lines, and is indented by the icon plus the gap.
+- Deck (as in Base UI and Sonner): the newest toast is in front at the edge. Older ones sit behind it, peeking 12px each, scaled down 5% per step, clipped to the front toast's height, with their content hidden. Hovering or focusing the deck expands it into a list with an 8px gap. The layout math is `layoutDeck` in `@krew/ui-shared/toast`.
+- Duration: 4s; 6s with a description or an action; `error` and `Infinity` stay until dismissed and always show ✕. Hovering or focusing a deck pauses its timers.
+- Repeats: every call adds a toast, so pressing a button three times shows three. Pass the same `id` to replace a toast (and restart its timer) instead.
+- Action: runs once and closes the toast. It never runs after the toast closes on its own, so treat "not undone" as confirmed only once the toast is gone.
+- Accessibility: `role="status"` (`role="alert"` for `error`), with the variant read as visually hidden text ("Success: …") and the description in the same announcement. Showing a toast never moves focus; `F6` focuses the newest toast, then `Tab` reaches the action and ✕. Reduced motion fades without sliding or scaling.
+- Stacking: `z-60`, above `Modal` (`z-50`). Toasts stay across route changes inside the layout that renders the `Toaster`.
+- Store, timers, ids and the deck layout live in `@krew/ui-shared/toast`, for native to share. No `toast.promise()` yet; a loading → done flow is two calls with the same `id`.
 
 ### Typography
 
