@@ -29,7 +29,7 @@ function LeaveDate({
 }) {
   const [value, setValue] = React.useState(props.defaultValue ?? null)
   return (
-    <div className="w-80 space-y-3">
+    <div className="w-full max-w-80 space-y-3">
       <Field invalid={Boolean(error)} disabled={props.disabled}>
         <Field.Label>{label}</Field.Label>
         <DatePicker
@@ -74,7 +74,7 @@ const day = (name: RegExp | string) =>
 
 export const Default: Story = {
   render: (args) => (
-    <div className="w-80">
+    <div className="w-full max-w-80">
       <DatePicker {...args} />
     </div>
   ),
@@ -87,9 +87,7 @@ export const Empty: Story = {
       canvas.getByRole("button", { name: /Leave date/ })
     ).toHaveTextContent("Select a date")
     const dialog = await openPicker(canvas)
-    await expect(
-      within(dialog).getByRole("heading", { name: "Date" })
-    ).toBeVisible()
+    await expect(dialog).toBeVisible()
     await expect(
       within(dialog).getByRole("button", { name: "Save" })
     ).toBeDisabled()
@@ -181,21 +179,20 @@ export const MinAndMax: Story = {
       "true"
     )
 
-    await userEvent.click(
-      inDialog.getByRole("button", { name: "December, choose month" })
-    )
+    await userEvent.click(inDialog.getByRole("combobox", { name: "Month" }))
     await expect(
-      inDialog.getByRole("button", { name: "November" })
-    ).toBeDisabled()
+      await screen.findByRole("option", { name: "November" })
+    ).toHaveAttribute("data-disabled", "")
+    await userEvent.keyboard("{Escape}")
 
-    await userEvent.click(
-      inDialog.getByRole("button", { name: "2024, choose year" })
-    )
-    await expect(inDialog.getByRole("button", { name: "2023" })).toBeDisabled()
-    await expect(inDialog.getByRole("button", { name: "2026" })).toBeDisabled()
+    await userEvent.click(inDialog.getByRole("combobox", { name: "Year" }))
     await expect(
-      inDialog.getByRole("button", { name: "Previous years" })
-    ).toBeDisabled()
+      await screen.findByRole("option", { name: "2023" })
+    ).toHaveAttribute("data-disabled", "")
+    await expect(
+      await screen.findByRole("option", { name: "2026" })
+    ).toHaveAttribute("data-disabled", "")
+    await userEvent.keyboard("{Escape}")
   },
 }
 
@@ -221,16 +218,11 @@ export const MonthView: Story = {
   play: async ({ canvas }) => {
     const dialog = await openPicker(canvas)
     const inDialog = within(dialog)
-    await userEvent.click(
-      inDialog.getByRole("button", { name: "December, choose month" })
-    )
+    await userEvent.click(inDialog.getByRole("combobox", { name: "Month" }))
     await expect(
-      inDialog.getByRole("button", { name: "December" })
-    ).toHaveAttribute("aria-pressed", "true")
-    await expect(
-      inDialog.getByRole("button", { name: "December" })
-    ).toHaveFocus()
-    await userEvent.click(inDialog.getByRole("button", { name: "March" }))
+      await screen.findByRole("option", { name: "December" })
+    ).toHaveAttribute("data-selected", "")
+    await userEvent.click(screen.getByRole("option", { name: "March" }))
     await expect(grid()).toHaveAccessibleName("March 2024")
   },
 }
@@ -240,22 +232,12 @@ export const YearView: Story = {
   play: async ({ canvas }) => {
     const dialog = await openPicker(canvas)
     const inDialog = within(dialog)
-    await userEvent.click(
-      inDialog.getByRole("button", { name: "2024, choose year" })
-    )
-    await expect(inDialog.getByText("2014 – 2034")).toBeVisible()
-    await userEvent.click(inDialog.getByRole("button", { name: "Next years" }))
-    await expect(inDialog.getByText("2035 – 2055")).toBeVisible()
-    await userEvent.click(
-      inDialog.getByRole("button", { name: "Previous years" })
-    )
-    await userEvent.click(
-      inDialog.getByRole("button", { name: "Previous years" })
-    )
-    await expect(inDialog.getByText("1993 – 2013")).toBeVisible()
-    await userEvent.click(inDialog.getByRole("button", { name: "2010" }))
-    await userEvent.click(inDialog.getByRole("button", { name: "June" }))
-    await expect(grid()).toHaveAccessibleName("June 2010")
+    await userEvent.click(inDialog.getByRole("combobox", { name: "Year" }))
+    await expect(
+      await screen.findByRole("option", { name: "2024" })
+    ).toHaveAttribute("data-selected", "")
+    await userEvent.click(screen.getByRole("option", { name: "2026" }))
+    await expect(grid()).toHaveAccessibleName("December 2026")
   },
 }
 
@@ -336,7 +318,7 @@ export const DiscardVersusSave: Story = {
   play: async ({ canvas }) => {
     let dialog = await openPicker(canvas)
     await userEvent.click(day(/19 December 2024/))
-    await userEvent.click(within(dialog).getByRole("button", { name: "Close" }))
+    await userEvent.keyboard("{Escape}")
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
     await expect(canvas.getByText("Saved value: 2024-12-02")).toBeVisible()
 
@@ -353,16 +335,13 @@ export const Mobile: Story = {
   render: () => <LeaveDate defaultValue="2024-12-19" />,
   play: async ({ canvas }) => {
     const dialog = await openPicker(canvas)
-    await waitFor(() =>
-      expect(dialog.getBoundingClientRect().bottom).toBeCloseTo(
-        window.innerHeight,
-        0
-      )
-    )
+    await expect(dialog).toBeVisible()
+    const dialogRect = dialog.getBoundingClientRect()
+    await expect(dialogRect.width).toBeLessThanOrEqual(window.innerWidth)
     const cells = within(grid()).getAllByRole("gridcell")
     for (const cell of cells.slice(0, 7)) {
       const { width, height } = cell.getBoundingClientRect()
-      await expect(width).toBeGreaterThanOrEqual(40)
+      await expect(width).toBeGreaterThanOrEqual(36)
       await expect(height).toBeGreaterThanOrEqual(44)
     }
   },

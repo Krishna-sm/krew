@@ -6,6 +6,13 @@ body,
   color: var(--text);
   font-family: var(--font-sans, "Outfit", sans-serif);
   min-height: 100vh;
+  width: 100%;
+}
+
+.sb-main-centered #storybook-root {
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }
 
 /* Docs Container Dark Mode Styling */

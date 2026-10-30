@@ -146,7 +146,7 @@ function PopoverPositioner({
         collisionPadding={collisionPadding}
         arrowPadding={arrowPadding}
         data-placement={showPlacement ? placement : undefined}
-        className={cn("z-50", className)}
+        className={cn("z-50 max-w-[calc(100vw-16px)]", className)}
         {...props}
       />
     </PopoverContext.Provider>
@@ -177,7 +177,7 @@ function PopoverPopup({
       ref={ref}
       data-placement={showPlacement ? placement : undefined}
       className={cn(
-        "relative z-50 min-w-48 max-w-sm rounded-card border border-border bg-surface p-4 text-text shadow-lg outline-none",
+        "relative z-50 box-border min-w-48 max-w-[calc(100vw-16px)] rounded-card border border-border bg-surface p-4 text-text shadow-lg outline-none sm:max-w-sm",
         className
       )}
       {...props}

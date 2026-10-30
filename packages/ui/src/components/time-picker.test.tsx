@@ -55,6 +55,14 @@ async function click(element: Element | null | undefined) {
   })
 }
 
+async function escape() {
+  await act(async () => {
+    ;(document.activeElement ?? document.body).dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    )
+  })
+}
+
 let typedAt = 0
 async function press(name: string, ...keys: string[]) {
   const target = column(name)
@@ -88,14 +96,14 @@ describe("TimePicker (Web)", () => {
     expect(trigger()?.textContent).toContain("Select a time")
     expect(trigger()?.querySelector("svg")).not.toBeNull()
     expect(trigger()?.getAttribute("aria-haspopup")).toBe("dialog")
-    expect(dialog()?.textContent).toContain("Time")
+    expect(dialog()?.getAttribute("aria-label")).toBe("Time")
     expect(draft()).toBe("9 hours, 0 minutes, AM")
   })
 
   it("shows the value as 12-hour time and opens the wheels on it", async () => {
     await open({ defaultValue: "21:45", title: "Shift ends" })
     expect(trigger()?.textContent).toContain("09:45 PM")
-    expect(dialog()?.textContent).toContain("Shift ends")
+    expect(dialog()?.getAttribute("aria-label")).toBe("Shift ends")
     expect(draft()).toBe("9 hours, 45 minutes, PM")
   })
 
@@ -247,7 +255,7 @@ describe("TimePicker (Web)", () => {
     const onValueChange = vi.fn()
     await open({ defaultValue: "09:00", onValueChange })
     await press("Minute", "3", "0")
-    await click(buttonNamed("Close"))
+    await escape()
     expect(onValueChange).not.toHaveBeenCalled()
     expect(trigger()?.textContent).toContain("09:00 AM")
 

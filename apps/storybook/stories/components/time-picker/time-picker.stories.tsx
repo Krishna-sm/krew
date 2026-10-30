@@ -23,7 +23,7 @@ function ShiftStart({
 }) {
   const [value, setValue] = React.useState(props.defaultValue ?? null)
   return (
-    <div className="w-80 space-y-3">
+    <div className="w-full max-w-80 space-y-3">
       <Field invalid={Boolean(error)} disabled={props.disabled}>
         <Field.Label>{label}</Field.Label>
         <TimePicker {...props} value={value} onValueChange={setValue} />
@@ -72,7 +72,7 @@ const save = async (dialog: HTMLElement) => {
 
 export const Default: Story = {
   render: (args) => (
-    <div className="w-80">
+    <div className="w-full max-w-80">
       <TimePicker {...args} />
     </div>
   ),
@@ -85,9 +85,7 @@ export const Empty: Story = {
       canvas.getByRole("button", { name: /Shift start/ })
     ).toHaveTextContent("Select a time")
     const dialog = await openPicker(canvas)
-    await expect(
-      within(dialog).getByRole("heading", { name: "Time" })
-    ).toBeVisible()
+    await expect(dialog).toBeVisible()
     await expect(
       within(dialog).getByRole("group", { name: "Time" })
     ).toBeVisible()
@@ -271,7 +269,7 @@ export const DiscardVersusSave: Story = {
     let dialog = await openPicker(canvas)
     column("Minute").focus()
     await userEvent.keyboard("30")
-    await userEvent.click(within(dialog).getByRole("button", { name: "Close" }))
+    await userEvent.keyboard("{Escape}")
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
     await expect(canvas.getByText("Saved value: 09:00")).toBeVisible()
 
@@ -289,12 +287,9 @@ export const Mobile: Story = {
   render: () => <ShiftStart defaultValue="09:30" />,
   play: async ({ canvas }) => {
     const dialog = await openPicker(canvas)
-    await waitFor(() =>
-      expect(dialog.getBoundingClientRect().bottom).toBeCloseTo(
-        window.innerHeight,
-        0
-      )
-    )
+    await expect(dialog).toBeVisible()
+    const dialogRect = dialog.getBoundingClientRect()
+    await expect(dialogRect.width).toBeLessThanOrEqual(window.innerWidth)
     for (const name of ["Hour", "Minute", "AM/PM"]) {
       const { width } = column(name).getBoundingClientRect()
       await expect(width).toBeGreaterThanOrEqual(44)

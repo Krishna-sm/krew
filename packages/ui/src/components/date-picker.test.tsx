@@ -46,6 +46,7 @@ const buttonNamed = (name: string) =>
 async function click(element: Element | null | undefined) {
   if (!element) throw new Error("nothing to click")
   await act(async () => {
+    element.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
     element.dispatchEvent(new MouseEvent("click", { bubbles: true }))
   })
 }
@@ -61,6 +62,11 @@ async function press(key: string) {
 const monthLabel = () =>
   document.querySelector('[role="grid"]')?.getAttribute("aria-label")
 
+const optionNamed = (name: string) =>
+  [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+    (el) => el.textContent?.trim() === name
+  )
+
 describe("DatePicker (Web)", () => {
   it("shows the placeholder, a calendar icon, and opens a dialog titled Date", async () => {
     await render()
@@ -69,7 +75,7 @@ describe("DatePicker (Web)", () => {
     expect(trigger()?.getAttribute("aria-haspopup")).toBe("dialog")
 
     await click(trigger())
-    expect(dialog()?.textContent).toContain("Date")
+    expect(dialog()?.getAttribute("aria-label")).toBe("Date")
     expect(monthLabel()).toBe("December 2024")
   })
 
@@ -133,7 +139,7 @@ describe("DatePicker (Web)", () => {
     await render({ defaultValue: "2024-12-02", onValueChange })
     await click(trigger())
     await click(cell("2024-12-19"))
-    await click(document.querySelector('[role="dialog"] [aria-label="Close"]'))
+    await press("Escape")
 
     expect(onValueChange).not.toHaveBeenCalled()
     expect(trigger()?.textContent).toContain("2 Dec 2024")
@@ -227,29 +233,36 @@ describe("DatePicker (Web)", () => {
     expect(monthLabel()).toBe("November 2024")
   })
 
-  it("picks a month from the month view", async () => {
+  it("picks a month from the Month select dropdown", async () => {
     await render({ min: "2024-03-01" })
     await click(trigger())
-    await click(buttonNamed("December, choose month"))
-    expect(buttonNamed("February")?.disabled).toBe(true)
-    expect(buttonNamed("December")?.getAttribute("aria-pressed")).toBe("true")
-    await click(buttonNamed("April"))
+    const monthTrigger = document.querySelector<HTMLButtonElement>(
+      'button[aria-label="Month"]'
+    )
+    expect(monthTrigger).not.toBeNull()
+    await click(monthTrigger)
+    const febOption = optionNamed("February")
+    expect(febOption?.getAttribute("data-disabled")).toBe("")
+    expect(febOption?.getAttribute("aria-disabled")).toBe("true")
+    const aprOption = optionNamed("April")
+    await click(aprOption)
     expect(monthLabel()).toBe("April 2024")
   })
 
-  it("picks a year from a block of x−10 to x+10, then a month", async () => {
+  it("picks a year from the Year select dropdown", async () => {
     await render({ max: "2030-06-30" })
     await click(trigger())
-    await click(buttonNamed("2024, choose year"))
-    expect(dialog()?.textContent).toContain("2014 – 2034")
-    expect(buttonNamed("2031")?.disabled).toBe(true)
-    expect(buttonNamed("Next years")?.disabled).toBe(true)
-
-    await click(buttonNamed("Previous years"))
-    expect(dialog()?.textContent).toContain("1993 – 2013")
-    await click(buttonNamed("2010"))
-    await click(buttonNamed("May"))
-    expect(monthLabel()).toBe("May 2010")
+    const yearTrigger = document.querySelector<HTMLButtonElement>(
+      'button[aria-label="Year"]'
+    )
+    expect(yearTrigger).not.toBeNull()
+    await click(yearTrigger)
+    const year2031 = optionNamed("2031")
+    expect(year2031?.getAttribute("data-disabled")).toBe("")
+    expect(year2031?.getAttribute("aria-disabled")).toBe("true")
+    const year2028 = optionNamed("2028")
+    await click(year2028)
+    expect(monthLabel()).toBe("December 2028")
   })
 
   it("reads the label and value from a Field, and reports invalid and disabled", async () => {

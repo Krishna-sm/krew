@@ -105,8 +105,8 @@ The app imports `@krew/ui/globals.css` once.
 
 - `value` / `defaultValue` / `onValueChange` · `min` / `max` · `isDateDisabled` · `weekStartsOn` (`1` Monday, default; `0` Sunday) · `placeholder` · `disabled` · `invalid` · `title` (default "Date") · `today`
 - Dates are plain `YYYY-MM-DD` strings with no time or timezone. Anything else throws.
-- The field looks like `Input` with a `CalendarBlank` icon and opens a `Modal` (a bottom sheet below `sm`). Only **Save** commits; closing discards the pick.
-- Day view with `< Month Year >`; tap the month for a 3 × 4 month grid, or the year for x−10…x+10 (arrows page by 21). Swipe on touch, or use the ARIA grid keys: arrows, `Home`/`End`, `PageUp`/`PageDown`, `Enter`/`Space`.
+- The field looks like `Input` with a `CalendarBlank` icon and opens an anchored `Popover` under the trigger (`showPlacement={false}`). Only **Save** commits; closing (Escape or outside click) discards the pick.
+- Header dropdown `Select` menus provide fast Month and Year navigation while keeping the day grid visible at all times. Arrow buttons cycle through adjacent months. Swipe on touch, or use the ARIA grid keys: arrows, `Home`/`End`, `PageUp`/`PageDown`, `Enter`/`Space`.
 - Inside a `Field` it takes the label, error and description. Outside one, pass `aria-label`.
 - Date logic lives in `@krew/ui-shared/calendar`, shared with native.
 
@@ -201,7 +201,7 @@ The app imports `@krew/ui/globals.css` once.
 
 - `value` / `defaultValue` / `onValueChange` · `minuteStep` (default 1; must divide 60) · `min` / `max` · `placeholder` · `disabled` · `invalid` · `title` (default "Time")
 - Times are 24-hour `HH:mm` strings; the 12-hour wheels are only for display. Anything else throws, as does `min` after `max`. An empty field opens at 09:00 AM.
-- The field looks like `Input` with a `Clock` icon and opens a `Modal` (a bottom sheet below `sm`). Only **Save** commits; closing discards the pick.
+- The field looks like `Input` with a `Clock` icon and opens an anchored `Popover` under the trigger (`showPlacement={false}`). Only **Save** commits; closing (Escape or outside click) discards the pick.
 - Three wheels: hour (12, 01–11) and minute loop, AM/PM doesn't. The columns are independent, so 59 → 00 doesn't change the hour. Mouse wheel and touch drag snap to one row; a flick carries on unless reduced motion is on. Tapping a row centers it.
 - `min` / `max`: a row with no time inside the window is muted and struck through, and the wheels won't stop on it. A change that leaves the window (AM → PM) moves the time to the nearest edge.
 - Each column is a `spinbutton` in a group named by `title`: arrows step, `PageUp`/`PageDown` jump 3 hours or 10 minutes, `Home`/`End`, digits type the value (`1` then `0` is 10), `a`/`p` set AM/PM, `Tab` moves between columns.
