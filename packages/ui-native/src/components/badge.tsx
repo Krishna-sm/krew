@@ -1,4 +1,5 @@
 import { type ColorName } from "@krew/tokens"
+import { BADGE_VARIANTS, type BadgeVariant } from "@krew/ui-shared/badge"
 import * as React from "react"
 import {
   type StyleProp,
@@ -10,7 +11,8 @@ import {
 import { Icon, type IconName, type IconSize } from "./icon"
 import { Typography } from "./typography"
 
-export type BadgeVariant = "success" | "warning" | "danger" | "info" | "neutral"
+export { BADGE_VARIANTS }
+export type { BadgeVariant }
 
 export const BADGE_VARIANT_CLASSES: Record<BadgeVariant, string> = {
   success: "bg-status-approved-bg",

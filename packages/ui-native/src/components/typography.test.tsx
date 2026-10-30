@@ -1,6 +1,6 @@
 import { typography } from "@krew/tokens"
+import { COLOR_TEXT_CLASSES } from "@krew/ui-shared/color"
 import { describe, expect, it } from "vitest"
-import { COLOR_TEXT_CLASSES } from "../utils/color-classes"
 import { Typography, type TypographyVariant } from "./typography"
 
 describe("Typography (Native)", () => {

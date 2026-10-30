@@ -4,16 +4,15 @@
   "type": "module",
   "private": true,
   "exports": {
-    "./calendar": "./calendar/index.ts",
-    "./state-illustration": "./state-illustration/index.ts",
-    "./otp": "./otp/index.ts",
-    "./time": "./time/index.ts",
-    "./alert": "./alert/index.ts"
+    "./*": "./src/*/index.ts"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "@krew/tokens": "*"
   },
   "devDependencies": {
     "@krew/eslint-config": "*",

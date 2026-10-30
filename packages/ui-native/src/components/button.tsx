@@ -14,14 +14,20 @@ import { Icon, type IconName, type IconSize } from "./icon"
 import { Typography, type TypographyVariant } from "./typography"
 
 import {
+  BUTTON_SIZES,
+  BUTTON_VARIANTS,
+  type ButtonLoadingPosition,
+  type ButtonSize,
+  type ButtonVariant,
+} from "@krew/ui-shared/button"
+import {
   ButtonContext,
   type ButtonContextValue,
   useButtonContext,
 } from "../internal/button-context"
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive"
-export type ButtonSize = "sm" | "md" | "lg"
-export type ButtonLoadingPosition = "left" | "right"
+export { BUTTON_SIZES, BUTTON_VARIANTS }
+export type { ButtonLoadingPosition, ButtonSize, ButtonVariant }
 
 const BUTTON_ICON_SIZES: Record<ButtonSize, number> = {
   sm: 20,

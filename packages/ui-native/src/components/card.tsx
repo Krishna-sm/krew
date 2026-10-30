@@ -1,3 +1,11 @@
+import {
+  CARD_PADDING_CLASSES,
+  CARD_PADDINGS,
+  CARD_VARIANT_CLASSES,
+  CARD_VARIANTS,
+  type CardPadding,
+  type CardVariant,
+} from "@krew/ui-shared/card"
 import * as React from "react"
 import { View, type ViewProps } from "react-native"
 import {
@@ -6,20 +14,13 @@ import {
   type TypographyVariant,
 } from "./typography"
 
-export type CardVariant = "base" | "highlight"
-export type CardPadding = "none" | "sm" | "md" | "lg"
-
-export const CARD_VARIANT_CLASSES: Record<CardVariant, string> = {
-  base: "bg-surface border-border",
-  highlight: "bg-brand-soft border-brand/30",
+export {
+  CARD_PADDING_CLASSES,
+  CARD_PADDINGS,
+  CARD_VARIANT_CLASSES,
+  CARD_VARIANTS,
 }
-
-export const CARD_PADDING_CLASSES: Record<CardPadding, string> = {
-  none: "p-0",
-  sm: "p-3",
-  md: "p-4",
-  lg: "p-5",
-}
+export type { CardPadding, CardVariant }
 
 export interface CardHeaderProps extends ViewProps {
   className?: string

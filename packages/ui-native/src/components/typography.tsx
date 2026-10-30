@@ -1,4 +1,5 @@
 import { typography, type ColorName } from "@krew/tokens"
+import { COLOR_TEXT_CLASSES } from "@krew/ui-shared/color"
 import * as React from "react"
 import {
   Text as RNText,
@@ -7,7 +8,6 @@ import {
   type StyleProp,
   type TextStyle,
 } from "react-native"
-import { COLOR_TEXT_CLASSES } from "../utils/color-classes"
 
 export type TypographyVariant = keyof typeof typography
 export type TypographyColor = ColorName

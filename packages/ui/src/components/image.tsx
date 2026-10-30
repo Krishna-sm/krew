@@ -1,13 +1,19 @@
 "use client"
 
+import {
+  IMAGE_FITS,
+  IMAGE_RADII,
+  type ImageFit,
+  type ImageRadius,
+} from "@krew/ui-shared/image"
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { Icon } from "./icon"
 import { imageLoadReducer, initialImageState } from "./image-state"
 import { Skeleton } from "./skeleton"
 
-export type ImageRadius = "none" | "button" | "card" | "sheet" | "chip"
-export type ImageFit = "cover" | "contain"
+export { IMAGE_FITS, IMAGE_RADII }
+export type { ImageFit, ImageRadius }
 
 export interface ImageComponentProps {
   ref: React.Ref<HTMLImageElement>
