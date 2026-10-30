@@ -4,20 +4,26 @@ import {
   clampToRange,
   formatDisplayTime,
   formatTime,
+  formatWheelNumber,
   fromWheelTime,
   hourValueText,
   isTimeInRange,
   minuteOptions,
   minuteValueText,
   parseTime,
-  parseTimeOrThrow,
+  parseTimeProp,
   pickerStartTime,
   snapToStep,
   toWheelTime,
+  wheelAvailability,
   wrapIndex,
 } from "./time"
 
-const t = (value: string) => parseTimeOrThrow(value, "value")
+const t = (value: string) => {
+  const time = parseTime(value)
+  if (!time) throw new Error(`bad fixture ${value}`)
+  return time
+}
 
 describe("parseTime", () => {
   it("reads 24-hour HH:mm", () => {
@@ -31,8 +37,11 @@ describe("parseTime", () => {
     }
   })
 
-  it("throws with the prop name and value when asked to", () => {
-    expect(() => parseTimeOrThrow("9:30", "min")).toThrow(
+  it("reads an optional prop, and throws on a bad one with its name", () => {
+    expect(parseTimeProp(undefined, "min")).toBeNull()
+    expect(parseTimeProp(null, "min")).toBeNull()
+    expect(parseTimeProp("09:30", "min")).toEqual({ hours: 9, minutes: 30 })
+    expect(() => parseTimeProp("9:30", "min")).toThrow(
       'TimePicker: min "9:30" is not a 24-hour HH:mm time'
     )
   })
@@ -129,5 +138,41 @@ describe("wheel helpers", () => {
     expect(hourValueText(1)).toBe("1 hour")
     expect(minuteValueText(30)).toBe("30 minutes")
     expect(minuteValueText(1)).toBe("1 minute")
+  })
+})
+
+describe("wheelAvailability", () => {
+  const range = { min: t("09:00"), max: t("17:30") }
+  const at = (value: string) =>
+    wheelAvailability(toWheelTime(t(value)), range, 15)
+
+  it("mutes an hour with no minute inside the window", () => {
+    expect(at("10:00").hour(9)).toBe(true)
+    expect(at("10:00").hour(8)).toBe(false)
+    expect(at("14:00").hour(5)).toBe(true)
+    expect(at("14:00").hour(6)).toBe(false)
+  })
+
+  it("mutes a minute outside the window for the current hour", () => {
+    expect(at("17:00").minute(30)).toBe(true)
+    expect(at("17:00").minute(45)).toBe(false)
+  })
+
+  it("mutes AM or PM only when no time in it is allowed", () => {
+    expect(at("10:00").meridiem("PM")).toBe(true)
+    expect(
+      wheelAvailability(
+        toWheelTime(t("13:00")),
+        { min: t("13:00") },
+        1
+      ).meridiem("AM")
+    ).toBe(false)
+  })
+})
+
+describe("formatWheelNumber", () => {
+  it("pads to two digits", () => {
+    expect(formatWheelNumber(9)).toBe("09")
+    expect(formatWheelNumber(45)).toBe("45")
   })
 })

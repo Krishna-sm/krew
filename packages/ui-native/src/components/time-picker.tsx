@@ -5,16 +5,17 @@ import {
   clampToRange,
   formatDisplayTime,
   formatTime,
+  formatWheelNumber,
   fromWheelTime,
   hourValueText,
-  isTimeInRange,
   MERIDIEMS,
   minuteOptions,
   minuteValueText,
-  parseTimeOrThrow,
+  parseTimeProp,
   pickerStartTime,
   toWheelTime,
   WHEEL_HOURS,
+  wheelAvailability,
   wrapIndex,
   type ClockTime,
   type TimeRange,
@@ -65,14 +66,6 @@ const CENTER_ROW_TOP = TIME_PICKER_ROW_HEIGHT * 2
 
 const join = (...classes: (string | false | null | undefined)[]) =>
   classes.filter(Boolean).join(" ")
-
-const twoDigits = (value: number) => String(value).padStart(2, "0")
-
-function parseTimeProp(value: string | null | undefined, prop: string) {
-  return value === null || value === undefined
-    ? null
-    : parseTimeOrThrow(value, prop)
-}
 
 export function TimePicker({
   value,
@@ -199,31 +192,27 @@ function TimeWheels({
   minuteStep: number
   pick: (part: Partial<WheelTime>) => void
 }) {
-  const { hour, minute, meridiem } = toWheelTime(draft)
-  const minutes = minuteOptions(minuteStep)
-  const inRange = (time: WheelTime) => isTimeInRange(fromWheelTime(time), range)
+  const wheel = toWheelTime(draft)
+  const { hour, minute, meridiem } = wheel
+  const available = wheelAvailability(wheel, range, minuteStep)
 
   const hourRows = WHEEL_HOURS.map((option) => ({
     value: option,
-    label: twoDigits(option),
+    label: formatWheelNumber(option),
     valueText: hourValueText(option),
-    disabled: !minutes.some((m) =>
-      inRange({ hour: option, minute: m, meridiem })
-    ),
+    disabled: !available.hour(option),
   }))
-  const minuteRows = minutes.map((option) => ({
+  const minuteRows = minuteOptions(minuteStep).map((option) => ({
     value: option,
-    label: twoDigits(option),
+    label: formatWheelNumber(option),
     valueText: minuteValueText(option),
-    disabled: !inRange({ hour, minute: option, meridiem }),
+    disabled: !available.minute(option),
   }))
   const meridiemRows = MERIDIEMS.map((option) => ({
     value: option,
     label: option,
     valueText: option,
-    disabled: !WHEEL_HOURS.some((h) =>
-      minutes.some((m) => inRange({ hour: h, minute: m, meridiem: option }))
-    ),
+    disabled: !available.meridiem(option),
   }))
 
   return (

@@ -34,7 +34,11 @@ export function parseTime(value: string): ClockTime | null {
   return { hours, minutes }
 }
 
-export function parseTimeOrThrow(value: string, prop: string): ClockTime {
+export function parseTimeProp(
+  value: string | null | undefined,
+  prop: string
+): ClockTime | null {
+  if (value === null || value === undefined) return null
   const time = parseTime(value)
   if (!time) {
     throw new Error(
@@ -76,6 +80,10 @@ export function fromWheelTime({
   meridiem,
 }: WheelTime): ClockTime {
   return { hours: (hour % 12) + (meridiem === "PM" ? 12 : 0), minutes: minute }
+}
+
+export function formatWheelNumber(value: number): string {
+  return pad(value)
 }
 
 export function formatDisplayTime(time: ClockTime): string {
@@ -154,4 +162,29 @@ export function hourValueText(hour: number): string {
 
 export function minuteValueText(minute: number): string {
   return `${minute} ${minute === 1 ? "minute" : "minutes"}`
+}
+
+export interface WheelAvailability {
+  readonly hour: (hour: number) => boolean
+  readonly minute: (minute: number) => boolean
+  readonly meridiem: (meridiem: Meridiem) => boolean
+}
+
+export function wheelAvailability(
+  draft: WheelTime,
+  range: TimeRange,
+  step: number
+): WheelAvailability {
+  const minutes = minuteOptions(step)
+  const inRange = (wheel: WheelTime) =>
+    isTimeInRange(fromWheelTime(wheel), range)
+  const hasMinuteInRange = (hour: number, meridiem: Meridiem) =>
+    minutes.some((minute) => inRange({ hour, minute, meridiem }))
+
+  return {
+    hour: (hour) => hasMinuteInRange(hour, draft.meridiem),
+    minute: (minute) => inRange({ ...draft, minute }),
+    meridiem: (meridiem) =>
+      WHEEL_HOURS.some((hour) => hasMinuteInRange(hour, meridiem)),
+  }
 }
