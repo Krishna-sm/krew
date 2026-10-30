@@ -98,6 +98,34 @@ describe("durations", () => {
   })
 })
 
+describe("loading", () => {
+  beforeEach(() => {
+    store.mount("bottom")
+  })
+
+  it("stays until replaced, with no close button", () => {
+    const toast = createToastApi(store)
+    const id = toast.loading("Saving leave request")
+    vi.advanceTimersByTime(60_000)
+    const [loading] = store.getSnapshot()
+    expect(loading).toMatchObject({ variant: "loading", dismissible: false })
+
+    toast.success("Leave request sent", { id })
+    expect(openTitles()).toEqual(["Leave request sent"])
+    vi.advanceTimersByTime(TOAST_DURATION)
+    expect(openTitles()).toEqual([])
+  })
+
+  it("turns into an error that stays until dismissed", () => {
+    const toast = createToastApi(store)
+    const id = toast.loading("Saving")
+    toast.error("Could not save changes", { id })
+    expect(store.getSnapshot()).toEqual([
+      expect.objectContaining({ id, variant: "error", dismissible: true }),
+    ])
+  })
+})
+
 describe("before the toaster mounts", () => {
   it("buffers toasts and starts their timers on mount", () => {
     store.add("success", "Early")
@@ -117,6 +145,46 @@ describe("before the toaster mounts", () => {
   })
 })
 
+describe("mounting", () => {
+  it("keeps timers running while any toaster is still mounted", () => {
+    const unmountFirst = store.mount("bottom")
+    store.mount("bottom")
+    unmountFirst()
+    store.add("neutral", "Still timed")
+    vi.advanceTimersByTime(TOAST_DURATION)
+    expect(openTitles()).toEqual([])
+  })
+
+  it("stops timers when the last toaster unmounts", () => {
+    const unmount = store.mount("bottom")
+    store.add("neutral", "Frozen")
+    unmount()
+    vi.advanceTimersByTime(TOAST_DURATION * 2)
+    expect(openTitles()).toEqual(["Frozen"])
+  })
+
+  it("stretches every duration by durationScale", () => {
+    store.mount("bottom", { durationScale: 2 })
+    store.add("neutral", "Slow")
+    vi.advanceTimersByTime(TOAST_DURATION * 2 - 1)
+    expect(openTitles()).toEqual(["Slow"])
+    vi.advanceTimersByTime(1)
+    expect(openTitles()).toEqual([])
+  })
+
+  it("keeps the elapsed share when the scale changes mid-toast", () => {
+    const unmount = store.mount("bottom")
+    store.add("neutral", "Rescaled")
+    vi.advanceTimersByTime(TOAST_DURATION / 2)
+    unmount()
+    store.mount("bottom", { durationScale: 2 })
+    vi.advanceTimersByTime(TOAST_DURATION - 1)
+    expect(openTitles()).toEqual(["Rescaled"])
+    vi.advanceTimersByTime(1)
+    expect(openTitles()).toEqual([])
+  })
+})
+
 describe("stacking", () => {
   beforeEach(() => {
     store.mount("bottom")
@@ -126,6 +194,19 @@ describe("stacking", () => {
     for (const n of [1, 2, 3, 4, 5]) store.add("neutral", `Toast ${n}`)
     store.add("neutral", "Top", { position: "top" })
     expect(openTitles()).toEqual(["Toast 3", "Toast 4", "Toast 5", "Top"])
+  })
+
+  it("shows one at a time when maxVisible is 1, the newest replacing the last", () => {
+    const single = createToastStore<Position>("bottom", { maxVisible: 1 })
+    single.mount("bottom")
+    single.add("neutral", "Old")
+    single.add("neutral", "New")
+    expect(
+      single
+        .getSnapshot()
+        .filter((t) => !t.closing)
+        .map((t) => t.title)
+    ).toEqual(["New"])
   })
 
   it("counts an explicit position equal to the default in the same stack", () => {

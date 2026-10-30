@@ -23,6 +23,7 @@ import {
   House,
   ImageOff,
   Info,
+  LoaderCircle,
   Mail,
   MessageSquare,
   Minus,
@@ -330,6 +331,12 @@ export const ICON_REGISTRY = {
     glyph: "warning-circle",
     action: "Indicate validation error or warning alert",
     description: "Circle with exclamation mark for warning or error states",
+  },
+  Loader: {
+    Component: LoaderCircle,
+    glyph: "loader",
+    action: "Show that work is in progress, such as saving or syncing",
+    description: "Open circle that spins while something loads",
   },
   Info: {
     Component: Info,

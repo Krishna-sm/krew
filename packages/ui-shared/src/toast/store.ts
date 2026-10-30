@@ -1,4 +1,7 @@
-export type ToastVariant = "neutral" | "success" | "info" | "warning" | "error"
+export type ToastVariant =
+  "neutral" | "loading" | "success" | "info" | "warning" | "error"
+
+export type ToastStatusVariant = Exclude<ToastVariant, "neutral" | "loading">
 
 export interface ToastAction {
   label: string
@@ -26,17 +29,17 @@ export interface Toast<P extends string> {
   closing: boolean
 }
 
-export const TOAST_MAX_VISIBLE = 3
+const TOAST_MAX_VISIBLE = 3
 export const TOAST_DURATION = 4000
 export const TOAST_DURATION_LONG = 6000
 export const TOAST_EXIT_DURATION = 200
 
-export function resolveDuration(
+function resolveDuration(
   variant: ToastVariant,
   options: Pick<ToastOptions<string>, "duration" | "description" | "action">
 ): number {
   if (options.duration !== undefined) return options.duration
-  if (variant === "error") return Infinity
+  if (variant === "error" || variant === "loading") return Infinity
   if (options.description || options.action) return TOAST_DURATION_LONG
   return TOAST_DURATION
 }
@@ -45,6 +48,10 @@ interface Timer {
   remaining: number
   startedAt: number
   handle?: ReturnType<typeof setTimeout>
+}
+
+export interface ToastMountOptions {
+  durationScale?: number
 }
 
 export interface ToastStore<P extends string> {
@@ -58,17 +65,23 @@ export interface ToastStore<P extends string> {
   dismiss: (id?: string) => void
   runAction: (id: string) => void
   positionOf: (toast: Toast<P>) => P
-  mount: (defaultPosition: P) => () => void
+  mount: (defaultPosition: P, options?: ToastMountOptions) => () => void
   pause: (position: P) => void
   resume: (position: P) => void
 }
 
+export interface ToastStoreOptions {
+  maxVisible?: number
+}
+
 export function createToastStore<P extends string>(
-  initialPosition: P
+  initialPosition: P,
+  { maxVisible = TOAST_MAX_VISIBLE }: ToastStoreOptions = {}
 ): ToastStore<P> {
   let toasts: readonly Toast<P>[] = []
   let defaultPosition = initialPosition
-  let mounted = false
+  let mounts = 0
+  let durationScale = 1
   let nextId = 0
   const listeners = new Set<() => void>()
   const timers = new Map<string, Timer>()
@@ -80,11 +93,14 @@ export function createToastStore<P extends string>(
 
   const startTimer = (toast: Toast<P>) => {
     const timer = timers.get(toast.id)
-    if (!timer || timer.handle || !mounted || paused.has(positionOf(toast)))
+    if (!timer || timer.handle || mounts === 0 || paused.has(positionOf(toast)))
       return
     if (timer.remaining === Infinity) return
     timer.startedAt = Date.now()
-    timer.handle = setTimeout(() => dismiss(toast.id), timer.remaining)
+    timer.handle = setTimeout(
+      () => dismiss(toast.id),
+      timer.remaining * durationScale
+    )
   }
 
   const stopTimer = (id: string) => {
@@ -92,7 +108,7 @@ export function createToastStore<P extends string>(
     if (!timer?.handle) return
     clearTimeout(timer.handle)
     timer.handle = undefined
-    timer.remaining -= Date.now() - timer.startedAt
+    timer.remaining -= (Date.now() - timer.startedAt) / durationScale
   }
 
   const open = () => toasts.filter((toast) => !toast.closing)
@@ -122,7 +138,7 @@ export function createToastStore<P extends string>(
   const trim = (position: P) => {
     const stack = open().filter((toast) => positionOf(toast) === position)
     stack
-      .slice(0, Math.max(0, stack.length - TOAST_MAX_VISIBLE))
+      .slice(0, Math.max(0, stack.length - maxVisible))
       .forEach((toast) => dismiss(toast.id))
   }
 
@@ -141,7 +157,9 @@ export function createToastStore<P extends string>(
       description: options.description,
       action: options.action,
       duration,
-      dismissible: duration === Infinity || (options.dismissible ?? false),
+      dismissible:
+        variant !== "loading" &&
+        (duration === Infinity || (options.dismissible ?? false)),
       position: options.position,
       closing: false,
     }
@@ -164,16 +182,18 @@ export function createToastStore<P extends string>(
     toast.action.onClick()
   }
 
-  const mount = (position: P) => {
+  const mount = (position: P, options: ToastMountOptions = {}) => {
+    open().forEach((toast) => stopTimer(toast.id))
     defaultPosition = position
-    mounted = true
+    durationScale = options.durationScale ?? 1
+    mounts += 1
     const positions = new Set(open().map(positionOf))
     positions.forEach(trim)
     open().forEach(startTimer)
     emit()
     return () => {
-      mounted = false
-      open().forEach((toast) => stopTimer(toast.id))
+      mounts -= 1
+      if (mounts === 0) open().forEach((toast) => stopTimer(toast.id))
     }
   }
 
@@ -217,6 +237,7 @@ export type ToastApi<P extends string> = ToastShow<P> & {
   info: ToastShow<P>
   warning: ToastShow<P>
   error: ToastShow<P>
+  loading: ToastShow<P>
   dismiss: (id?: string) => void
 }
 
@@ -233,6 +254,7 @@ export function createToastApi<P extends string>(
     info: show("info"),
     warning: show("warning"),
     error: show("error"),
+    loading: show("loading"),
     dismiss: store.dismiss,
   })
 }
