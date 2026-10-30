@@ -1,0 +1,9 @@
+import type { user } from "@krew/db/schema"
+
+export type UserRow = typeof user.$inferSelect
+
+/** What `/me` shows: who the user is and how to reach them, nothing else. */
+export type UserProfile = Pick<
+  UserRow,
+  "id" | "name" | "email" | "phoneNumber" | "role"
+>
