@@ -16,10 +16,14 @@ const webRestrictedImportsRule = {
       paths: [
         ...options.paths,
         {
-          name: "@krew/ui",
-          importNames: ["Image", "ImageProvider", "Avatar", "AvatarGroup"],
+          name: "@krew/ui/components/image",
           message:
-            "Import Image from '@/components/image' and Avatar/AvatarGroup from '@/components/avatar', which load through next/image.",
+            "Import Image from '@/components/image', which loads through next/image.",
+        },
+        {
+          name: "@krew/ui/components/avatar",
+          message:
+            "Import Avatar/AvatarGroup from '@/components/avatar', which loads through next/image.",
         },
       ],
     },

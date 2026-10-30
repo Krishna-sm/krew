@@ -20,7 +20,7 @@ export interface TypographyProps extends RNTextProps {
   children?: React.ReactNode
 }
 
-export const variantStyles = StyleSheet.create({
+const variantStyles = StyleSheet.create({
   "display-28": {
     fontSize: typography["display-28"].fontSize,
     lineHeight: typography["display-28"].lineHeight,

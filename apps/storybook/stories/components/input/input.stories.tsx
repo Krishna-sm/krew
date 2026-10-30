@@ -1,13 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import {
-  Badge,
-  Button,
-  Field,
-  Icon,
-  Input,
-  InputGroup,
-  Typography,
-} from "@krew/ui"
+import { Badge } from "@krew/ui/components/badge"
+import { Button } from "@krew/ui/components/button"
+import { Field } from "@krew/ui/components/field"
+import { Icon } from "@krew/ui/components/icon"
+import { Input, InputGroup } from "@krew/ui/components/input"
+import { Typography } from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 import { useForm } from "react-hook-form"

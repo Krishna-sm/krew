@@ -1,4 +1,6 @@
-import { Image, Typography, useReducedMotion } from "@krew/ui-native"
+import { Image } from "@krew/ui-native/components/image"
+import { Typography } from "@krew/ui-native/components/typography"
+import { useReducedMotion } from "@krew/ui-native/hooks/use-reduced-motion"
 import * as React from "react"
 import { Animated, Platform, View } from "react-native"
 import { BRAND } from "../../../lib/brand"

@@ -1,12 +1,12 @@
+import { Button } from "@krew/ui-native/components/button"
+import { Carousel } from "@krew/ui-native/components/carousel"
+import { Typography } from "@krew/ui-native/components/typography"
 import {
-  Button,
-  Carousel,
   ChaiIllustration,
   CrewRingIllustration,
   NamasteIllustration,
   PostcardIllustration,
-  Typography,
-} from "@krew/ui-native"
+} from "@krew/ui-native/illustration"
 import { View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import type { OnboardingScreenProps, OnboardingSlide } from "../types"

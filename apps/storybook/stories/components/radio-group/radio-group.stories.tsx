@@ -1,4 +1,5 @@
-import { RadioGroup, Typography } from "@krew/ui"
+import { RadioGroup } from "@krew/ui/components/radio-group"
+import { Typography } from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 

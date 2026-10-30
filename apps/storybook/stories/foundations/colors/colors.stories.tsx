@@ -1,5 +1,5 @@
 import { colorGroups, colors, getColorGroup } from "@krew/tokens"
-import { Typography } from "@krew/ui"
+import { Typography } from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect } from "storybook/test"
 

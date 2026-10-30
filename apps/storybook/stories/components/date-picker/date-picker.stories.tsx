@@ -1,4 +1,9 @@
-import { DatePicker, Field, Typography, type DatePickerProps } from "@krew/ui"
+import {
+  DatePicker,
+  type DatePickerProps,
+} from "@krew/ui/components/date-picker"
+import { Field } from "@krew/ui/components/field"
+import { Typography } from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 import { expect, userEvent, waitFor, within } from "storybook/test"

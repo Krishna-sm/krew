@@ -1,10 +1,10 @@
 import * as React from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { Image, IMAGE_FADE_MS, type ImageProps } from "./image"
+import { Image, type ImageProps } from "./image"
 import type { ImageLoadEvent, ImageLoadState } from "./image-state"
 
 const motion = vi.hoisted(() => ({ reduced: false }))
-vi.mock("../utils/use-accessibility", () => ({
+vi.mock("../hooks/use-reduced-motion", () => ({
   useReducedMotion: () => motion.reduced,
 }))
 
@@ -92,7 +92,7 @@ describe("Image (Native)", () => {
     expect(source?.props.source).toBe(remote)
     expect(source?.props.contentFit).toBe("cover")
     expect(source?.props.priority).toBe("low")
-    expect(source?.props.transition).toBe(IMAGE_FADE_MS)
+    expect(source?.props.transition).toBe(150)
     expect(source?.props.accessibilityLabel).toBe("Team offsite")
     expect(placeholder?.props.importantForAccessibility).toBe(
       "no-hide-descendants"

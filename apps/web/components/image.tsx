@@ -5,7 +5,7 @@ import {
   ImageProvider,
   type ImageComponentProps,
   type ImageProps,
-} from "@krew/ui"
+} from "@krew/ui/components/image"
 import NextImage from "next/image"
 import type React from "react"
 

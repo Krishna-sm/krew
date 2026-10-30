@@ -24,14 +24,20 @@ import {
   type ViewStyle,
 } from "react-native"
 import { ReduceMotion, useReducedMotion } from "react-native-reanimated"
+import {
+  BottomSheetBackdropSlot,
+  BottomSheetFooterSlot,
+  createHeightStore,
+  isSnapChange,
+  partitionSheetChildren,
+  SHEET_MIN_SNAP_POINT,
+  SHEET_OVERLAY_OPACITY,
+  SHEET_REDUCED_MOTION_DURATION,
+  shouldDismissSheet,
+  type HeightStore,
+} from "../internal/bottom-sheet"
 import { Icon } from "./icon"
 import { Typography, type TypographyProps } from "./typography"
-
-export const SHEET_DISMISS_DISTANCE = 120
-export const SHEET_FLICK_VELOCITY = 1000
-export const SHEET_OVERLAY_OPACITY = 0.45
-export const SHEET_REDUCED_MOTION_DURATION = 150
-export const SHEET_MIN_SNAP_POINT = "25%"
 
 const SHEET_SHADOW = {
   shadowOffset: { width: 0, height: -4 },
@@ -39,19 +45,6 @@ const SHEET_SHADOW = {
   shadowRadius: 24,
   elevation: 16,
 } as const
-
-/** Released below the lowest snap point: close past 120px or on a fast downward flick (design.md §8). */
-export function shouldDismissSheet(dragBelowLowest: number, velocityY: number) {
-  "worklet"
-  return (
-    dragBelowLowest > SHEET_DISMISS_DISTANCE || velocityY > SHEET_FLICK_VELOCITY
-  )
-}
-
-/** Light haptic when the sheet settles on a different snap point, not on open or close. */
-export function isSnapChange(previousIndex: number, nextIndex: number) {
-  return previousIndex >= 0 && nextIndex >= 0 && previousIndex !== nextIndex
-}
 
 function useDismissThresholdHandlers() {
   const {
@@ -129,8 +122,6 @@ export interface BottomSheetBackdropProps {
   /** When false, tapping the backdrop does nothing. */
   dismissible?: boolean
 }
-
-const BottomSheetBackdropSlot: React.FC<BottomSheetBackdropProps> = () => null
 
 function SheetBackdrop({
   dismissible = true,
@@ -277,72 +268,6 @@ function BottomSheetBody({
 export interface BottomSheetFooterProps {
   className?: string
   children?: React.ReactNode
-}
-
-const BottomSheetFooterSlot: React.FC<BottomSheetFooterProps> = () => null
-
-interface SheetParts {
-  backdrop: React.ReactElement<BottomSheetBackdropProps> | null
-  handle: React.ReactElement<BottomSheetHandleProps> | null
-  header: React.ReactElement<BottomSheetHeaderProps> | null
-  footer: React.ReactElement<BottomSheetFooterProps> | null
-  content: React.ReactNode[]
-}
-
-function isSlot<P>(
-  child: React.ReactNode,
-  slot: React.FC<P>
-): child is React.ReactElement<P> {
-  return React.isValidElement(child) && child.type === slot
-}
-
-/**
- * Gorhom renders backdrop, handle and footer through props, so lift them out of the children.
- * The header rides in the handle slot: gorhom sizes a content-fit sheet as handle + scroll content,
- * so a header outside the handle would be clipped.
- */
-export function partitionSheetChildren(children: React.ReactNode): SheetParts {
-  const parts: SheetParts = {
-    backdrop: null,
-    handle: null,
-    header: null,
-    footer: null,
-    content: [],
-  }
-  React.Children.forEach(children, (child) => {
-    if (isSlot(child, BottomSheetBackdropSlot)) parts.backdrop = child
-    else if (isSlot(child, BottomSheetHandle)) parts.handle = child
-    else if (isSlot(child, BottomSheetHeader)) parts.header = child
-    else if (isSlot(child, BottomSheetFooterSlot)) parts.footer = child
-    else parts.content.push(child)
-  })
-  return parts
-}
-
-export interface HeightStore {
-  get: () => number
-  set: (height: number) => void
-  subscribe: (listener: () => void) => () => void
-}
-
-/** Footer height lives outside React state so measuring it never re-renders the sheet mid-animation. */
-export function createHeightStore(): HeightStore {
-  let height = 0
-  const listeners = new Set<() => void>()
-  return {
-    get: () => height,
-    set: (next) => {
-      if (next === height) return
-      height = next
-      listeners.forEach((listener) => listener())
-    },
-    subscribe: (listener) => {
-      listeners.add(listener)
-      return () => {
-        listeners.delete(listener)
-      }
-    },
-  }
 }
 
 export interface BottomSheetProps {

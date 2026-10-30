@@ -1,4 +1,5 @@
-import { Skeleton, Typography } from "@krew/ui"
+import { Skeleton } from "@krew/ui/components/skeleton"
+import { Typography } from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
 const meta = {

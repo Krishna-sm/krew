@@ -1,7 +1,7 @@
 import { Image as ExpoImage } from "expo-image"
 import * as React from "react"
 import { StyleSheet, View } from "react-native"
-import { useReducedMotion } from "../utils/use-accessibility"
+import { useReducedMotion } from "../hooks/use-reduced-motion"
 import { Icon } from "./icon"
 import {
   hasImageSource,
@@ -44,7 +44,7 @@ const IMAGE_RADIUS_CLASSES: Record<ImageRadius, string> = {
   chip: "rounded-chip",
 }
 
-export const IMAGE_FADE_MS = 150
+const IMAGE_FADE_MS = 150
 
 const loadedUris = new Set<string>()
 

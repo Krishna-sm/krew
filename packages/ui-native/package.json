@@ -4,9 +4,10 @@
   "type": "module",
   "private": true,
   "exports": {
-    ".": "./src/index.ts",
-    "./preset": "./src/tailwind-preset.cjs",
-    "./components/*": "./src/components/*.tsx"
+    "./components/*": "./src/components/*.tsx",
+    "./hooks/*": "./src/hooks/*.ts",
+    "./illustration": "./src/illustration/index.ts",
+    "./preset": "./src/tailwind-preset.cjs"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",

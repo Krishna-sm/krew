@@ -2,7 +2,11 @@
 
 import { OTP_CODE_LENGTH, type PhoneSignInInput } from "@krew/contracts-auth"
 import { COUNTRIES } from "@krew/infra/phoneNumber"
-import { Button, CountryPicker, Field, Input, Typography } from "@krew/ui"
+import { Button } from "@krew/ui/components/button"
+import { CountryPicker } from "@krew/ui/components/country-picker"
+import { Field } from "@krew/ui/components/field"
+import { Input } from "@krew/ui/components/input"
+import { Typography } from "@krew/ui/components/typography"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import type { SendCodeResult } from "../lib/auth-gateway"
 import { phoneFormResolver } from "../lib/forms"

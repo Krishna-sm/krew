@@ -1,7 +1,7 @@
 import { typography } from "@krew/tokens"
 import { describe, expect, it } from "vitest"
 import { COLOR_TEXT_CLASSES } from "../utils/color-classes"
-import { Typography, variantStyles, type TypographyVariant } from "./typography"
+import { Typography, type TypographyVariant } from "./typography"
 
 describe("Typography (Native)", () => {
   it("renders default body-14 variant with default text color class", () => {
@@ -30,7 +30,8 @@ describe("Typography (Native)", () => {
 
     for (const variant of variants) {
       const token = typography[variant]
-      const style = variantStyles[variant] as Record<string, unknown>
+      const element = Typography({ variant, children: "Mobile text" })
+      const [style] = element.props.style!
 
       expect(style.fontSize).toBe(token.fontSize)
       expect(style.lineHeight).toBe(token.lineHeight)

@@ -5,8 +5,8 @@ import {
   type IconColor,
   type IconName,
   type IconProps,
-  Typography,
-} from "@krew/ui"
+} from "@krew/ui/components/icon"
+import { Typography } from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect } from "storybook/test"
 

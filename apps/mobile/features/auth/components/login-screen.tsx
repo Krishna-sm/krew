@@ -4,15 +4,13 @@ import {
   type SupportedCountryCode,
   toNationalNumber,
 } from "@krew/infra/phoneNumber"
-import {
-  Button,
-  CountryPicker,
-  Field,
-  Icon,
-  Image,
-  Input,
-  Typography,
-} from "@krew/ui-native"
+import { Button } from "@krew/ui-native/components/button"
+import { CountryPicker } from "@krew/ui-native/components/country-picker"
+import { Field } from "@krew/ui-native/components/field"
+import { Icon } from "@krew/ui-native/components/icon"
+import { Image } from "@krew/ui-native/components/image"
+import { Input } from "@krew/ui-native/components/input"
+import { Typography } from "@krew/ui-native/components/typography"
 import * as React from "react"
 import {
   Keyboard,

@@ -1,8 +1,9 @@
 import { impactAsync } from "expo-haptics"
 import * as React from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { createHeightStore } from "../internal/bottom-sheet"
 import { Alert } from "./alert"
-import { BottomSheet, createHeightStore } from "./bottom-sheet"
+import { BottomSheet } from "./bottom-sheet"
 import { Typography } from "./typography"
 
 const internals = (

@@ -2,10 +2,16 @@ import { illustration } from "@krew/tokens"
 import { Animated } from "react-native"
 import Svg, { Circle, ClipPath, Defs, G } from "react-native-svg"
 import {
-  Art,
   type ArtFrame,
-  type HairStyle,
+  CREW_RING_MEMBERS,
   type IllustrationColors,
+  ORBIT_DURATION_MS,
+  ORBIT_SIZE,
+  orbitPosition,
+  RING,
+} from "../internal/illustration"
+import {
+  Art,
   type IllustrationProps,
   IllustrationRoot,
   KrewMark,
@@ -14,37 +20,6 @@ import {
   useIllustrationColors,
   useLoop,
 } from "./kit"
-
-type ShirtKey = "attendance" | "kudos" | "leave" | "feedback" | "brandStrong"
-type ToneIndex = 0 | 1 | 2 | 3
-
-export const CREW_RING_MEMBERS: ReadonlyArray<{
-  skin: ToneIndex
-  hair: ToneIndex
-  hairStyle: HairStyle
-  shirt: ShirtKey
-}> = [
-  { skin: 0, hair: 0, hairStyle: "short", shirt: "attendance" },
-  { skin: 1, hair: 1, hairStyle: "long", shirt: "kudos" },
-  { skin: 2, hair: 2, hairStyle: "bun", shirt: "leave" },
-  { skin: 3, hair: 3, hairStyle: "turban", shirt: "feedback" },
-  { skin: 0, hair: 0, hairStyle: "curly", shirt: "brandStrong" },
-  { skin: 2, hair: 1, hairStyle: "long", shirt: "attendance" },
-]
-
-export const ORBIT_DURATION_MS = 48000
-
-const RING = { cx: 140, cy: 190, radius: 106, avatar: 30 }
-const ORBIT_SIZE = (RING.radius + RING.avatar) * 2
-
-export function orbitPosition(index: number, count: number) {
-  const angle = -Math.PI / 2 + (index * 2 * Math.PI) / count
-  const center = ORBIT_SIZE / 2
-  return {
-    x: center + RING.radius * Math.cos(angle),
-    y: center + RING.radius * Math.sin(angle),
-  }
-}
 
 function Member({
   member,

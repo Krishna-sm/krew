@@ -8,7 +8,8 @@ import * as TimePickerStories from "./time-picker.stories"
 Picks a time of day. The field looks like `Input`, with a clock icon, and opens a `Modal`: a centered dialog from `sm` up, a bottom sheet on phones. Three wheels pick the hour, minute and AM/PM. Nothing changes until **Save**; closing discards the pick.
 
 ```tsx
-import { Field, TimePicker } from "@krew/ui"
+import { Field } from "@krew/ui/components/field"
+import { TimePicker } from "@krew/ui/components/time-picker"
 
 return (
   <Field invalid={Boolean(error)}>

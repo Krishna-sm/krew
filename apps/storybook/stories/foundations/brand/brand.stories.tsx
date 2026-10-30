@@ -9,7 +9,9 @@ import iconSquareSvgUrl from "@krew/brand/krew-icon-square.svg"
 import iconSvgUrl from "@krew/brand/krew-icon.svg"
 import wordmarkDarkUrl from "@krew/brand/krew-wordmark-dark.svg"
 import wordmarkLightUrl from "@krew/brand/krew-wordmark-light.svg"
-import { Button, Image, Typography } from "@krew/ui"
+import { Button } from "@krew/ui/components/button"
+import { Image } from "@krew/ui/components/image"
+import { Typography } from "@krew/ui/components/typography"
 
 const WORDMARK_ASPECT_RATIO = 2598 / 933
 

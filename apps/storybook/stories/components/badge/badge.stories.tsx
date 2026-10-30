@@ -1,4 +1,5 @@
-import { Badge, Typography } from "@krew/ui"
+import { Badge } from "@krew/ui/components/badge"
+import { Typography } from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
 const meta = {

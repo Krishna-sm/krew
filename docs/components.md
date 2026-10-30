@@ -37,7 +37,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | TimePicker    |       ✓        |            ✓             |
 | Typography    |       ✓        |            ✓             |
 
-Import everything from the package root: `import { Button, Card } from "@krew/ui"` or `"@krew/ui-native"`.
+Import from specific component subpaths: `import { Button } from "@krew/ui/components/button"` or `import { Button } from "@krew/ui-native/components/button"`. Root imports from `@krew/ui` or `@krew/ui-native` are forbidden.
 
 ## Web — `@krew/ui`
 

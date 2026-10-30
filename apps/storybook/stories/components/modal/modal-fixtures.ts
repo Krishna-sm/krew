@@ -1,4 +1,4 @@
-import type { BadgeVariant } from "@krew/ui"
+import type { BadgeVariant } from "@krew/ui/components/badge"
 import { expect, waitFor } from "storybook/test"
 
 export const mobileViewport = { viewport: { value: "mobile1" } }

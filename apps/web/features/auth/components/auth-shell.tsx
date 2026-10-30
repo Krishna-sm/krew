@@ -1,7 +1,8 @@
 "use client"
 
 import { Image } from "@/components/image"
-import { Card, Typography } from "@krew/ui"
+import { Card } from "@krew/ui/components/card"
+import { Typography } from "@krew/ui/components/typography"
 import type { ReactNode } from "react"
 
 export function AuthShell({ children }: { children: ReactNode }) {

@@ -1,17 +1,17 @@
+import { Button } from "@krew/ui/components/button"
+import { Card } from "@krew/ui/components/card"
+import { Icon } from "@krew/ui/components/icon"
+import { Modal } from "@krew/ui/components/modal"
+import { Typography } from "@krew/ui/components/typography"
 import {
-  Button,
-  Card,
   FallenDotIllustration,
   FourOhFourIllustration,
-  Icon,
   KudosHeartIllustration,
-  Modal,
   RadarIllustration,
   SignalHuntIllustration,
-  Typography,
   UnpluggedDotIllustration,
   WanderingPeriodIllustration,
-} from "@krew/ui"
+} from "@krew/ui/illustration"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 

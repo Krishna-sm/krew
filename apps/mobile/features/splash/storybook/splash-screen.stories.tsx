@@ -1,4 +1,5 @@
-import { Button, Typography } from "@krew/ui-native"
+import { Button } from "@krew/ui-native/components/button"
+import { Typography } from "@krew/ui-native/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
 import { View } from "react-native"

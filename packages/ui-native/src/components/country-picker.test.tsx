@@ -3,13 +3,15 @@ import * as React from "react"
 import { View, type GestureResponderEvent } from "react-native"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
+  useCountryPicker,
+  type CountryPickerContextValue,
+} from "../internal/country-picker"
+import {
   CountryPicker,
   CountryPickerContent,
   CountryPickerList,
   CountryPickerRoot,
   CountryPickerTrigger,
-  useCountryPicker,
-  type CountryPickerContextValue,
 } from "./country-picker"
 import { Typography } from "./typography"
 

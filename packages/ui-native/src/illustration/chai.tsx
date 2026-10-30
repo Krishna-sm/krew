@@ -2,6 +2,12 @@ import { colors, illustration } from "@krew/tokens"
 import { Animated } from "react-native"
 import Svg, { Circle, Ellipse, G, Path } from "react-native-svg"
 import {
+  STEAM_DURATION_MS,
+  STEAM_WISPS,
+  type ArtFrame,
+  type IllustrationColors,
+} from "../internal/illustration"
+import {
   Art,
   IllustrationRoot,
   Sparkle,
@@ -9,8 +15,6 @@ import {
   useArtFrame,
   useIllustrationColors,
   useLoop,
-  type ArtFrame,
-  type IllustrationColors,
   type IllustrationProps,
 } from "./kit"
 
@@ -51,15 +55,6 @@ function Glass({
     </G>
   )
 }
-
-export const STEAM_DURATION_MS = 2600
-
-export const STEAM_WISPS = [
-  { x: 98, delay: 0 },
-  { x: 170, delay: STEAM_DURATION_MS / 4 },
-  { x: 110, delay: STEAM_DURATION_MS / 2 },
-  { x: 182, delay: (STEAM_DURATION_MS * 3) / 4 },
-] as const
 
 const WISP = { width: 28, height: 68, top: 76 }
 

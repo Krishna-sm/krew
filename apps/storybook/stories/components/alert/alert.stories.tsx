@@ -1,10 +1,7 @@
-import {
-  Alert,
-  Button,
-  FallenDotIllustration,
-  Icon,
-  type AlertProps,
-} from "@krew/ui"
+import { Alert, type AlertProps } from "@krew/ui/components/alert"
+import { Button } from "@krew/ui/components/button"
+import { Icon } from "@krew/ui/components/icon"
+import { FallenDotIllustration } from "@krew/ui/illustration"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 

@@ -55,7 +55,8 @@ export interface TimePickerProps {
   testID?: string
 }
 
-export const TIME_PICKER_ROW_HEIGHT = 44
+import { TIME_PICKER_ROW_HEIGHT } from "../internal/time-picker"
+
 const TIME_PICKER_VISIBLE_ROWS = 5
 const TIME_PICKER_DRAG_OFFSET = 4
 const TIME_PICKER_MOMENTUM_SECONDS = 0.15

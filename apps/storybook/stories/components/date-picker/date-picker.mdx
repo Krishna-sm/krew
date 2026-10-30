@@ -8,7 +8,8 @@ import * as DatePickerStories from "./date-picker.stories"
 Picks one date. The field looks like `Input`, with a calendar icon, and opens a `Modal`: a centered dialog from `sm` up, a bottom sheet on phones. Nothing changes until **Save**; closing discards the pick.
 
 ```tsx
-import { DatePicker, Field } from "@krew/ui"
+import { DatePicker } from "@krew/ui/components/date-picker"
+import { Field } from "@krew/ui/components/field"
 
 return (
   <Field invalid={Boolean(error)}>
