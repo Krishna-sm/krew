@@ -1,20 +1,38 @@
 import type * as React from "react"
 
-export interface PanEndEvent {
-  translationX: number
-  velocityX: number
+export interface PanEvent {
+  translationX?: number
+  translationY?: number
+  velocityX?: number
+  velocityY?: number
 }
+
+export interface TapEvent {
+  y: number
+}
+
+type Handler<E> = (event: E) => void
 
 export interface MockPanGesture {
   config: Record<string, unknown>
-  onEndHandler?: (event: PanEndEvent) => void
-  onUpdateHandler?: (event: { translationX: number }) => void
+  onStartHandler?: () => void
+  onUpdateHandler?: Handler<PanEvent>
+  onEndHandler?: Handler<PanEvent>
   activeOffsetX: (value: unknown) => MockPanGesture
+  activeOffsetY: (value: unknown) => MockPanGesture
   failOffsetY: (value: unknown) => MockPanGesture
-  onUpdate: (
-    handler: (event: { translationX: number }) => void
-  ) => MockPanGesture
-  onEnd: (handler: (event: PanEndEvent) => void) => MockPanGesture
+  onStart: (handler: () => void) => MockPanGesture
+  onUpdate: (handler: Handler<PanEvent>) => MockPanGesture
+  onEnd: (handler: Handler<PanEvent>) => MockPanGesture
+}
+
+export interface MockTapGesture {
+  onEndHandler?: Handler<TapEvent>
+  onEnd: (handler: Handler<TapEvent>) => MockTapGesture
+}
+
+export interface MockRaceGesture {
+  gestures: [MockPanGesture, MockTapGesture]
 }
 
 function pan(): MockPanGesture {
@@ -24,8 +42,16 @@ function pan(): MockPanGesture {
       gesture.config.activeOffsetX = value
       return gesture
     },
+    activeOffsetY: (value) => {
+      gesture.config.activeOffsetY = value
+      return gesture
+    },
     failOffsetY: (value) => {
       gesture.config.failOffsetY = value
+      return gesture
+    },
+    onStart: (handler) => {
+      gesture.onStartHandler = handler
       return gesture
     },
     onUpdate: (handler) => {
@@ -40,12 +66,31 @@ function pan(): MockPanGesture {
   return gesture
 }
 
-export const Gesture = { Pan: pan }
+function tap(): MockTapGesture {
+  const gesture: MockTapGesture = {
+    onEnd: (handler) => {
+      gesture.onEndHandler = handler
+      return gesture
+    },
+  }
+  return gesture
+}
+
+export const Gesture = {
+  Pan: pan,
+  Tap: tap,
+  Race: (
+    panGesture: MockPanGesture,
+    tapGesture: MockTapGesture
+  ): MockRaceGesture => ({
+    gestures: [panGesture, tapGesture],
+  }),
+}
 
 export function GestureDetector({
   children,
 }: {
-  gesture: MockPanGesture
+  gesture: unknown
   children: React.ReactNode
 }) {
   return children
