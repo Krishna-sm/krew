@@ -13,7 +13,7 @@ import {
   type BottomSheetBackdropProps as GorhomBackdropProps,
   type BottomSheetFooterProps as GorhomFooterProps,
 } from "@gorhom/bottom-sheet"
-import { colors, springs } from "@krew/tokens"
+import { colors, springs } from "@krew/ui-shared/tokens"
 import { impactAsync, ImpactFeedbackStyle } from "expo-haptics"
 import * as React from "react"
 import {

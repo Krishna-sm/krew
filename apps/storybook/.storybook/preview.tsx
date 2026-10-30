@@ -1,4 +1,4 @@
-import { colors, fonts, radius } from "@krew/tokens"
+import { colors, fonts, radius } from "@krew/ui-shared/tokens"
 import {
   DocsContainer,
   type DocsContainerProps,

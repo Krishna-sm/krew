@@ -1,4 +1,4 @@
-import { colorGroups, colors, getColorGroup } from "@krew/tokens"
+import { colorGroups, colors, getColorGroup } from "@krew/ui-shared/tokens"
 import { Typography } from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect } from "storybook/test"
@@ -20,7 +20,7 @@ function ColorsGallery() {
         <Typography variant="body-14" color="text-muted" className="mt-2">
           All {Object.keys(colors).length} design tokens defined in{" "}
           <code className="rounded border border-border bg-surface px-1.5 py-0.5 text-xs">
-            packages/tokens/src/tokens.ts
+            packages/ui-shared/src/tokens/tokens.ts
           </code>
           . Swatches resolve dynamically via CSS custom properties.
         </Typography>

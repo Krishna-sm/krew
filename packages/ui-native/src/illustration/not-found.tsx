@@ -1,10 +1,10 @@
-import { krewMark } from "@krew/tokens"
 import {
   ART_BOX,
   FALLEN_DOT,
   FOUR_OH_FOUR,
   WANDERING_PERIOD,
 } from "@krew/ui-shared/state-illustration"
+import { krewMark } from "@krew/ui-shared/tokens"
 import { Ellipse, G, Line, Path } from "react-native-svg"
 import { useIllustrationColors } from "./kit"
 import {

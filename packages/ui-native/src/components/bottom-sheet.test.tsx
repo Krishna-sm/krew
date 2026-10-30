@@ -1,4 +1,4 @@
-import { colors, springs } from "@krew/tokens"
+import { colors, springs } from "@krew/ui-shared/tokens"
 import { impactAsync } from "expo-haptics"
 import * as React from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"

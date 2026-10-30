@@ -9,7 +9,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 - No `Alert` from `react-native` on mobile (use `Alert` from `@krew/ui-native`), and no `window.alert`, `window.confirm`, or `window.prompt` on web (use `Alert` from `@krew/ui`). ESLint enforces this as an error across all workspaces.
 - `Image` is the only way to render an image. ESLint blocks `<img>`, `next/image`, `next/legacy/image`, `expo-image`, `Image` and `ImageBackground` from `react-native`, and `Animated.Image` / `Animated.createAnimatedComponent(Image)`. The exempt files are `packages/ui/src/components/image.tsx`, `packages/ui-native/src/components/image.tsx` and `apps/web/components/image.tsx`.
 - In `apps/web`, import `Image` from `@/components/image` and `Avatar` / `AvatarGroup` from `@/components/avatar`. They render through `next/image`. ESLint blocks importing these from `@krew/ui` anywhere else in `apps/web`.
-- Tokens only: no hard-coded colors, sizes or fonts (`@krew/tokens`, [design.md](./design.md)).
+- Tokens only: no hard-coded colors, sizes or fonts (`@krew/ui-shared/tokens`, [design.md](./design.md)).
 - A new or changed component ships with its `.test.tsx`, its story and its section here, in the same PR. `bun run check:components-doc` fails when a component has no section.
 
 ## At a glance
@@ -366,7 +366,7 @@ Styled with NativeWind `className`.
 
 Animated art for network errors, empty lists, not-found and app updates, led by the krew mark or wordmark (no characters). Each one is decorative (hidden from screen readers), fills its parent's width at 4:3, and takes a `className` to size it. Put the heading, body and buttons next to it with `Typography` and `Button`; the art carries no text.
 
-Geometry, timing and keyframes live once in [`packages/ui-shared/state-illustration`](../packages/ui-shared/state-illustration/scenes.ts). Web turns them into CSS keyframes and mobile into `Animated` layers, so both platforms move the same way. Reduced motion shows each illustration at rest. The mark colors come from `krewMark` in `@krew/tokens`.
+Geometry, timing and keyframes live once in [`packages/ui-shared/state-illustration`](../packages/ui-shared/state-illustration/scenes.ts). Web turns them into CSS keyframes and mobile into `Animated` layers, so both platforms move the same way. Reduced motion shows each illustration at rest. The mark colors come from `krewMark` in `@krew/ui-shared/tokens`.
 
 | Illustration                  | State      | Web | Native | Props                                           |
 | :---------------------------- | :--------- | :-: | :----: | :---------------------------------------------- |

@@ -7,12 +7,10 @@
     "./*": "./src/*/index.ts"
   },
   "scripts": {
+    "generate:tokens": "bun src/tokens/generate.ts",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
-  },
-  "dependencies": {
-    "@krew/tokens": "*"
   },
   "devDependencies": {
     "@krew/eslint-config": "*",

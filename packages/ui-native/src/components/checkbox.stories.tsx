@@ -86,8 +86,8 @@ function CheckboxDocumentationScreen() {
               3. Zero Hardcoded Colors
             </Typography>
             <Typography variant="caption-12" color="text-muted">
-              Strictly maps to @krew/tokens: bg-surface, bg-brand-strong, and
-              border-border.
+              Strictly maps to @krew/ui-shared/tokens: bg-surface,
+              bg-brand-strong, and border-border.
             </Typography>
           </View>
         </View>

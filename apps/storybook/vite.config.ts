@@ -31,7 +31,6 @@ export default defineConfig({
         "packages/ui/src/styles/globals.css"
       ),
       "@krew/ui": path.resolve(rootDir, "packages/ui/src"),
-      "@krew/tokens": path.resolve(rootDir, "packages/tokens/src/tokens.ts"),
       "@krew/brand": path.resolve(rootDir, "docs/brand"),
       "@": path.resolve(rootDir, "apps/web"),
       "next/image": path.resolve(dirname, "stories/mocks/next-image.tsx"),

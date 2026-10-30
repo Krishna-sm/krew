@@ -72,8 +72,8 @@ export const Documentation: Story = {
               className="mt-1"
             >
               Zero arbitrary hex colors. Every semantic variant maps directly to
-              frozen design tokens in <code>@krew/tokens</code>, guaranteeing ≥
-              4.5:1 WCAG AA contrast.
+              frozen design tokens in <code>@krew/ui-shared/tokens</code>,
+              guaranteeing ≥ 4.5:1 WCAG AA contrast.
             </Typography>
           </div>
           <div className="rounded-card border border-border bg-surface p-4">

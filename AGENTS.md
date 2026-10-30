@@ -12,8 +12,7 @@ Bun + Turborepo monorepo for an internal HR and attendance app. Product, archite
 | `apps/storybook`             | Web Storybook for `@krew/ui`                                                                     |
 | `packages/ui`                | `@krew/ui`: web components                                                                       |
 | `packages/ui-native`         | `@krew/ui-native`: React Native components                                                       |
-| `packages/tokens`            | `@krew/tokens`: design tokens shared by both                                                     |
-| `packages/ui-shared`         | `@krew/ui-shared`: logic both UI packages share, per subpath                                     |
+| `packages/ui-shared`         | `@krew/ui-shared`: design tokens and logic both UI packages share, per subpath                   |
 | `packages/env`               | `@krew/env`: zod env schemas per app                                                             |
 | `packages/db`                | `@krew/db`: Drizzle schema and client                                                            |
 | `packages/infra`             | `@krew/infra`: domain errors, validation, forms, and o11y (read `docs/infra.md` first)           |

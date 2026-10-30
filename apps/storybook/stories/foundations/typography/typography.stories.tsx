@@ -1,4 +1,4 @@
-import { typography } from "@krew/tokens"
+import { typography } from "@krew/ui-shared/tokens"
 import {
   Typography,
   type TypographyProps,
@@ -38,7 +38,7 @@ function TypographyGallery() {
         >
           All 7 typography scale variants defined in{" "}
           <code className="rounded border border-border bg-surface px-1.5 py-0.5 text-xs">
-            packages/tokens/src/tokens.ts
+            packages/ui-shared/src/tokens/tokens.ts
           </code>
           . Enforced across web and mobile via the{" "}
           <code className="rounded border border-border bg-surface px-1.5 py-0.5 text-xs">

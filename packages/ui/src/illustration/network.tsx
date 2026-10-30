@@ -1,4 +1,3 @@
-import { krewMark } from "@krew/tokens"
 import {
   ART_BOX,
   circleBox,
@@ -7,6 +6,7 @@ import {
   SIGNAL_HUNT,
   UNPLUGGED_DOT,
 } from "@krew/ui-shared/state-illustration"
+import { krewMark } from "@krew/ui-shared/tokens"
 import {
   AbsentDot,
   Dot,

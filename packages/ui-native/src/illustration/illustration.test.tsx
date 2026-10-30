@@ -1,4 +1,4 @@
-import { colors, krewMark } from "@krew/tokens"
+import { colors, krewMark } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
 import {

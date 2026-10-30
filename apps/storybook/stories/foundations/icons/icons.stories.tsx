@@ -123,8 +123,8 @@ function IconsGallery() {
             color="text-muted"
             className="mt-1"
           >
-            Colors map strictly to @krew/tokens names with zero hardcoded hex
-            values.
+            Colors map strictly to @krew/ui-shared/tokens names with zero
+            hardcoded hex values.
           </Typography>
         </div>
 

@@ -5,7 +5,7 @@ import { colors, fonts, radius, typography } from "./tokens"
 type Mode = "light" | "dark"
 
 const header =
-  "/* Generated from packages/tokens/src/tokens.ts by `bun run --cwd packages/tokens generate`. Do not edit. */"
+  "/* Generated from packages/ui-shared/src/tokens/tokens.ts by `bun run --cwd packages/ui-shared generate:tokens`. Do not edit. */"
 
 const entries = Object.entries(colors)
 
@@ -99,7 +99,7 @@ const nativePreset = () =>
   )}\n`
 
 const fromRoot = (path: string) =>
-  fileURLToPath(new URL(`../../../${path}`, import.meta.url))
+  fileURLToPath(new URL(`../../../../${path}`, import.meta.url))
 
 export const outputs = {
   [fromRoot("packages/ui/src/styles/tokens.css")]: webCss(),

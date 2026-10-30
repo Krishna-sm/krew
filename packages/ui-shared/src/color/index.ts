@@ -1,4 +1,4 @@
-import type { ColorName } from "@krew/tokens"
+import type { ColorName } from "../tokens"
 
 export const COLOR_TEXT_CLASSES: Record<ColorName, string> = {
   brand: "text-brand",
