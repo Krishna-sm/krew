@@ -18,6 +18,7 @@
     "@krew/db": "*",
     "@krew/env": "*",
     "@krew/feature-auth": "*",
+    "@krew/feature-user": "*",
     "@krew/infra": "*",
     "hono": "^4.13.13"
   },
