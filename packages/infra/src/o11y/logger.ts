@@ -49,3 +49,5 @@ export const createLogger = (serviceName: string, level: pino.Level) =>
       { level, stream: otelDestination(serviceName) },
     ])
   )
+
+export type Logger = ReturnType<typeof createLogger>

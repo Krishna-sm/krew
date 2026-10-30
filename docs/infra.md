@@ -22,7 +22,7 @@ Read this before writing backend routes, database updates, validation logic, for
 | **Errors**        | `packages/infra/src/errors/`     | `DomainError`, `NotFoundError`, `ValidationError`, `ConflictError`, `AuthenticationError`, `AuthorizationError`, `mapDomainErrorToHttp` | Domain & API error handling                         |
 | **Validation**    | `packages/infra/src/validation/` | `commaSeparatedArray`, `buildRowPatch`                                                                                                  | Query string preprocessing & Drizzle update patches |
 | **Forms**         | `packages/infra/src/forms/`      | `createZodResolver`, `createErrorMapper`, `validateMessagesAgainstSchemaAST`                                                            | Type-safe form error mapping & validation           |
-| **Observability** | `packages/infra/src/o11y/`       | `createLogger`, `initTelemetry`                                                                                                         | Pino structured logging & OpenTelemetry tracing     |
+| **Observability** | `packages/infra/src/o11y/`       | `createLogger`, `startO11y`, `traced`, `addTraceAttribute`                                                                              | Pino structured logging & OpenTelemetry tracing     |
 
 ---
 
@@ -190,11 +190,19 @@ Provides a structured Pino logger and OpenTelemetry instrumentation for Bun loca
 ```ts
 import { createLogger } from "@krew/infra/o11y"
 
-const logger = createLogger({
-  serviceName: "krew-api",
-  serviceVersion: "1.0.0",
-  level: "info",
-})
+const logger = createLogger("krew-api", "info")
 
 logger.info({ employeeId: "emp_123" }, "Employee punched in")
+```
+
+### Tracing services
+
+Wrap a service in `traced(service, "Name")` and every method call becomes a span named `Name.method`, nested under the HTTP request span. A thrown or rejected error marks the span as failed and, for a `DomainError`, records its `code` as `error.code`. Use `addTraceAttribute(key, value)` to tag the active request span, for example with `user.id`.
+
+```ts
+import { traced } from "@krew/infra/o11y"
+
+export const createServices = ({ db }: { db: Database }) => ({
+  users: traced(createUserService(db), "UserService"),
+})
 ```
