@@ -43,6 +43,7 @@ module.exports = {
         "status-holiday-bg": "rgb(var(--status-holiday-bg) / <alpha-value>)"
       },
       "borderRadius": {
+        "toast": "4px",
         "chip": "9999px",
         "button": "12px",
         "card": "16px",
