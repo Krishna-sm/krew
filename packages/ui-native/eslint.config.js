@@ -14,6 +14,7 @@ export default [
       "src/components/input.tsx",
       "src/components/radio-group.tsx",
       "src/components/time-picker.tsx",
+      "src/components/toast.tsx",
     ],
     rules: {
       "no-restricted-imports": "off",
