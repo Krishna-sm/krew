@@ -165,6 +165,85 @@ describe("ESLint Config (Base)", () => {
       "Import and use Button from '@krew/ui' instead of raw <button> elements"
     )
   })
+
+  it("defines no-restricted-imports for react-native Alert", () => {
+    const [, config] = restrictedImportsRule["no-restricted-imports"]
+    const alertRule = config.paths.find(
+      (p: { name: string; importNames?: string[] }) =>
+        p.name === "react-native" && p.importNames?.includes("Alert")
+    )
+    expect(alertRule).toBeDefined()
+    expect(alertRule.importNames).toContain("Alert")
+    expect(alertRule.message).toContain(
+      "Import Alert from '@krew/ui-native' instead of Alert from 'react-native'"
+    )
+  })
+
+  it("fails lint with an error when importing Alert from react-native", async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: baseConfig,
+    })
+
+    const [result] = await eslint.lintText(
+      'import { Alert } from "react-native";\nexport const x = Alert;\n',
+      { filePath: "sample.ts" }
+    )
+
+    expect(result.errorCount).toBeGreaterThan(0)
+    const error = result.messages.find(
+      (m) => m.ruleId === "no-restricted-imports"
+    )
+    expect(error).toBeDefined()
+    expect(error?.severity).toBe(2)
+    expect(error?.message).toContain(
+      "Import Alert from '@krew/ui-native' instead of Alert from 'react-native'"
+    )
+  })
+
+  it("fails lint with an error when using window.alert, window.confirm or window.prompt on web", async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: nextJsConfig,
+    })
+
+    const [result] = await eslint.lintText(
+      'export function test() {\n  window.alert("Notice");\n  const ok = window.confirm("Sure?");\n  const val = window.prompt("Name?");\n  return { ok, val };\n}\n',
+      { filePath: "page.tsx" }
+    )
+
+    expect(result.errorCount).toBe(3)
+    const syntaxErrors = result.messages.filter(
+      (m) => m.ruleId === "no-restricted-syntax"
+    )
+    expect(syntaxErrors).toHaveLength(3)
+    expect(syntaxErrors.every((e) => e.severity === 2)).toBe(true)
+    expect(syntaxErrors[0]?.message).toContain(
+      "Use Alert from '@krew/ui' instead of window.alert, window.confirm or window.prompt"
+    )
+  })
+
+  it("fails lint with an error when calling alert(), confirm() or prompt() directly", async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: baseConfig,
+    })
+
+    const [result] = await eslint.lintText(
+      'export function test() {\n  alert("Notice");\n  confirm("Sure?");\n  prompt("Name?");\n}\n',
+      { filePath: "sample.ts" }
+    )
+
+    expect(result.errorCount).toBeGreaterThanOrEqual(3)
+    const syntaxErrors = result.messages.filter(
+      (m) => m.ruleId === "no-restricted-syntax"
+    )
+    expect(syntaxErrors).toHaveLength(3)
+    expect(syntaxErrors.every((e) => e.severity === 2)).toBe(true)
+    expect(syntaxErrors[0]?.message).toContain(
+      "Use Alert from '@krew/ui' instead of alert(), confirm() or prompt()"
+    )
+  })
 })
 
 describe("ESLint Config (Image is the only image)", () => {

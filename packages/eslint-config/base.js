@@ -27,6 +27,12 @@ export const restrictedImportsRule = {
         },
         {
           name: "react-native",
+          importNames: ["Alert"],
+          message:
+            "Import Alert from '@krew/ui-native' instead of Alert from 'react-native'.",
+        },
+        {
+          name: "react-native",
           importNames: ["Image", "ImageBackground"],
           message: "Use Image from '@krew/ui-native'.",
         },
@@ -76,6 +82,23 @@ export const restrictedSyntaxRule = {
       selector:
         "CallExpression[callee.property.name='createAnimatedComponent'][arguments.0.name=/^(Image|ImageBackground)$/]",
       message: "Use Image from '@krew/ui-native'.",
+    },
+    {
+      selector:
+        "MemberExpression[object.name=/^(window|globalThis)$/][property.name=/^(confirm|prompt|alert)$/]",
+      message:
+        "Use Alert from '@krew/ui' instead of window.alert, window.confirm or window.prompt.",
+    },
+    {
+      selector: "CallExpression[callee.name=/^(confirm|prompt|alert)$/]",
+      message:
+        "Use Alert from '@krew/ui' instead of alert(), confirm() or prompt().",
+    },
+    {
+      selector:
+        "MemberExpression[property.name='Alert'][object.name=/^(ReactNative|RN)$/]",
+      message:
+        "Import Alert from '@krew/ui-native' instead of Alert from 'react-native'.",
     },
   ],
 }
