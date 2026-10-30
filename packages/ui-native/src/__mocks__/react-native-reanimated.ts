@@ -37,6 +37,8 @@ export function withSpring(toValue: number) {
   return toValue
 }
 
+export function cancelAnimation() {}
+
 export const Easing = {
   quad: (t: number) => t * t,
   out: (easing: (t: number) => number) => easing,
