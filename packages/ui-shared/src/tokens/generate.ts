@@ -33,6 +33,14 @@ const webCss = () =>
       ".dark",
       vars("dark", (hex) => hex)
     ),
+    block(
+      ".inverse",
+      vars("dark", (hex) => hex)
+    ),
+    block(
+      ".dark .inverse",
+      vars("light", (hex) => hex)
+    ),
     block("@theme inline", [
       ...entries.map(([name]) => `--color-${name}: var(--${name});`),
       ...Object.entries(radius).map(

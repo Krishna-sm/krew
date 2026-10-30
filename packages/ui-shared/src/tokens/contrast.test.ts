@@ -135,4 +135,39 @@ describe("WCAG 2.1 contrast verification (docs/design.md)", () => {
       })
     }
   })
+
+  describe("toast content in the inverse scope (the other theme's bg)", () => {
+    const text = ["text", "text-muted", "brand-text"] as const
+    const icons = [
+      "status-approved",
+      "status-upcoming",
+      "status-pending",
+      "status-rejected",
+    ] as const
+    const modes = ["light", "dark"] as const
+
+    for (const mode of modes) {
+      for (const name of text) {
+        it(`${name} meets AA text contrast on bg (${mode})`, () => {
+          expect(
+            contrastRatio(colors[name][mode], colors.bg[mode])
+          ).toBeGreaterThanOrEqual(4.5)
+        })
+      }
+
+      for (const name of icons) {
+        it(`${name} icon meets AA non-text contrast on bg (${mode})`, () => {
+          expect(
+            contrastRatio(colors[name][mode], colors.bg[mode])
+          ).toBeGreaterThanOrEqual(3.0)
+        })
+      }
+    }
+
+    it("stands apart from the page in both themes", () => {
+      expect(
+        contrastRatio(colors.bg.dark, colors.bg.light)
+      ).toBeGreaterThanOrEqual(3.0)
+    })
+  })
 })

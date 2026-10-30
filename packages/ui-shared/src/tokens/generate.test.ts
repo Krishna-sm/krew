@@ -10,7 +10,7 @@ describe("generated token files", () => {
   it("give every color a light and a dark value on web and native", () => {
     const [web, nativeCss, preset] = Object.values(outputs)
     for (const name of Object.keys(colors)) {
-      expect(web?.match(new RegExp(`--${name}: #`, "g"))).toHaveLength(2)
+      expect(web?.match(new RegExp(`--${name}: #`, "g"))).toHaveLength(4)
       expect(web).toContain(`--color-${name}: var(--${name});`)
       expect(nativeCss?.match(new RegExp(`--${name}: \\d`, "g"))).toHaveLength(
         2

@@ -77,6 +77,7 @@ export const illustration = {
 } as const
 
 export const radius = {
+  toast: 4,
   chip: 9999,
   button: 12,
   card: 16,
