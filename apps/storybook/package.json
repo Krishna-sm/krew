@@ -38,6 +38,7 @@
     "eslint-plugin-storybook": "^10",
     "playwright": "catalog:",
     "react-hook-form": "catalog:",
+    "remark-gfm": "catalog:",
     "storybook": "catalog:",
     "typescript": "catalog:",
     "vite": "^7.0.0",
