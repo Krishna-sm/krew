@@ -19,49 +19,44 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
   lg: "h-[52px] px-6 py-3.5 gap-2.5 text-subhead-16",
 }
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends React.ComponentProps<"button"> {
   variant?: ButtonVariant
   size?: ButtonSize
   loading?: boolean
-  children?: React.ReactNode
 }
 
-export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  function Button(
-    {
-      variant = "primary",
-      size = "md",
-      loading = false,
-      disabled = false,
-      type = "button",
-      className,
-      children,
-      ...props
-    },
-    ref
-  ) {
-    const isDisabled = disabled || loading
+export function Button({
+  ref,
+  variant = "primary",
+  size = "md",
+  loading = false,
+  disabled = false,
+  type = "button",
+  className,
+  children,
+  ...props
+}: ButtonProps) {
+  const isDisabled = disabled || loading
 
-    return (
-      <button
-        ref={ref}
-        type={type}
-        disabled={isDisabled}
-        aria-busy={loading ? "true" : undefined}
-        aria-disabled={isDisabled ? "true" : undefined}
-        className={cn(
-          "relative inline-flex items-center justify-center rounded-button font-sans font-medium select-none transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
-          VARIANT_CLASSES[variant],
-          SIZE_CLASSES[size],
-          isDisabled && "pointer-events-none cursor-not-allowed",
-          className
-        )}
-        {...props}
-      >
-        {children}
-      </button>
-    )
-  }
-)
+  return (
+    <button
+      ref={ref}
+      type={type}
+      disabled={isDisabled}
+      aria-busy={loading ? "true" : undefined}
+      aria-disabled={isDisabled ? "true" : undefined}
+      className={cn(
+        "relative inline-flex items-center justify-center rounded-button font-sans font-medium select-none transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+        VARIANT_CLASSES[variant],
+        SIZE_CLASSES[size],
+        isDisabled && "pointer-events-none cursor-not-allowed",
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </button>
+  )
+}
 
 Button.displayName = "Button"

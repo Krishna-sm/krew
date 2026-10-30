@@ -2,13 +2,11 @@ import type { SkeletonRadius, SkeletonVariant } from "@krew/ui-shared/skeleton"
 import * as React from "react"
 import { cn } from "../lib/utils"
 
-export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface SkeletonProps extends React.ComponentProps<"div"> {
   variant?: SkeletonVariant
   width?: string | number
   height?: string | number
   radius?: SkeletonRadius
-  className?: string
-  style?: React.CSSProperties
 }
 
 const VARIANT_DEFAULT_CLASSES: Record<SkeletonVariant, string> = {
@@ -24,31 +22,35 @@ const RADIUS_CLASSES: Record<"card" | "button" | "chip" | "none", string> = {
   none: "rounded-none",
 }
 
-export const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
-  function Skeleton(
-    { variant = "text", width, height, radius, className, style, ...props },
-    ref
-  ) {
-    const inlineStyle: React.CSSProperties = {
-      ...(width !== undefined && { width }),
-      ...(height !== undefined && { height }),
-      ...style,
-    }
-
-    return (
-      <div
-        ref={ref}
-        role="status"
-        aria-hidden="true"
-        className={cn(
-          "skeleton-shimmer inline-block select-none",
-          VARIANT_DEFAULT_CLASSES[variant],
-          radius && RADIUS_CLASSES[radius],
-          className
-        )}
-        style={inlineStyle}
-        {...props}
-      />
-    )
+export function Skeleton({
+  ref,
+  variant = "text",
+  width,
+  height,
+  radius,
+  className,
+  style,
+  ...props
+}: SkeletonProps) {
+  const inlineStyle: React.CSSProperties = {
+    ...(width !== undefined && { width }),
+    ...(height !== undefined && { height }),
+    ...style,
   }
-)
+
+  return (
+    <div
+      ref={ref}
+      role="status"
+      aria-hidden="true"
+      className={cn(
+        "skeleton-shimmer inline-block select-none",
+        VARIANT_DEFAULT_CLASSES[variant],
+        radius && RADIUS_CLASSES[radius],
+        className
+      )}
+      style={inlineStyle}
+      {...props}
+    />
+  )
+}

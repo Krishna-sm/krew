@@ -19,7 +19,7 @@ export function useInputOTPGroup(): InputOTPGroupContextValue | null {
 }
 
 export interface InputOTPGroupProps extends Omit<
-  React.HTMLAttributes<HTMLDivElement>,
+  React.ComponentProps<"div">,
   "onChange"
 > {
   type?: "number" | "text"
@@ -39,30 +39,25 @@ export interface InputOTPGroupProps extends Omit<
   children?: React.ReactNode
 }
 
-export const InputOTPGroup = React.forwardRef<
-  HTMLDivElement,
-  InputOTPGroupProps
->(function InputOTPGroup(
-  {
-    type = "number",
-    length,
-    value,
-    defaultValue,
-    onValueChange,
-    onComplete,
-    invalid,
-    disabled,
-    readOnly,
-    autoFocus,
-    name,
-    id,
-    className,
-    testID = "input-otp-group",
-    children,
-    ...props
-  },
-  ref
-) {
+export function InputOTPGroup({
+  ref,
+  type = "number",
+  length,
+  value,
+  defaultValue,
+  onValueChange,
+  onComplete,
+  invalid,
+  disabled,
+  readOnly,
+  autoFocus,
+  name,
+  id,
+  className,
+  testID = "input-otp-group",
+  children,
+  ...props
+}: InputOTPGroupProps) {
   const field = useField()
 
   const isInvalid = invalid ?? field?.invalid ?? false
@@ -119,10 +114,10 @@ export const InputOTPGroup = React.forwardRef<
       </OTPField.Root>
     </InputOTPGroupContext.Provider>
   )
-})
+}
 
 export interface InputOTPSlotProps extends Omit<
-  React.ComponentPropsWithoutRef<typeof OTPField.Input>,
+  React.ComponentProps<typeof OTPField.Input>,
   "children"
 > {
   index?: number
@@ -130,13 +125,13 @@ export interface InputOTPSlotProps extends Omit<
   testID?: string
 }
 
-export const InputOTPSlot = React.forwardRef<
-  HTMLInputElement,
-  InputOTPSlotProps
->(function InputOTPSlot(
-  { index, className, testID = "input-otp-slot", ...props },
-  ref
-) {
+export function InputOTPSlot({
+  ref,
+  index,
+  className,
+  testID = "input-otp-slot",
+  ...props
+}: InputOTPSlotProps) {
   const group = useInputOTPGroup()
   const isInvalid = group?.invalid ?? false
   const isDisabled = group?.disabled ?? false
@@ -164,4 +159,4 @@ export const InputOTPSlot = React.forwardRef<
       {...props}
     />
   )
-})
+}

@@ -1,0 +1,78 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as PopoverStories from "./popover.stories"
+
+<Meta of={PopoverStories} />
+
+# Popover Primitive
+
+The Web Popover (`@krew/ui/components/popover`) is a floating overlay primitive built on `@base-ui/react/popover`. It provides non-modal or modal contextual panels anchored to a trigger element, with built-in collision detection, auto-flipping, focus management, and design token styling.
+
+---
+
+### Composition Architecture
+
+```tsx
+import { Button } from "@krew/ui/components/button"
+import { Popover } from "@krew/ui/components/popover"
+
+;<Popover>
+  <Popover.Trigger asChild>
+    <Button variant="secondary">View details</Button>
+  </Popover.Trigger>
+  <Popover.Portal>
+    <Popover.Positioner side="bottom" align="center" sideOffset={8}>
+      <Popover.Popup>
+        <Popover.Arrow />
+        <Popover.Title>Attendance policy</Popover.Title>
+        <Popover.Description>
+          Check-ins after 10:00 AM are flagged as half-day requests.
+        </Popover.Description>
+        <Popover.CloseButton />
+      </Popover.Popup>
+    </Popover.Positioner>
+  </Popover.Portal>
+</Popover>
+```
+
+---
+
+### Compound Components
+
+| Component             | Responsibility                                                                                |
+| :-------------------- | :-------------------------------------------------------------------------------------------- |
+| `Popover.Root`        | State manager (controlled `open`/`onOpenChange` or uncontrolled `defaultOpen`).               |
+| `Popover.Trigger`     | Trigger element. Accepts `asChild` to wrap an existing interactive component like `<Button>`. |
+| `Popover.Portal`      | Portals the popover positioner to document body for unclipped stacking.                       |
+| `Popover.Positioner`  | Anchors to trigger and computes absolute coordinates, side offsets, and alignment.            |
+| `Popover.Popup`       | Surface container (`bg-surface`, `border-border`, `rounded-card`, `shadow-lg`).               |
+| `Popover.Content`     | Alias for `Popover.Popup`.                                                                    |
+| `Popover.Arrow`       | Seamless rotated CSS square arrow (`size-2.5 rotate-45 border-border bg-surface`).            |
+| `Popover.Title`       | Accessible dialog heading rendered with `Typography`.                                         |
+| `Popover.Description` | Accessible dialog body text rendered with `Typography`.                                       |
+| `Popover.Close`       | Wraps any interactive close button or text action with `asChild`.                             |
+| `Popover.CloseButton` | Pre-styled absolute top-right close icon button with accessible `aria-label`.                 |
+| `Popover.Backdrop`    | Dimmed overlay (`bg-overlay/20`) for modal mode.                                              |
+
+---
+
+### Placement & Positioning
+
+Positioning is configured on `Popover.Positioner`:
+
+- **Sides (`side`):** `top`, `bottom` (default), `left`, `right`.
+- **Alignments (`align`):** `start`, `center` (default), `end`.
+- **Offsets:** `sideOffset` (default `8`), `alignOffset` (default `0`), `collisionPadding` (default `12`).
+- **Placement indicator (`showPlacement`):** Default `true`. Renders the arrow and populates `data-placement` attributes.
+
+---
+
+### Modality & Dismissal
+
+- **Dismissible (`dismissible`):** Default `true`. Pressing Escape or clicking outside cancels and closes the popover. Setting `dismissible={false}` requires an explicit inside action (e.g. `Popover.Close`) to dismiss.
+- **Modal mode (`modal`):** Default `false`. When enabled (`true` or `'trap-focus'`), traps keyboard focus inside the popup and blocks outside interactions. Pair with `Popover.Backdrop` for visual scrimming.
+
+---
+
+### Interactive Story
+
+<Story of={PopoverStories.Default} />

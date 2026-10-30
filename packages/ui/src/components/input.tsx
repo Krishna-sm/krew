@@ -143,73 +143,70 @@ export function InputGroupSuffix({
   )
 }
 
-export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface InputProps extends React.ComponentProps<"input"> {
   invalid?: boolean
   wrapperClassName?: string
 }
 
-export const InputGroupInput = React.forwardRef<HTMLInputElement, InputProps>(
-  function InputGroupInput(
-    {
-      id,
-      disabled,
-      readOnly,
-      required,
-      invalid,
-      className,
-      "aria-describedby": ariaDescribedBy,
-      ...props
+export function InputGroupInput({
+  ref: forwardedRef,
+  id,
+  disabled,
+  readOnly,
+  required,
+  invalid,
+  className,
+  "aria-describedby": ariaDescribedBy,
+  ...props
+}: InputProps) {
+  const field = useField()
+  const group = useInputGroup()
+
+  const isInvalid = invalid ?? group?.invalid ?? field?.invalid ?? false
+  const isDisabled = disabled ?? group?.disabled ?? field?.disabled ?? false
+  const isReadOnly = readOnly ?? group?.readOnly ?? field?.readOnly ?? false
+  const isRequired = required ?? field?.required ?? false
+
+  const internalRef = React.useRef<HTMLInputElement | null>(null)
+
+  const setRefs = React.useCallback(
+    (node: HTMLInputElement | null) => {
+      internalRef.current = node
+      if (group) {
+        group.inputRef.current = node
+      }
+      if (typeof forwardedRef === "function") {
+        forwardedRef(node)
+      } else if (forwardedRef && "current" in forwardedRef) {
+        ;(forwardedRef as React.RefObject<HTMLInputElement | null>).current =
+          node
+      }
     },
-    forwardedRef
-  ) {
-    const field = useField()
-    const group = useInputGroup()
+    [forwardedRef, group]
+  )
 
-    const isInvalid = invalid ?? group?.invalid ?? field?.invalid ?? false
-    const isDisabled = disabled ?? group?.disabled ?? field?.disabled ?? false
-    const isReadOnly = readOnly ?? group?.readOnly ?? field?.readOnly ?? false
-    const isRequired = required ?? field?.required ?? false
+  const resolvedDescribedBy =
+    ariaDescribedBy ?? field?.errorId ?? field?.descriptionId
 
-    const internalRef = React.useRef<HTMLInputElement | null>(null)
-
-    const setRefs = React.useCallback(
-      (node: HTMLInputElement | null) => {
-        internalRef.current = node
-        if (group) {
-          group.inputRef.current = node
-        }
-        if (typeof forwardedRef === "function") {
-          forwardedRef(node)
-        } else if (forwardedRef) {
-          forwardedRef.current = node
-        }
-      },
-      [forwardedRef, group]
-    )
-
-    const resolvedDescribedBy =
-      ariaDescribedBy ?? field?.errorId ?? field?.descriptionId
-
-    return (
-      <input
-        ref={setRefs}
-        id={id ?? field?.controlId}
-        disabled={isDisabled}
-        readOnly={isReadOnly}
-        required={isRequired}
-        aria-invalid={isInvalid ? "true" : undefined}
-        aria-required={isRequired ? "true" : undefined}
-        aria-readonly={isReadOnly ? "true" : undefined}
-        aria-describedby={resolvedDescribedBy}
-        className={cn(
-          "h-full w-full flex-1 border-none bg-transparent p-0 font-sans text-body-14 text-text caret-brand outline-none selection:bg-brand-soft placeholder:text-text-muted focus:outline-none focus:ring-0 disabled:cursor-not-allowed",
-          className
-        )}
-        {...props}
-      />
-    )
-  }
-)
+  return (
+    <input
+      ref={setRefs}
+      id={id ?? field?.controlId}
+      disabled={isDisabled}
+      readOnly={isReadOnly}
+      required={isRequired}
+      aria-invalid={isInvalid ? "true" : undefined}
+      aria-required={isRequired ? "true" : undefined}
+      aria-readonly={isReadOnly ? "true" : undefined}
+      aria-describedby={resolvedDescribedBy}
+      className={cn(
+        "h-full w-full flex-1 border-none bg-transparent p-0 font-sans text-body-14 text-text caret-brand outline-none selection:bg-brand-soft placeholder:text-text-muted focus:outline-none focus:ring-0 disabled:cursor-not-allowed",
+        className
+      )}
+      {...props}
+    />
+  )
+}
 
 export type InputGroupComponent = typeof InputGroupRoot & {
   Prefix: typeof InputGroupPrefix
@@ -223,17 +220,20 @@ export const InputGroup: InputGroupComponent = Object.assign(InputGroupRoot, {
   Input: InputGroupInput,
 })
 
-export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  function Input({ wrapperClassName, className, ...props }, ref) {
-    return (
-      <InputGroup
-        invalid={props.invalid}
-        disabled={props.disabled}
-        readOnly={props.readOnly}
-        className={wrapperClassName}
-      >
-        <InputGroup.Input ref={ref} className={className} {...props} />
-      </InputGroup>
-    )
-  }
-)
+export function Input({
+  ref,
+  wrapperClassName,
+  className,
+  ...props
+}: InputProps) {
+  return (
+    <InputGroup
+      invalid={props.invalid}
+      disabled={props.disabled}
+      readOnly={props.readOnly}
+      className={wrapperClassName}
+    >
+      <InputGroup.Input ref={ref} className={className} {...props} />
+    </InputGroup>
+  )
+}

@@ -66,6 +66,12 @@ export const restrictedSyntaxRule = {
   "no-restricted-syntax": [
     "error",
     {
+      selector:
+        ":matches(ImportSpecifier[imported.name=/^[fF]orwardRef/], ImportDefaultSpecifier[local.name='forwardRef'], CallExpression[callee.name='forwardRef'], MemberExpression[object.name='React'][property.name=/^[fF]orwardRef/], TSQualifiedName[left.name='React'][right.name=/^[fF]orwardRef/])",
+      message:
+        "React.forwardRef is deprecated in React 19. Accept ref directly as a component prop.",
+    },
+    {
       selector: "JSXOpeningElement[name.name=/^(h[1-6]|p)$/]",
       message:
         "Use <Typography> from '@krew/ui/components/typography' instead of raw <h1>-<h6> or <p> elements.",

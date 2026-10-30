@@ -31,27 +31,33 @@ export function Pressable(
   )
 }
 
-export const ScrollView = React.forwardRef<
-  { scrollTo: (options: { x: number; animated?: boolean }) => void },
-  Record<string, unknown>
->(function ScrollView(props, ref) {
+export function ScrollView({
+  ref,
+  ...props
+}: Record<string, unknown> & {
+  ref?: React.Ref<{
+    scrollTo: (options: { x: number; animated?: boolean }) => void
+  }>
+}) {
   React.useImperativeHandle(ref, () => ({ scrollTo: () => {} }))
   return React.createElement("RNScrollView", props)
-})
+}
 
 export function ActivityIndicator(props: Record<string, unknown>) {
   return React.createElement("RNActivityIndicator", props)
 }
 
-export const TextInput = React.forwardRef<
-  {
+export function TextInput({
+  ref,
+  ...props
+}: Record<string, unknown> & {
+  ref?: React.Ref<{
     focus: () => void
     blur: () => void
     isFocused: () => boolean
     clear: () => void
-  },
-  Record<string, unknown>
->(function TextInput(props, ref) {
+  }>
+}) {
   React.useImperativeHandle(ref, () => ({
     focus: () => {},
     blur: () => {},
@@ -59,7 +65,7 @@ export const TextInput = React.forwardRef<
     clear: () => {},
   }))
   return React.createElement("RNTextInput", { ...props, ref })
-})
+}
 
 export function useColorScheme() {
   return "light"
