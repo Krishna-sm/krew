@@ -91,6 +91,29 @@ describe("Toast", () => {
     expect(description?.className).toContain("line-clamp-2")
   })
 
+  it("shows a spinner while loading, then the result in the same toast", () => {
+    render()
+    let id = ""
+    act(() => {
+      id = toast.loading("Saving")
+    })
+    const [loading] = visibleToasts()
+    expect(loading?.textContent).toBe("Loading: Saving")
+    expect(
+      loading
+        ?.querySelector("[data-testid='toast-icon']")
+        ?.getAttribute("class")
+    ).toContain("animate-spin")
+    expect(loading?.querySelector("[aria-label='Dismiss']")).toBeNull()
+
+    act(() => {
+      toast.success("Saved", { id })
+    })
+    expect(visibleToasts().map((item) => item.textContent)).toEqual([
+      "Success: Saved",
+    ])
+  })
+
   it("runs the action once and closes the toast", () => {
     const onClick = vi.fn()
     render()

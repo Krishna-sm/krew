@@ -45,6 +45,11 @@ const VARIANTS: Record<
     label: "Warning",
   },
   error: { icon: "XCircle", className: "text-status-rejected", label: "Error" },
+  loading: {
+    icon: "Loader",
+    className: "animate-spin text-text-muted motion-reduce:animate-none",
+    label: "Loading",
+  },
 }
 
 const STACK_CLASSES: Record<ToastPosition, string> = {
