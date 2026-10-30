@@ -31,6 +31,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Image         |       ✓        |            ✓             |
 | Input         |       ✓        |            ✓             |
 | Modal         |       ✓        |                          |
+| Popover       |       ✓        |                          |
 | RadioGroup    |       ✓        |            ✓             |
 | Select        |       ✓        |                          |
 | Skeleton      |       ✓        |            ✓             |
@@ -162,6 +163,15 @@ The app imports `@krew/ui/globals.css` once.
 - Below `sm`, `Modal.Content` opens as a bottom sheet: full width, pinned to the bottom with top corners rounded, a drag handle, and a slide-up open (a fade with reduced motion). Its height caps at 85% of the screen so `Modal.Body` scrolls, and it pads the bottom safe area when the page sets `viewport-fit=cover`. Dragging the handle down more than 120px, or flicking it, closes it, unless `dismissible={false}`. At `sm` and wider it is a centered dialog.
 - Nest a `Modal` inside `Modal.Content` for a confirm step; its own `Modal.Backdrop` dims the parent. `Modal.Body` becomes focusable while its content overflows, so keyboard users can scroll it. Long unbroken text (emails, IDs) wraps inside the popup.
 - Stories under `Components/Modal/*` cover nested, large data, recipes (form, unsaved-changes guard) and resilience cases, each with a mobile variant.
+
+### Popover
+
+**Source:** [`packages/ui/src/components/popover.tsx`](../packages/ui/src/components/popover.tsx)
+
+- Parts: `Popover.Root`, `Popover.Trigger`, `Popover.Portal`, `Popover.Positioner`, `Popover.Popup` (or `Popover.Content`), `Popover.Arrow`, `Popover.Title`, `Popover.Description`, `Popover.Close`, `Popover.CloseButton`, `Popover.Backdrop`
+- Props: `open` / `defaultOpen` / `onOpenChange` · `dismissible` (default `true`) · `showPlacement` (default `true`) · `modal`: `boolean` | `'trap-focus'` (default `false`) · `side`: `top` | `bottom` (default) | `left` | `right` · `align`: `start` | `center` (default) | `end` · `sideOffset` (default 8) · `alignOffset` (default 0) · `collisionPadding` (default 12)
+- Usage: Accessible, floating overlay anchored to a trigger element using `@base-ui/react/popover`. Automatically calculates positioning, boundary collisions, and auto-flipping. `Popover.Trigger asChild` wraps a `Button`.
+- Focus & Accessibility: Renders accessible dialog semantics. When open, Escape key closes (unless `dismissible={false}`). Focus is restored to the trigger upon closing.
 
 ### RadioGroup
 
