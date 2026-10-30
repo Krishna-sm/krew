@@ -15,6 +15,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 
 | Component     | Web `@krew/ui` | Native `@krew/ui-native` |
 | :------------ | :------------: | :----------------------: |
+| Alert         |       ✓        |            ✓             |
 | Avatar        |       ✓        |            ✓             |
 | Badge         |       ✓        |            ✓             |
 | BottomSheet   |                |            ✓             |
@@ -40,6 +41,14 @@ Import everything from the package root: `import { Button, Card } from "@krew/ui
 ## Web — `@krew/ui`
 
 The app imports `@krew/ui/globals.css` once.
+
+### Alert
+
+**Source:** [`packages/ui/src/components/alert.tsx`](../packages/ui/src/components/alert.tsx)
+
+- `open` · `onOpenChange` · `brand` · `title` · `description` · `actions` (`children`, `variant`, `onPress`/`onClick`, `buttonProps`) · `dismissible` (default `true`)
+- Renders as a centered `role="alertdialog"` modal (composing `Modal`). Traps focus and binds accessible labels to title and description.
+- Action variants: `primary`, `secondary`, `destructive` (or `danger`), `ghost`.
 
 ### Avatar
 
@@ -199,6 +208,14 @@ The app imports `@krew/ui/globals.css` once.
 ## Native — `@krew/ui-native`
 
 Styled with NativeWind `className`.
+
+### Alert
+
+**Source:** [`packages/ui-native/src/components/alert.tsx`](../packages/ui-native/src/components/alert.tsx)
+
+- `open` · `onOpenChange` · `brand` · `title` · `description` · `actions` (`children`, `variant`, `onPress`, `buttonProps`) · `dismissible` (default `true`)
+- Renders as a content-fitting bottom sheet (composing `BottomSheet`). Fires light/medium haptic feedback (`impactAsync`) when opening destructive alerts.
+- Action variants: `primary`, `secondary`, `destructive` (or `danger`), `ghost`. Stacks in a row when ≤ 2 actions, or vertical column when > 2 actions.
 
 ### Avatar
 
