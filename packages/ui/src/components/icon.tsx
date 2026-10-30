@@ -1,4 +1,6 @@
 import type { ColorName } from "@krew/tokens"
+import { COLOR_TEXT_CLASSES } from "@krew/ui-shared/color"
+import { ICON_SIZES, type IconColor, type IconSize } from "@krew/ui-shared/icon"
 import {
   Bell,
   BriefcaseMedical,
@@ -40,16 +42,9 @@ import {
 } from "lucide-react"
 import type * as React from "react"
 import { cn } from "../lib/utils"
-import { COLOR_TEXT_CLASSES } from "../utils/color-classes"
 
-export const ICON_SIZES = {
-  sm: 20,
-  md: 22,
-  lg: 24,
-} as const
-
-export type IconSize = keyof typeof ICON_SIZES | number
-export type IconColor = ColorName | "currentColor"
+export { ICON_SIZES }
+export type { IconColor, IconSize }
 
 export interface IconDefinition {
   Component: React.ComponentType<{

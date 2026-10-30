@@ -382,6 +382,9 @@
     "packages/ui-shared": {
       "name": "@krew/ui-shared",
       "version": "0.0.0",
+      "dependencies": {
+        "@krew/tokens": "*",
+      },
       "devDependencies": {
         "@krew/eslint-config": "*",
         "@krew/typescript-config": "*",

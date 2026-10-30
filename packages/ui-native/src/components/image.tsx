@@ -1,3 +1,9 @@
+import {
+  IMAGE_FITS,
+  IMAGE_RADII,
+  type ImageFit,
+  type ImageRadius,
+} from "@krew/ui-shared/image"
 import { Image as ExpoImage } from "expo-image"
 import * as React from "react"
 import { StyleSheet, View } from "react-native"
@@ -11,9 +17,8 @@ import {
 } from "./image-state"
 import { Skeleton } from "./skeleton"
 
-export type { ImageSource }
-export type ImageRadius = "none" | "button" | "card" | "sheet" | "chip"
-export type ImageFit = "cover" | "contain"
+export { IMAGE_FITS, IMAGE_RADII }
+export type { ImageFit, ImageRadius, ImageSource }
 
 type ImageLayout =
   | { width: number; height: number; aspectRatio?: never; fill?: never }

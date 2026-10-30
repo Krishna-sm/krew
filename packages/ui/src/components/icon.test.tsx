@@ -1,6 +1,6 @@
+import { COLOR_TEXT_CLASSES } from "@krew/ui-shared/color"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import { COLOR_TEXT_CLASSES } from "../utils/color-classes"
 import {
   Icon,
   ICON_REGISTRY,

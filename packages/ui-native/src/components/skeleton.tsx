@@ -1,4 +1,10 @@
 import { colors } from "@krew/tokens"
+import {
+  SKELETON_RADII,
+  SKELETON_VARIANTS,
+  type SkeletonRadius,
+  type SkeletonVariant,
+} from "@krew/ui-shared/skeleton"
 import * as React from "react"
 import {
   Animated,
@@ -13,13 +19,14 @@ import {
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg"
 import { useReducedMotion } from "../hooks/use-reduced-motion"
 
-export type SkeletonVariant = "text" | "circular" | "rectangular"
+export { SKELETON_RADII, SKELETON_VARIANTS }
+export type { SkeletonRadius, SkeletonVariant }
 
 export interface SkeletonProps {
   variant?: SkeletonVariant
   width?: DimensionValue
   height?: DimensionValue
-  radius?: "card" | "button" | "chip" | "none"
+  radius?: SkeletonRadius
   className?: string
   style?: StyleProp<ViewStyle>
   testID?: string
