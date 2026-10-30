@@ -1,10 +1,8 @@
+import type { SupportedCountryCode } from "@krew/infra/phoneNumber"
 import { Badge } from "@krew/ui/components/badge"
 import { Button } from "@krew/ui/components/button"
 import { Card } from "@krew/ui/components/card"
-import {
-  CountryPicker,
-  type SupportedCountryCode,
-} from "@krew/ui/components/country-picker"
+import { CountryPicker } from "@krew/ui/components/country-picker"
 import { Field } from "@krew/ui/components/field"
 import { Input } from "@krew/ui/components/input"
 import { Typography } from "@krew/ui/components/typography"

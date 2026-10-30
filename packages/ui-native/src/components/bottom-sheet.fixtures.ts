@@ -1,4 +1,4 @@
-import type { BadgeVariant } from "./badge"
+import type { BadgeVariant } from "@krew/ui-shared/badge"
 
 export type AttendanceStatus = "present" | "late" | "absent" | "on-leave"
 

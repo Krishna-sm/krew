@@ -1,6 +1,5 @@
 import {
-  IMAGE_FITS,
-  IMAGE_RADII,
+  imageLoadReducer,
   type ImageFit,
   type ImageRadius,
 } from "@krew/ui-shared/image"
@@ -9,16 +8,10 @@ import * as React from "react"
 import { StyleSheet, View } from "react-native"
 import { useReducedMotion } from "../hooks/use-reduced-motion"
 import { Icon } from "./icon"
-import {
-  hasImageSource,
-  imageLoadReducer,
-  initialImageState,
-  type ImageSource,
-} from "./image-state"
+import { hasImageSource, initialImageState } from "./image-state"
 import { Skeleton } from "./skeleton"
 
-export { IMAGE_FITS, IMAGE_RADII }
-export type { ImageFit, ImageRadius, ImageSource }
+export type ImageSource = string | number
 
 type ImageLayout =
   | { width: number; height: number; aspectRatio?: never; fill?: never }

@@ -1,3 +1,4 @@
+import type { ButtonSize, ButtonVariant } from "@krew/ui-shared/button"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
@@ -5,7 +6,7 @@ import {
   type ButtonContextValue,
   useButtonContext,
 } from "../internal/button-context"
-import { Button, type ButtonSize, type ButtonVariant } from "./button"
+import { Button } from "./button"
 import { Icon } from "./icon"
 import { Typography } from "./typography"
 

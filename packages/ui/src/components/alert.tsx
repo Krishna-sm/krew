@@ -7,8 +7,6 @@ import { cn } from "../lib/utils"
 import { Button, type ButtonProps } from "./button"
 import { Modal } from "./modal"
 
-export type { AlertActionVariant }
-
 export interface AlertAction {
   /** Label or content inside the action button */
   children: React.ReactNode

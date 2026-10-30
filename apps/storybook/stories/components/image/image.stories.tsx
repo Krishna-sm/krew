@@ -1,9 +1,9 @@
+import type { ImageRadius } from "@krew/ui-shared/image"
 import { Button } from "@krew/ui/components/button"
 import {
   Image,
   ImageProvider,
   type ImageComponentProps,
-  type ImageRadius,
 } from "@krew/ui/components/image"
 import { Skeleton } from "@krew/ui/components/skeleton"
 import { Typography } from "@krew/ui/components/typography"

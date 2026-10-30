@@ -1,14 +1,13 @@
 // @vitest-environment happy-dom
+import {
+  AVATAR_SIZES,
+  formatAvatarGroupLabel,
+  getInitials,
+} from "@krew/ui-shared/avatar"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import {
-  AVATAR_SIZES,
-  Avatar,
-  AvatarGroup,
-  formatAvatarGroupLabel,
-  getInitials,
-} from "./avatar"
+import { Avatar, AvatarGroup } from "./avatar"
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean

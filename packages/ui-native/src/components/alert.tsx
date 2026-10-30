@@ -10,8 +10,6 @@ import { BottomSheet } from "./bottom-sheet"
 import { Button, type ButtonProps } from "./button"
 import { Typography } from "./typography"
 
-export type { AlertActionVariant }
-
 export interface AlertAction {
   /** Content rendered inside the action button */
   children: React.ReactNode

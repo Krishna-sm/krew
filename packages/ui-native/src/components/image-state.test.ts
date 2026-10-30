@@ -1,9 +1,6 @@
+import { imageLoadReducer } from "@krew/ui-shared/image"
 import { describe, expect, it } from "vitest"
-import {
-  hasImageSource,
-  imageLoadReducer,
-  initialImageState,
-} from "./image-state"
+import { hasImageSource, initialImageState } from "./image-state"
 
 const none = new Set<string>()
 

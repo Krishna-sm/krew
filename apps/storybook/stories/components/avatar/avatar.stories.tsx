@@ -1,8 +1,5 @@
-import {
-  Avatar,
-  AvatarGroup,
-  type AvatarSize,
-} from "@krew/ui/components/avatar"
+import type { AvatarSize } from "@krew/ui-shared/avatar"
+import { Avatar, AvatarGroup } from "@krew/ui/components/avatar"
 import { Icon } from "@krew/ui/components/icon"
 import { Typography } from "@krew/ui/components/typography"
 import type { Meta, StoryObj } from "@storybook/react-vite"

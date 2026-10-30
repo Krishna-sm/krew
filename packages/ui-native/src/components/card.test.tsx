@@ -1,11 +1,11 @@
-import * as React from "react"
-import { describe, expect, it } from "vitest"
 import {
-  Card,
   CARD_PADDING_CLASSES,
   CARD_VARIANT_CLASSES,
   type CardPadding,
-} from "./card"
+} from "@krew/ui-shared/card"
+import * as React from "react"
+import { describe, expect, it } from "vitest"
+import { Card } from "./card"
 
 type TestElement = React.ReactElement<{
   testID?: string

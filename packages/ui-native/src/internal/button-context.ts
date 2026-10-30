@@ -1,6 +1,6 @@
 import type { ColorName } from "@krew/tokens"
+import type { ButtonSize, ButtonVariant } from "@krew/ui-shared/button"
 import * as React from "react"
-import type { ButtonSize, ButtonVariant } from "../components/button"
 
 export interface ButtonContextValue {
   variant: ButtonVariant

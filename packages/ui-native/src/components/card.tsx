@@ -1,8 +1,6 @@
 import {
   CARD_PADDING_CLASSES,
-  CARD_PADDINGS,
   CARD_VARIANT_CLASSES,
-  CARD_VARIANTS,
   type CardPadding,
   type CardVariant,
 } from "@krew/ui-shared/card"
@@ -13,14 +11,6 @@ import {
   type TypographyColor,
   type TypographyVariant,
 } from "./typography"
-
-export {
-  CARD_PADDING_CLASSES,
-  CARD_PADDINGS,
-  CARD_VARIANT_CLASSES,
-  CARD_VARIANTS,
-}
-export type { CardPadding, CardVariant }
 
 export interface CardHeaderProps extends ViewProps {
   className?: string

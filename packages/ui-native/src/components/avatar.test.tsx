@@ -1,13 +1,12 @@
-import * as React from "react"
-import { afterEach, describe, expect, it } from "vitest"
 import {
   AVATAR_SIZES,
-  Avatar,
-  AvatarGroup,
+  type AvatarSize,
   formatAvatarGroupLabel,
   getInitials,
-  type AvatarSize,
-} from "./avatar"
+} from "@krew/ui-shared/avatar"
+import * as React from "react"
+import { afterEach, describe, expect, it } from "vitest"
+import { Avatar, AvatarGroup } from "./avatar"
 
 const internals = (
   React as unknown as {

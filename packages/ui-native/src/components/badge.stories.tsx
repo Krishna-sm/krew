@@ -1,6 +1,7 @@
+import type { BadgeVariant } from "@krew/ui-shared/badge"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { ScrollView, View } from "react-native"
-import { Badge, type BadgeVariant } from "./badge"
+import { Badge } from "./badge"
 import { Typography } from "./typography"
 
 const meta = {

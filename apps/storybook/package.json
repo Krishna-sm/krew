@@ -12,8 +12,10 @@
     "build:vercel": "bun scripts/vercel-output.ts"
   },
   "dependencies": {
+    "@krew/infra": "*",
     "@krew/tokens": "*",
     "@krew/ui": "*",
+    "@krew/ui-shared": "*",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

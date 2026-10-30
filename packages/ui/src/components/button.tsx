@@ -1,14 +1,6 @@
-import {
-  BUTTON_SIZES,
-  BUTTON_VARIANTS,
-  type ButtonSize,
-  type ButtonVariant,
-} from "@krew/ui-shared/button"
+import type { ButtonSize, ButtonVariant } from "@krew/ui-shared/button"
 import * as React from "react"
 import { cn } from "../lib/utils"
-
-export { BUTTON_SIZES, BUTTON_VARIANTS }
-export type { ButtonSize, ButtonVariant }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
