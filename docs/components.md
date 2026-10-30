@@ -5,7 +5,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 ## Rules
 
 - Use these components. Never re-implement one in an app.
-- No raw `Text`, `Button`, `TouchableOpacity`, `TouchableHighlight` or `Pressable` from `react-native`, and no raw `<button>`, `<h1>`–`<h6>` or `<p>` on web, with or without a `className`. Use `Typography` and `Button`. ESLint enforces this in every workspace, including `packages/ui`, `packages/ui-native`, their stories and tests, and `apps/storybook`. Only the files that wrap a raw element are exempt, each listed by name in its package's `eslint.config.js`: `packages/ui/src/components/button.tsx`, and in `packages/ui-native/src/components/`: `typography.tsx`, `button.tsx`, `bottom-sheet.tsx`, `carousel.tsx`, `checkbox.tsx`, `date-picker.tsx`, `image.tsx`, `input.tsx`, `radio-group.tsx`.
+- No raw `Text`, `Button`, `TouchableOpacity`, `TouchableHighlight` or `Pressable` from `react-native`, and no raw `<button>`, `<h1>`–`<h6>` or `<p>` on web, with or without a `className`. Use `Typography` and `Button`. ESLint enforces this in every workspace, including `packages/ui`, `packages/ui-native`, their stories and tests, and `apps/storybook`. Only the files that wrap a raw element are exempt, each listed by name in its package's `eslint.config.js`: `packages/ui/src/components/button.tsx`, and in `packages/ui-native/src/components/`: `typography.tsx`, `button.tsx`, `bottom-sheet.tsx`, `carousel.tsx`, `checkbox.tsx`, `date-picker.tsx`, `image.tsx`, `input.tsx`, `radio-group.tsx`, `time-picker.tsx`.
 - `Image` is the only way to render an image. ESLint blocks `<img>`, `next/image`, `next/legacy/image`, `expo-image`, `Image` and `ImageBackground` from `react-native`, and `Animated.Image` / `Animated.createAnimatedComponent(Image)`. The exempt files are `packages/ui/src/components/image.tsx`, `packages/ui-native/src/components/image.tsx` and `apps/web/components/image.tsx`.
 - In `apps/web`, import `Image` from `@/components/image` and `Avatar` / `AvatarGroup` from `@/components/avatar`. They render through `next/image`. ESLint blocks importing these from `@krew/ui` anywhere else in `apps/web`.
 - Tokens only: no hard-coded colors, sizes or fonts (`@krew/tokens`, [design.md](./design.md)).
@@ -325,6 +325,17 @@ Styled with NativeWind `className`.
 **Source:** [`packages/ui-native/src/components/skeleton.tsx`](../packages/ui-native/src/components/skeleton.tsx)
 
 - `variant`: `text` | `circular` | `rectangular` · `width` · `height` · `radius`
+
+### TimePicker
+
+**Source:** [`packages/ui-native/src/components/time-picker.tsx`](../packages/ui-native/src/components/time-picker.tsx)
+
+- `value` / `defaultValue` / `onValueChange` in 24-hour `HH:mm` · `minuteStep` (divides 60, default 1) · `min` / `max` · `placeholder` · `disabled` · `invalid` · `title` (default "Time") · `accessibilityLabel` / `accessibilityHint`. An invalid time, step or range throws.
+- A direct child of `Field`, like `Input`: `Field` passes the label, hint, `invalid` and `disabled`. The field shows `09:30 AM`.
+- Opens a `BottomSheet` with hour (12–11), minute and AM/PM wheels. The centred row is the selection; hour and minute loop, AM/PM stops at its ends. Tap a row to scroll it to the centre. Only Save commits; closing discards.
+- A vertical drag on a wheel turns the wheel; a drag anywhere else moves the sheet. With Reduce Motion the wheel snaps without momentum.
+- Times outside `min`/`max` are muted and struck through, and the wheels settle on the nearest time inside. The sheet opens at the value, or 09:00, snapped to the step and the range.
+- Each wheel is one adjustable element ("Hour", "Minute", "AM or PM") read as "9 hours", "30 minutes", "PM"; a screen reader swipes up or down to step it.
 
 ### Typography
 
