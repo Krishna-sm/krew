@@ -10,7 +10,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 - `Image` is the only way to render an image. ESLint blocks `<img>`, `next/image`, `next/legacy/image`, `expo-image`, `Image` and `ImageBackground` from `react-native`, and `Animated.Image` / `Animated.createAnimatedComponent(Image)`. The exempt files are `packages/ui/src/components/image/image.tsx`, `packages/ui-native/src/components/image.tsx` and `apps/web/components/image.tsx`.
 - In `apps/web`, import `Image` from `@/components/image` and `Avatar` / `AvatarGroup` from `@/components/avatar`. They render through `next/image`. ESLint blocks importing these from `@krew/ui` anywhere else in `apps/web`.
 - Tokens only: no hard-coded colors, sizes or fonts (`@krew/ui-shared/tokens`, [design.md](./design.md)).
-- A new or changed component ships with its `.test.tsx`, its story and its section here, in the same PR. `bun run check:components-doc` fails when a component has no section.
+- A new or changed component ships with its `.test.tsx`, its story and its section here, in the same PR. `bun run check:components-doc` fails when a component has no section, and when a web component or hook is missing its `.stories.tsx`, `.mdx` or `.test.tsx`. The pre-commit hook and CI both run it.
 
 ## At a glance
 
@@ -43,6 +43,19 @@ Import from specific component subpaths: `import { Button } from "@krew/ui/compo
 ## Web — `@krew/ui`
 
 The app imports `@krew/ui/globals.css` once.
+
+Each component has its own folder, with everything about it next to its source. Storybook only renders these files.
+
+```
+packages/ui/src/components/button/
+  button.tsx          # the component
+  button.stories.tsx  # every story, each with a play() test
+  button.mdx          # the Storybook docs page
+  button.test.tsx     # unit tests
+  index.ts            # re-export, so the import stays @krew/ui/components/button
+```
+
+Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `use-x.stories.tsx` with a demo component, `use-x.mdx`, `use-x.test.ts`) and import as `@krew/ui/hooks/<name>`. Illustration stories live in `src/illustration/`, and the brand and color foundations live in `src/styles/`. The icon and typography foundations are the stories of `Icon` and `Typography`.
 
 ### Alert
 
@@ -186,7 +199,7 @@ The app imports `@krew/ui/globals.css` once.
 **Source:** [`packages/ui/src/components/select/select.tsx`](../packages/ui/src/components/select/select.tsx)
 
 - Anatomy: Two-part component composed of `Select` (trigger button and portaled popup container) and `SelectOption` (individual selectable item with value, label, and active checkmark indicator).
-- Props: `value` / `defaultValue` / `onValueChange` · `open` / `defaultOpen` / `onOpenChange` · `placeholder` (default `"Select..."`) · `disabled` · `invalid` · `required` · `renderValue` · `triggerClassName` · `popupClassName` · `aria-label`
+- Props: `value` / `defaultValue` / `onValueChange` · `open` / `defaultOpen` / `onOpenChange` · `placeholder` (default `"Select"`) · `disabled` · `invalid` · `required` · `renderValue` · `triggerClassName` · `popupClassName` · `aria-label`
 - Usage: Dropdown selector with standard 48px trigger (`h-12`), floating collision-aware popup, and checkmark indicators. Full keyboard navigation: ArrowUp/ArrowDown, Enter/Space to select, Escape to close, Home/End, and character typeahead search. Automatically integrates with parent `Field` to inherit `controlId`, `invalid`, `disabled`, and `aria-describedby`. When used outside `Field`, provide an `aria-label`.
 
 ### Skeleton
@@ -216,6 +229,21 @@ The app imports `@krew/ui/globals.css` once.
 - Headings render `h1`–`h3`. Set `as` to keep the page's heading order right, and `as="p"` for a large number that isn't a heading.
 - Without `color`, the text takes its parent's color, so a label inside a `Button` or a link matches it. `body` sets `text` as the default.
 - In MDX, put the text on the tag's line: `<Typography>Label</Typography>`. Text on its own line gets wrapped in a `<p>` that takes the docs text color.
+
+### Web hooks
+
+#### useField
+
+**Source:** [`packages/ui/src/hooks/use-field/use-field.ts`](../packages/ui/src/hooks/use-field/use-field.ts)
+
+- Returns the enclosing `Field`'s state and ids (`controlId`, `labelId`, `descriptionId`, `errorId`, `invalid`, `disabled`, `readOnly`, `required`), or `null` outside a `Field`.
+- Use it to wire a custom control into a `Field`. `Input`, `Select`, `InputOTPGroup`, `DatePicker` and `TimePicker` already do. `@krew/ui/components/field` re-exports it.
+
+#### useInputOTPGroup
+
+**Source:** [`packages/ui/src/hooks/use-input-otp-group/use-input-otp-group.ts`](../packages/ui/src/hooks/use-input-otp-group/use-input-otp-group.ts)
+
+- Returns the enclosing `InputOTPGroup`'s `invalid`, `disabled`, `readOnly`, `autoFocus` and `type`, or `null` outside one. `InputOTPSlot` reads it. `@krew/ui/components/otp-input` re-exports it.
 
 ## Native — `@krew/ui-native`
 

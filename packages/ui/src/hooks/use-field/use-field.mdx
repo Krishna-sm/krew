@@ -1,0 +1,57 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as UseFieldStories from "./use-field.stories"
+
+<Meta of={UseFieldStories} />
+
+# useField
+
+`useField` (`@krew/ui/hooks/use-field`) reads the context a `Field` provides. Built-in controls (`Input`, `Select`, `DatePicker`, `TimePicker`, `InputOTPGroup`) use it to pick up their ids and state. Use it when you build a control that `Field` should label and describe. Outside a `Field` it returns `null`, so a control works on its own too.
+
+---
+
+### Usage
+
+```tsx
+import { useField } from "@krew/ui/hooks/use-field"
+
+function StatusToggle() {
+  const field = useField()
+  return (
+    <div
+      role="switch"
+      tabIndex={0}
+      aria-checked={on}
+      id={field?.controlId}
+      aria-labelledby={field?.labelId}
+      aria-describedby={field?.errorId ?? field?.descriptionId}
+      aria-invalid={field?.invalid || undefined}
+    />
+  )
+}
+```
+
+---
+
+### Return value
+
+| Key             | Meaning                                                                                  |
+| :-------------- | :--------------------------------------------------------------------------------------- |
+| `controlId`     | The `id` the control renders. It is the Field's `id` when one is passed.                 |
+| `labelId`       | The `id` of `Field.Label`, for `aria-labelledby`.                                        |
+| `descriptionId` | The `id` of `Field.Description` while it shows, otherwise `undefined`.                   |
+| `errorId`       | The `id` of `Field.Error` while the field is invalid and has one, otherwise `undefined`. |
+| `invalid`       | From the Field. Defaults to `false`.                                                     |
+| `disabled`      | From the Field. Defaults to `false`.                                                     |
+| `readOnly`      | From the Field. Defaults to `false`.                                                     |
+| `required`      | From the Field. Defaults to `true`.                                                      |
+| `register`      | Used by `Field.Description` and `Field.Error` to announce themselves. Controls skip it.  |
+
+---
+
+### Stories
+
+<Story of={UseFieldStories.InsideField} />
+
+<Story of={UseFieldStories.InvalidField} />
+
+<Story of={UseFieldStories.OutsideField} />

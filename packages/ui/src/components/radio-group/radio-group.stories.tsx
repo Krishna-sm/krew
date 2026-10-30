@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
+import { expect, userEvent } from "storybook/test"
 import { Typography } from "../typography"
 import { RadioGroup } from "./radio-group"
 
@@ -176,6 +177,21 @@ export const Documentation: Story = {
       </section>
     </div>
   ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("radio", { name: "Primary Shift" })
+    ).toBeChecked()
+    await expect(canvas.getByRole("radio", { name: "Morning" })).toBeChecked()
+    await expect(
+      canvas.getByRole("radio", { name: "Locked Option (Disabled)" })
+    ).toHaveAttribute("aria-disabled", "true")
+
+    await userEvent.click(canvas.getByRole("radio", { name: "Evening" }))
+    await expect(canvas.getByRole("radio", { name: "Evening" })).toBeChecked()
+    await expect(
+      canvas.getByRole("radio", { name: "Morning" })
+    ).not.toBeChecked()
+  },
 }
 
 export const Default: Story = {
@@ -195,6 +211,20 @@ export const Default: Story = {
       </RadioGroup.Item>
     </RadioGroup>
   ),
+  play: async ({ canvas }) => {
+    const fullDay = canvas.getByRole("radio", { name: "Full Day" })
+    const firstHalf = canvas.getByRole("radio", { name: "First Half" })
+    const secondHalf = canvas.getByRole("radio", { name: "Second Half" })
+    await expect(fullDay).toBeChecked()
+
+    await userEvent.click(firstHalf)
+    await expect(firstHalf).toBeChecked()
+    await expect(fullDay).not.toBeChecked()
+
+    await userEvent.keyboard("{ArrowDown}")
+    await expect(secondHalf).toBeChecked()
+    await expect(secondHalf).toHaveFocus()
+  },
 }
 
 export const AllStates: Story = {
@@ -269,6 +299,24 @@ export const AllStates: Story = {
       </div>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const disabledItem = canvas.getByRole("radio", { name: "Disabled Item 3" })
+    await userEvent.click(disabledItem)
+    await expect(disabledItem).not.toBeChecked()
+    await expect(
+      canvas.getByRole("radio", { name: "Standard Option 1" })
+    ).toBeChecked()
+
+    const optionY = canvas.getByRole("radio", { name: "Disabled Option Y" })
+    await userEvent.click(optionY)
+    await expect(optionY).not.toBeChecked()
+    await expect(
+      canvas.getByRole("radio", { name: "Disabled Option X" })
+    ).toBeChecked()
+
+    await userEvent.click(canvas.getByRole("radio", { name: "Option C" }))
+    await expect(canvas.getByRole("radio", { name: "Option C" })).toBeChecked()
+  },
 }
 
 export const LeaveDurationPicker: Story = {
@@ -336,5 +384,18 @@ export const LeaveDurationPicker: Story = {
         </RadioGroup>
       </div>
     )
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("radio", { name: "Full Day" })).toBeChecked()
+
+    await userEvent.click(
+      canvas.getByText("4 hours deducted (02:00 PM – 06:00 PM)")
+    )
+    await expect(
+      canvas.getByRole("radio", { name: "Second Half" })
+    ).toBeChecked()
+    await expect(
+      canvas.getByRole("radio", { name: "Full Day" })
+    ).not.toBeChecked()
   },
 }

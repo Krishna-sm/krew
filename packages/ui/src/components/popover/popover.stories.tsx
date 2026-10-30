@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 import { Button } from "../button"
 import { Field } from "../field"
 import { Input } from "../input"
@@ -31,6 +32,11 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+const screen = within(document.body)
+
+const expectClosed = () =>
+  waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+
 export const Default: Story = {
   render: (args) => (
     <Popover {...args}>
@@ -52,6 +58,18 @@ export const Default: Story = {
       </Popover.Portal>
     </Popover>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("button", { name: "View details" })
+    await userEvent.click(trigger)
+
+    const popup = await screen.findByRole("dialog")
+    await expect(popup).toHaveAccessibleName("Attendance policy")
+    await expect(trigger).toHaveAttribute("aria-expanded", "true")
+
+    await userEvent.keyboard("{Escape}")
+    await expectClosed()
+    await expect(trigger).toHaveAttribute("aria-expanded", "false")
+  },
 }
 
 export const Placements: Story = {
@@ -86,6 +104,17 @@ export const Placements: Story = {
         ))}
       </div>
     )
+  },
+  play: async ({ canvas }) => {
+    for (const label of ["Top", "Bottom", "Left", "Right"]) {
+      await userEvent.click(canvas.getByRole("button", { name: label }))
+      const popup = await screen.findByRole("dialog")
+      await expect(popup).toHaveAccessibleName(`${label} Popover`)
+      await userEvent.click(
+        within(popup).getByRole("button", { name: "Close" })
+      )
+      await expectClosed()
+    }
   },
 }
 
@@ -154,6 +183,20 @@ export const InteractiveForm: Story = {
       </Popover>
     )
   },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add note" }))
+    const popup = await screen.findByRole("dialog")
+
+    const note = within(popup).getByLabelText("Note text")
+    await userEvent.type(note, "Late train")
+    await expect(note).toHaveValue("Late train")
+
+    await userEvent.click(within(popup).getByRole("button", { name: "Save" }))
+    await expect(await within(popup).findByText("Saved!")).toBeVisible()
+
+    await userEvent.click(within(popup).getByRole("button", { name: "Cancel" }))
+    await expectClosed()
+  },
 }
 
 export const NonDismissible: Story = {
@@ -183,6 +226,21 @@ export const NonDismissible: Story = {
       </Popover.Portal>
     </Popover>
   ),
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Require action" })
+    )
+    const popup = await screen.findByRole("dialog")
+
+    await userEvent.keyboard("{Escape}")
+    await userEvent.click(document.body)
+    await expect(screen.getByRole("dialog")).toBe(popup)
+
+    await userEvent.click(
+      within(popup).getByRole("button", { name: "Acknowledge" })
+    )
+    await expectClosed()
+  },
 }
 
 export const ModalWithBackdrop: Story = {
@@ -206,6 +264,17 @@ export const ModalWithBackdrop: Story = {
       </Popover.Portal>
     </Popover>
   ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Modal popover" }))
+    const popup = await screen.findByRole("dialog")
+    await expect(popup).toHaveAccessibleName("Modal Popover")
+    await waitFor(() =>
+      expect(popup.contains(document.activeElement)).toBe(true)
+    )
+
+    await userEvent.click(within(popup).getByRole("button", { name: "Close" }))
+    await expectClosed()
+  },
 }
 
 export const Controlled: Story = {
@@ -236,5 +305,18 @@ export const Controlled: Story = {
         </Popover>
       </div>
     )
+  },
+  play: async ({ canvas }) => {
+    const toggle = canvas.getByRole("button", { name: /External toggle/ })
+    await expect(toggle).toHaveTextContent("Status: Closed")
+
+    await userEvent.click(toggle)
+    const popup = await screen.findByRole("dialog")
+    await expect(popup).toHaveAccessibleName("Controlled state")
+    await expect(toggle).toHaveTextContent("Status: Open")
+
+    await userEvent.click(within(popup).getByRole("button", { name: "Close" }))
+    await expectClosed()
+    await expect(toggle).toHaveTextContent("Status: Closed")
   },
 }

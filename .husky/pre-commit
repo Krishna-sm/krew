@@ -1,3 +1,4 @@
 bun run check:deps
+bun run check:components-doc
 bunx lint-staged
 bun --env-file=.env turbo run lint typecheck test

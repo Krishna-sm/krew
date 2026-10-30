@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { expect, fn, userEvent, within } from "storybook/test"
 import { Icon } from "../icon"
 import { Typography } from "../typography"
 import { Button } from "./button"
@@ -29,6 +30,19 @@ const meta = {
 
 export default meta
 type Story = StoryObj<typeof meta>
+
+const HEIGHTS = { sm: 36, md: 44, lg: 52 } as const
+
+async function expectHeight(button: HTMLElement, size: keyof typeof HEIGHTS) {
+  await expect(button.getBoundingClientRect().height).toBe(HEIGHTS[size])
+}
+
+/** Disabled and loading buttons can't be clicked or focused. */
+async function expectInert(button: HTMLElement) {
+  await expect(button).toBeDisabled()
+  await expect(button).toHaveAttribute("aria-disabled", "true")
+  await expect(getComputedStyle(button).pointerEvents).toBe("none")
+}
 
 export const Documentation: Story = {
   render: () => (
@@ -299,6 +313,38 @@ export const Documentation: Story = {
       </section>
     </div>
   ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("heading", {
+        level: 1,
+        name: "Button Primitive Documentation",
+      })
+    ).toBeVisible()
+    for (const name of [
+      "Primary Action",
+      "Secondary Action",
+      "Ghost Action",
+      "Destructive Action",
+    ]) {
+      await expect(canvas.getByRole("button", { name })).toBeEnabled()
+    }
+    await expectHeight(
+      canvas.getByRole("button", { name: "Small (36px)" }),
+      "sm"
+    )
+    await expectHeight(
+      canvas.getByRole("button", { name: "Medium (44px)" }),
+      "md"
+    )
+    await expectHeight(
+      canvas.getByRole("button", { name: "Large (52px)" }),
+      "lg"
+    )
+    await expectInert(canvas.getByRole("button", { name: "Disabled" }))
+    const loading = canvas.getByRole("button", { name: "Loading..." })
+    await expectInert(loading)
+    await expect(loading).toHaveAttribute("aria-busy", "true")
+  },
 }
 
 export const Default: Story = {
@@ -307,6 +353,7 @@ export const Default: Story = {
     size: "md",
     disabled: false,
     loading: false,
+    onClick: fn(),
   },
   render: (args) => (
     <Button {...args}>
@@ -314,6 +361,22 @@ export const Default: Story = {
       Apply Leave
     </Button>
   ),
+  play: async ({ canvas, args }) => {
+    const button = canvas.getByRole("button", { name: "Apply Leave" })
+    await expect(button).toHaveAttribute("type", "button")
+    await expect(button).not.toHaveAttribute("aria-busy")
+    await expectHeight(button, "md")
+
+    await userEvent.click(button)
+    await expect(args.onClick).toHaveBeenCalledTimes(1)
+
+    await userEvent.tab()
+    await userEvent.tab({ shift: true })
+    await expect(button).toHaveFocus()
+    await userEvent.keyboard("{Enter}")
+    await userEvent.keyboard(" ")
+    await expect(args.onClick).toHaveBeenCalledTimes(3)
+  },
 }
 
 export const AllVariants: Story = {
@@ -337,6 +400,20 @@ export const AllVariants: Story = {
       </Button>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const backgrounds = new Set<string>()
+    for (const name of ["Primary", "Secondary", "Ghost", "Destructive"]) {
+      const button = canvas.getByRole("button", { name })
+      await expect(button).toBeEnabled()
+      await expect(button.querySelector("svg")).toHaveAttribute(
+        "aria-hidden",
+        "true"
+      )
+      backgrounds.add(getComputedStyle(button).backgroundColor)
+    }
+    // Every variant has its own fill.
+    await expect(backgrounds.size).toBe(4)
+  },
 }
 
 export const AllSizes: Story = {
@@ -356,6 +433,20 @@ export const AllSizes: Story = {
       </Button>
     </div>
   ),
+  play: async ({ canvas }) => {
+    await expectHeight(
+      canvas.getByRole("button", { name: "Small (36px)" }),
+      "sm"
+    )
+    await expectHeight(
+      canvas.getByRole("button", { name: "Medium (44px)" }),
+      "md"
+    )
+    await expectHeight(
+      canvas.getByRole("button", { name: "Large (52px)" }),
+      "lg"
+    )
+  },
 }
 
 export const States: Story = {
@@ -406,6 +497,34 @@ export const States: Story = {
       </div>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const enabled = canvas.getAllByRole("button", { name: "Default" })
+    const disabled = canvas.getAllByRole("button", { name: "Disabled" })
+    const loading = canvas.getAllByRole("button", { name: "Loading..." })
+    await expect(enabled).toHaveLength(4)
+    await expect(disabled).toHaveLength(4)
+    await expect(loading).toHaveLength(4)
+
+    for (const button of enabled) {
+      await expect(button).toBeEnabled()
+      await expect(button).not.toHaveAttribute("aria-busy")
+    }
+    for (const button of disabled) {
+      await expectInert(button)
+      await expect(button).not.toHaveAttribute("aria-busy")
+    }
+    for (const button of loading) {
+      await expectInert(button)
+      await expect(button).toHaveAttribute("aria-busy", "true")
+    }
+
+    // Tab skips the disabled and loading buttons.
+    await userEvent.tab()
+    for (const button of enabled) {
+      await expect(button).toHaveFocus()
+      await userEvent.tab()
+    }
+  },
 }
 
 export const CompositionGallery: Story = {
@@ -459,6 +578,24 @@ export const CompositionGallery: Story = {
       </div>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const left = canvas.getByRole("button", { name: "Left Icon" })
+    const right = canvas.getByRole("button", { name: "Right Icon" })
+    await expect(left.firstElementChild?.tagName.toLowerCase()).toBe("svg")
+    await expect(right.lastElementChild?.tagName.toLowerCase()).toBe("svg")
+
+    // An icon-only button takes its name from aria-label.
+    const search = canvas.getByRole("button", { name: "Search" })
+    await expect(search).toHaveTextContent("")
+
+    await expectHeight(
+      canvas.getByRole("button", { name: "Reject Request" }),
+      "sm"
+    )
+    for (const name of ["Swipe to Check In", "Apply Medical Leave"]) {
+      await expectHeight(canvas.getByRole("button", { name }), "md")
+    }
+  },
 }
 
 export const TypographyLabels: Story = {
@@ -489,4 +626,19 @@ export const TypographyLabels: Story = {
       )}
     </div>
   ),
+  play: async ({ canvas }) => {
+    const labels = canvas.getAllByRole("button", { name: "Repository" })
+    await expect(labels).toHaveLength(8)
+    for (const button of labels) {
+      // A Typography child keeps the button's text color.
+      const label = within(button).getByText("Repository")
+      await expect(label.tagName).toBe("SPAN")
+      await expect(getComputedStyle(label).color).toBe(
+        getComputedStyle(button).color
+      )
+    }
+    for (const button of canvas.getAllByRole("button", { name: "Disabled" })) {
+      await expectInert(button)
+    }
+  },
 }

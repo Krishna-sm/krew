@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 import {
   FallenDotIllustration,
   FourOhFourIllustration,
@@ -24,6 +25,28 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 type Status = "offline" | "reconnecting" | "online"
+
+const screen = within(document.body)
+
+// Retry shows a busy button while reconnecting, then settles once the
+// illustration reaches "online".
+async function expectRetryCycle(retry: HTMLElement) {
+  await expect(retry).not.toHaveAttribute("aria-busy")
+  await userEvent.click(retry)
+  await expect(retry).toHaveAttribute("aria-busy", "true")
+  await waitFor(() => expect(retry).not.toHaveAttribute("aria-busy"), {
+    timeout: 3000,
+  })
+}
+
+// The heading carries the message; the art next to it stays decorative.
+async function expectMessage(root: HTMLElement, title: string) {
+  await expect(
+    within(root).getByRole("heading", { level: 2, name: title })
+  ).toBeVisible()
+  const art = root.querySelector("svg.krew-illustration")
+  await expect(art).toHaveAttribute("aria-hidden", "true")
+}
 
 function useRetry() {
   const [status, setStatus] = React.useState<Status>("offline")
@@ -87,7 +110,13 @@ function OfflinePage() {
   )
 }
 
-export const NetworkErrorPage: Story = { render: () => <OfflinePage /> }
+export const NetworkErrorPage: Story = {
+  render: () => <OfflinePage />,
+  play: async ({ canvas, canvasElement }) => {
+    await expectMessage(canvasElement, "You’re offline")
+    await expectRetryCycle(canvas.getByRole("button", { name: "Retry" }))
+  },
+}
 
 function FailedCard() {
   const { status, retry } = useRetry()
@@ -115,7 +144,13 @@ function FailedCard() {
   )
 }
 
-export const NetworkErrorCard: Story = { render: () => <FailedCard /> }
+export const NetworkErrorCard: Story = {
+  render: () => <FailedCard />,
+  play: async ({ canvas, canvasElement }) => {
+    await expectMessage(canvasElement, "Couldn’t load requests")
+    await expectRetryCycle(canvas.getByRole("button", { name: "Retry" }))
+  },
+}
 
 function NotSentDialog() {
   const [open, setOpen] = React.useState(true)
@@ -149,7 +184,22 @@ function NotSentDialog() {
   )
 }
 
-export const NetworkErrorDialog: Story = { render: () => <NotSentDialog /> }
+export const NetworkErrorDialog: Story = {
+  render: () => <NotSentDialog />,
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", {
+      name: "Approval not sent",
+    })
+    await expect(dialog.querySelector("svg.krew-illustration")).toHaveAttribute(
+      "aria-hidden",
+      "true"
+    )
+    const inDialog = within(dialog)
+    await expectRetryCycle(inDialog.getByRole("button", { name: "Retry" }))
+    await userEvent.click(inDialog.getByRole("button", { name: "Cancel" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  },
+}
 
 export const EmptyKudos: Story = {
   render: () => (
@@ -168,6 +218,12 @@ export const EmptyKudos: Story = {
       </Card.Content>
     </Card>
   ),
+  play: async ({ canvas, canvasElement }) => {
+    await expectMessage(canvasElement, "No kudos yet")
+    await expect(
+      canvas.getByRole("button", { name: "Give kudos" })
+    ).toBeEnabled()
+  },
 }
 
 export const PageNotFound: Story = {
@@ -181,6 +237,13 @@ export const PageNotFound: Story = {
       <Button>Go to Dashboard</Button>
     </Message>
   ),
+  play: async ({ canvas, canvasElement }) => {
+    await expectMessage(canvasElement, "Page not found")
+    await expect(canvas.getByRole("button", { name: "Go back" })).toBeEnabled()
+    await expect(
+      canvas.getByRole("button", { name: "Go to Dashboard" })
+    ).toBeEnabled()
+  },
 }
 
 function GoneDialog() {
@@ -209,7 +272,21 @@ function GoneDialog() {
   )
 }
 
-export const NotFoundDialog: Story = { render: () => <GoneDialog /> }
+export const NotFoundDialog: Story = {
+  render: () => <GoneDialog />,
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", {
+      name: "Request no longer exists",
+    })
+    await expect(dialog).toHaveAccessibleDescription(
+      "It was withdrawn or already handled by another approver."
+    )
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Got it" })
+    )
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  },
+}
 
 export const NotFoundInPage: Story = {
   render: () => (
@@ -221,4 +298,10 @@ export const NotFoundInPage: Story = {
       <Button>Open Leave</Button>
     </Message>
   ),
+  play: async ({ canvas, canvasElement }) => {
+    await expectMessage(canvasElement, "We couldn’t find that request")
+    await expect(
+      canvas.getByRole("button", { name: "Open Leave" })
+    ).toBeEnabled()
+  },
 }

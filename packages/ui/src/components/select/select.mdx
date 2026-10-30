@@ -1,0 +1,87 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as SelectStories from "./select.stories"
+
+<Meta of={SelectStories} />
+
+# Select
+
+The Web Select (`@krew/ui/components/select`) is a single-choice dropdown built on `@base-ui/react/select`. It has two parts, `Select` and `SelectOption`, a 48px trigger, and a portaled popup that flips and shifts to stay inside the viewport.
+
+---
+
+### Usage
+
+```tsx
+import { Field } from "@krew/ui/components/field"
+import { Select, SelectOption } from "@krew/ui/components/select"
+import { Typography } from "@krew/ui/components/typography"
+
+;<Field>
+  <Field.Label>Department</Field.Label>
+  <Select
+    value={department}
+    onValueChange={setDepartment}
+    placeholder="Select department"
+  >
+    <SelectOption value="eng" label="Engineering">
+      <Typography as="span" variant="body-14">
+        Engineering
+      </Typography>
+    </SelectOption>
+    <SelectOption value="design" label="Product Design">
+      <Typography as="span" variant="body-14">
+        Product Design
+      </Typography>
+    </SelectOption>
+  </Select>
+  <Field.Description>Sets default access and reporting line.</Field.Description>
+</Field>
+```
+
+Outside a `Field`, give the `Select` an `aria-label`.
+
+---
+
+### Props
+
+| Prop                                                | Type                                   | Notes                                                                   |
+| :-------------------------------------------------- | :------------------------------------- | :---------------------------------------------------------------------- |
+| `value` / `defaultValue`                            | `string \| null`                       | Controlled or uncontrolled selection.                                   |
+| `onValueChange`                                     | `(value: string) => void`              | Fires with `""` when the selection clears.                              |
+| `open` / `defaultOpen` / `onOpenChange`             | `boolean`                              | Controls the popup.                                                     |
+| `placeholder`                                       | `string`                               | Shown when nothing is selected. Default `"Select"`.                     |
+| `disabled` / `invalid` / `required`                 | `boolean`                              | Inherited from a parent `Field` when not set.                           |
+| `renderValue`                                       | `(value: string \| null) => ReactNode` | Custom trigger content. Without it the trigger shows the raw `value`.   |
+| `id` / `name`                                       | `string`                               | `id` defaults to the `Field` control id. `name` submits with a form.    |
+| `className` / `triggerClassName` / `popupClassName` | `string`                               | Style hooks for the wrapper, trigger and popup.                         |
+| `aria-label` / `aria-describedby`                   | `string`                               | `aria-describedby` defaults to the `Field` error, then its description. |
+
+`SelectOption` takes `value`, an optional `label` (used for typeahead and the accessible name), `disabled`, `className` and its `children`.
+
+---
+
+### Keyboard
+
+ArrowUp and ArrowDown move through options, Enter or Space selects, Escape closes, Home and End jump to the ends, and typing a letter jumps to the matching option.
+
+---
+
+### Default
+
+<Story of={SelectStories.Default} />
+
+### Inside a Field
+
+<Story of={SelectStories.InField} />
+
+### Invalid
+
+<Story of={SelectStories.Invalid} />
+
+### Disabled option
+
+<Story of={SelectStories.DisabledOption} />
+
+### Custom trigger value
+
+<Story of={SelectStories.CustomRenderValue} />

@@ -1,6 +1,8 @@
+import type { BadgeVariant } from "@krew/ui-shared/badge"
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { expect, within } from "storybook/test"
 import { Typography } from "../typography"
-import { Badge } from "./badge"
+import { Badge, BADGE_VARIANT_CLASSES } from "./badge"
 
 const meta = {
   title: "Components/Badge",
@@ -18,6 +20,28 @@ const meta = {
 
 export default meta
 type Story = StoryObj<typeof meta>
+
+/** Finds the badge that holds `label` and checks its variant and parts. */
+async function expectBadge(
+  canvas: ReturnType<typeof within>,
+  label: string,
+  variant: BadgeVariant,
+  parts: { dot?: boolean; icon?: boolean } = {}
+) {
+  const badge = canvas.getByText(label).parentElement as HTMLElement
+  for (const cls of BADGE_VARIANT_CLASSES[variant].split(" ")) {
+    await expect(badge).toHaveClass(cls)
+  }
+  await expect(getComputedStyle(badge).backgroundColor).not.toBe(
+    "rgba(0, 0, 0, 0)"
+  )
+  const dot = badge.querySelector(":scope > span[aria-hidden='true']")
+  const icon = badge.querySelector(":scope > svg")
+  await expect(dot !== null).toBe(parts.dot ?? false)
+  await expect(icon !== null).toBe(parts.icon ?? false)
+  if (icon) await expect(icon).toHaveAttribute("aria-hidden", "true")
+  return badge
+}
 
 export const Documentation: Story = {
   render: () => (
@@ -233,6 +257,30 @@ export const Documentation: Story = {
       </section>
     </div>
   ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("heading", {
+        level: 1,
+        name: "Badge Primitive Documentation",
+      })
+    ).toBeVisible()
+    for (const name of [
+      "Core Principles",
+      "Semantic Variants Matrix",
+      "Composition Patterns",
+    ]) {
+      await expect(
+        canvas.getByRole("heading", { level: 2, name })
+      ).toBeVisible()
+    }
+    await expectBadge(canvas, "Approved", "success", { dot: true })
+    await expectBadge(canvas, "Pending", "warning", { dot: true })
+    await expectBadge(canvas, "Rejected", "danger", { dot: true })
+    await expectBadge(canvas, "Upcoming", "info", { dot: true })
+    await expectBadge(canvas, "Holiday", "neutral", { dot: true })
+    await expectBadge(canvas, "Interview", "info", { icon: true })
+    await expectBadge(canvas, "Public Holiday", "neutral")
+  },
 }
 
 export const Default: Story = {
@@ -246,6 +294,12 @@ export const Default: Story = {
   ),
   args: {
     variant: "success",
+  },
+  play: async ({ canvas }) => {
+    const badge = await expectBadge(canvas, "Approved", "success", {
+      dot: true,
+    })
+    await expect(badge.tagName).toBe("SPAN")
   },
 }
 
@@ -274,6 +328,22 @@ export const AllVariants: Story = {
       </Badge>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const variants: Array<[string, BadgeVariant]> = [
+      ["Success", "success"],
+      ["Warning", "warning"],
+      ["Danger", "danger"],
+      ["Info", "info"],
+      ["Neutral", "neutral"],
+    ]
+    const backgrounds = new Set<string>()
+    for (const [label, variant] of variants) {
+      const badge = await expectBadge(canvas, label, variant, { dot: true })
+      backgrounds.add(getComputedStyle(badge).backgroundColor)
+    }
+    // Each semantic variant maps to its own status token.
+    await expect(backgrounds.size).toBe(variants.length)
+  },
 }
 
 export const CompositionGallery: Story = {
@@ -297,6 +367,15 @@ export const CompositionGallery: Story = {
       </Badge>
     </div>
   ),
+  play: async ({ canvas }) => {
+    await expectBadge(canvas, "Dot + Label", "success", { dot: true })
+    await expectBadge(canvas, "Icon + Label", "info", { icon: true })
+    await expectBadge(canvas, "Label Only", "warning")
+    await expectBadge(canvas, "Dot + Icon + Label", "danger", {
+      dot: true,
+      icon: true,
+    })
+  },
 }
 
 export const RealWorldContexts: Story = {
@@ -334,4 +413,16 @@ export const RealWorldContexts: Story = {
       </div>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const rahul = canvas.getByText("Rahul Sharma").closest(".rounded-card")
+    const priya = canvas.getByText("Priya Patel").closest(".rounded-card")
+    await expect(
+      within(rahul as HTMLElement).getByText("Pending")
+    ).toBeVisible()
+    await expect(
+      within(priya as HTMLElement).getByText("Approved")
+    ).toBeVisible()
+    await expectBadge(canvas, "Pending", "warning", { dot: true })
+    await expectBadge(canvas, "Approved", "success", { dot: true })
+  },
 }

@@ -1,0 +1,54 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as FieldStories from "./field.stories"
+
+<Meta of={FieldStories} />
+
+# Field
+
+The Web Field (`@krew/ui/components/field`) wraps one form control with its label, description and error. It generates the ids and hands them to the control through context, so `Input`, `Select`, `DatePicker`, `TimePicker` and `InputOTPGroup` wire `id`, `aria-labelledby`, `aria-describedby`, `aria-invalid` and `aria-required` without any props.
+
+---
+
+### Composition Architecture
+
+```tsx
+import { Field } from "@krew/ui/components/field"
+import { Input } from "@krew/ui/components/input"
+
+;<Field invalid={Boolean(errors.email)}>
+  <Field.Label>Work email</Field.Label>
+  <Input type="email" placeholder="you@company.com" />
+  <Field.Description>We send leave approvals here.</Field.Description>
+  <Field.Error>{errors.email?.message}</Field.Error>
+</Field>
+```
+
+---
+
+### Compound Components
+
+| Component           | Responsibility                                                                                         |
+| :------------------ | :----------------------------------------------------------------------------------------------------- |
+| `Field`             | Generates ids (or uses `id` for the control) and shares `invalid`, `disabled`, `readOnly`, `required`. |
+| `Field.Label`       | A `<label>` bound to the control. Adds “(optional)” when the field is not `required`.                  |
+| `Field.Description` | Helper text. The control's `aria-describedby` points at it while the field is valid.                   |
+| `Field.Error`       | Shown only when `invalid`; it replaces the description. `announce` gives it `role="alert"`.            |
+
+---
+
+### States
+
+- **Required by default:** `required` defaults to `true`. Pass `required={false}` to mark a field optional.
+- **Invalid:** `invalid` sets `aria-invalid` on the control and swaps the description for the error, so the control is described by one message at a time.
+- **Disabled and read-only:** both pass down to the control. Read-only values stay selectable and focusable.
+- **Custom controls:** read the same context with `useField` from `@krew/ui/hooks/use-field`.
+
+---
+
+### Stories
+
+<Story of={FieldStories.Default} />
+
+<Story of={FieldStories.Invalid} />
+
+<Story of={FieldStories.ValidateOnSubmit} />

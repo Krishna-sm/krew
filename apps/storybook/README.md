@@ -2,6 +2,12 @@
 
 The web Storybook for `@krew/ui`, plus any `*.stories.tsx` under `apps/web` (outside `node_modules` and `.next`).
 
+This app only renders stories. Every `@krew/ui` story, docs page and test lives next to its source in `packages/ui/src`: components in `components/<name>/`, hooks in `hooks/<name>/`, illustrations in `illustration/`, and the brand and color foundations in `styles/` (see [docs/components.md](../../docs/components.md#web--krewui)). `.storybook/main.ts` loads `packages/ui/src/**/*.mdx` and `**/*.stories.tsx` from there. This app keeps:
+
+- `.storybook/`: main config, preview, theme and global CSS
+- `stories/Welcome.mdx` and `stories/mocks/` (for example the `next/image` mock)
+- `scripts/`: the MDX text check and the Vercel deploy
+
 ```sh
 bun run --cwd apps/storybook dev    # http://localhost:6006
 bun run --cwd apps/storybook build  # storybook-static/

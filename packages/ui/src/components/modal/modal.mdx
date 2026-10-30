@@ -1,0 +1,80 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as ModalStories from "./modal.stories"
+
+<Meta of={ModalStories} />
+
+# Modal
+
+The Web Modal (`@krew/ui/components/modal`) is a dialog built on `@base-ui/react/dialog`. It traps focus, names itself from `Modal.Title`, and closes on Escape or a backdrop click unless `dismissible={false}`. Below the `sm` breakpoint it opens as a bottom sheet.
+
+---
+
+### Composition Architecture
+
+```tsx
+import { Button } from "@krew/ui/components/button"
+import { Modal } from "@krew/ui/components/modal"
+
+;<Modal open={open} onOpenChange={setOpen}>
+  <Modal.Trigger asChild>
+    <Button>Apply for leave</Button>
+  </Modal.Trigger>
+  <Modal.Backdrop />
+  <Modal.Content>
+    <Modal.Header>
+      <Modal.Title>Apply for leave</Modal.Title>
+      <Modal.Description>
+        Your manager is notified as soon as you submit.
+      </Modal.Description>
+      <Modal.CloseButton />
+    </Modal.Header>
+    <Modal.Body>{/* form fields */}</Modal.Body>
+    <Modal.Footer>
+      <Button variant="secondary" onClick={() => setOpen(false)}>
+        Cancel
+      </Button>
+      <Button onClick={submit}>Submit</Button>
+    </Modal.Footer>
+  </Modal.Content>
+</Modal>
+```
+
+---
+
+### Compound Components
+
+| Component           | Responsibility                                                                                           |
+| :------------------ | :------------------------------------------------------------------------------------------------------- |
+| `Modal`             | State: controlled `open` / `onOpenChange` or uncontrolled `defaultOpen`. `dismissible` (default `true`). |
+| `Modal.Trigger`     | Opens the modal. Pass `asChild` to wrap a `Button`.                                                      |
+| `Modal.Backdrop`    | Dims the page behind the popup. A nested modal's backdrop dims its parent.                               |
+| `Modal.Content`     | The popup: a centered dialog at `sm` and wider, a bottom sheet with a drag handle below it.              |
+| `Modal.Header`      | Holds the title, description and close button.                                                           |
+| `Modal.Title`       | Names the dialog. Always render one.                                                                     |
+| `Modal.Description` | Describes the dialog for screen readers.                                                                 |
+| `Modal.CloseButton` | Icon button in the top-right corner with an accessible label.                                            |
+| `Modal.Body`        | Scrolls when content overflows, and becomes focusable then so keyboard users can scroll it.              |
+| `Modal.Footer`      | Actions. Secondary action first, primary last.                                                           |
+
+---
+
+### Behaviour
+
+- **Dismissal:** Escape, a backdrop click, and on mobile a drag of the handle past 120px or a flick all close the modal. `dismissible={false}` turns all of them off, so only an action inside closes it.
+- **Bottom sheet:** below `sm` the popup spans the full width, caps at 85% of the screen height, and pads the bottom safe area when the page sets `viewport-fit=cover`. With reduced motion it fades instead of sliding.
+- **Long content:** unbroken text such as emails and IDs wraps inside the popup.
+
+---
+
+### Stories
+
+<Story of={ModalStories.Default} />
+
+<Story of={ModalStories.NotDismissible} />
+
+More cases live in the sidebar, each with a mobile variant:
+
+- **Components/Modal/Recipes:** an apply-for-leave form with validation, and an unsaved-changes guard.
+- **Components/Modal/Nested:** a confirm step opened from inside a modal.
+- **Components/Modal/Resilience:** long unbroken content, loading, a load that fails and retries, blocking dismiss while saving, rapid open and close, and a short landscape phone.
+- **Components/Modal/Large data:** a team attendance list and a searchable people picker.

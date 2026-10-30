@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { expect } from "storybook/test"
 import { Typography } from "../typography"
 import { Skeleton } from "./skeleton"
 
@@ -22,6 +23,42 @@ const meta = {
 
 export default meta
 type Story = StoryObj<typeof meta>
+
+type Shape = { width: number; height: number; round?: boolean }
+
+/**
+ * Skeletons are aria-hidden, so they're found by class. Each one shimmers
+ * (unless the OS asks for reduced motion) and matches its expected size.
+ */
+async function expectSkeletons(canvasElement: HTMLElement, shapes: Shape[]) {
+  const skeletons = Array.from(
+    canvasElement.querySelectorAll<HTMLElement>(".skeleton-shimmer")
+  )
+  await expect(skeletons).toHaveLength(shapes.length)
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
+  for (const [i, skeleton] of skeletons.entries()) {
+    const shape = shapes[i]!
+    const style = getComputedStyle(skeleton)
+    await expect(skeleton).toHaveAttribute("aria-hidden", "true")
+    await expect(style.animationName).toBe(
+      reduced ? "none" : "skeleton-shimmer"
+    )
+    const box = skeleton.getBoundingClientRect()
+    await expect(box.width).toBeCloseTo(shape.width, 0)
+    await expect(box.height).toBeCloseTo(shape.height, 0)
+    if (shape.round) {
+      await expect(
+        parseFloat(style.borderTopLeftRadius)
+      ).toBeGreaterThanOrEqual(shape.width / 2)
+    }
+  }
+  return skeletons
+}
+
+const widthOf = (el: Element | null | undefined) =>
+  (el as HTMLElement).clientWidth -
+  parseFloat(getComputedStyle(el as HTMLElement).paddingLeft) -
+  parseFloat(getComputedStyle(el as HTMLElement).paddingRight)
 
 export const Documentation: Story = {
   render: () => (
@@ -147,6 +184,26 @@ export const Documentation: Story = {
       </section>
     </div>
   ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(
+      canvas.getByRole("heading", {
+        level: 1,
+        name: "Skeleton Primitive Documentation",
+      })
+    ).toBeVisible()
+    const shimmers = canvasElement.querySelectorAll(".skeleton-shimmer")
+    const textRow = widthOf(shimmers[0]?.parentElement)
+    const rectRow = widthOf(shimmers[6]?.parentElement)
+    await expectSkeletons(canvasElement, [
+      { width: textRow * 0.9, height: 16 },
+      { width: textRow * 0.7, height: 16 },
+      { width: textRow * 0.4, height: 16 },
+      { width: 32, height: 32, round: true },
+      { width: 40, height: 40, round: true },
+      { width: 48, height: 48, round: true },
+      { width: rectRow, height: 80 },
+    ])
+  },
 }
 
 export const Default: Story = {
@@ -159,6 +216,14 @@ export const Default: Story = {
     variant: "text",
     width: "280px",
     height: "20px",
+  },
+  play: async ({ canvasElement }) => {
+    const [skeleton] = await expectSkeletons(canvasElement, [
+      { width: 280, height: 20 },
+    ])
+    // It's decorative, so assistive tech skips it.
+    await expect(skeleton).toHaveAttribute("role", "status")
+    await expect(skeleton).toHaveAttribute("aria-hidden", "true")
   },
 }
 
@@ -187,6 +252,15 @@ export const AllVariants: Story = {
       </div>
     </div>
   ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText("Text variant")).toBeVisible()
+    const shimmers = canvasElement.querySelectorAll(".skeleton-shimmer")
+    await expectSkeletons(canvasElement, [
+      { width: widthOf(shimmers[0]?.parentElement) * 0.8, height: 16 },
+      { width: 40, height: 40, round: true },
+      { width: widthOf(shimmers[2]?.parentElement), height: 100 },
+    ])
+  },
 }
 
 export const CompositeCardSkeleton: Story = {
@@ -214,4 +288,23 @@ export const CompositeCardSkeleton: Story = {
       </div>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const shimmers = canvasElement.querySelectorAll(".skeleton-shimmer")
+    const body = widthOf(shimmers[4]?.parentElement)
+    const footer = widthOf(shimmers[5]?.parentElement)
+    const [, , , chip, card] = await expectSkeletons(canvasElement, [
+      { width: 40, height: 40, round: true },
+      { width: 120, height: 14 },
+      { width: 80, height: 12 },
+      { width: 64, height: 24 },
+      { width: body, height: 100 },
+      { width: footer * 0.95, height: 14 },
+      { width: footer * 0.6, height: 14 },
+    ])
+    // radius="chip" overrides the rectangular variant's card radius.
+    await expect(chip).toHaveClass("rounded-chip")
+    await expect(getComputedStyle(chip!).borderTopLeftRadius).not.toBe(
+      getComputedStyle(card!).borderTopLeftRadius
+    )
+  },
 }

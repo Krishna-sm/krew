@@ -1,0 +1,71 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as CountryPickerStories from "./country-picker.stories"
+
+<Meta of={CountryPickerStories} />
+
+# CountryPicker
+
+The Web CountryPicker (`@krew/ui/components/country-picker`) picks a country for phone sign-in and regional forms. It wraps `Select`, so it has the same keyboard support and `Field` integration. Its data comes from `@krew/infra/phoneNumber`, which supports `IN`, `US`, `GB`, `CA`, `AU`, `DE`, `FR`, `SG` and `AE`.
+
+---
+
+### Usage
+
+```tsx
+import type { SupportedCountryCode } from "@krew/infra/phoneNumber"
+import { CountryPicker } from "@krew/ui/components/country-picker"
+
+const [country, setCountry] = React.useState<SupportedCountryCode>("IN")
+
+// Flag, name and dial code
+<CountryPicker value={country} onValueChange={setCountry} />
+
+// Compact flag and dial code, next to a phone input
+<CountryPicker
+  value={country}
+  onValueChange={setCountry}
+  formatTrigger="dial"
+  className="w-28 shrink-0"
+  aria-label="Country dial code"
+/>
+```
+
+---
+
+### Props
+
+| Prop                                | Type                                    | Notes                                                                 |
+| :---------------------------------- | :-------------------------------------- | :-------------------------------------------------------------------- |
+| `value` / `defaultValue`            | `SupportedCountryCode \| null`          | `defaultValue` is `"IN"`.                                             |
+| `onValueChange`                     | `(code: SupportedCountryCode) => void`  | Fires with the picked country code.                                   |
+| `preferredCountries`                | `SupportedCountryCode[]`                | Pinned to the top, in this order. Default `["IN"]`.                   |
+| `allowedCountries`                  | `SupportedCountryCode[]`                | Limits the list. The rest sort alphabetically after the pinned ones.  |
+| `formatTrigger`                     | `"full" \| "dial" \| "name"`            | `full` (default) shows flag, name and dial code.                      |
+| `renderTrigger`                     | `(country: CountryConfig) => ReactNode` | Replaces the trigger content.                                         |
+| `placeholder`                       | `string`                                | Default `"Select country"`.                                           |
+| `disabled` / `invalid` / `required` | `boolean`                               | Inherited from a parent `Field` when not set.                         |
+| `aria-label`                        | `string`                                | Default `"Select country"`. Set it when several pickers share a page. |
+
+`id`, `name`, `className`, `triggerClassName`, `popupClassName` and `aria-describedby` pass through to `Select`.
+
+---
+
+### Default
+
+<Story of={CountryPickerStories.Default} />
+
+### Preferred countries
+
+<Story of={CountryPickerStories.PreferredCountries} />
+
+### Dial code trigger
+
+<Story of={CountryPickerStories.FormatTriggerDial} />
+
+### Phone sign-in
+
+<Story of={CountryPickerStories.PhoneLoginRecipe} />
+
+### Invalid
+
+<Story of={CountryPickerStories.Invalid} />
