@@ -1,0 +1,80 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as AlertStories from "./alert.stories"
+
+<Meta of={AlertStories} />
+
+# Alert
+
+The Web Alert (`@krew/ui/components/alert`) asks the user to confirm or acknowledge something. It composes `Modal` into a centered `role="alertdialog"` that traps focus and names itself from its title and description. Use it instead of `window.alert`, `window.confirm` or `window.prompt`: ESLint blocks those.
+
+---
+
+### Usage
+
+```tsx
+import { Alert } from "@krew/ui/components/alert"
+import { Button } from "@krew/ui/components/button"
+
+const [open, setOpen] = React.useState(false)
+
+;<>
+  <Button variant="destructive" onClick={() => setOpen(true)}>
+    Delete record
+  </Button>
+  <Alert
+    open={open}
+    onOpenChange={setOpen}
+    title="Delete this record?"
+    description="This cannot be undone."
+    actions={[
+      {
+        children: "Cancel",
+        variant: "secondary",
+        onPress: () => setOpen(false),
+      },
+      { children: "Delete", variant: "destructive", onPress: deleteRecord },
+    ]}
+  />
+</>
+```
+
+`Alert` is controlled: the parent owns `open`. Actions don't close it, so close it in the action's handler.
+
+---
+
+### Props
+
+| Prop           | Type                      | Notes                                                                    |
+| :------------- | :------------------------ | :----------------------------------------------------------------------- |
+| `open`         | `boolean`                 | Required.                                                                |
+| `onOpenChange` | `(open: boolean) => void` | Fires when Escape or a backdrop click dismisses the alert.               |
+| `title`        | `ReactNode`               | Required. Becomes the dialog's accessible name.                          |
+| `description`  | `ReactNode`               | Becomes the dialog's accessible description.                             |
+| `brand`        | `ReactNode`               | Optional icon, logo or illustration above the title.                     |
+| `actions`      | `AlertAction[]`           | Buttons below the description.                                           |
+| `dismissible`  | `boolean`                 | Default `true`. When `false`, Escape and backdrop clicks don't close it. |
+| `className`    | `string`                  | Added to the dialog content.                                             |
+
+Each `AlertAction` takes `children`, `variant` (`primary`, `secondary`, `destructive` or `danger`, `ghost`), `onPress` or `onClick`, `buttonProps` for the underlying `Button`, and `data-testid`. Without a `variant`, the last action is `primary` and the others are `secondary`.
+
+---
+
+### Default
+
+<Story of={AlertStories.Default} />
+
+### Destructive
+
+<Story of={AlertStories.Destructive} />
+
+### With a brand illustration
+
+<Story of={AlertStories.WithBrandIllustration} />
+
+### Not dismissible
+
+<Story of={AlertStories.NotDismissible} />
+
+### Several actions
+
+<Story of={AlertStories.MultipleActions} />

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
+import { expect, userEvent } from "storybook/test"
 import { Typography } from "../typography"
 import { Checkbox } from "./checkbox"
 
@@ -27,6 +28,25 @@ const meta = {
 
 export default meta
 type Story = StoryObj<typeof meta>
+
+type CheckedState = "true" | "false" | "mixed"
+
+/** Checks the checkbox labelled `name` shows `state` and is (not) disabled. */
+async function expectCheckbox(
+  canvas: Parameters<NonNullable<Story["play"]>>[0]["canvas"],
+  name: string,
+  state: CheckedState,
+  disabled = false
+) {
+  const checkbox = canvas.getByRole("checkbox", { name })
+  await expect(checkbox).toHaveAttribute("aria-checked", state)
+  if (disabled) {
+    await expect(checkbox).toHaveAttribute("aria-disabled", "true")
+  } else {
+    await expect(checkbox).not.toHaveAttribute("aria-disabled", "true")
+  }
+  return checkbox
+}
 
 export const Documentation: Story = {
   render: () => (
@@ -210,6 +230,30 @@ export const Documentation: Story = {
       </section>
     </div>
   ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("heading", {
+        level: 1,
+        name: "Checkbox Primitive Documentation",
+      })
+    ).toBeVisible()
+    await expectCheckbox(canvas, "Remember shift settings", "false")
+    await expectCheckbox(canvas, "Auto check-in enabled", "true")
+    await expectCheckbox(canvas, "Select all team members", "mixed")
+    await expectCheckbox(canvas, "Overtime preference (locked)", "false", true)
+    await expectCheckbox(
+      canvas,
+      "Mandatory company safety policy",
+      "true",
+      true
+    )
+    await expectCheckbox(
+      canvas,
+      "Department approvals (read-only)",
+      "mixed",
+      true
+    )
+  },
 }
 
 export const Default: Story = {
@@ -220,6 +264,21 @@ export const Default: Story = {
         <Checkbox.Label>Remember my shift settings</Checkbox.Label>
       </Checkbox>
     )
+  },
+  play: async ({ canvas }) => {
+    const name = "Remember my shift settings"
+    const checkbox = await expectCheckbox(canvas, name, "true")
+
+    // Clicking the label toggles the uncontrolled checkbox.
+    await userEvent.click(canvas.getByText(name))
+    await expectCheckbox(canvas, name, "false")
+
+    await userEvent.click(checkbox)
+    await expectCheckbox(canvas, name, "true")
+
+    checkbox.focus()
+    await userEvent.keyboard(" ")
+    await expectCheckbox(canvas, name, "false")
   },
 }
 
@@ -252,6 +311,23 @@ export const AllStates: Story = {
       </Checkbox>
     </div>
   ),
+  play: async ({ canvas }) => {
+    await expectCheckbox(canvas, "Unchecked Option", "false")
+    await expectCheckbox(canvas, "Checked Option", "true")
+    await expectCheckbox(canvas, "Indeterminate Option", "mixed")
+    const disabled = await expectCheckbox(
+      canvas,
+      "Disabled Unchecked",
+      "false",
+      true
+    )
+    await expectCheckbox(canvas, "Disabled Checked", "true", true)
+    await expectCheckbox(canvas, "Disabled Indeterminate", "mixed", true)
+
+    // Disabled checkboxes ignore clicks.
+    await userEvent.click(disabled, { pointerEventsCheck: 0 })
+    await expectCheckbox(canvas, "Disabled Unchecked", "false", true)
+  },
 }
 
 export const SelectAllWorkflow: Story = {
@@ -303,5 +379,30 @@ export const SelectAllWorkflow: Story = {
         </div>
       </div>
     )
+  },
+  play: async ({ canvas }) => {
+    const all = "Select all team members"
+    await expectCheckbox(canvas, all, "mixed")
+    await expectCheckbox(canvas, "Priya Patel", "false")
+
+    // Checking the last unchecked member checks "select all".
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Priya Patel" }))
+    await expectCheckbox(canvas, all, "true")
+
+    // Clearing "select all" clears every member.
+    await userEvent.click(canvas.getByRole("checkbox", { name: all }))
+    await expectCheckbox(canvas, all, "false")
+    for (const name of ["Aarav Sharma", "Priya Patel", "Rohan Verma"]) {
+      await expectCheckbox(canvas, name, "false")
+    }
+
+    // One member back makes it mixed again.
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Rohan Verma" }))
+    await expectCheckbox(canvas, all, "mixed")
+
+    await userEvent.click(canvas.getByRole("checkbox", { name: all }))
+    for (const name of ["Aarav Sharma", "Priya Patel", "Rohan Verma"]) {
+      await expectCheckbox(canvas, name, "true")
+    }
   },
 }

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 import { Badge } from "../badge"
 import { Button } from "../button"
 import { Card } from "../card"
@@ -17,6 +18,29 @@ const meta = {
 
 export default meta
 type Story = StoryObj<typeof meta>
+
+const screen = within(document.body)
+
+async function openListbox(trigger: HTMLElement) {
+  await userEvent.click(trigger)
+  const listbox = await screen.findByRole("listbox")
+  await expect(trigger).toHaveAttribute("aria-expanded", "true")
+  return listbox
+}
+
+const expectListboxClosed = () =>
+  waitFor(() => expect(screen.queryByRole("listbox")).toBeNull())
+
+// Without renderValue the trigger shows the raw value, so check the selection
+// on the option itself.
+async function expectSelected(trigger: HTMLElement, option: string | RegExp) {
+  const listbox = await openListbox(trigger)
+  await expect(
+    within(listbox).getByRole("option", { name: option })
+  ).toHaveAttribute("aria-selected", "true")
+  await userEvent.keyboard("{Escape}")
+  await expectListboxClosed()
+}
 
 export const Documentation: Story = {
   render: () => (
@@ -174,8 +198,8 @@ export const Documentation: Story = {
         </div>
         <Card className="p-4">
           <pre className="overflow-x-auto rounded-button bg-bg p-3 font-mono text-caption-12 text-text">
-            {`import { Select, SelectOption } from "./select"
-import { Typography } from "../typography"
+            {`import { Select, SelectOption } from "@krew/ui/components/select"
+import { Typography } from "@krew/ui/components/typography"
 
 <Select
   value={department}
@@ -194,6 +218,17 @@ import { Typography } from "../typography"
       </section>
     </div>
   ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("heading", { level: 1, name: "Select" })
+    ).toBeVisible()
+    await expect(
+      canvas.getByRole("heading", { name: "Component Anatomy" })
+    ).toBeVisible()
+    await expect(
+      canvas.getByText(/from "@krew\/ui\/components\/select"/)
+    ).toBeInTheDocument()
+  },
 }
 
 export const Default: Story = {
@@ -227,6 +262,22 @@ export const Default: Story = {
       </Select>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Department" })
+
+    const listbox = await openListbox(trigger)
+    await expect(within(listbox).getAllByRole("option")).toHaveLength(4)
+    await expect(
+      within(listbox).getByRole("option", { name: "Engineering" })
+    ).toHaveAttribute("aria-selected", "true")
+
+    await userEvent.click(
+      within(listbox).getByRole("option", { name: "Product Design" })
+    )
+    await expectListboxClosed()
+    await expect(trigger).toHaveAttribute("aria-expanded", "false")
+    await expectSelected(trigger, "Product Design")
+  },
 }
 
 export const WithPlaceholder: Story = {
@@ -251,6 +302,20 @@ export const WithPlaceholder: Story = {
       </Select>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Team role" })
+    await expect(trigger).toHaveTextContent("Select a team role...")
+
+    trigger.focus()
+    await userEvent.keyboard("{ArrowDown}")
+    const listbox = await screen.findByRole("listbox")
+    await userEvent.click(
+      within(listbox).getByRole("option", { name: "Quality Analyst" })
+    )
+    await expectListboxClosed()
+    await expect(trigger).not.toHaveTextContent("Select a team role...")
+    await expectSelected(trigger, "Quality Analyst")
+  },
 }
 
 export const Controlled: Story = {
@@ -300,6 +365,22 @@ export const Controlled: Story = {
       </div>
     )
   },
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Engineering role" })
+    const selected = () => canvas.getByText(/./, { selector: "strong" })
+    await expect(selected()).toHaveTextContent("fe")
+
+    await userEvent.click(canvas.getByRole("button", { name: "Fullstack" }))
+    await expect(selected()).toHaveTextContent("fullstack")
+    await expectSelected(trigger, "Fullstack Engineer")
+
+    const listbox = await openListbox(trigger)
+    await userEvent.click(
+      within(listbox).getByRole("option", { name: "Backend Engineer" })
+    )
+    await expectListboxClosed()
+    await expect(selected()).toHaveTextContent("be")
+  },
 }
 
 export const InField: Story = {
@@ -330,6 +411,22 @@ export const InField: Story = {
       </Field>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", {
+      name: /Employee Department/,
+    })
+    await expect(trigger).toHaveAccessibleDescription(
+      "Assigns default access permissions and report hierarchy."
+    )
+    await expect(trigger).toHaveAttribute("aria-required", "true")
+
+    const listbox = await openListbox(trigger)
+    await userEvent.click(
+      within(listbox).getByRole("option", { name: "Finance & Accounting" })
+    )
+    await expectListboxClosed()
+    await expectSelected(trigger, "Finance & Accounting")
+  },
 }
 
 export const Invalid: Story = {
@@ -342,6 +439,14 @@ export const Invalid: Story = {
       </Field>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: /Department/ })
+    await expect(trigger).toHaveAttribute("aria-invalid", "true")
+    await expect(trigger).toHaveAccessibleDescription(
+      "You must select a department to continue."
+    )
+    await expect(trigger).toHaveTextContent("Please select...")
+  },
 }
 
 export const Disabled: Story = {
@@ -356,6 +461,13 @@ export const Disabled: Story = {
       </Select>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Locked department" })
+    await expect(trigger).toHaveAttribute("data-disabled")
+    await userEvent.click(trigger)
+    await expect(screen.queryByRole("listbox")).toBeNull()
+    await expect(trigger).not.toHaveAttribute("aria-expanded", "true")
+  },
 }
 
 export const DisabledOption: Story = {
@@ -380,6 +492,26 @@ export const DisabledOption: Story = {
       </Select>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Subscription plan" })
+    const listbox = await openListbox(trigger)
+
+    const enterprise = within(listbox).getByRole("option", {
+      name: /Enterprise Plan/,
+    })
+    await expect(enterprise).toHaveAttribute("aria-disabled", "true")
+    await userEvent.click(enterprise)
+    await expect(enterprise).not.toHaveAttribute("aria-selected", "true")
+    await expect(
+      within(listbox).getByRole("option", { name: /Starter Plan/ })
+    ).toHaveAttribute("aria-selected", "true")
+
+    await userEvent.click(
+      within(listbox).getByRole("option", { name: /Pro Plan/ })
+    )
+    await expectListboxClosed()
+    await expectSelected(trigger, /Pro Plan/)
+  },
 }
 
 export const CustomRenderValue: Story = {
@@ -446,6 +578,17 @@ export const CustomRenderValue: Story = {
       </Select>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Account status" })
+    await expect(trigger).toHaveTextContent("Active Account")
+
+    const listbox = await openListbox(trigger)
+    await userEvent.click(
+      within(listbox).getByRole("option", { name: "Pending Verification" })
+    )
+    await expectListboxClosed()
+    await expect(trigger).toHaveTextContent("Pending Verification")
+  },
 }
 
 export const LongList: Story = {
@@ -471,4 +614,19 @@ export const LongList: Story = {
       </Select>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Timezone" })
+
+    const listbox = await openListbox(trigger)
+    await expect(within(listbox).getAllByRole("option")).toHaveLength(15)
+    await expect(
+      within(listbox).getByRole("option", { name: "UTC-2:00 Region 6" })
+    ).toHaveAttribute("aria-selected", "true")
+
+    await userEvent.click(
+      within(listbox).getByRole("option", { name: "UTC+7:00 Region 15" })
+    )
+    await expectListboxClosed()
+    await expectSelected(trigger, "UTC+7:00 Region 15")
+  },
 }

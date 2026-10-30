@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 import { FallenDotIllustration } from "../../illustration"
 import { Button } from "../button"
 import { Icon } from "../icon"
@@ -20,6 +21,23 @@ const meta = {
 
 export default meta
 type Story = StoryObj<typeof meta>
+
+const screen = within(document.body)
+
+async function openAlert(
+  canvas: ReturnType<typeof within>,
+  trigger: string,
+  title: string
+) {
+  await userEvent.click(canvas.getByRole("button", { name: trigger }))
+  const dialog = await screen.findByRole("alertdialog")
+  await expect(dialog).toHaveAccessibleName(title)
+  return dialog
+}
+
+async function expectClosed() {
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+}
 
 function AlertDemo({
   triggerText,
@@ -65,6 +83,27 @@ export const Default: Story = {
       ]}
     />
   ),
+  play: async ({ canvas }) => {
+    const dialog = await openAlert(
+      canvas,
+      "Open Confirmation Alert",
+      "Save Changes?"
+    )
+    await expect(dialog).toHaveAccessibleDescription(
+      "Your profile updates will be visible to your team immediately."
+    )
+    await expect(
+      within(dialog).queryByTestId("alert-brand")
+    ).not.toBeInTheDocument()
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Cancel" })
+    )
+    await expectClosed()
+
+    await openAlert(canvas, "Open Confirmation Alert", "Save Changes?")
+    await userEvent.keyboard("{Escape}")
+    await expectClosed()
+  },
 }
 
 export const Destructive: Story = {
@@ -90,6 +129,20 @@ export const Destructive: Story = {
       ]}
     />
   ),
+  play: async ({ canvas }) => {
+    const dialog = await openAlert(
+      canvas,
+      "Open Destructive Alert",
+      "Delete Leave Application?"
+    )
+    await waitFor(() =>
+      expect(within(dialog).getByTestId("alert-brand")).toBeVisible()
+    )
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Delete" })
+    )
+    await expectClosed()
+  },
 }
 
 export const WithBrandIllustration: Story = {
@@ -111,6 +164,19 @@ export const WithBrandIllustration: Story = {
       ]}
     />
   ),
+  play: async ({ canvas }) => {
+    const dialog = await openAlert(
+      canvas,
+      "Open Illustrated Alert",
+      "Session Expired"
+    )
+    const brand = within(dialog).getByTestId("alert-brand")
+    await expect(brand.querySelector("svg")).not.toBeNull()
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Sign In" })
+    )
+    await expectClosed()
+  },
 }
 
 export const NotDismissible: Story = {
@@ -133,6 +199,20 @@ export const NotDismissible: Story = {
       ]}
     />
   ),
+  play: async ({ canvas }) => {
+    const dialog = await openAlert(
+      canvas,
+      "Open Mandatory Update Alert",
+      "Required App Update"
+    )
+    await userEvent.keyboard("{Escape}")
+    await expect(screen.getByRole("alertdialog")).toBe(dialog)
+    await waitFor(() => expect(dialog).toBeVisible())
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Update Now" })
+    )
+    await expectClosed()
+  },
 }
 
 export const MultipleActions: Story = {
@@ -157,6 +237,19 @@ export const MultipleActions: Story = {
       ]}
     />
   ),
+  play: async ({ canvas }) => {
+    const dialog = await openAlert(
+      canvas,
+      "Open Multi-action Alert",
+      "Choose Export Format"
+    )
+    const actions = within(within(dialog).getByTestId("alert-actions"))
+    await expect(
+      actions.getAllByRole("button").map((button) => button.textContent)
+    ).toEqual(["Download PDF", "Download CSV", "Cancel"])
+    await userEvent.click(actions.getByRole("button", { name: "Download CSV" }))
+    await expectClosed()
+  },
 }
 
 export const LongContent: Story = {
@@ -173,4 +266,20 @@ export const LongContent: Story = {
       ]}
     />
   ),
+  play: async ({ canvas }) => {
+    const dialog = await openAlert(
+      canvas,
+      "Open Long Content Alert",
+      "Terms of Service & Data Policy Update"
+    )
+    await waitFor(() =>
+      expect(
+        within(dialog).getByText(/workplace data retention guidelines/)
+      ).toBeVisible()
+    )
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "I Understand" })
+    )
+    await expectClosed()
+  },
 }

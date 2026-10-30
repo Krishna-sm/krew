@@ -1,6 +1,7 @@
 import type { SupportedCountryCode } from "@krew/infra/phoneNumber"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 import { Badge } from "../badge"
 import { Button } from "../button"
 import { Card } from "../card"
@@ -19,6 +20,21 @@ const meta = {
 
 export default meta
 type Story = StoryObj<typeof meta>
+
+const screen = within(document.body)
+
+async function openCountries(trigger: HTMLElement) {
+  await userEvent.click(trigger)
+  return screen.findByRole("listbox")
+}
+
+const optionNames = (listbox: HTMLElement) =>
+  within(listbox)
+    .getAllByRole("option")
+    .map((option) => option.textContent ?? "")
+
+const expectListboxClosed = () =>
+  waitFor(() => expect(screen.queryByRole("listbox")).toBeNull())
 
 export const Documentation: Story = {
   render: () => (
@@ -175,7 +191,7 @@ export const Documentation: Story = {
         </div>
         <Card className="p-4">
           <pre className="overflow-x-auto rounded-button bg-bg p-3 font-mono text-caption-12 text-text">
-            {`import { CountryPicker } from "./country-picker"
+            {`import { CountryPicker } from "@krew/ui/components/country-picker"
 
 // Default full trigger format
 <CountryPicker
@@ -196,6 +212,14 @@ export const Documentation: Story = {
       </section>
     </div>
   ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("heading", { level: 1, name: "CountryPicker (Web)" })
+    ).toBeVisible()
+    await expect(
+      canvas.getByText(/from "@krew\/ui\/components\/country-picker"/)
+    ).toBeInTheDocument()
+  },
 }
 
 export const Default: Story = {
@@ -204,6 +228,25 @@ export const Default: Story = {
       <CountryPicker defaultValue="IN" />
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Select country" })
+    await expect(trigger).toHaveTextContent("India")
+    await expect(trigger).toHaveTextContent("+91")
+
+    const listbox = await openCountries(trigger)
+    const names = optionNames(listbox)
+    await expect(names).toHaveLength(9)
+    // India is pinned first, then the rest are alphabetical.
+    await expect(names[0]).toContain("India")
+    await expect(names[1]).toContain("Australia")
+
+    await userEvent.click(
+      within(listbox).getByRole("option", { name: /Singapore/ })
+    )
+    await expectListboxClosed()
+    await expect(trigger).toHaveTextContent("Singapore")
+    await expect(trigger).toHaveTextContent("+65")
+  },
 }
 
 export const PreferredCountries: Story = {
@@ -216,6 +259,15 @@ export const PreferredCountries: Story = {
       />
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Select country" })
+    await expect(trigger).toHaveTextContent("United States")
+
+    const names = optionNames(await openCountries(trigger))
+    await expect(names[0]).toContain("United States")
+    await expect(names[1]).toContain("India")
+    await expect(names[2]).toContain("Australia")
+  },
 }
 
 export const AllowedSubset: Story = {
@@ -228,6 +280,19 @@ export const AllowedSubset: Story = {
       />
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Select country" })
+    const listbox = await openCountries(trigger)
+    const names = optionNames(listbox)
+    await expect(names).toHaveLength(4)
+    await expect(names.join(" ")).not.toContain("Germany")
+
+    await userEvent.click(
+      within(listbox).getByRole("option", { name: /United Arab Emirates/ })
+    )
+    await expectListboxClosed()
+    await expect(trigger).toHaveTextContent("+971")
+  },
 }
 
 export const FormatTriggerDial: Story = {
@@ -236,6 +301,11 @@ export const FormatTriggerDial: Story = {
       <CountryPicker defaultValue="IN" formatTrigger="dial" />
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Select country" })
+    await expect(trigger).toHaveTextContent("+91")
+    await expect(trigger).not.toHaveTextContent("India")
+  },
 }
 
 export const FormatTriggerName: Story = {
@@ -244,6 +314,11 @@ export const FormatTriggerName: Story = {
       <CountryPicker defaultValue="IN" formatTrigger="name" />
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Select country" })
+    await expect(trigger).toHaveTextContent("India")
+    await expect(trigger).not.toHaveTextContent("+91")
+  },
 }
 
 export const CustomRenderTrigger: Story = {
@@ -267,6 +342,17 @@ export const CustomRenderTrigger: Story = {
       />
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Select country" })
+    await expect(trigger).toHaveTextContent("IN+91")
+
+    const listbox = await openCountries(trigger)
+    await userEvent.click(
+      within(listbox).getByRole("option", { name: /United Kingdom/ })
+    )
+    await expectListboxClosed()
+    await expect(trigger).toHaveTextContent("GB+44")
+  },
 }
 
 export const Controlled: Story = {
@@ -293,6 +379,23 @@ export const Controlled: Story = {
         </div>
       </div>
     )
+  },
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Select country" })
+    const selected = () => canvas.getByText(/./, { selector: "strong" })
+    await expect(selected()).toHaveTextContent("IN")
+
+    await userEvent.click(canvas.getByRole("button", { name: /GB/ }))
+    await expect(selected()).toHaveTextContent("GB")
+    await expect(trigger).toHaveTextContent("United Kingdom")
+
+    const listbox = await openCountries(trigger)
+    await userEvent.click(
+      within(listbox).getByRole("option", { name: /Canada/ })
+    )
+    await expectListboxClosed()
+    await expect(selected()).toHaveTextContent("CA")
+    await expect(trigger).toHaveTextContent("Canada")
   },
 }
 
@@ -347,6 +450,21 @@ export const PhoneLoginRecipe: Story = {
       </Card>
     )
   },
+  play: async ({ canvas }) => {
+    const dial = canvas.getByRole("combobox", { name: "Country dial code" })
+    await expect(dial).toHaveTextContent("+91")
+
+    const listbox = await openCountries(dial)
+    await userEvent.click(
+      within(listbox).getByRole("option", { name: /United States/ })
+    )
+    await expectListboxClosed()
+    await expect(dial).toHaveTextContent("+1")
+
+    const phone = canvas.getByRole("textbox", { name: "Phone number" })
+    await userEvent.type(phone, "4155550100")
+    await expect(phone).toHaveValue("4155550100")
+  },
 }
 
 export const InField: Story = {
@@ -361,6 +479,14 @@ export const InField: Story = {
       </Field>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox")
+    await expect(trigger).toHaveAccessibleDescription(
+      "Required for statutory compliance and payroll calculations."
+    )
+    await expect(trigger).toHaveAttribute("aria-required", "true")
+    await expect(trigger).toHaveTextContent("India")
+  },
 }
 
 export const Invalid: Story = {
@@ -373,6 +499,13 @@ export const Invalid: Story = {
       </Field>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox")
+    await expect(trigger).toHaveAttribute("aria-invalid", "true")
+    await expect(trigger).toHaveAccessibleDescription(
+      "Please select a valid country to continue."
+    )
+  },
 }
 
 export const Disabled: Story = {
@@ -381,4 +514,10 @@ export const Disabled: Story = {
       <CountryPicker defaultValue="IN" disabled />
     </div>
   ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Select country" })
+    await expect(trigger).toHaveTextContent("India")
+    await userEvent.click(trigger)
+    await expect(screen.queryByRole("listbox")).toBeNull()
+  },
 }

@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 import { useForm } from "react-hook-form"
+import { expect, userEvent, within } from "storybook/test"
 import { z } from "zod"
 import { Badge } from "../badge"
 import { Button } from "../button"
@@ -170,6 +171,15 @@ export const Documentation: Story = {
       </section>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const email = canvas.getByRole("textbox", { name: /Work Email/ })
+    await expect(email).toHaveAccessibleDescription(
+      "Your primary contact email for payroll and HR communications."
+    )
+    await userEvent.type(email, "alex@krew.dev")
+    await expect(email).toHaveValue("alex@krew.dev")
+    await expect(canvas.getByText("Verified")).toBeVisible()
+  },
 }
 
 export const Default: Story = {
@@ -190,6 +200,17 @@ export const Default: Story = {
       </Field>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("textbox", { name: "Full Name" })
+    await expect(input).toBeRequired()
+    await expect(input).toHaveAccessibleDescription(
+      "As it appears on your passport or ID"
+    )
+    await expect(input).not.toHaveAttribute("aria-invalid", "true")
+
+    await userEvent.type(input, "Alex Smith")
+    await expect(input).toHaveValue("Alex Smith")
+  },
 }
 
 export const States: Story = {
@@ -238,6 +259,27 @@ export const States: Story = {
       </Field>
     </div>
   ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("textbox", { name: "Filled State" })
+    ).toHaveValue("Engineering")
+
+    const invalid = canvas.getByRole("textbox", {
+      name: "Invalid / Error State",
+    })
+    await expect(invalid).toHaveAttribute("aria-invalid", "true")
+    await expect(invalid).toHaveAccessibleDescription(
+      "Please enter a valid company email address."
+    )
+
+    const disabled = canvas.getByRole("textbox", { name: "Disabled State" })
+    await expect(disabled).toBeDisabled()
+
+    const readOnly = canvas.getByRole("textbox", { name: "Read Only State" })
+    await userEvent.type(readOnly, "X")
+    await expect(readOnly).toHaveValue("KRW-EMP-84920")
+    await expect(readOnly).toHaveFocus()
+  },
 }
 
 export const PrefixAndSuffix: Story = {
@@ -326,6 +368,28 @@ export const PrefixAndSuffix: Story = {
       </div>
     )
   },
+  play: async ({ canvas }) => {
+    const allowance = canvas.getByRole("spinbutton", {
+      name: "Daily Allowance",
+    })
+    await userEvent.type(allowance, "120")
+    await expect(allowance).toHaveValue(120)
+
+    const password = canvas.getByLabelText("Password")
+    await expect(password).toHaveAttribute("type", "password")
+    await userEvent.type(password, "s3cret!")
+    await userEvent.click(canvas.getByRole("button", { name: "Show password" }))
+    await expect(password).toHaveAttribute("type", "text")
+    await expect(password).toHaveValue("s3cret!")
+    await userEvent.click(canvas.getByRole("button", { name: "Hide password" }))
+    await expect(password).toHaveAttribute("type", "password")
+
+    await expect(
+      canvas.getByRole("textbox", { name: "Verification Code" })
+    ).toHaveAccessibleDescription(
+      "We will send a one-time passcode to your mobile"
+    )
+  },
 }
 
 export const OptionalField: Story = {
@@ -346,6 +410,14 @@ export const OptionalField: Story = {
       </Field>
     </div>
   ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("textbox", { name: /Required Field/ })
+    ).toBeRequired()
+    await expect(
+      canvas.getByRole("textbox", { name: /Emergency Contact/ })
+    ).toHaveAccessibleName(/\(optional\)/i)
+  },
 }
 
 export const ValidationWithReactHookForm: Story = {
@@ -477,6 +549,50 @@ export const ValidationWithReactHookForm: Story = {
         <RHFFormDemo />
       </div>
     )
+  },
+  play: async ({ canvas }) => {
+    // mode: "onBlur" validates each field as focus leaves it.
+    await userEvent.click(canvas.getByRole("textbox", { name: "Work Email" }))
+    await userEvent.tab()
+    await expect(
+      await canvas.findByText("Work email is required")
+    ).toBeVisible()
+    await expect(
+      canvas.getByRole("textbox", { name: "Work Email" })
+    ).toHaveAttribute("aria-invalid", "true")
+
+    await userEvent.type(
+      canvas.getByRole("textbox", { name: "Work Email" }),
+      "alex@gmail.com"
+    )
+    await userEvent.tab()
+    await expect(
+      await canvas.findByText(
+        "Email must belong to @krew.dev or @company.com domain"
+      )
+    ).toBeVisible()
+
+    const email = canvas.getByRole("textbox", { name: "Work Email" })
+    const submit = canvas.getByRole("button", { name: "Submit Application" })
+    await userEvent.clear(email)
+    await userEvent.type(email, "alex@krew.dev")
+    await userEvent.type(
+      canvas.getByRole("textbox", { name: "Department" }),
+      "Platform"
+    )
+    await userEvent.click(submit)
+    const success = await canvas.findByText(
+      "Form Successfully Validated & Submitted!"
+    )
+    await expect(success).toBeVisible()
+    await expect(
+      within(success.parentElement as HTMLElement).getByText(/alex@krew\.dev/)
+    ).toBeVisible()
+
+    await userEvent.click(canvas.getByRole("button", { name: "Reset" }))
+    await expect(
+      canvas.queryByText("Form Successfully Validated & Submitted!")
+    ).toBeNull()
   },
 }
 
@@ -655,5 +771,42 @@ export const FormWorkflow: Story = {
         <LeaveApplicationForm />
       </div>
     )
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("textbox", { name: /Approving Lead/ })
+    ).toHaveValue("sarah.chen@krew.dev")
+
+    // The reason is required, so the browser blocks an empty submit.
+    const reason = canvas.getByRole("textbox", { name: "Reason for Leave" })
+    await userEvent.click(
+      canvas.getByRole("button", { name: /Confirm & Submit/ })
+    )
+    await expect(reason).toBeInvalid()
+    await expect(
+      canvas.queryByText("Leave Request Submitted Successfully!")
+    ).toBeNull()
+
+    await userEvent.type(reason, "Family vacation")
+    await expect(reason).toBeValid()
+
+    const days = canvas.getByRole("spinbutton", { name: "Duration" })
+    await userEvent.clear(days)
+    await userEvent.type(days, "5")
+    await expect(days).toHaveValue(5)
+
+    await userEvent.click(
+      canvas.getByRole("button", { name: /Confirm & Submit/ })
+    )
+    await expect(
+      await canvas.findByText("Leave Request Submitted Successfully!")
+    ).toBeVisible()
+
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Submit Another Request" })
+    )
+    await expect(
+      canvas.getByRole("textbox", { name: "Reason for Leave" })
+    ).toHaveValue("")
   },
 }

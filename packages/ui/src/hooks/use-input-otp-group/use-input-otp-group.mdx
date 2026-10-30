@@ -1,0 +1,48 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as UseInputOTPGroupStories from "./use-input-otp-group.stories"
+
+<Meta of={UseInputOTPGroupStories} />
+
+# useInputOTPGroup
+
+`useInputOTPGroup` (`@krew/ui/hooks/use-input-otp-group`) reads the state an `InputOTPGroup` resolves and shares with its slots. `InputOTPSlot` uses it to style invalid and disabled slots and to autofocus the first one. Use it when you build a custom slot. Outside a group it returns `null`.
+
+---
+
+### Usage
+
+```tsx
+import { useInputOTPGroup } from "@krew/ui/hooks/use-input-otp-group"
+
+function MaskedSlot({ index }: { index: number }) {
+  const group = useInputOTPGroup()
+  return (
+    <OTPField.Input
+      autoFocus={group?.autoFocus && index === 0}
+      data-invalid={group?.invalid || undefined}
+    />
+  )
+}
+```
+
+---
+
+### Return value
+
+| Key         | Meaning                                                                                |
+| :---------- | :------------------------------------------------------------------------------------- |
+| `invalid`   | The group's `invalid` prop, else the surrounding Field's, else `false`.                |
+| `disabled`  | The group's `disabled` prop, else the surrounding Field's, else `false`.               |
+| `readOnly`  | The group's `readOnly` prop, else the surrounding Field's, else `false`.               |
+| `autoFocus` | The group's `autoFocus` prop. Slots focus the first input when it is `true`.           |
+| `type`      | `"number"` (default) or `"text"`, which sets the keyboard and the accepted characters. |
+
+---
+
+### Stories
+
+<Story of={UseInputOTPGroupStories.InsideGroup} />
+
+<Story of={UseInputOTPGroupStories.InheritsFieldState} />
+
+<Story of={UseInputOTPGroupStories.OutsideGroup} />

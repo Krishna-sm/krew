@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { expect, within } from "storybook/test"
 import { Badge } from "../badge"
 import { Button } from "../button"
 import { Icon } from "../icon"
@@ -25,6 +26,19 @@ const meta = {
 
 export default meta
 type Story = StoryObj<typeof meta>
+
+/** The Card root around the `<h3>` Card.Title named `title`. */
+function cardFor(canvas: ReturnType<typeof within>, title: string) {
+  const heading = canvas.getByRole("heading", { level: 3, name: title })
+  return heading.closest(".rounded-card.flex-col") as HTMLElement
+}
+
+/** Borders over shadows: every card has a 1px border and no shadow. */
+async function expectCardSurface(card: HTMLElement) {
+  const style = getComputedStyle(card)
+  await expect(style.borderTopWidth).toBe("1px")
+  await expect(style.boxShadow).toBe("none")
+}
 
 export const Documentation: Story = {
   render: () => (
@@ -164,6 +178,27 @@ export const Documentation: Story = {
       </section>
     </div>
   ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("heading", {
+        level: 1,
+        name: "Card Primitive Documentation",
+      })
+    ).toBeVisible()
+    const base = cardFor(canvas, "Base Card")
+    const highlight = cardFor(canvas, "Highlight Card")
+    await expectCardSurface(base)
+    await expectCardSurface(highlight)
+    await expect(getComputedStyle(base).backgroundColor).not.toBe(
+      getComputedStyle(highlight).backgroundColor
+    )
+    await expect(
+      within(base).getByRole("button", { name: "Secondary Action" })
+    ).toBeEnabled()
+    await expect(
+      within(highlight).getByRole("button", { name: "Primary Action" })
+    ).toBeEnabled()
+  },
 }
 
 export const Default: Story = {
@@ -202,6 +237,18 @@ export const Default: Story = {
     variant: "base",
     padding: "md",
   },
+  play: async ({ canvas }) => {
+    const card = cardFor(canvas, "Upcoming Leave")
+    await expectCardSurface(card)
+    await expect(getComputedStyle(card).paddingTop).toBe("16px")
+    await expect(
+      within(card).getByText("Your scheduled time off")
+    ).toBeVisible()
+    await expect(within(card).getByText("Pending")).toBeVisible()
+    await expect(
+      within(card).getByRole("button", { name: "View details" })
+    ).toBeEnabled()
+  },
 }
 
 export const HighlightVariant: Story = {
@@ -234,6 +281,17 @@ export const HighlightVariant: Story = {
       </Card>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const card = cardFor(canvas, "Shift Active")
+    await expectCardSurface(card)
+    await expect(getComputedStyle(card).backgroundColor).not.toBe(
+      getComputedStyle(card.parentElement!).backgroundColor
+    )
+    await expect(within(card).getByText("4h 22m")).toBeVisible()
+    await expect(
+      within(card).getByRole("button", { name: "Take Break" })
+    ).toBeEnabled()
+  },
 }
 
 export const BentoGridShowcase: Story = {
@@ -381,6 +439,26 @@ export const BentoGridShowcase: Story = {
       </div>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const tiles = [
+      "Diwali Holiday",
+      "Casual Leave",
+      "Team Space",
+      "Weekly Working Hours",
+    ].map((title) => cardFor(canvas, title))
+    for (const tile of tiles) await expectCardSurface(tile)
+
+    const [holiday, , team, hours] = tiles.map((tile) =>
+      tile.getBoundingClientRect()
+    )
+    // 1:1 tiles are square, the tall tile spans two rows, the wide tile two columns.
+    await expect(Math.abs(holiday!.width - holiday!.height)).toBeLessThan(1)
+    await expect(team!.height).toBeGreaterThan(holiday!.height)
+    await expect(hours!.width).toBeGreaterThan(holiday!.width)
+    await expect(
+      within(tiles[2]!).getByRole("button", { name: "View Directory →" })
+    ).toBeEnabled()
+  },
 }
 
 export const PaddingScale: Story = {
@@ -435,6 +513,19 @@ export const PaddingScale: Story = {
       </Card>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const padding = {
+      none: "0px",
+      sm: "12px",
+      md: "16px",
+      lg: "20px",
+    }
+    for (const [name, px] of Object.entries(padding)) {
+      const card = cardFor(canvas, `padding="${name}"`)
+      await expectCardSurface(card)
+      await expect(getComputedStyle(card).paddingTop).toBe(px)
+    }
+  },
 }
 
 export const RealWorldContexts: Story = {
@@ -507,4 +598,24 @@ export const RealWorldContexts: Story = {
       </Card>
     </div>
   ),
+  play: async ({ canvas }) => {
+    const approval = cardFor(canvas, "Rahul Sharma")
+    await expectCardSurface(approval)
+    await expect(within(approval).getByText("Pending")).toBeVisible()
+    const actions = within(approval).getAllByRole("button")
+    await expect(actions.map((button) => button.textContent)).toEqual([
+      "Reject",
+      "Approve",
+    ])
+
+    const checkOut = canvas.getByRole("button", { name: "Swipe to check out" })
+    const punchCard = checkOut.closest<HTMLElement>(".rounded-card.flex-col")!
+    await expectCardSurface(punchCard)
+    await expect(getComputedStyle(punchCard).paddingTop).toBe("20px")
+    // The full-width action fills the card's content box.
+    await expect(checkOut.getBoundingClientRect().width).toBeCloseTo(
+      punchCard.clientWidth - 40,
+      0
+    )
+  },
 }
