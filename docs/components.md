@@ -172,6 +172,7 @@ The app imports `@krew/ui/globals.css` once.
 - Props: `open` / `defaultOpen` / `onOpenChange` · `dismissible` (default `true`) · `showPlacement` (default `true`) · `modal`: `boolean` | `'trap-focus'` (default `false`) · `side`: `top` | `bottom` (default) | `left` | `right` · `align`: `start` | `center` (default) | `end` · `sideOffset` (default 8) · `alignOffset` (default 0) · `collisionPadding` (default 12)
 - Usage: Accessible, floating overlay anchored to a trigger element using `@base-ui/react/popover`. Automatically calculates positioning, boundary collisions, and auto-flipping. `Popover.Trigger asChild` wraps a `Button`.
 - Focus & Accessibility: Renders accessible dialog semantics. When open, Escape key closes (unless `dismissible={false}`). Focus is restored to the trigger upon closing.
+- Mobile: On mobile (`@krew/ui-native`), popovers and contextual menus use `BottomSheet` instead of a separate popover component.
 
 ### RadioGroup
 
