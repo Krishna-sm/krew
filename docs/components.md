@@ -5,7 +5,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 ## Rules
 
 - Use these components. Never re-implement one in an app.
-- No raw `Text`, `Button`, `TouchableOpacity`, `TouchableHighlight` or `Pressable` from `react-native`, and no raw `<button>`, `<h1>`–`<h6>` or `<p>` on web, with or without a `className`. Use `Typography` and `Button`. ESLint enforces this in every workspace, including `packages/ui`, `packages/ui-native`, their stories and tests, and `apps/storybook`. Only the files that wrap a raw element are exempt, each listed by name in its package's `eslint.config.js`: `packages/ui/src/components/button/button.tsx`, and in `packages/ui-native/src/components/`: `typography.tsx`, `button.tsx`, `bottom-sheet.tsx`, `carousel.tsx`, `checkbox.tsx`, `date-picker.tsx`, `image.tsx`, `input.tsx`, `radio-group.tsx`, `time-picker.tsx`.
+- No raw `Text`, `Button`, `TouchableOpacity`, `TouchableHighlight` or `Pressable` from `react-native`, and no raw `<button>`, `<h1>`–`<h6>` or `<p>` on web, with or without a `className`. Use `Typography` and `Button`. ESLint enforces this in every workspace, including `packages/ui`, `packages/ui-native`, their stories and tests, and `apps/storybook`. Only the files that wrap a raw element are exempt, each listed by name in its package's `eslint.config.js`: `packages/ui/src/components/button/button.tsx`, and in `packages/ui-native/src/components/`: `typography.tsx`, `button.tsx`, `bottom-sheet.tsx`, `carousel.tsx`, `checkbox.tsx`, `date-picker.tsx`, `image.tsx`, `input.tsx`, `radio-group.tsx`, `time-picker.tsx`, `toast.tsx`.
 - No `Alert` from `react-native` on mobile (use `Alert` from `@krew/ui-native`), and no `window.alert`, `window.confirm`, or `window.prompt` on web (use `Alert` from `@krew/ui`). ESLint enforces this as an error across all workspaces.
 - `Image` is the only way to render an image. ESLint blocks `<img>`, `next/image`, `next/legacy/image`, `expo-image`, `Image` and `ImageBackground` from `react-native`, and `Animated.Image` / `Animated.createAnimatedComponent(Image)`. The exempt files are `packages/ui/src/components/image/image.tsx`, `packages/ui-native/src/components/image.tsx` and `apps/web/components/image.tsx`.
 - In `apps/web`, import `Image` from `@/components/image` and `Avatar` / `AvatarGroup` from `@/components/avatar`. They render through `next/image`. ESLint blocks importing these from `@krew/ui` anywhere else in `apps/web`.
@@ -36,7 +36,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Select        |       ✓        |                          |
 | Skeleton      |       ✓        |            ✓             |
 | TimePicker    |       ✓        |            ✓             |
-| Toast         |       ✓        |                          |
+| Toast         |       ✓        |            ✓             |
 | Typography    |       ✓        |            ✓             |
 
 Import from specific component subpaths: `import { Button } from "@krew/ui/components/button"` or `import { Button } from "@krew/ui-native/components/button"`. Root imports from `@krew/ui` or `@krew/ui-native` are forbidden.
@@ -226,19 +226,20 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 
 **Source:** [`packages/ui/src/components/toast/toast.tsx`](../packages/ui/src/components/toast/toast.tsx)
 
-- `toast(title, options?)` · `toast.success` · `toast.info` · `toast.warning` · `toast.error` · `toast.dismiss(id?)`. Each call returns the toast `id`. Works outside React (a mutation's `onError`); calls made before `<Toaster />` mounts are buffered, and their timers start on mount.
+- `toast(title, options?)` · `toast.success` · `toast.info` · `toast.warning` · `toast.error` · `toast.loading` · `toast.dismiss(id?)`. Each call returns the toast `id`. Works outside React (a mutation's `onError`); calls made before `<Toaster />` mounts are buffered, and their timers start on mount.
 - Options: `description` · `action` (`{ label, onClick }`) · `duration` (ms; `Infinity` keeps it) · `dismissible` (shows the "Dismiss" ✕) · `id` · `position`.
 - `<Toaster position />`: `top-left` | `top-center` | `top-right` (default) | `bottom-left` | `bottom-center` | `bottom-right`. A per-call `position` wins for that toast. Each position has its own deck of at most 3; the oldest is dropped, not queued.
 - In `apps/web`, render `<Toaster />` from `@krew/ui/components/toast` in a route group's layout, never the root layout. Import `toast` from the same path anywhere.
 - Look: no toast-only colors. The toast sets the `inverse` class, a generated token scope in which every token takes the other theme's value. It is the dark-theme `bg` on a light page and the light-theme `bg` on a dark page, with `text`, `text-muted`, a `brand-text` action and a `border-border` edge from that same theme. Corners use `rounded-toast` (4px). It is 384px wide (`w-96`) and full width minus 16px gutters below `sm`. Variants change only the icon: `CheckCircle` in `status-approved`, `Info` in `status-upcoming`, `WarningCircle` in `status-pending`, `XCircle` in `status-rejected`. Neutral has no icon. Every pair passes AA in both themes (`contrast.test.ts`).
 - Layout: 16px padding. `[icon] [title] [action] [✕]` sit on one 20px row, and the title truncates first. The action and ✕ keep 44×44 targets through negative margins, so they don't stretch the row. The description sits directly under the title with no margin (as in Sonner), wraps to 2 lines, and is indented by the icon plus the gap.
 - Deck (as in Base UI and Sonner): the newest toast is in front at the edge. Older ones sit behind it, peeking 12px each, scaled down 5% per step, clipped to the front toast's height, with their content hidden. Hovering or focusing the deck expands it into a list with an 8px gap. The layout math is `layoutDeck` in `@krew/ui-shared/toast`.
+- Loading: `toast.loading(title)` shows a spinning `Loader` icon (static with reduced motion), has no ✕, and stays until replaced. Pass its `id` to `toast.success` or `toast.error`, and the same toast turns into the result with its icon and duration. See the `Loading` story.
 - Duration: 4s; 6s with a description or an action; `error` and `Infinity` stay until dismissed and always show ✕. Hovering or focusing a deck pauses its timers.
 - Repeats: every call adds a toast, so pressing a button three times shows three. Pass the same `id` to replace a toast (and restart its timer) instead.
 - Action: runs once and closes the toast. It never runs after the toast closes on its own, so treat "not undone" as confirmed only once the toast is gone.
 - Accessibility: `role="status"` (`role="alert"` for `error`), with the variant read as visually hidden text ("Success: …") and the description in the same announcement. Showing a toast never moves focus; `F6` focuses the newest toast, then `Tab` reaches the action and ✕. Reduced motion fades without sliding or scaling.
 - Stacking: `z-60`, above `Modal` (`z-50`). Toasts stay across route changes inside the layout that renders the `Toaster`.
-- Store, timers, ids and the deck layout live in `@krew/ui-shared/toast`, for native to share. No `toast.promise()` yet; a loading → done flow is two calls with the same `id`.
+- Store, timers, ids and the deck layout live in `@krew/ui-shared/toast`, shared with native. `createToastStore(position, { maxVisible })` sets how many toasts a position shows (3 on web, 1 on native). No `toast.promise()` yet; a loading → done flow is two calls with the same `id`.
 
 ### Typography
 
@@ -412,6 +413,22 @@ Styled with NativeWind `className`.
 - A vertical drag on a wheel turns the wheel; a drag anywhere else moves the sheet. With Reduce Motion the wheel snaps without momentum.
 - Times outside `min`/`max` are muted and struck through, and the wheels settle on the nearest time inside. The sheet opens at the value, or 09:00, snapped to the step and the range.
 - Each wheel is one adjustable element ("Hour", "Minute", "AM or PM") read as "9 hours", "30 minutes", "PM"; a screen reader swipes up or down to step it.
+
+### Toast
+
+**Source:** [`packages/ui-native/src/components/toast.tsx`](../packages/ui-native/src/components/toast.tsx)
+
+- Same API as web: `toast`, `toast.success`, `toast.info`, `toast.warning`, `toast.error`, `toast.loading`, `toast.dismiss(id?)`, with the same options and the same store (`@krew/ui-shared/toast`). It works outside React, and calls made before the `Toaster` mounts are buffered.
+- `<Toaster position insets />`: `position` is `top` | `bottom` (default), always horizontally centered, so `"top-right"` is a type error. `insets` (`{ top, bottom }`) keeps toasts clear of the notch and the home indicator.
+- Mounted once in `apps/mobile/app/_layout.tsx`, last inside `GestureHandlerRootView` and after `BottomSheetModalProvider`, with `useSafeAreaInsets()`. It draws above open bottom sheets. A native-stack modal (`presentation: "modal"` or `formSheet`) draws over the JS root and covers it. Stories don't mount their own `Toaster`; they use this one.
+- Never blocks the screen: the full-screen layer and each stack use `pointerEvents="box-none"`, and no `Modal` or portal is involved. Only the toast card takes touches, so tabs, cards and buttons behind it and beside it stay tappable. Check it on a device with the `BehindStaysTappable` story.
+- Bottom toasts sit above the keyboard while it is open.
+- Look: the same inversion as web, using only existing tokens. The card uses the other theme's `bg`, `border`, `text`, `text-muted`, `brand-text` and status colors as inline values. The text is a raw `Text` with the `body-14` and `body-14-medium` token font styles, because `Typography`'s theme color class beats an inline color on a device. The toast layer sits above every view (`zIndex` and Android `elevation`). It is full width minus 16px gutters, with `rounded-toast` (4px) corners. The icons are the same as web, drawn from `ICON_REGISTRY` with the inverted color.
+- Loading: `toast.loading` shows an `ActivityIndicator` in the inverted muted color and marks the toast busy for screen readers. Replace it with the same `id`, as on web.
+- One at a time, unlike web: the native store uses `maxVisible: 1`, so each new toast replaces the one at that position. The old one fades out in place while the new one comes in. Phones don't have room for a stack.
+- Gestures: swipe toward the edge (down for `bottom`, up for `top`) or sideways to dismiss. A short drag springs back.
+- Action and ✕ are ghost `Button`s with an inverted `Text` or icon as their child and a transparent pressed background, so they keep `Button`'s 44×44 target and press feedback. `toast.tsx` is ESLint-exempt only for the raw `Text`, because `Typography`'s theme color class beats an inline color on a device. Both are 44×44 targets.
+- Accessibility: each toast is announced once with `AccessibilityInfo.announceForAccessibility` ("Success: title. description"), including when the same `id` replaces it. No live region is used, so Android doesn't read it twice. `error` has the `alert` role. The summary has a Dismiss accessibility action and responds to the iOS escape gesture, so screen reader users can close any toast. With a screen reader on, every duration doubles (`durationScale`). Reduced motion turns off the slide and scale and keeps the fade.
 
 ### Typography
 

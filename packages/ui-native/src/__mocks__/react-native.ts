@@ -149,6 +149,11 @@ export const AccessibilityInfo = {
   isReduceMotionEnabled: () => Promise.resolve(false),
   isScreenReaderEnabled: () => Promise.resolve(false),
   addEventListener: () => ({ remove: () => {} }),
+  announceForAccessibility: (message: string) => message,
+}
+
+export const Keyboard = {
+  addListener: () => ({ remove: () => {} }),
 }
 
 export const Easing = {
