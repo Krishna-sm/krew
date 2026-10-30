@@ -110,15 +110,19 @@ function CardFooter({ className, children, ...props }: CardFooterProps) {
   )
 }
 
-export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface CardProps extends React.ComponentProps<"div"> {
   variant?: CardVariant
   padding?: CardPadding
 }
 
-const CardRoot = React.forwardRef<HTMLDivElement, CardProps>(function Card(
-  { variant = "base", padding = "md", className, children, ...props },
-  ref
-) {
+function CardRoot({
+  ref,
+  variant = "base",
+  padding = "md",
+  className,
+  children,
+  ...props
+}: CardProps) {
   return (
     <div
       ref={ref}
@@ -133,11 +137,9 @@ const CardRoot = React.forwardRef<HTMLDivElement, CardProps>(function Card(
       {children}
     </div>
   )
-})
+}
 
-export type CardComponent = React.ForwardRefExoticComponent<
-  CardProps & React.RefAttributes<HTMLDivElement>
-> & {
+export type CardComponent = typeof CardRoot & {
   Header: typeof CardHeader
   Title: typeof CardTitle
   Description: typeof CardDescription

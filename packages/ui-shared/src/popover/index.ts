@@ -56,7 +56,6 @@ export function getOppositeSide(side: PopoverSide): PopoverSide {
   return OPPOSITE_SIDES[side]
 }
 
-// Aliases for compatibility
 export const DEFAULT_POPOVER_SIDE_OFFSET = POPOVER_CONFIG.sideOffset
 export const DEFAULT_POPOVER_ALIGN_OFFSET = POPOVER_CONFIG.alignOffset
 export const DEFAULT_POPOVER_COLLISION_PADDING = POPOVER_CONFIG.collisionPadding

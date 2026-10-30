@@ -267,6 +267,96 @@ describe("ESLint Config (Base)", () => {
       expect(error?.message).toContain("Import from the specific subpath")
     }
   })
+
+  it("fails lint when importing forwardRef from react", async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: baseConfig,
+    })
+
+    const [result] = await eslint.lintText(
+      'import { forwardRef } from "react";\nexport const x = forwardRef;\n',
+      { filePath: "sample.ts" }
+    )
+
+    expect(result.errorCount).toBeGreaterThan(0)
+    const error = result.messages.find(
+      (m) => m.ruleId === "no-restricted-syntax"
+    )
+    expect(error).toBeDefined()
+    expect(error?.message).toContain(
+      "React.forwardRef is deprecated in React 19. Accept ref directly as a component prop."
+    )
+  })
+
+  it("fails lint when using React.forwardRef or forwardRef directly", async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: baseConfig,
+    })
+
+    const [resReactForwardRef] = await eslint.lintText(
+      'import * as React from "react";\nexport const Box = React.forwardRef(() => null);\n',
+      { filePath: "sample.tsx" }
+    )
+    expect(
+      resReactForwardRef.messages.some(
+        (m) =>
+          m.ruleId === "no-restricted-syntax" &&
+          m.message.includes("React.forwardRef is deprecated in React 19")
+      )
+    ).toBe(true)
+
+    const [resDirectForwardRef] = await eslint.lintText(
+      "declare const forwardRef: any;\nexport const Box = forwardRef(() => null);\n",
+      { filePath: "sample.tsx" }
+    )
+    expect(
+      resDirectForwardRef.messages.some(
+        (m) =>
+          m.ruleId === "no-restricted-syntax" &&
+          m.message.includes("React.forwardRef is deprecated in React 19")
+      )
+    ).toBe(true)
+  })
+
+  it("fails lint when using React.ForwardRefExoticComponent type", async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: baseConfig,
+    })
+
+    const [result] = await eslint.lintText(
+      'import * as React from "react";\nexport type BoxComponent = React.ForwardRefExoticComponent<unknown>;\n',
+      { filePath: "sample.tsx" }
+    )
+    expect(
+      result.messages.some(
+        (m) =>
+          m.ruleId === "no-restricted-syntax" &&
+          m.message.includes("React.forwardRef is deprecated in React 19")
+      )
+    ).toBe(true)
+  })
+
+  it("passes lint when accepting ref directly as a prop in React 19 style", async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: baseConfig,
+    })
+
+    const [result] = await eslint.lintText(
+      'import * as React from "react";\ninterface BoxProps { ref?: React.Ref<HTMLDivElement>; title?: string }\nexport function Box({ ref, title }: BoxProps) { return <div ref={ref}>{title}</div>; }\n',
+      { filePath: "sample.tsx" }
+    )
+    expect(
+      result.messages.filter(
+        (m) =>
+          m.ruleId === "no-restricted-imports" ||
+          m.ruleId === "no-restricted-syntax"
+      )
+    ).toEqual([])
+  })
 })
 
 describe("ESLint Config (Image is the only image)", () => {

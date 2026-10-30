@@ -24,46 +24,16 @@ const PopoverContext = React.createContext<PopoverContextValue>({
 })
 
 export interface PopoverRootProps {
-  /**
-   * Whether the popover is open in controlled mode.
-   */
   open?: boolean
-  /**
-   * Whether the popover is initially open in uncontrolled mode.
-   */
   defaultOpen?: boolean
-  /**
-   * Event handler called when the open state changes.
-   */
   onOpenChange?: (
     open: boolean,
     details?: BasePopover.Root.ChangeEventDetails
   ) => void
-  /**
-   * Event handler called after animations finish when open state changes.
-   */
   onOpenChangeComplete?: (open: boolean) => void
-  /**
-   * When false, Escape key and outside pointer presses do not close the popover.
-   * @default true
-   */
   dismissible?: boolean
-  /**
-   * Determines if the popover enters a modal state when open.
-   * - `false`: outside clicks are allowed, page scroll is not locked.
-   * - `true`: locks scroll and prevents outside interactions.
-   * - `'trap-focus'`: traps focus within popover.
-   * @default false
-   */
   modal?: boolean | "trap-focus"
-  /**
-   * Whether to show placement indicator and data attributes.
-   * @default true
-   */
   showPlacement?: boolean
-  /**
-   * A ref to imperative actions (e.g. `close`, `unmount`).
-   */
   actionsRef?: React.RefObject<BasePopover.Root.Actions | null>
   triggerId?: string | null
   defaultTriggerId?: string | null
@@ -107,69 +77,55 @@ function PopoverRoot({
   )
 }
 
-export interface PopoverTriggerProps extends React.ComponentPropsWithoutRef<
+export interface PopoverTriggerProps extends React.ComponentProps<
   typeof BasePopover.Trigger
 > {
-  /**
-   * Merge trigger behavior into the single child element instead of rendering a button.
-   */
   asChild?: boolean
-  children?: React.ReactNode
 }
 
-const PopoverTrigger = React.forwardRef<HTMLButtonElement, PopoverTriggerProps>(
-  function PopoverTrigger({ asChild, children, render, ...props }, ref) {
-    if (render) {
-      return <BasePopover.Trigger ref={ref} render={render} {...props} />
-    }
-    if (asChild && React.isValidElement(children)) {
-      return <BasePopover.Trigger ref={ref} render={children} {...props} />
-    }
-    return (
-      <BasePopover.Trigger ref={ref} {...props}>
-        {children}
-      </BasePopover.Trigger>
-    )
-  }
-)
+function PopoverTrigger({
+  ref,
+  asChild,
+  children,
+  render,
+  ...props
+}: PopoverTriggerProps) {
+  const triggerRender =
+    render ?? (asChild && React.isValidElement(children) ? children : undefined)
 
-export type PopoverPortalProps = React.ComponentPropsWithoutRef<
-  typeof BasePopover.Portal
->
+  return (
+    <BasePopover.Trigger ref={ref} render={triggerRender} {...props}>
+      {triggerRender ? undefined : children}
+    </BasePopover.Trigger>
+  )
+}
+
+export type PopoverPortalProps = React.ComponentProps<typeof BasePopover.Portal>
 
 function PopoverPortal(props: PopoverPortalProps) {
   return <BasePopover.Portal {...props} />
 }
 
-export interface PopoverPositionerProps extends React.ComponentPropsWithoutRef<
+export interface PopoverPositionerProps extends React.ComponentProps<
   typeof BasePopover.Positioner
 > {
   side?: PopoverSide
   align?: PopoverAlign
-  sideOffset?: number
-  alignOffset?: number
-  collisionPadding?: number | Partial<Record<PopoverSide, number>>
-  arrowPadding?: number
   showPlacement?: boolean
 }
 
-const PopoverPositioner = React.forwardRef<
-  HTMLDivElement,
-  PopoverPositionerProps
->(function PopoverPositioner(
-  {
-    side = "bottom",
-    align = "center",
-    sideOffset = DEFAULT_POPOVER_SIDE_OFFSET,
-    alignOffset = DEFAULT_POPOVER_ALIGN_OFFSET,
-    collisionPadding = DEFAULT_POPOVER_COLLISION_PADDING,
-    arrowPadding = DEFAULT_ARROW_PADDING,
-    showPlacement: showPlacementProp,
-    className,
-    ...props
-  },
-  ref
-) {
+function PopoverPositioner({
+  ref,
+  side = "bottom",
+  align = "center",
+  sideOffset = DEFAULT_POPOVER_SIDE_OFFSET,
+  alignOffset = DEFAULT_POPOVER_ALIGN_OFFSET,
+  collisionPadding = DEFAULT_POPOVER_COLLISION_PADDING,
+  arrowPadding = DEFAULT_ARROW_PADDING,
+  showPlacement: showPlacementProp,
+  className,
+  ...props
+}: PopoverPositionerProps) {
   const context = React.useContext(PopoverContext)
   const showPlacement = showPlacementProp ?? context.showPlacement ?? true
   const placement = toPlacement(side, align)
@@ -195,76 +151,76 @@ const PopoverPositioner = React.forwardRef<
       />
     </PopoverContext.Provider>
   )
-})
+}
 
-export interface PopoverPopupProps extends React.ComponentPropsWithoutRef<
+export interface PopoverPopupProps extends React.ComponentProps<
   typeof BasePopover.Popup
 > {
   showPlacement?: boolean
-  children?: React.ReactNode
 }
 
-const PopoverPopup = React.forwardRef<HTMLDivElement, PopoverPopupProps>(
-  function PopoverPopup(
-    { className, showPlacement: showPlacementProp, children, ...props },
-    ref
-  ) {
-    const context = React.useContext(PopoverContext)
-    const showPlacement = showPlacementProp ?? context.showPlacement ?? true
-    const placement = context.side
-      ? toPlacement(context.side, context.align)
-      : undefined
+function PopoverPopup({
+  ref,
+  className,
+  showPlacement: showPlacementProp,
+  children,
+  ...props
+}: PopoverPopupProps) {
+  const context = React.useContext(PopoverContext)
+  const showPlacement = showPlacementProp ?? context.showPlacement ?? true
+  const placement = context.side
+    ? toPlacement(context.side, context.align)
+    : undefined
 
-    return (
-      <BasePopover.Popup
-        ref={ref}
-        data-placement={showPlacement ? placement : undefined}
-        className={cn(
-          "relative z-50 min-w-48 max-w-sm rounded-card border border-border bg-surface p-4 text-text shadow-lg outline-none",
-          className
-        )}
-        {...props}
-      >
-        {children}
-      </BasePopover.Popup>
-    )
-  }
-)
+  return (
+    <BasePopover.Popup
+      ref={ref}
+      data-placement={showPlacement ? placement : undefined}
+      className={cn(
+        "relative z-50 min-w-48 max-w-sm rounded-card border border-border bg-surface p-4 text-text shadow-lg outline-none",
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </BasePopover.Popup>
+  )
+}
 
-export type PopoverArrowProps = React.ComponentPropsWithoutRef<
+export interface PopoverArrowProps extends React.ComponentProps<
   typeof BasePopover.Arrow
-> & {
+> {
   showPlacement?: boolean
 }
 
-const PopoverArrow = React.forwardRef<HTMLDivElement, PopoverArrowProps>(
-  function PopoverArrow(
-    { className, showPlacement: showPlacementProp, ...props },
-    ref
-  ) {
-    const context = React.useContext(PopoverContext)
-    const showPlacement = showPlacementProp ?? context.showPlacement ?? true
+function PopoverArrow({
+  ref,
+  className,
+  showPlacement: showPlacementProp,
+  ...props
+}: PopoverArrowProps) {
+  const context = React.useContext(PopoverContext)
+  const showPlacement = showPlacementProp ?? context.showPlacement ?? true
 
-    if (!showPlacement) {
-      return null
-    }
-
-    return (
-      <BasePopover.Arrow
-        ref={ref}
-        className={cn(
-          "size-2.5 rotate-45 border-border bg-surface",
-          "data-[side=bottom]:-top-[5px] data-[side=bottom]:border-t data-[side=bottom]:border-l",
-          "data-[side=top]:-bottom-[5px] data-[side=top]:border-b data-[side=top]:border-r",
-          "data-[side=left]:-right-[5px] data-[side=left]:border-t data-[side=left]:border-r",
-          "data-[side=right]:-left-[5px] data-[side=right]:border-b data-[side=right]:border-l",
-          className
-        )}
-        {...props}
-      />
-    )
+  if (!showPlacement) {
+    return null
   }
-)
+
+  return (
+    <BasePopover.Arrow
+      ref={ref}
+      className={cn(
+        "size-2.5 rotate-45 border-border bg-surface",
+        "data-[side=bottom]:-top-[5px] data-[side=bottom]:border-t data-[side=bottom]:border-l",
+        "data-[side=top]:-bottom-[5px] data-[side=top]:border-b data-[side=top]:border-r",
+        "data-[side=left]:-right-[5px] data-[side=left]:border-t data-[side=left]:border-r",
+        "data-[side=right]:-left-[5px] data-[side=right]:border-b data-[side=right]:border-l",
+        className
+      )}
+      {...props}
+    />
+  )
+}
 
 export interface PopoverTitleProps {
   className?: string
@@ -310,42 +266,41 @@ function PopoverDescription({ className, children }: PopoverDescriptionProps) {
   )
 }
 
-export interface PopoverCloseProps extends React.ComponentPropsWithoutRef<
+export interface PopoverCloseProps extends React.ComponentProps<
   typeof BasePopover.Close
 > {
   asChild?: boolean
-  children?: React.ReactNode
 }
 
-const PopoverClose = React.forwardRef<HTMLButtonElement, PopoverCloseProps>(
-  function PopoverClose({ asChild, children, render, ...props }, ref) {
-    if (render) {
-      return <BasePopover.Close ref={ref} render={render} {...props} />
-    }
-    if (asChild && React.isValidElement(children)) {
-      return <BasePopover.Close ref={ref} render={children} {...props} />
-    }
-    return (
-      <BasePopover.Close ref={ref} {...props}>
-        {children}
-      </BasePopover.Close>
-    )
-  }
-)
+function PopoverClose({
+  ref,
+  asChild,
+  children,
+  render,
+  ...props
+}: PopoverCloseProps) {
+  const closeRender =
+    render ?? (asChild && React.isValidElement(children) ? children : undefined)
 
-export interface PopoverCloseButtonProps extends React.ComponentPropsWithoutRef<
+  return (
+    <BasePopover.Close ref={ref} render={closeRender} {...props}>
+      {closeRender ? undefined : children}
+    </BasePopover.Close>
+  )
+}
+
+export interface PopoverCloseButtonProps extends React.ComponentProps<
   typeof BasePopover.Close
 > {
   "aria-label"?: string
 }
 
-const PopoverCloseButton = React.forwardRef<
-  HTMLButtonElement,
-  PopoverCloseButtonProps
->(function PopoverCloseButton(
-  { className, "aria-label": ariaLabel = "Close", ...props },
-  ref
-) {
+function PopoverCloseButton({
+  ref,
+  className,
+  "aria-label": ariaLabel = "Close",
+  ...props
+}: PopoverCloseButtonProps) {
   return (
     <BasePopover.Close
       ref={ref}
@@ -359,23 +314,21 @@ const PopoverCloseButton = React.forwardRef<
       <Icon name="X" size={14} color="currentColor" aria-hidden={true} />
     </BasePopover.Close>
   )
-})
+}
 
-export type PopoverBackdropProps = React.ComponentPropsWithoutRef<
+export type PopoverBackdropProps = React.ComponentProps<
   typeof BasePopover.Backdrop
 >
 
-const PopoverBackdrop = React.forwardRef<HTMLDivElement, PopoverBackdropProps>(
-  function PopoverBackdrop({ className, ...props }, ref) {
-    return (
-      <BasePopover.Backdrop
-        ref={ref}
-        className={cn("fixed inset-0 z-40 bg-overlay/20", className)}
-        {...props}
-      />
-    )
-  }
-)
+function PopoverBackdrop({ ref, className, ...props }: PopoverBackdropProps) {
+  return (
+    <BasePopover.Backdrop
+      ref={ref}
+      className={cn("fixed inset-0 z-40 bg-overlay/20", className)}
+      {...props}
+    />
+  )
+}
 
 export type PopoverComponent = typeof PopoverRoot & {
   Root: typeof PopoverRoot
@@ -406,18 +359,3 @@ export const Popover: PopoverComponent = Object.assign(PopoverRoot, {
   CloseButton: PopoverCloseButton,
   Backdrop: PopoverBackdrop,
 })
-
-export {
-  PopoverArrow,
-  PopoverBackdrop,
-  PopoverClose,
-  PopoverCloseButton,
-  PopoverPopup as PopoverContent,
-  PopoverDescription,
-  PopoverPopup,
-  PopoverPortal,
-  PopoverPositioner,
-  PopoverRoot,
-  PopoverTitle,
-  PopoverTrigger,
-}

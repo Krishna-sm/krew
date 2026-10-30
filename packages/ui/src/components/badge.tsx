@@ -108,16 +108,17 @@ function BadgeIcon({ name, size = 14, className }: BadgeIconProps) {
   )
 }
 
-export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+export interface BadgeProps extends React.ComponentProps<"span"> {
   variant?: BadgeVariant
-  children?: React.ReactNode
-  className?: string
 }
 
-const BadgeRoot = React.forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
-  { variant = "neutral", className, children, ...props },
-  ref
-) {
+function BadgeRoot({
+  ref,
+  variant = "neutral",
+  className,
+  children,
+  ...props
+}: BadgeProps) {
   const contextValue = React.useMemo<BadgeContextValue>(
     () => ({
       variant,
@@ -142,11 +143,9 @@ const BadgeRoot = React.forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
       </span>
     </BadgeContext.Provider>
   )
-})
+}
 
-export type BadgeComponent = React.ForwardRefExoticComponent<
-  BadgeProps & React.RefAttributes<HTMLSpanElement>
-> & {
+export type BadgeComponent = typeof BadgeRoot & {
   Dot: (props: BadgeDotProps) => React.ReactElement | null
   Label: (props: BadgeLabelProps) => React.ReactElement | null
   Icon: (props: BadgeIconProps) => React.ReactElement | null
