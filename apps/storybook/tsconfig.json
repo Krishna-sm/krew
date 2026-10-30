@@ -3,10 +3,7 @@
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "noEmit": true,
-    "paths": {
-      "@krew/brand/*": ["../../docs/brand/*"]
-    }
+    "noEmit": true
   },
   "include": [
     ".storybook/**/*",

@@ -4,7 +4,14 @@ import remarkGfm from "remark-gfm"
 const config: StorybookConfig = {
   stories: [
     "../stories/**/*.mdx",
-    "../stories/**/*.stories.@(js|jsx|mjs|ts|tsx)",
+    {
+      directory: "../../../packages/ui/src",
+      files: "**/*.mdx",
+    },
+    {
+      directory: "../../../packages/ui/src",
+      files: "**/*.stories.@(ts|tsx)",
+    },
     {
       directory: "../../web",
       files: "!(node_modules|.next)/**/*.mdx",

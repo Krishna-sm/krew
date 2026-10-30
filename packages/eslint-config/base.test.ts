@@ -425,7 +425,7 @@ describe("ESLint Config (Image is the only image)", () => {
   })
 
   it.each([
-    ["../ui", "src/components/image.tsx"],
+    ["../ui", "src/components/image/image.tsx"],
     ["../ui-native", "src/components/image.tsx"],
     ["../../apps/web", "components/image.tsx"],
     ["../../apps/web", "components/avatar.tsx"],
