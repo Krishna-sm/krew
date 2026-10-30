@@ -32,7 +32,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | RadioGroup    |       ✓        |            ✓             |
 | Select        |       ✓        |                          |
 | Skeleton      |       ✓        |            ✓             |
-| TimePicker    |       ✓        |                          |
+| TimePicker    |       ✓        |            ✓             |
 | Typography    |       ✓        |            ✓             |
 
 Import everything from the package root: `import { Button, Card } from "@krew/ui"` or `"@krew/ui-native"`.
