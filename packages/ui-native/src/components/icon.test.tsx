@@ -1,12 +1,7 @@
 import { colors } from "@krew/tokens"
+import { ICON_SIZES, type IconSize } from "@krew/ui-shared/icon"
 import { describe, expect, it } from "vitest"
-import {
-  Icon,
-  ICON_REGISTRY,
-  ICON_SIZES,
-  type IconName,
-  type IconSize,
-} from "./icon"
+import { Icon, ICON_REGISTRY, type IconName } from "./icon"
 
 describe("Icon (Native)", () => {
   it("renders with default size (md: 22), default color (text), and strokeWidth 1.5", () => {

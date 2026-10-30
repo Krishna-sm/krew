@@ -12,9 +12,6 @@ import { Icon } from "./icon"
 import { Image } from "./image"
 import { Typography, type TypographyVariant } from "./typography"
 
-export { AVATAR_SIZES, formatAvatarGroupLabel, getInitials }
-export type { AvatarSize }
-
 const INITIALS_VARIANTS: Record<AvatarSize, TypographyVariant> = {
   xs: "caption-12-medium",
   sm: "caption-12-medium",

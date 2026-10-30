@@ -1,14 +1,6 @@
-import {
-  SKELETON_RADII,
-  SKELETON_VARIANTS,
-  type SkeletonRadius,
-  type SkeletonVariant,
-} from "@krew/ui-shared/skeleton"
+import type { SkeletonRadius, SkeletonVariant } from "@krew/ui-shared/skeleton"
 import * as React from "react"
 import { cn } from "../lib/utils"
-
-export { SKELETON_RADII, SKELETON_VARIANTS }
-export type { SkeletonRadius, SkeletonVariant }
 
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: SkeletonVariant

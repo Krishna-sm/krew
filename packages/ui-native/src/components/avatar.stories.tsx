@@ -1,6 +1,7 @@
+import type { AvatarSize } from "@krew/ui-shared/avatar"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { ScrollView, View } from "react-native"
-import { Avatar, AvatarGroup, type AvatarSize } from "./avatar"
+import { Avatar, AvatarGroup } from "./avatar"
 import { Icon } from "./icon"
 import { Typography } from "./typography"
 

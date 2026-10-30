@@ -9,8 +9,6 @@ import * as React from "react"
 import { Select, SelectOption } from "./select"
 import { Typography } from "./typography"
 
-export type { CountryConfig, SupportedCountryCode }
-
 export interface CountryPickerProps {
   value?: SupportedCountryCode | null
   defaultValue?: SupportedCountryCode | null

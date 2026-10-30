@@ -1,8 +1,7 @@
+import { ICON_SIZES, type IconColor } from "@krew/ui-shared/icon"
 import {
   Icon,
   ICON_REGISTRY,
-  ICON_SIZES,
-  type IconColor,
   type IconName,
   type IconProps,
 } from "@krew/ui/components/icon"

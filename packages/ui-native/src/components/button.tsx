@@ -10,24 +10,20 @@ import {
   useColorScheme,
   type ViewStyle,
 } from "react-native"
-import { Icon, type IconName, type IconSize } from "./icon"
+import { Icon, type IconName } from "./icon"
 import { Typography, type TypographyVariant } from "./typography"
 
-import {
-  BUTTON_SIZES,
-  BUTTON_VARIANTS,
-  type ButtonLoadingPosition,
-  type ButtonSize,
-  type ButtonVariant,
+import type {
+  ButtonLoadingPosition,
+  ButtonSize,
+  ButtonVariant,
 } from "@krew/ui-shared/button"
+import type { IconSize } from "@krew/ui-shared/icon"
 import {
   ButtonContext,
   type ButtonContextValue,
   useButtonContext,
 } from "../internal/button-context"
-
-export { BUTTON_SIZES, BUTTON_VARIANTS }
-export type { ButtonLoadingPosition, ButtonSize, ButtonVariant }
 
 const BUTTON_ICON_SIZES: Record<ButtonSize, number> = {
   sm: 20,

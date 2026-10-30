@@ -1,10 +1,5 @@
 import { colors } from "@krew/tokens"
-import {
-  SKELETON_RADII,
-  SKELETON_VARIANTS,
-  type SkeletonRadius,
-  type SkeletonVariant,
-} from "@krew/ui-shared/skeleton"
+import type { SkeletonRadius, SkeletonVariant } from "@krew/ui-shared/skeleton"
 import * as React from "react"
 import {
   Animated,
@@ -18,9 +13,6 @@ import {
 } from "react-native"
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg"
 import { useReducedMotion } from "../hooks/use-reduced-motion"
-
-export { SKELETON_RADII, SKELETON_VARIANTS }
-export type { SkeletonRadius, SkeletonVariant }
 
 export interface SkeletonProps {
   variant?: SkeletonVariant

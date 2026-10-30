@@ -1,3 +1,4 @@
+import type { BadgeVariant } from "@krew/ui-shared/badge"
 import * as React from "react"
 import { describe, expect, it } from "vitest"
 import {
@@ -5,7 +6,6 @@ import {
   BADGE_CONTENT_COLORS,
   BADGE_DOT_CLASSES,
   BADGE_VARIANT_CLASSES,
-  type BadgeVariant,
 } from "./badge"
 
 type TestElement = React.ReactElement<{

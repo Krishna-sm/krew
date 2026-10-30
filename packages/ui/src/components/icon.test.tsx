@@ -1,13 +1,8 @@
 import { COLOR_TEXT_CLASSES } from "@krew/ui-shared/color"
+import { ICON_SIZES, type IconSize } from "@krew/ui-shared/icon"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import {
-  Icon,
-  ICON_REGISTRY,
-  ICON_SIZES,
-  type IconName,
-  type IconSize,
-} from "./icon"
+import { Icon, ICON_REGISTRY, type IconName } from "./icon"
 
 describe("Icon (Web)", () => {
   it("renders with default size (md: 22px), default color (currentColor), and strokeWidth 1.5", () => {

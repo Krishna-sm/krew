@@ -43,9 +43,6 @@ import {
 import type * as React from "react"
 import { useColorScheme } from "react-native"
 
-export { ICON_SIZES }
-export type { IconColor, IconSize }
-
 export interface IconDefinition {
   Component: React.ComponentType<{
     size?: number | string

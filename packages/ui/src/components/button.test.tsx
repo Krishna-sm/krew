@@ -1,6 +1,7 @@
+import type { ButtonSize, ButtonVariant } from "@krew/ui-shared/button"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import { Button, type ButtonSize, type ButtonVariant } from "./button"
+import { Button } from "./button"
 import { Icon } from "./icon"
 
 describe("Button (Web)", () => {

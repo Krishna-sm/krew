@@ -1,11 +1,4 @@
-import {
-  imageLoadReducer,
-  type ImageLoadEvent,
-  type ImageLoadState,
-} from "@krew/ui-shared/image"
-
-export { imageLoadReducer }
-export type { ImageLoadEvent, ImageLoadState }
+import type { ImageLoadState } from "@krew/ui-shared/image"
 
 export type ImageSource = string | number
 

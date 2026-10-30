@@ -1,8 +1,9 @@
+import type { ImageRadius } from "@krew/ui-shared/image"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
 import { FlatList, ScrollView, View } from "react-native"
 import { Button } from "./button"
-import { Image, type ImageRadius } from "./image"
+import { Image } from "./image"
 import { Skeleton } from "./skeleton"
 import { Typography } from "./typography"
 

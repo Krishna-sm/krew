@@ -95,8 +95,10 @@
       "name": "@krew/storybook",
       "version": "0.1.0",
       "dependencies": {
+        "@krew/infra": "*",
         "@krew/tokens": "*",
         "@krew/ui": "*",
+        "@krew/ui-shared": "*",
         "react": "catalog:",
         "react-dom": "catalog:",
       },

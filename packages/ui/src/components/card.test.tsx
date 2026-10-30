@@ -1,13 +1,13 @@
+import {
+  CARD_PADDING_CLASSES,
+  CARD_VARIANT_CLASSES,
+  type CardPadding,
+} from "@krew/ui-shared/card"
 import * as React from "react"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { Button } from "./button"
-import {
-  Card,
-  CARD_PADDING_CLASSES,
-  CARD_VARIANT_CLASSES,
-  type CardPadding,
-} from "./card"
+import { Card } from "./card"
 
 describe("Card (Web)", () => {
   it("renders with compound subcomponents (Header, Title, Description, Content, Footer)", () => {

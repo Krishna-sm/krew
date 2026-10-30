@@ -1,6 +1,7 @@
+import type { ButtonVariant } from "@krew/ui-shared/button"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { ScrollView, View } from "react-native"
-import { Button, type ButtonVariant } from "./button"
+import { Button } from "./button"
 import { Typography } from "./typography"
 
 const meta = {
