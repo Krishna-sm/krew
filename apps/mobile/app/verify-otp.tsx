@@ -56,34 +56,33 @@ export default function VerifyOtpRoute() {
   const handleVerify = async (code: string) => {
     setLoading(true)
     try {
-      if (!isOnline) {
-        throw new TypeError("Network request failed")
-      }
       const result = await authGateway.verifyCode(e164, code)
       if (result === "verified") {
         if (router.canDismiss()) {
           router.dismissAll()
         }
         router.replace("/(main)/home")
-      } else if (result === "too-many-attempts") {
-        setRateLimited(true)
-      } else {
-        if (result === "unavailable") {
-          reportNetworkError(new Error("unavailable"), () => {
-            void handleVerify(code)
-          })
-        }
-        toast.error(VERIFY_FAILURE[result], { position: "top" })
+        return
       }
+
+      if (result === "too-many-attempts") {
+        setRateLimited(true)
+        return
+      }
+
+      if (result === "unavailable") {
+        reportNetworkError(new Error("unavailable"), () => {
+          void handleVerify(code)
+        })
+      }
+      toast.error(VERIFY_FAILURE[result], { position: "top" })
     } catch (error) {
       if (isNetworkError(error)) {
         reportNetworkError(error, () => {
           void handleVerify(code)
         })
-        toast.error(VERIFY_FAILURE.unavailable, { position: "top" })
-      } else {
-        toast.error(VERIFY_FAILURE.unavailable, { position: "top" })
       }
+      toast.error(VERIFY_FAILURE.unavailable, { position: "top" })
     } finally {
       setLoading(false)
     }
@@ -92,31 +91,30 @@ export default function VerifyOtpRoute() {
   const handleResend = async () => {
     setLoading(true)
     try {
-      if (!isOnline) {
-        throw new TypeError("Network request failed")
-      }
       const result = await authGateway.sendCode(e164)
       if (result === "sent") {
         toast.success(AUTH_SUCCESS_MESSAGES.OTP_SENT, { position: "top" })
-      } else if (result === "rate-limited") {
-        setRateLimited(true)
-      } else {
-        if (result === "unavailable") {
-          reportNetworkError(new Error("unavailable"), () => {
-            void handleResend()
-          })
-        }
-        toast.error(SEND_FAILURE[result], { position: "top" })
+        return
       }
+
+      if (result === "rate-limited") {
+        setRateLimited(true)
+        return
+      }
+
+      if (result === "unavailable") {
+        reportNetworkError(new Error("unavailable"), () => {
+          void handleResend()
+        })
+      }
+      toast.error(SEND_FAILURE[result], { position: "top" })
     } catch (error) {
       if (isNetworkError(error)) {
         reportNetworkError(error, () => {
           void handleResend()
         })
-        toast.error(SEND_FAILURE.unavailable, { position: "top" })
-      } else {
-        toast.error(SEND_FAILURE.unavailable, { position: "top" })
       }
+      toast.error(SEND_FAILURE.unavailable, { position: "top" })
     } finally {
       setLoading(false)
     }

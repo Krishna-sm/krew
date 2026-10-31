@@ -40,9 +40,6 @@ export default function LoginRoute() {
   const handleSendCode = async (data: PhoneSignInData) => {
     setLoading(true)
     try {
-      if (!isOnline) {
-        throw new TypeError("Network request failed")
-      }
       const e164 = normalizeToE164(data.phone, data.country)
       const result = await authGateway.sendCode(e164)
       if (result === "sent") {
@@ -55,21 +52,22 @@ export default function LoginRoute() {
             e164,
           },
         })
-      } else {
-        if (result === "unavailable") {
-          reportNetworkError(new Error("unavailable"), () =>
-            handleSendCode(data)
-          )
-        }
-        toast.error(SEND_FAILURE[result], { position: "top" })
+        return
       }
+
+      if (result === "unavailable") {
+        reportNetworkError(new Error("unavailable"), () => {
+          void handleSendCode(data)
+        })
+      }
+      toast.error(SEND_FAILURE[result], { position: "top" })
     } catch (error) {
       if (isNetworkError(error)) {
-        reportNetworkError(error, () => handleSendCode(data))
-        toast.error(SEND_FAILURE.unavailable, { position: "top" })
-      } else {
-        toast.error(SEND_FAILURE.unavailable, { position: "top" })
+        reportNetworkError(error, () => {
+          void handleSendCode(data)
+        })
       }
+      toast.error(SEND_FAILURE.unavailable, { position: "top" })
     } finally {
       setLoading(false)
     }

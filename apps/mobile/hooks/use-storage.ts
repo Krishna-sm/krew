@@ -1,5 +1,4 @@
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import * as React from "react"
 
 export enum StorageKey {
   ONBOARDING_COMPLETED = "krew.onboarding-completed",
@@ -92,5 +91,5 @@ export const storage: AppStorage = {
 }
 
 export function useStorage(): AppStorage {
-  return React.useMemo(() => storage, [])
+  return storage
 }

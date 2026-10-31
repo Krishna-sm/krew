@@ -287,7 +287,7 @@ export function InputOTPSlot({
         index === (group?.slotsCount ?? 1) - 1))
 
   const baseClassName = [
-    "h-14 w-12 min-h-0 min-w-0 p-0 px-0 py-0 items-center justify-center rounded-button border bg-surface",
+    "h-14 w-12 min-h-0 min-w-0 p-0 items-center justify-center rounded-button border bg-surface",
     "border-border",
     isFilled && "border-brand",
     isActive && "border-[1.5px] border-brand",
@@ -337,12 +337,6 @@ const styles = StyleSheet.create({
   },
   slotButton: {
     padding: 0,
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    paddingLeft: 0,
-    paddingRight: 0,
-    paddingTop: 0,
-    paddingBottom: 0,
     width: 48,
     height: 56,
     minHeight: 0,
