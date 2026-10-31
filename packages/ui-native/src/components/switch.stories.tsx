@@ -88,56 +88,6 @@ export const Disabled: Story = {
   ),
 }
 
-export const AndroidGesturePan: Story = {
-  render: () => {
-    return (
-      <ScrollView className="flex-1 bg-bg p-4">
-        <View className="mb-4">
-          <Typography variant="heading-20" color="text">
-            Android Drag & Pan Gesture
-          </Typography>
-          <Typography variant="body-14" color="text-muted" className="mt-1">
-            Drag the thumb left and right. Releasing past the 50% midpoint
-            (10px) or flicking with momentum snaps smoothly using Reanimated
-            spring physics and triggers selection haptics.
-          </Typography>
-        </View>
-        <View className="items-center justify-center rounded-card border border-border bg-surface p-8">
-          <Switch
-            defaultChecked={false}
-            testID="android-pan-switch"
-            accessibilityLabel="Android draggable switch"
-          />
-        </View>
-      </ScrollView>
-    )
-  },
-}
-
-export const IOSNative: Story = {
-  render: () => (
-    <ScrollView className="flex-1 bg-bg p-4">
-      <View className="mb-4">
-        <Typography variant="heading-20" color="text">
-          iOS Native UISwitch
-        </Typography>
-        <Typography variant="body-14" color="text-muted" className="mt-1">
-          Renders Apple's native UISwitch on iOS with semantic design tokens
-          mapped to track and thumb, preserving authentic spring physics, fluid
-          momentum, and system haptics.
-        </Typography>
-      </View>
-      <View className="items-center justify-center rounded-card border border-border bg-surface p-8">
-        <Switch
-          defaultChecked={true}
-          testID="ios-native-switch"
-          accessibilityLabel="iOS native switch"
-        />
-      </View>
-    </ScrollView>
-  ),
-}
-
 function SettingsRowDemo() {
   const [autoClock, setAutoClock] = React.useState(true)
   const [shiftAlerts, setShiftAlerts] = React.useState(false)
