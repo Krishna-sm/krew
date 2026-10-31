@@ -39,6 +39,14 @@ export function withSpring(toValue: number) {
 
 export function cancelAnimation() {}
 
+export function interpolateColor(
+  value: number,
+  inputRange: number[],
+  outputRange: string[]
+) {
+  return value >= (inputRange[1] ?? 1) ? outputRange[1] : outputRange[0]
+}
+
 export const Easing = {
   quad: (t: number) => t * t,
   out: (easing: (t: number) => number) => easing,

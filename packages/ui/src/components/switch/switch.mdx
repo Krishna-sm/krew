@@ -1,0 +1,49 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as SwitchStories from "./switch.stories"
+
+<Meta of={SwitchStories} />
+
+# Switch Primitive
+
+Adheres to `docs/design.md §6 Component 11: Form Inputs & Selectors`.
+
+The Web Switch is a self-contained toggle primitive (`@krew/ui`) built on `@base-ui/react/switch`. It adheres strictly to composition over bundling: labels, descriptions, and helper hints are composed externally using design system primitives like `Typography` and `Field`.
+
+### Composition Architecture
+
+```tsx
+import { Switch } from "@krew/ui/components/switch"
+import { Typography } from "@krew/ui/components/typography"
+
+// 1. Basic Uncontrolled Switch
+<Switch defaultChecked accessibilityLabel="Push notifications" />
+
+// 2. Controlled Switch
+<Switch
+  checked={isEnabled}
+  onCheckedChange={setIsEnabled}
+  accessibilityLabel="Automatic clock-out"
+/>
+
+// 3. Composed with Typography
+<label className="flex items-center gap-3 cursor-pointer">
+  <Switch checked={isEnabled} onCheckedChange={setIsEnabled} />
+  <Typography variant="body-14" color="text">
+    Enable push notifications
+  </Typography>
+</label>
+```
+
+### Specifications & Design Tokens
+
+All colors and geometry strictly resolve from design tokens in `@krew/ui-shared/tokens`:
+
+- **Track:** 44px wide by 24px high (`h-6 w-11`), `rounded-full`, 2px inner padding (`p-0.5`).
+- **Unchecked Track:** Background `bg-border`, transition `transition-colors duration-200`.
+- **Checked Track:** Background `bg-brand-strong`.
+- **Thumb:** 20px circle (`size-5 rounded-full`), background `bg-surface`, soft elevation `shadow-xs`. Smooth sliding transform (`translate-x-0` unchecked, `translate-x-5` checked) via `transition-transform duration-200 ease-in-out`.
+- **Focus Ring:** Accessible outline ring `focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-bg`.
+- **Disabled:** Dimmed 50% opacity (`opacity-50`), non-interactive cursor `cursor-not-allowed`.
+- **Keyboard Navigation:** Full WAI-ARIA `role="switch"` semantics. Toggle via <kbd>Space</kbd> or <kbd>Enter</kbd>, navigate via <kbd>Tab</kbd>.
+
+<Story of={SwitchStories.Default} />

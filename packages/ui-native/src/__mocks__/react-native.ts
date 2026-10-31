@@ -47,6 +47,10 @@ export function ActivityIndicator(props: Record<string, unknown>) {
   return React.createElement("RNActivityIndicator", props)
 }
 
+export function Switch(props: Record<string, unknown>) {
+  return React.createElement("RNSwitch", props)
+}
+
 export function TextInput({
   ref,
   ...props
@@ -83,9 +87,9 @@ export const StyleSheet = {
 }
 
 export const Platform = {
-  OS: "ios" as const,
+  OS: "ios" as "ios" | "android" | "web",
   select: <T>(obj: { ios?: T; android?: T; default?: T }): T | undefined =>
-    obj.ios ?? obj.default,
+    (obj as Record<string, T>)[Platform.OS] ?? obj.default,
 }
 
 class MockAnimatedValue {
