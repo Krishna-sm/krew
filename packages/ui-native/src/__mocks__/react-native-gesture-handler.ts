@@ -18,6 +18,7 @@ export interface MockPanGesture {
   onStartHandler?: () => void
   onUpdateHandler?: Handler<PanEvent>
   onEndHandler?: Handler<PanEvent>
+  enabled: (enabled?: boolean) => MockPanGesture
   activeOffsetX: (value: unknown) => MockPanGesture
   activeOffsetY: (value: unknown) => MockPanGesture
   failOffsetY: (value: unknown) => MockPanGesture
@@ -27,7 +28,9 @@ export interface MockPanGesture {
 }
 
 export interface MockTapGesture {
+  config: Record<string, unknown>
   onEndHandler?: Handler<TapEvent>
+  enabled: (enabled?: boolean) => MockTapGesture
   onEnd: (handler: Handler<TapEvent>) => MockTapGesture
 }
 
@@ -38,6 +41,10 @@ export interface MockRaceGesture {
 function pan(): MockPanGesture {
   const gesture: MockPanGesture = {
     config: {},
+    enabled: (enabled = true) => {
+      gesture.config.enabled = enabled
+      return gesture
+    },
     activeOffsetX: (value) => {
       gesture.config.activeOffsetX = value
       return gesture
@@ -68,6 +75,11 @@ function pan(): MockPanGesture {
 
 function tap(): MockTapGesture {
   const gesture: MockTapGesture = {
+    config: {},
+    enabled: (enabled = true) => {
+      gesture.config.enabled = enabled
+      return gesture
+    },
     onEnd: (handler) => {
       gesture.onEndHandler = handler
       return gesture

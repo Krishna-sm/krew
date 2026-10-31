@@ -5,7 +5,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 ## Rules
 
 - Use these components. Never re-implement one in an app.
-- No raw `Text`, `Button`, `TouchableOpacity`, `TouchableHighlight` or `Pressable` from `react-native`, and no raw `<button>`, `<h1>`–`<h6>` or `<p>` on web, with or without a `className`. Use `Typography` and `Button`. ESLint enforces this in every workspace, including `packages/ui`, `packages/ui-native`, their stories and tests, and `apps/storybook`. Only the files that wrap a raw element are exempt, each listed by name in its package's `eslint.config.js`: `packages/ui/src/components/button/button.tsx`, and in `packages/ui-native/src/components/`: `typography.tsx`, `button.tsx`, `bottom-sheet.tsx`, `carousel.tsx`, `checkbox.tsx`, `date-picker.tsx`, `image.tsx`, `input.tsx`, `radio-group.tsx`, `time-picker.tsx`, `toast.tsx`.
+- No raw `Text`, `Button`, `TouchableOpacity`, `TouchableHighlight` or `Pressable` from `react-native`, and no raw `<button>`, `<h1>`–`<h6>` or `<p>` on web, with or without a `className`. Use `Typography` and `Button`. ESLint enforces this in every workspace, including `packages/ui`, `packages/ui-native`, their stories and tests, and `apps/storybook`. Only the files that wrap a raw element are exempt, each listed by name in its package's `eslint.config.js`: `packages/ui/src/components/button/button.tsx`, and in `packages/ui-native/src/components/`: `typography.tsx`, `button.tsx`, `bottom-sheet.tsx`, `carousel.tsx`, `checkbox.tsx`, `date-picker.tsx`, `image.tsx`, `input.tsx`, `radio-group.tsx`, `switch.tsx`, `time-picker.tsx`, `toast.tsx`.
 - No `Alert` from `react-native` on mobile (use `Alert` from `@krew/ui-native`), and no `window.alert`, `window.confirm`, or `window.prompt` on web (use `Alert` from `@krew/ui`). ESLint enforces this as an error across all workspaces.
 - `Image` is the only way to render an image. ESLint blocks `<img>`, `next/image`, `next/legacy/image`, `expo-image`, `Image` and `ImageBackground` from `react-native`, and `Animated.Image` / `Animated.createAnimatedComponent(Image)`. The exempt files are `packages/ui/src/components/image/image.tsx`, `packages/ui-native/src/components/image.tsx` and `apps/web/components/image.tsx`.
 - In `apps/web`, import `Image` from `@/components/image` and `Avatar` / `AvatarGroup` from `@/components/avatar`. They render through `next/image`. ESLint blocks importing these from `@krew/ui` anywhere else in `apps/web`.
@@ -36,6 +36,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | RadioGroup      |       ✓        |            ✓             |
 | Select          |       ✓        |                          |
 | Skeleton        |       ✓        |            ✓             |
+| Switch          |       ✓        |            ✓             |
 | TimePicker      |       ✓        |            ✓             |
 | Toast           |       ✓        |            ✓             |
 | Typography      |       ✓        |            ✓             |
@@ -209,6 +210,13 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 **Source:** [`packages/ui/src/components/skeleton/skeleton.tsx`](../packages/ui/src/components/skeleton/skeleton.tsx)
 
 - `variant`: `text` | `circular` | `rectangular` · `width` · `height` · `radius`: `card` | `button` | `chip` | `none`
+
+### Switch
+
+**Source:** [`packages/ui/src/components/switch/switch.tsx`](../packages/ui/src/components/switch/switch.tsx)
+
+- `checked` / `defaultChecked` / `onCheckedChange` · `disabled` · `name` · `value`
+- Standalone toggle built on `@base-ui/react/switch`. Labels and descriptions are composed using `Typography` or `Field`.
 
 ### TimePicker
 
@@ -410,6 +418,13 @@ Styled with NativeWind `className`.
 **Source:** [`packages/ui-native/src/components/skeleton.tsx`](../packages/ui-native/src/components/skeleton.tsx)
 
 - `variant`: `text` | `circular` | `rectangular` · `width` · `height` · `radius`
+
+### Switch
+
+**Source:** [`packages/ui-native/src/components/switch.tsx`](../packages/ui-native/src/components/switch.tsx)
+
+- `checked` / `defaultChecked` / `onCheckedChange` · `disabled` · `accessibilityLabel`
+- Platform adaptive: native `UISwitch` on iOS; custom gesture-friendly pan/tap with spring animations and `expo-haptics` on Android.
 
 ### TimePicker
 

@@ -13,6 +13,7 @@ export default [
       "src/components/image.tsx",
       "src/components/input.tsx",
       "src/components/radio-group.tsx",
+      "src/components/switch.tsx",
       "src/components/time-picker.tsx",
       "src/components/toast.tsx",
     ],
