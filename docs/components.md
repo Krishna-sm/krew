@@ -180,6 +180,14 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 - Nest a `Modal` inside `Modal.Content` for a confirm step; its own `Modal.Backdrop` dims the parent. `Modal.Body` becomes focusable while its content overflows, so keyboard users can scroll it. Long unbroken text (emails, IDs) wraps inside the popup.
 - Stories under `Components/Modal/*` cover nested, large data, recipes (form, unsaved-changes guard) and resilience cases, each with a mobile variant.
 
+### Playground
+
+**Source:** [`packages/ui/src/components/playground/playground.tsx`](../packages/ui/src/components/playground/playground.tsx)
+
+- Pure layout canvas wrapper for web pages in Krew.
+- Variants: `variant="framed"` (default; framed dashboard card with `rounded-2xl`, subtle border, and shadow) | `variant="flush"` (edge-to-edge canvas).
+- Designed for composition: features, headers, and scrollable content are placed cleanly inside it without hardcoded wrapper restrictions.
+
 ### Popover
 
 **Source:** [`packages/ui/src/components/popover/popover.tsx`](../packages/ui/src/components/popover/popover.tsx)
@@ -204,6 +212,16 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 - Anatomy: Two-part component composed of `Select` (trigger button and portaled popup container) and `SelectOption` (individual selectable item with value, label, and active checkmark indicator).
 - Props: `value` / `defaultValue` / `onValueChange` · `open` / `defaultOpen` / `onOpenChange` · `placeholder` (default `"Select"`) · `disabled` · `invalid` · `required` · `renderValue` · `triggerClassName` · `popupClassName` · `aria-label`
 - Usage: Dropdown selector with standard 48px trigger (`h-12`), floating collision-aware popup, and checkmark indicators. Full keyboard navigation: ArrowUp/ArrowDown, Enter/Space to select, Escape to close, Home/End, and character typeahead search. Automatically integrates with parent `Field` to inherit `controlId`, `invalid`, `disabled`, and `aria-describedby`. When used outside `Field`, provide an `aria-label`.
+
+### Sidebar
+
+**Source:** [`packages/ui/src/components/sidebar/sidebar.tsx`](../packages/ui/src/components/sidebar/sidebar.tsx)
+
+- Parts: `SidebarProvider`, `Sidebar`, `Sidebar.Header`, `Sidebar.Brand`, `Sidebar.Nav`, `Sidebar.Item`, `Sidebar.Group`, `Sidebar.SubItem`, `Sidebar.Footer`, `Sidebar.Trigger`, `Sidebar.MobileTrigger`, `useSidebar`
+- Responsive Modes: Desktop collapsible between expanded (`w-64`) and compact icon-rail (`w-16`) with tooltips. Mobile responsive via off-canvas slide-out drawer (`< md`) with backdrop overlay and dismissal on click, `Escape`, or route changes.
+- Navigation Hierarchy: Supports top-level `Sidebar.Item` (icon, label, badge, active indicator) and collapsible nested disclosure trees via `Sidebar.Group` (`Title` → `Sub Title 1`, `Sub Title 2`).
+- Brand & Footer: `Sidebar.Brand` accommodates logo and workspace subtitle; `Sidebar.Footer` provides a pinned bottom area for version tags (e.g. `v.1.1.1`) and system info.
+- Keyboard Shortcut: `Cmd+B` / `Ctrl+B` toggles desktop sidebar collapse.
 
 ### Skeleton
 
@@ -230,6 +248,14 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 - Each column is a `spinbutton` in a group named by `title`: arrows step, `PageUp`/`PageDown` jump 3 hours or 10 minutes, `Home`/`End`, digits type the value (`1` then `0` is 10), `a`/`p` set AM/PM, `Tab` moves between columns.
 - Inside a `Field` it takes the label, error and description. Outside one, pass `aria-label`.
 - Time logic lives in `@krew/ui-shared/time`, shared with native.
+
+### Topbar
+
+**Source:** [`packages/ui/src/components/topbar/topbar.tsx`](../packages/ui/src/components/topbar/topbar.tsx)
+
+- Parts: `Topbar`, `Topbar.Left`, `Topbar.Right`
+- Composition Header: Fixed height (`h-14 sm:h-16`) chrome with bottom border, housing navigation controls, actions, and composable user menus.
+- Composable Slots: `Topbar.Left` houses branding or the mobile drawer trigger (`Sidebar.MobileTrigger`), while `Topbar.Right` accommodates notifications and user identity avatars.
 
 ### Toast
 

@@ -11,3 +11,14 @@ export const authClient = createAuthClient({
 })
 
 export type Session = typeof authClient.$Infer.Session
+
+export function authSession() {
+  const session = authClient.useSession()
+  return {
+    ...session,
+    user: session.data?.user,
+  }
+}
+
+export const useAuthSession = authSession
+export const useSession = authClient.useSession
