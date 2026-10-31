@@ -6,7 +6,7 @@ import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { APIError, createAuthMiddleware } from "better-auth/api"
 import { phoneNumber } from "better-auth/plugins"
-import { and, eq, isNull } from "drizzle-orm"
+import { findActiveUserByPhone } from "./active-user"
 import type { OtpSender } from "./otp-sender"
 
 export const OTP = {
@@ -30,18 +30,7 @@ async function assertExistingUserForPhone(
     return
   if (typeof body.phoneNumber !== "string") return
 
-  const [row] = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(
-      and(
-        eq(user.phoneNumber, body.phoneNumber.trim()),
-        isNull(user.archivedAt)
-      )
-    )
-    .limit(1)
-
-  if (!row) {
+  if (!(await findActiveUserByPhone(db, body.phoneNumber))) {
     throw new APIError("BAD_REQUEST", {
       code: "NO_ACCOUNT_FOR_PHONE",
       message: "No account found for this phone number.",

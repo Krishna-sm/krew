@@ -12,7 +12,7 @@ bun run db:seed:super-admin   # +919988776655 / krishna.web18@gmail.com, safe to
 bun run dev
 ```
 
-Open http://localhost:3001/health. To sign in, `POST /api/auth/phone-number/send-otp` with `{ "phoneNumber": "+919988776655" }`, read the code from the API's console (`[Phone OTP] +919988776655: 123456`), then `POST /api/auth/phone-number/verify` with `{ "phoneNumber", "code" }`.
+Open http://localhost:3001/health. To sign in, `POST /api/auth/phone-number/send-otp` with `{ "phoneNumber": "+919988776655" }`, read the code from the API's console (`[Phone OTP] +919988776655: 123456`, with `OTP_CHANNEL=console` from `.env.example`), then `POST /api/auth/phone-number/verify` with `{ "phoneNumber", "code" }`.
 
 ## Deploying to Vercel
 
@@ -71,6 +71,12 @@ Environment `preview`:
 | `CORS_ORIGINS`       | var    | Comma-separated origins. The workflow appends the PR's web preview origin              |
 | `LOG_LEVEL`          | var    | `debug`                                                                                |
 | `OTEL_SAMPLING_RATE` | var    | `1`                                                                                    |
+| `OTP_CHANNEL`        | var    | `console` (the code goes to the function log) or `email`                               |
+| `SMTP_HOST`          | var    | `smtp.gmail.com`                                                                       |
+| `SMTP_PORT`          | var    | `465`                                                                                  |
+| `SMTP_USER`          | var    | The Gmail address that sends the codes                                                 |
+| `SMTP_PASS`          | secret | That account's Gmail App Password                                                      |
+| `EMAIL_FROM`         | var    | `Krew <that Gmail address>`                                                            |
 
 Environment `production` (deployment branches: `main` only):
 
@@ -83,6 +89,12 @@ Environment `production` (deployment branches: `main` only):
 | `CORS_ORIGINS`           | var    | Comma-separated origins                             |
 | `LOG_LEVEL`              | var    | `info`                                              |
 | `OTEL_SAMPLING_RATE`     | var    | `0.1`                                               |
+| `OTP_CHANNEL`            | var    | `email`                                             |
+| `SMTP_HOST`              | var    | `smtp.gmail.com`                                    |
+| `SMTP_PORT`              | var    | `465`                                               |
+| `SMTP_USER`              | var    | The Gmail address that sends the codes              |
+| `SMTP_PASS`              | secret | That account's Gmail App Password                   |
+| `EMAIL_FROM`             | var    | `Krew <that Gmail address>`                         |
 
 The workflow computes these, so they are not stored: `BETTER_AUTH_URL` (the preview alias, or `https://krew-api.vercel.app`), the preview's `WEB_APP_URL` (`https://krew-web-pr-<n>.vercel.app`) and the web origin added to its `CORS_ORIGINS`, `OTEL_SERVICE_VERSION` (the commit SHA) and `NODE_ENV=production`. Previews get `DATABASE_URL` from their Neon branch. `PORT` is unset on Vercel and defaults to 3001.
 

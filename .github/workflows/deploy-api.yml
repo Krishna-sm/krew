@@ -84,6 +84,12 @@ jobs:
           CORS_ORIGINS: ${{ vars.CORS_ORIGINS }},${{ env.WEB_PREVIEW_URL }}
           LOG_LEVEL: ${{ vars.LOG_LEVEL }}
           OTEL_SAMPLING_RATE: ${{ vars.OTEL_SAMPLING_RATE }}
+          OTP_CHANNEL: ${{ vars.OTP_CHANNEL }}
+          SMTP_HOST: ${{ vars.SMTP_HOST }}
+          SMTP_PORT: ${{ vars.SMTP_PORT }}
+          SMTP_USER: ${{ vars.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           OTEL_SERVICE_VERSION: ${{ github.event.pull_request.head.sha }}
         run: |
           url=$(bun apps/api/scripts/vercel-deploy.ts --pr "$PR")
@@ -201,6 +207,12 @@ jobs:
           CORS_ORIGINS: ${{ vars.CORS_ORIGINS }}
           LOG_LEVEL: ${{ vars.LOG_LEVEL }}
           OTEL_SAMPLING_RATE: ${{ vars.OTEL_SAMPLING_RATE }}
+          OTP_CHANNEL: ${{ vars.OTP_CHANNEL }}
+          SMTP_HOST: ${{ vars.SMTP_HOST }}
+          SMTP_PORT: ${{ vars.SMTP_PORT }}
+          SMTP_USER: ${{ vars.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           OTEL_SERVICE_VERSION: ${{ github.sha }}
         run: |
           url=$(bun apps/api/scripts/vercel-deploy.ts --prod)
