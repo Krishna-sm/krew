@@ -13,13 +13,13 @@ import type { Services } from "./services"
 import type { PublicEnv, UserEnv } from "./types"
 
 /**
- * krew API v1.
+ * krew API.
  *
- * Unversioned (intentional):
- * - `/api/auth/*`: better-auth clients and cookie flows default here
+ * Public routes:
  * - `/health`: probe path at the root
+ * - `/api/auth/*`: better-auth clients and cookie flows default here
  *
- * Versioned under `/api/v1`, behind a session:
+ * Signed-in routes under `/api`, behind a session:
  * - `/me`: the signed-in user's profile
  */
 export const createApp = (options: {
@@ -29,7 +29,7 @@ export const createApp = (options: {
   services: Services
   logger: Logger
 }) => {
-  const v1 = new Hono<UserEnv>()
+  const api = new Hono<UserEnv>()
     .use(createAuthMiddleware(options.auth))
     .route("/me", createMeRoutes(options.services))
 
@@ -45,7 +45,7 @@ export const createApp = (options: {
     .use(createRequestLogger(options.logger))
     .route("/", healthRoute)
     .on(["GET", "POST"], "/api/auth/*", (c) => options.auth.handler(c.req.raw))
-    .route("/api/v1", v1)
+    .route("/api", api)
     .onError(createErrorHandler(options.logger))
 }
 

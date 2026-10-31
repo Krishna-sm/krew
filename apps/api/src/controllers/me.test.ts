@@ -52,9 +52,9 @@ const signIn = async () => {
 }
 
 const getMe = (cookie?: string) =>
-  app.request("/api/v1/me", { headers: cookie ? { cookie } : {} })
+  app.request("/api/me", { headers: cookie ? { cookie } : {} })
 
-describe("GET /api/v1/me", () => {
+describe("GET /api/me", () => {
   it("rejects a request with no session", async () => {
     const res = await getMe()
 
@@ -84,5 +84,25 @@ describe("GET /api/v1/me", () => {
       phoneNumber: DEFAULT_SUPER_ADMIN.phoneNumber,
       role: "super_admin",
     })
+  })
+
+  it("returns 404 for obsolete /api/v1/me when signed in", async () => {
+    const res = await app.request("/api/v1/me", {
+      headers: { cookie: await signIn() },
+    })
+
+    expect(res.status).toBe(404)
+  })
+
+  it("rejects unknown /api routes with 401 when unauthenticated", async () => {
+    const res = await app.request("/api/unknown")
+
+    expect(res.status).toBe(401)
+    expect(await res.json()).toMatchObject({ code: "UNAUTHORIZED" })
+
+    const obsoleteRes = await app.request("/api/v1/me")
+
+    expect(obsoleteRes.status).toBe(401)
+    expect(await obsoleteRes.json()).toMatchObject({ code: "UNAUTHORIZED" })
   })
 })
