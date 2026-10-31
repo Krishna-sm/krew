@@ -1,7 +1,12 @@
 import { ESLint } from "eslint"
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
-import baseConfig, { restrictedImportsRule } from "./base.js"
+import baseConfig, {
+  noHardcodedStringsRule,
+  noHardcodedStringsSelectors,
+  restrictedImportsRule,
+  uiRestrictedSyntaxRule,
+} from "./base.js"
 import nextJsConfig from "./next.js"
 
 describe("ESLint Config (Base)", () => {
@@ -462,5 +467,128 @@ describe("ESLint Config (Image is the only image)", () => {
     expect(
       result.messages.some((m) => m.ruleId === "no-restricted-imports")
     ).toBe(true)
+  })
+})
+
+describe("ESLint Config (No Hardcoded Strings)", () => {
+  const createUiLinter = () =>
+    new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: [
+        ...baseConfig,
+        {
+          files: ["**/*.tsx"],
+          rules: {
+            ...uiRestrictedSyntaxRule,
+          },
+        },
+      ],
+    })
+
+  it("exports noHardcodedStringsSelectors and rule objects", () => {
+    expect(noHardcodedStringsSelectors).toHaveLength(3)
+    expect(noHardcodedStringsRule["no-restricted-syntax"]).toBeDefined()
+    expect(uiRestrictedSyntaxRule["no-restricted-syntax"]).toBeDefined()
+  })
+
+  it("fails lint when raw text is placed inside a JSX element", async () => {
+    const eslint = createUiLinter()
+    const [result] = await eslint.lintText(
+      "export const View = () => <div>Hardcoded string</div>;\n",
+      { filePath: "view.tsx" }
+    )
+
+    expect(result.errorCount).toBeGreaterThan(0)
+    const err = result.messages.find((m) => m.ruleId === "no-restricted-syntax")
+    expect(err).toBeDefined()
+    expect(err?.message).toContain(
+      "Hardcoded string in JSX text is not allowed in UI"
+    )
+  })
+
+  it("fails lint when raw text is placed inside a JSX fragment", async () => {
+    const eslint = createUiLinter()
+    const [result] = await eslint.lintText(
+      "export const View = () => <>Fragment string</>;\n",
+      { filePath: "view.tsx" }
+    )
+
+    expect(result.errorCount).toBeGreaterThan(0)
+    const err = result.messages.find((m) => m.ruleId === "no-restricted-syntax")
+    expect(err).toBeDefined()
+    expect(err?.message).toContain(
+      "Hardcoded string in JSX text is not allowed in UI"
+    )
+  })
+
+  it("fails lint when string literal is in a JSX expression", async () => {
+    const eslint = createUiLinter()
+    const [result] = await eslint.lintText(
+      'export const View = () => <div>{"Hardcoded expression"}</div>;\n',
+      { filePath: "view.tsx" }
+    )
+
+    expect(result.errorCount).toBeGreaterThan(0)
+    const err = result.messages.find((m) => m.ruleId === "no-restricted-syntax")
+    expect(err).toBeDefined()
+    expect(err?.message).toContain(
+      "Hardcoded string in JSX expression is not allowed in UI"
+    )
+  })
+
+  it("fails lint when template literal is in a JSX expression", async () => {
+    const eslint = createUiLinter()
+    const [result] = await eslint.lintText(
+      "export const View = ({ name }: { name: string }) => <div>{`Hello ${name}`}</div>;\n",
+      { filePath: "view.tsx" }
+    )
+
+    expect(result.errorCount).toBeGreaterThan(0)
+    const err = result.messages.find((m) => m.ruleId === "no-restricted-syntax")
+    expect(err).toBeDefined()
+    expect(err?.message).toContain(
+      "Hardcoded string in JSX expression is not allowed in UI"
+    )
+  })
+
+  it("fails lint when string literal is passed to children prop", async () => {
+    const eslint = createUiLinter()
+    const [result] = await eslint.lintText(
+      'export const View = () => <div children="Hardcoded prop" />;\n',
+      { filePath: "view.tsx" }
+    )
+
+    expect(result.errorCount).toBeGreaterThan(0)
+    const err = result.messages.find((m) => m.ruleId === "no-restricted-syntax")
+    expect(err).toBeDefined()
+    expect(err?.message).toContain(
+      "Hardcoded string in children prop is not allowed in UI"
+    )
+  })
+
+  it("passes lint when text is localized via t(...) or useT()", async () => {
+    const eslint = createUiLinter()
+    const [result] = await eslint.lintText(
+      'export const View = ({ t }: { t: (k: string) => string }) => <div>{t("common.title")}</div>;\n',
+      { filePath: "view.tsx" }
+    )
+
+    const syntaxErrors = result.messages.filter(
+      (m) => m.ruleId === "no-restricted-syntax"
+    )
+    expect(syntaxErrors).toHaveLength(0)
+  })
+
+  it("passes lint when numeric or whitespace literals are used", async () => {
+    const eslint = createUiLinter()
+    const [result] = await eslint.lintText(
+      'export const View = () => <div>{123}{" "}</div>;\n',
+      { filePath: "view.tsx" }
+    )
+
+    const syntaxErrors = result.messages.filter(
+      (m) => m.ruleId === "no-restricted-syntax"
+    )
+    expect(syntaxErrors).toHaveLength(0)
   })
 })

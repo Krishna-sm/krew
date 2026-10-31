@@ -28,7 +28,7 @@
         "@krew/env": "*",
         "@krew/feature-auth": "*",
         "@krew/infra": "*",
-        "hono": "^4.13.13",
+        "hono": "catalog:",
       },
       "devDependencies": {
         "@krew/deploy": "*",
@@ -50,6 +50,7 @@
         "@krew/contracts-auth": "*",
         "@krew/env": "*",
         "@krew/infra": "*",
+        "@krew/locals": "*",
         "@krew/ui-native": "*",
         "@krew/ui-shared": "*",
         "@react-native-async-storage/async-storage": "2.2.0",
@@ -96,6 +97,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@krew/infra": "*",
+        "@krew/locals": "*",
         "@krew/ui": "*",
         "@krew/ui-shared": "*",
         "react": "catalog:",
@@ -136,6 +138,7 @@
         "@krew/contracts-auth": "*",
         "@krew/env": "*",
         "@krew/infra": "*",
+        "@krew/locals": "*",
         "@krew/ui": "*",
         "better-auth": "catalog:",
         "next": "16.4.2",
@@ -293,6 +296,32 @@
         "vitest": "catalog:",
       },
     },
+    "packages/locals": {
+      "name": "@krew/locals",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@krew/eslint-config": "*",
+        "@krew/typescript-config": "*",
+        "@playwright/test": "catalog:",
+        "@types/node": "catalog:",
+        "@types/react": "catalog:",
+        "@types/react-dom": "catalog:",
+        "eslint": "catalog:",
+        "hono": "catalog:",
+        "react": "catalog:",
+        "react-dom": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+      "peerDependencies": {
+        "hono": ">=4.0.0",
+        "react": ">=19.0.0",
+      },
+      "optionalPeers": [
+        "hono",
+        "react",
+      ],
+    },
     "packages/typescript-config": {
       "name": "@krew/typescript-config",
       "version": "0.0.0",
@@ -401,6 +430,7 @@
     "drizzle-orm": "^0.45.2",
     "eslint": "^9.20.0",
     "eslint-plugin-storybook": "^10.6.5",
+    "hono": "^4.13.13",
     "lucide-react": "^1.61.0",
     "playwright": "^1.64.1",
     "react": "19.3.0",
@@ -897,6 +927,8 @@
     "@krew/feature-auth": ["@krew/feature-auth@workspace:packages/features/auth"],
 
     "@krew/infra": ["@krew/infra@workspace:packages/infra"],
+
+    "@krew/locals": ["@krew/locals@workspace:packages/locals"],
 
     "@krew/mobile": ["@krew/mobile@workspace:apps/mobile"],
 

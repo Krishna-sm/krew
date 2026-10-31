@@ -1,3 +1,4 @@
+import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
 import { Carousel } from "@krew/ui-native/components/carousel"
 import { Typography } from "@krew/ui-native/components/typography"
@@ -9,6 +10,7 @@ import {
 } from "@krew/ui-native/illustration"
 import { View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { BRAND } from "../../../lib/brand"
 import type { OnboardingScreenProps, OnboardingSlide } from "../types"
 
 export const ONBOARDING_AUTO_PLAY_MS = 4000
@@ -68,6 +70,7 @@ export function OnboardingScreen({
   onContinue,
   autoPlayMs = ONBOARDING_AUTO_PLAY_MS,
 }: OnboardingScreenProps) {
+  const { t } = useT()
   const insets = useSafeAreaInsets()
 
   return (
@@ -78,7 +81,7 @@ export function OnboardingScreen({
     >
       <View className="flex-row items-end">
         <Typography variant="heading-20" color="text">
-          krew
+          {BRAND.name.toLowerCase()}
         </Typography>
         <View className="mb-1.5 ml-0.5 h-1.5 w-1.5 rounded-full bg-brand" />
       </View>
@@ -93,7 +96,7 @@ export function OnboardingScreen({
       </Carousel>
 
       <Button variant="primary" size="lg" onPress={onContinue}>
-        <Button.Label>Sign In</Button.Label>
+        <Button.Label>{t("auth.actions.signIn")}</Button.Label>
       </Button>
     </View>
   )

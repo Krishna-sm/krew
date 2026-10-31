@@ -45,3 +45,13 @@ export const WithErrorMessage: Story = {
     onSendCode: createStorybookAction("Send Code"),
   },
 }
+
+export const Hindi: Story = {
+  globals: { locale: "hi" },
+  args: {
+    defaultValues: { country: "IN", phone: "" },
+    loading: false,
+    errorMessage: null,
+    onSendCode: createStorybookAction("Send Code"),
+  },
+}

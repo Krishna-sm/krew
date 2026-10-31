@@ -14,6 +14,7 @@
     "@krew/contracts-auth": "*",
     "@krew/env": "*",
     "@krew/infra": "*",
+    "@krew/locals": "*",
     "@krew/ui": "*",
     "better-auth": "catalog:",
     "next": "16.4.2",

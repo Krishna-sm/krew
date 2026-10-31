@@ -44,6 +44,18 @@ export const Default: Story = {
   },
 }
 
+export const Hindi: Story = {
+  globals: { locale: "hi" },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("heading", { name: "क्रू में साइन इन करें" })
+    ).toBeVisible()
+    await expect(
+      canvas.getByRole("button", { name: "कोड भेजें" })
+    ).toBeVisible()
+  },
+}
+
 export const EmptySubmit: Story = {
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Send code" }))

@@ -12,6 +12,8 @@ node_modules
 
 # Testing & Coverage
 coverage
+test-results/
+playwright-report/
 
 # Turbo
 .turbo

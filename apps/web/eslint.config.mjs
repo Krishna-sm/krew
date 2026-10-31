@@ -1,6 +1,7 @@
 import {
   restrictedImportsRule,
   restrictedSyntaxRule,
+  uiRestrictedSyntaxRule,
 } from "@krew/eslint-config/base"
 import nextVitals from "eslint-config-next/core-web-vitals"
 import nextTs from "eslint-config-next/typescript"
@@ -49,6 +50,12 @@ export default defineConfig([
     files: ["components/avatar.tsx"],
     rules: {
       ...restrictedImportsRule,
+    },
+  },
+  {
+    files: ["**/*.tsx", "**/*.stories.ts"],
+    rules: {
+      ...uiRestrictedSyntaxRule,
     },
   },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
