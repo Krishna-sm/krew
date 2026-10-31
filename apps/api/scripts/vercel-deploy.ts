@@ -20,6 +20,12 @@ const RUNTIME_KEYS = [
   "LOG_LEVEL",
   "OTEL_SERVICE_VERSION",
   "OTEL_SAMPLING_RATE",
+  "OTP_CHANNEL",
+  "SMTP_HOST",
+  "SMTP_PORT",
+  "SMTP_USER",
+  "SMTP_PASS",
+  "EMAIL_FROM",
 ] as const
 
 const target = parseDeployTarget()
@@ -32,9 +38,11 @@ const runtimeEnv: Record<string, string | undefined> = {
   NODE_ENV: "production",
 }
 const root = join(import.meta.dir, "..")
+const apiEnv = createApiEnv(runtimeEnv)
 await assertNoSecrets(join(root, ".vercel/output"), {
   DATABASE_URL: createDbEnv(runtimeEnv).DATABASE_URL,
-  BETTER_AUTH_SECRET: createApiEnv(runtimeEnv).BETTER_AUTH_SECRET,
+  BETTER_AUTH_SECRET: apiEnv.BETTER_AUTH_SECRET,
+  SMTP_PASS: apiEnv.SMTP_PASS,
   ...vercel,
 })
 createInfraEnv(runtimeEnv)

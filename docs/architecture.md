@@ -50,7 +50,10 @@ Rules
 
 - **Sign-in:** phone OTP only (Better Auth `phoneNumber` plugin). No passwords, no self sign-up. `send-otp` and `verify` answer `400 NO_ACCOUNT_FOR_PHONE` for a number with no active `user` row, so an unknown number never gets a code or an account. Numbers are stored and sent as E.164 (`+919988776655`).
 - **OTP:** 6 digits, valid 10 minutes, 3 wrong attempts burn the code. In production, 3 sends and 5 verifies per client per 10 minutes.
-- **Delivery:** behind the `OtpSender` interface. Until an SMS provider exists, `consoleOtpSender` writes the code to the API's stdout only (never pino, which exports to OpenTelemetry).
+- **Delivery:** behind the `OtpSender` interface, picked by the required `OTP_CHANNEL`. The phone number stays the login.
+  - `console` (local): `consoleOtpSender` writes the code to the API's stdout only (never pino, which exports to OpenTelemetry).
+  - `email` (production): `createEmailOtpSender` emails it to the `user.email` stored for that phone number, through `@krew/email` (React Email templates sent by Nodemailer over Gmail SMTP). `SMTP_*` and `EMAIL_FROM` are required on every channel.
+  - `sms`: reserved. The API refuses to start with it until an SMS provider exists.
 - **First user:** `bun run db:seed:super-admin` creates the one `super_admin` (override with `SEED_SUPER_ADMIN_NAME` / `_EMAIL` / `_PHONE`). A partial unique index allows only one `super_admin` row.
 - **Mobile:** `@better-auth/expo` client, session stored in `expo-secure-store`. The Hono RPC client sends the session cookie from `authClient.getCookie()`.
 - **Admin web:** same Better Auth instance, cookie session.
@@ -93,14 +96,14 @@ const workDate = new Intl.DateTimeFormat("en-CA", {
 
 ## 6. Hosting & Cost
 
-| Piece         | Option                                                                                                  | Cost (≈, check current pricing)          |
-| :------------ | :------------------------------------------------------------------------------------------------------ | :--------------------------------------- |
-| API           | Cloudflare Workers (Hono runs natively) or Railway / Fly                                                | Workers free tier; Railway/Fly ~$5/month |
-| Postgres      | **Neon** free tier (scales to zero, wakes on request)                                                   | ₹0 to start                              |
-| Admin web     | Cloudflare Pages                                                                                        | ₹0 (commercial use allowed)              |
-| OTP email     | Resend (or any SMTP)                                                                                    | Free tier is enough for a small team     |
-| Mobile builds | Expo EAS free tier                                                                                      | ₹0                                       |
-| Stores        | Apple Developer $99/year (needed even for TestFlight); Google Play $25 once (or share the APK directly) |                                          |
+| Piece         | Option                                                                                                  | Cost (≈, check current pricing)                                          |
+| :------------ | :------------------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------- |
+| API           | Cloudflare Workers (Hono runs natively) or Railway / Fly                                                | Workers free tier; Railway/Fly ~$5/month                                 |
+| Postgres      | **Neon** free tier (scales to zero, wakes on request)                                                   | ₹0 to start                                                              |
+| Admin web     | Cloudflare Pages                                                                                        | ₹0 (commercial use allowed)                                              |
+| OTP email     | Gmail SMTP through Nodemailer (`@krew/email`)                                                           | Free; about 500 recipients/day on a personal account, 2,000 on Workspace |
+| Mobile builds | Expo EAS free tier                                                                                      | ₹0                                                                       |
+| Stores        | Apple Developer $99/year (needed even for TestFlight); Google Play $25 once (or share the APK directly) |                                                                          |
 
 Watch-outs
 

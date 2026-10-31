@@ -7,6 +7,12 @@ const valid = {
   BETTER_AUTH_URL: "http://localhost:3001",
   WEB_APP_URL: "http://localhost:3000",
   CORS_ORIGINS: "http://localhost:3000, http://localhost:8081",
+  OTP_CHANNEL: "email",
+  SMTP_HOST: "smtp.gmail.com",
+  SMTP_PORT: "465",
+  SMTP_USER: "krew@gmail.com",
+  SMTP_PASS: "abcd efgh ijkl mnop",
+  EMAIL_FROM: "Krew <krew@gmail.com>",
 }
 
 describe("createApiEnv", () => {
@@ -17,6 +23,8 @@ describe("createApiEnv", () => {
       "http://localhost:3000",
       "http://localhost:8081",
     ])
+    expect(env.OTP_CHANNEL).toBe("email")
+    expect(env.SMTP_PORT).toBe(465)
   })
 
   it.each(Object.keys(valid).filter((key) => key !== "PORT"))(
@@ -44,5 +52,30 @@ describe("createApiEnv", () => {
 
   it("throws when PORT is not a positive integer", () => {
     expect(() => createApiEnv({ ...valid, PORT: "0" })).toThrow()
+  })
+
+  it.each(["console", "sms", "email"])(
+    "accepts the %s OTP channel",
+    (channel) => {
+      expect(createApiEnv({ ...valid, OTP_CHANNEL: channel }).OTP_CHANNEL).toBe(
+        channel
+      )
+    }
+  )
+
+  it("throws on an unknown OTP channel", () => {
+    expect(() => createApiEnv({ ...valid, OTP_CHANNEL: "whatsapp" })).toThrow()
+  })
+
+  it("throws when an SMTP setting is an empty string", () => {
+    expect(() => createApiEnv({ ...valid, SMTP_PASS: "" })).toThrow()
+  })
+
+  it("throws when SMTP_PORT is not a positive integer", () => {
+    expect(() => createApiEnv({ ...valid, SMTP_PORT: "smtp" })).toThrow()
+  })
+
+  it("throws when SMTP_USER is not an email address", () => {
+    expect(() => createApiEnv({ ...valid, SMTP_USER: "krew" })).toThrow()
   })
 })

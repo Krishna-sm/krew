@@ -12,6 +12,12 @@ export const createApiEnv = (runtimeEnv: Record<string, string | undefined>) =>
         .string()
         .transform((value) => value.split(",").map((origin) => origin.trim()))
         .pipe(z.array(z.url()).min(1)),
+      OTP_CHANNEL: z.enum(["console", "sms", "email"]),
+      SMTP_HOST: z.string().min(1),
+      SMTP_PORT: z.coerce.number().int().positive(),
+      SMTP_USER: z.email(),
+      SMTP_PASS: z.string().min(1),
+      EMAIL_FROM: z.string().min(1),
     },
     runtimeEnv,
     emptyStringAsUndefined: true,

@@ -36,7 +36,7 @@ export const Default: Story = {
     await expect(phone).toHaveAttribute("autocomplete", "tel-national")
     await expect(phone).toHaveFocus()
     await expect(phone).toHaveAccessibleDescription(
-      "We'll text you a 6-digit code."
+      "We'll email you a 6-digit code."
     )
     await expect(
       canvas.getByRole("combobox", { name: "Country code" })
