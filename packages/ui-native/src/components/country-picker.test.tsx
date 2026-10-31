@@ -237,6 +237,11 @@ describe("CountryPicker (Native)", () => {
       content.props.children
     ) as TestNode[]
     expect(sheetChildren.length).toBe(4) // Backdrop, Handle, Header, Body
+
+    // Body provides CountryPickerContext across portal boundary to children
+    const body = sheetChildren[3] as TestNode
+    const provider = body.props.children as TestNode
+    expect(provider.props.value).toBe(mockContext)
   })
 
   it("exports compound parts on CountryPicker", () => {

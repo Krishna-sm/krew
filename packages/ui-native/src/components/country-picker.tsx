@@ -173,7 +173,8 @@ export function CountryPickerContent({
   children,
   testID = "country-picker-content",
 }: CountryPickerContentProps) {
-  const { open, setOpen } = useCountryPicker()
+  const context = useCountryPicker()
+  const { open, setOpen } = context
 
   return (
     <BottomSheet
@@ -189,9 +190,11 @@ export function CountryPickerContent({
         <BottomSheet.CloseButton />
       </BottomSheet.Header>
       <BottomSheet.Body>
-        <View testID={testID} className="flex-1">
-          {children}
-        </View>
+        <CountryPickerContext.Provider value={context}>
+          <View testID={testID} className="flex-1">
+            {children}
+          </View>
+        </CountryPickerContext.Provider>
       </BottomSheet.Body>
     </BottomSheet>
   )
