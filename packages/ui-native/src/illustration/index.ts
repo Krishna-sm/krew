@@ -10,6 +10,10 @@ export {
   type ConnectionIllustrationProps,
 } from "./network"
 export {
+  NoInternetIllustration,
+  type NoInternetIllustrationProps,
+} from "./no-internet"
+export {
   FallenDotIllustration,
   FourOhFourIllustration,
   WanderingPeriodIllustration,

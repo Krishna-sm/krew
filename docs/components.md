@@ -14,30 +14,31 @@ Read this before you build any UI. It lists only components that exist in code. 
 
 ## At a glance
 
-| Component     | Web `@krew/ui` | Native `@krew/ui-native` |
-| :------------ | :------------: | :----------------------: |
-| Alert         |       ✓        |            ✓             |
-| Avatar        |       ✓        |            ✓             |
-| Badge         |       ✓        |            ✓             |
-| BottomSheet   |                |            ✓             |
-| Button        |       ✓        |            ✓             |
-| Card          |       ✓        |            ✓             |
-| Carousel      |                |            ✓             |
-| Checkbox      |       ✓        |            ✓             |
-| CountryPicker |       ✓        |            ✓             |
-| DatePicker    |       ✓        |            ✓             |
-| Field         |       ✓        |            ✓             |
-| Icon          |       ✓        |            ✓             |
-| Image         |       ✓        |            ✓             |
-| Input         |       ✓        |            ✓             |
-| Modal         |       ✓        |                          |
-| Popover       |       ✓        |                          |
-| RadioGroup    |       ✓        |            ✓             |
-| Select        |       ✓        |                          |
-| Skeleton      |       ✓        |            ✓             |
-| TimePicker    |       ✓        |            ✓             |
-| Toast         |       ✓        |            ✓             |
-| Typography    |       ✓        |            ✓             |
+| Component       | Web `@krew/ui` | Native `@krew/ui-native` |
+| :-------------- | :------------: | :----------------------: |
+| Alert           |       ✓        |            ✓             |
+| Avatar          |       ✓        |            ✓             |
+| Badge           |       ✓        |            ✓             |
+| BottomSheet     |                |            ✓             |
+| Button          |       ✓        |            ✓             |
+| Card            |       ✓        |            ✓             |
+| Carousel        |                |            ✓             |
+| Checkbox        |       ✓        |            ✓             |
+| CountryPicker   |       ✓        |            ✓             |
+| DatePicker      |       ✓        |            ✓             |
+| Field           |       ✓        |            ✓             |
+| Icon            |       ✓        |            ✓             |
+| Image           |       ✓        |            ✓             |
+| Input           |       ✓        |            ✓             |
+| Modal           |       ✓        |                          |
+| NoInternetAlert |                |            ✓             |
+| Popover         |       ✓        |                          |
+| RadioGroup      |       ✓        |            ✓             |
+| Select          |       ✓        |                          |
+| Skeleton        |       ✓        |            ✓             |
+| TimePicker      |       ✓        |            ✓             |
+| Toast           |       ✓        |            ✓             |
+| Typography      |       ✓        |            ✓             |
 
 Import from specific component subpaths: `import { Button } from "@krew/ui/components/button"` or `import { Button } from "@krew/ui-native/components/button"`. Root imports from `@krew/ui` or `@krew/ui-native` are forbidden.
 
@@ -389,6 +390,13 @@ Styled with NativeWind `className`.
 - Hidden own `Input` receives SMS 1-tap autofill (`textContentType="oneTimeCode"`, `autoComplete="sms-otp"`). Tapping any `InputOTPSlot` focuses the input.
 - Digits rendered in `Typography` (`heading-20`, `tabular-nums`).
 - Error state triggers haptic feedback (`Haptics.notificationAsync`) and spring shake animation (respects `useReducedMotion()`).
+
+### NoInternetAlert
+
+**Source:** [`packages/ui-native/src/components/no-internet-alert.tsx`](../packages/ui-native/src/components/no-internet-alert.tsx)
+
+- `open` · `onOpenChange` · `status` (`offline` | `reconnecting` | `online`, default `offline`) · `onRetry` · `title` (optional) · `description` (optional) · `retryLabel` (optional) · `dismissible` (default `true`)
+- Content-fitting bottom sheet alert (composing `Alert`) displaying `NoInternetIllustration` in the brand slot. Shows default copy for offline state, and displays a loading spinner on the retry button while `status="reconnecting"`.
 
 ### RadioGroup
 

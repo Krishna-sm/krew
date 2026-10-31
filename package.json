@@ -84,6 +84,7 @@
       "native": {
         "//": "NativeWind v4 needs tailwindcss 3; Expo SDK 58 pinned react-native, expo, and gesture handler/reanimated/bottom-sheet packages",
         "@gorhom/bottom-sheet": "^5.2.14",
+        "@react-native-community/netinfo": "12.0.1",
         "@storybook/react-native": "^10.7.0",
         "expo-haptics": "~58.0.7",
         "expo-image": "~58.0.17",

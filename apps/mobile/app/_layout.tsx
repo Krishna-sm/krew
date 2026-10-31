@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import StorybookUI from "../.rnstorybook"
 import { mobileEnv } from "../env"
+import { NetworkAlertHost } from "../features/network"
 import { ThemeSystemUI } from "../features/theme/components/theme-system-ui"
 import { useRestoredThemePreference } from "../features/theme/hooks/use-restored-theme-preference"
 import "../global.css"
@@ -20,6 +21,7 @@ export default function RootLayout() {
       <BottomSheetModalProvider>
         <LocalsProvider>
           <RootContent />
+          <NetworkAlertHost />
         </LocalsProvider>
       </BottomSheetModalProvider>
       <Toaster insets={insets} />
