@@ -20,6 +20,17 @@ export default function Index() {
       return
     }
 
+    const navigateToUnauthenticated = async () => {
+      const onboarded = await storage.get(
+        StorageKey.ONBOARDING_COMPLETED,
+        false
+      )
+      if (router.canDismiss()) {
+        router.dismissAll()
+      }
+      router.replace(onboarded ? "/login" : "/onboarding")
+    }
+
     try {
       const sessionResult = await authClient.getSession()
       if (sessionResult?.data?.session) {
@@ -30,32 +41,13 @@ export default function Index() {
         return
       }
 
-      const onboarded = await storage.get(
-        StorageKey.ONBOARDING_COMPLETED,
-        false
-      )
-      if (router.canDismiss()) {
-        router.dismissAll()
-      }
-      if (onboarded) {
-        router.replace("/login")
-      } else {
-        router.replace("/onboarding")
-      }
+      await navigateToUnauthenticated()
     } catch (error) {
       if (isNetworkError(error, isOnline)) {
-        // Losing network on splash does not count as signed out
         setNetworkFailed(true)
-      } else {
-        const onboarded = await storage.get(
-          StorageKey.ONBOARDING_COMPLETED,
-          false
-        )
-        if (router.canDismiss()) {
-          router.dismissAll()
-        }
-        router.replace(onboarded ? "/login" : "/onboarding")
+        return
       }
+      await navigateToUnauthenticated()
     }
   }, [isOnline, storage])
 

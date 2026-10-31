@@ -40,7 +40,6 @@ async function errorOf(
     return (await request()).error
   } catch (error) {
     if (isNetworkError(error)) return NETWORK_FAILURE
-    if (error instanceof TypeError) return NETWORK_FAILURE
     throw error
   }
 }

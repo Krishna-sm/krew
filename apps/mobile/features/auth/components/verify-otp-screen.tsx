@@ -83,8 +83,6 @@ export function VerifyOtpScreen({
     setLocalError(null)
     const result = await onVerify(codeToVerify)
     if (result === "too-many-attempts") {
-      otpInputRef.current?.blur()
-      Keyboard.dismiss()
       setLocalRateLimited(true)
     }
   }
@@ -97,12 +95,10 @@ export function VerifyOtpScreen({
     setLocalError(null)
     const result = await onResend()
     if (result === "rate-limited") {
-      otpInputRef.current?.blur()
-      Keyboard.dismiss()
       setLocalRateLimited(true)
-    } else {
-      reset(120)
+      return
     }
+    reset(120)
   }
 
   const handleCodeChange = (val: string) => {
