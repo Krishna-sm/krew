@@ -26,16 +26,20 @@ env:
 
 jobs:
   changes:
-    # `labeled` fires for any label, so a preview deploys only when the Preview:api
-    # label itself is added, or on a code event while the label is present.
+    # `labeled` fires for any label, so a preview deploys only when Preview:api or
+    # Preview:web itself is added, or on a code event while one is present.
+    # Preview:web brings the API preview its web preview talks to (#44).
     if: >-
       github.event_name == 'push' || (
         github.event.pull_request.state == 'open' &&
         github.event.pull_request.draft == false &&
         github.event.pull_request.head.repo.full_name == github.repository &&
-        contains(github.event.pull_request.labels.*.name, 'Preview:api') &&
+        (contains(github.event.pull_request.labels.*.name, 'Preview:api') ||
+          contains(github.event.pull_request.labels.*.name, 'Preview:web')) &&
         contains(fromJSON('["opened","synchronize","reopened","ready_for_review","labeled"]'), github.event.action) &&
-        (github.event.action != 'labeled' || github.event.label.name == 'Preview:api')
+        (github.event.action != 'labeled' ||
+          github.event.label.name == 'Preview:api' ||
+          github.event.label.name == 'Preview:web')
       )
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -51,8 +55,10 @@ jobs:
         env:
           BASE: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
           TARGET: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+          # A web preview needs its API preview even when no API file changed.
+          WEB_PREVIEW: ${{ contains(github.event.pull_request.labels.*.name, 'Preview:web') }}
         run: |
-          if git diff --quiet "$BASE" HEAD -- \
+          if [ "$WEB_PREVIEW" != "true" ] && git diff --quiet "$BASE" HEAD -- \
             apps/api packages/db packages/env packages/infra packages/deploy packages/typescript-config \
             package.json bun.lock .github/workflows/deploy-api.yml .github/workflows/ci.yml; then
             echo "No API changes since $BASE, skipping deploy"
@@ -82,6 +88,7 @@ jobs:
     env:
       PR: ${{ github.event.number }}
       PREVIEW_HOST: krew-api-pr-${{ github.event.number }}.vercel.app
+      WEB_PREVIEW_URL: https://krew-web-pr-${{ github.event.number }}.vercel.app
       GH_TOKEN: ${{ github.token }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -105,7 +112,7 @@ jobs:
         id: live
         run: |
           wanted=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" \
-            --jq '.state == "open" and (.draft | not) and ([.labels[].name] | index("Preview:api") != null)')
+            --jq '.state == "open" and (.draft | not) and ([.labels[].name] | any(. == "Preview:api" or . == "Preview:web"))')
           echo "wanted=$wanted" >> "$GITHUB_OUTPUT"
 
       - name: Clean up instead
@@ -136,8 +143,8 @@ jobs:
         env:
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
           BETTER_AUTH_URL: https://${{ env.PREVIEW_HOST }}
-          WEB_APP_URL: ${{ vars.WEB_APP_URL }}
-          CORS_ORIGINS: ${{ vars.CORS_ORIGINS }}
+          WEB_APP_URL: ${{ env.WEB_PREVIEW_URL }}
+          CORS_ORIGINS: ${{ vars.CORS_ORIGINS }},${{ env.WEB_PREVIEW_URL }}
           LOG_LEVEL: ${{ vars.LOG_LEVEL }}
           OTEL_SAMPLING_RATE: ${{ vars.OTEL_SAMPLING_RATE }}
           OTEL_SERVICE_VERSION: ${{ github.event.pull_request.head.sha }}
@@ -178,7 +185,8 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository && (
         github.event.action == 'closed' ||
         github.event.action == 'converted_to_draft' ||
-        (github.event.action == 'unlabeled' && github.event.label.name == 'Preview:api')
+        (github.event.action == 'unlabeled' &&
+          (github.event.label.name == 'Preview:api' || github.event.label.name == 'Preview:web'))
       )
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -186,7 +194,12 @@ jobs:
     concurrency:
       group: deploy-api-pr-${{ github.event.number }}
       cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: read
     env:
+      PR: ${{ github.event.number }}
+      GH_TOKEN: ${{ github.token }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
@@ -200,10 +213,22 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # Removing one of Preview:api and Preview:web keeps the API preview while
+      # the other is still on the PR.
+      - name: Check no label still wants the API preview
+        id: live
+        if: github.event.action == 'unlabeled'
+        run: |
+          kept=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" \
+            --jq '[.labels[].name] | any(. == "Preview:api" or . == "Preview:web")')
+          echo "kept=$kept" >> "$GITHUB_OUTPUT"
+
       - name: Remove Vercel preview
+        if: steps.live.outputs.kept != 'true'
         run: bun packages/deploy/src/cli/remove-preview.ts --pr ${{ github.event.number }} --host krew-api-pr-${{ github.event.number }}.vercel.app
 
       - name: Delete Neon branch for this PR
+        if: steps.live.outputs.kept != 'true'
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}

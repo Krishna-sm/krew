@@ -29,15 +29,15 @@ verify (ci.yml) → migrate (Neon) → bundle → vercel deploy --prebuilt -e �
 
 ### Preview, per PR
 
-1. Add the **`Preview:api`** label to a non-draft PR from this repo.
+1. Add the **`Preview:api`** label to a non-draft PR from this repo. **`Preview:web`** deploys this API preview too, because the web preview of the same PR talks to it (see [apps/web/README.md](../web/README.md)).
 2. The workflow then runs CI and creates the Neon branch `pr-<n>` in the `krew-preview` project. It migrates that branch and deploys.
 3. The deployment gets the alias `https://krew-api-pr-<n>.vercel.app`, and the workflow posts or updates one comment on the PR with the URL.
 
-New pushes redeploy. Draft PRs never deploy, and marking one ready for review deploys it. Removing the label, converting the PR to draft, or closing it deletes the PR's deployments, alias and Neon branch.
+New pushes redeploy. Draft PRs never deploy, and marking one ready for review deploys it. Removing the last of `Preview:api` and `Preview:web`, converting the PR to draft, or closing it deletes the PR's deployments, alias and Neon branch.
 
 `scripts/neon-preview-branch.ts` connects as Neon's default database `neondb` and role `neondb_owner`, so `krew-preview` must keep both. The preview project is separate from `krew-prod`, which means prod data is never copied into a preview branch.
 
-A deploy is skipped when nothing the API depends on changed: `apps/api`, `packages/{db,env,infra,deploy,typescript-config}`, the root `package.json`, `bun.lock`, or the two workflows.
+Without `Preview:web`, a deploy is skipped when nothing the API depends on changed: `apps/api`, `packages/{db,env,infra,deploy,typescript-config}`, the root `package.json`, `bun.lock`, or the two workflows.
 
 ### Production
 
@@ -68,8 +68,7 @@ Environment `preview`:
 | `NEON_API_KEY`       | secret | Neon API key scoped to the `krew-preview` project only                                 |
 | `NEON_PROJECT_ID`    | var    | `krew-preview` project id. Its default branch holds schema and seed data, no real data |
 | `BETTER_AUTH_SECRET` | secret | `openssl rand -base64 48`                                                              |
-| `WEB_APP_URL`        | var    | Web origin Better Auth redirects to                                                    |
-| `CORS_ORIGINS`       | var    | Comma-separated origins                                                                |
+| `CORS_ORIGINS`       | var    | Comma-separated origins. The workflow appends the PR's web preview origin              |
 | `LOG_LEVEL`          | var    | `debug`                                                                                |
 | `OTEL_SAMPLING_RATE` | var    | `1`                                                                                    |
 
@@ -85,6 +84,6 @@ Environment `production` (deployment branches: `main` only):
 | `LOG_LEVEL`              | var    | `info`                                              |
 | `OTEL_SAMPLING_RATE`     | var    | `0.1`                                               |
 
-The workflow computes these, so they are not stored: `BETTER_AUTH_URL` (the preview alias, or `https://krew-api.vercel.app`), `OTEL_SERVICE_VERSION` (the commit SHA) and `NODE_ENV=production`. Previews get `DATABASE_URL` from their Neon branch. `PORT` is unset on Vercel and defaults to 3001.
+The workflow computes these, so they are not stored: `BETTER_AUTH_URL` (the preview alias, or `https://krew-api.vercel.app`), the preview's `WEB_APP_URL` (`https://krew-web-pr-<n>.vercel.app`) and the web origin added to its `CORS_ORIGINS`, `OTEL_SERVICE_VERSION` (the commit SHA) and `NODE_ENV=production`. Previews get `DATABASE_URL` from their Neon branch. `PORT` is unset on Vercel and defaults to 3001.
 
 A new runtime variable goes in four places in the same PR: its `packages/env` schema, `RUNTIME_KEYS` in `scripts/vercel-deploy.ts`, `.env.example`, and both Environments above.
