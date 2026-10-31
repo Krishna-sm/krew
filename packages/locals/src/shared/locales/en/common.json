@@ -6,13 +6,16 @@
     "delete": "Delete",
     "edit": "Edit",
     "close": "Close",
-    "back": "Back"
+    "back": "Back",
+    "retry": "Try again"
   },
   "status": {
     "loading": "Loading...",
     "success": "Success",
     "error": "An error occurred",
-    "notFound": "Not found"
+    "notFound": "Not found",
+    "offline": "No internet connection",
+    "offlineDescription": "Check your connection and try again."
   },
   "language": {
     "english": "English",
