@@ -122,6 +122,15 @@ export function InputOTPGroup({
     }
   }, [isDisabled, isReadOnly])
 
+  React.useEffect(() => {
+    if (autoFocus && !isDisabled && !isReadOnly) {
+      const timer = setTimeout(() => {
+        inputRef.current?.focus()
+      }, 150)
+      return () => clearTimeout(timer)
+    }
+  }, [autoFocus, isDisabled, isReadOnly])
+
   const handleChangeText = React.useCallback(
     (text: string) => {
       const sanitized = sanitizeOtp(text, resolvedLength, type)
@@ -252,7 +261,7 @@ export function InputOTPSlot({
         index === (group?.slotsCount ?? 1) - 1))
 
   const baseClassName = [
-    "h-14 w-12 min-h-0 min-w-0 items-center justify-center rounded-button border bg-surface",
+    "h-14 w-12 min-h-0 min-w-0 p-0 px-0 py-0 items-center justify-center rounded-button border bg-surface",
     "border-border",
     isFilled && "border-brand",
     isActive && "border-[1.5px] border-brand",
@@ -281,7 +290,6 @@ export function InputOTPSlot({
           variant="heading-20"
           color={isInvalid ? "status-rejected" : "text"}
           style={styles.digitText}
-          className="tabular-nums font-semibold"
         >
           {digit}
         </Typography>
@@ -302,15 +310,25 @@ const styles = StyleSheet.create({
     opacity: 0.01,
   },
   slotButton: {
+    padding: 0,
     paddingHorizontal: 0,
     paddingVertical: 0,
+    paddingLeft: 0,
+    paddingRight: 0,
+    paddingTop: 0,
+    paddingBottom: 0,
     width: 48,
     height: 56,
+    minHeight: 0,
+    minWidth: 0,
     alignItems: "center",
     justifyContent: "center",
   },
   digitText: {
     textAlign: "center",
+    textAlignVertical: "center",
     includeFontPadding: false,
+    letterSpacing: 0,
+    width: "100%",
   },
 })

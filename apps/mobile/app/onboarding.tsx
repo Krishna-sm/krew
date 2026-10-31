@@ -1,6 +1,28 @@
 import { router } from "expo-router"
+import * as React from "react"
 import { OnboardingScreen } from "../features/onboarding/components/onboarding-screen"
+import { setCompletedOnboarding } from "../features/onboarding/storage"
+import { authClient } from "../lib/auth-client"
 
 export default function Onboarding() {
-  return <OnboardingScreen onContinue={() => router.push("/login")} />
+  const { data: session, isPending } = authClient.useSession()
+
+  React.useEffect(() => {
+    if (!isPending && session) {
+      if (router.canDismiss()) {
+        router.dismissAll()
+      }
+      router.replace("/(main)/home")
+    }
+  }, [session, isPending])
+
+  const handleContinue = async () => {
+    await setCompletedOnboarding(true)
+    if (router.canDismiss()) {
+      router.dismissAll()
+    }
+    router.replace("/login")
+  }
+
+  return <OnboardingScreen onContinue={handleContinue} />
 }

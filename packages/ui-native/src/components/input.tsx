@@ -214,6 +214,7 @@ export interface InputProps extends Omit<TextInputProps, "ref"> {
   invalid?: boolean
   disabled?: boolean
   readOnly?: boolean
+  forceFocused?: boolean
   wrapperClassName?: string
   className?: string
 }
@@ -320,6 +321,7 @@ export function Input({
   invalid,
   disabled,
   readOnly,
+  forceFocused = false,
   accessibilityLabel,
   accessibilityHint,
   testID,
@@ -344,6 +346,7 @@ export function Input({
     invalid,
     disabled,
     readOnly,
+    forceFocused,
     accessibilityLabel,
     accessibilityHint,
     className: wrapperClassName,

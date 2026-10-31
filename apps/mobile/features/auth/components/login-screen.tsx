@@ -10,7 +10,7 @@ import { CountryPicker } from "@krew/ui-native/components/country-picker"
 import { Field } from "@krew/ui-native/components/field"
 import { Icon } from "@krew/ui-native/components/icon"
 import { Image } from "@krew/ui-native/components/image"
-import { Input } from "@krew/ui-native/components/input"
+import { Input, type TextInputHandle } from "@krew/ui-native/components/input"
 import { Typography } from "@krew/ui-native/components/typography"
 import * as React from "react"
 import {
@@ -28,6 +28,7 @@ import type { LoginScreenProps, PhoneSignInData } from "../types"
 export function LoginScreen({
   defaultValues = { country: "IN", phone: "" },
   loading = false,
+  disabled = false,
   errorMessage = null,
   onSendCode,
 }: LoginScreenProps) {
@@ -38,6 +39,29 @@ export function LoginScreen({
   )
   const [phone, setPhone] = React.useState<string>(defaultValues.phone)
   const [hasInteracted, setHasInteracted] = React.useState(false)
+  const [isFocused, setIsFocused] = React.useState(false)
+  const [isKeyboardVisible, setIsKeyboardVisible] = React.useState(false)
+  const phoneInputRef = React.useRef<TextInputHandle | null>(null)
+
+  React.useEffect(() => {
+    const show = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
+      () => setIsKeyboardVisible(true)
+    )
+    const hide = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
+      () => setIsKeyboardVisible(false)
+    )
+    const timer = setTimeout(() => {
+      phoneInputRef.current?.focus()
+    }, 150)
+
+    return () => {
+      show.remove()
+      hide.remove()
+      clearTimeout(timer)
+    }
+  }, [])
 
   const countryConfig = COUNTRIES[country]
 
@@ -57,7 +81,7 @@ export function LoginScreen({
   const isValidPhone = countryConfig.valid(phone)
   const showValidationWarning =
     hasInteracted && phone.length > 0 && !isValidPhone
-  const isSubmitDisabled = !phone.trim() || !isValidPhone || loading
+  const isSubmitDisabled = !phone.trim() || !isValidPhone || loading || disabled
 
   const handleSubmit = () => {
     if (isSubmitDisabled) return
@@ -76,7 +100,7 @@ export function LoginScreen({
         className="flex-1 bg-bg"
         style={{
           paddingTop: insets.top + 16,
-          paddingBottom: insets.bottom + 16,
+          paddingBottom: isKeyboardVisible ? 12 : insets.bottom + 16,
         }}
       >
         <KeyboardAvoidingView
@@ -87,6 +111,7 @@ export function LoginScreen({
             className="flex-1 px-5"
             contentContainerStyle={{ flexGrow: 1 }}
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
           >
             <View className="flex-row items-center gap-2.5">
               <Image
@@ -149,6 +174,7 @@ export function LoginScreen({
 
                     <View className="flex-1">
                       <Input
+                        ref={phoneInputRef}
                         value={phone}
                         onChangeText={handlePhoneChange}
                         placeholder={countryConfig.placeholder}
@@ -160,6 +186,9 @@ export function LoginScreen({
                         accessibilityLabel="Mobile number"
                         accessibilityHint={`Enter phone number for ${countryConfig.name}`}
                         testID="login-phone-input"
+                        onFocus={() => setIsFocused(true)}
+                        onBlur={() => setIsFocused(false)}
+                        forceFocused={isFocused}
                       />
                     </View>
                   </View>

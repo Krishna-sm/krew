@@ -35,7 +35,24 @@ export function VerifyOtpScreen({
   const insets = useSafeAreaInsets()
   const [code, setCode] = React.useState("")
   const [localError, setLocalError] = React.useState<string | null>(null)
+  const [isKeyboardVisible, setIsKeyboardVisible] = React.useState(false)
   const { formattedTime, isExpired, reset } = useResendCountdown(120)
+
+  React.useEffect(() => {
+    const show = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
+      () => setIsKeyboardVisible(true)
+    )
+    const hide = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
+      () => setIsKeyboardVisible(false)
+    )
+
+    return () => {
+      show.remove()
+      hide.remove()
+    }
+  }, [])
 
   const isLockedOut = attemptsLeft !== undefined && attemptsLeft <= 0
   const activeError = errorMessage ?? localError
@@ -69,7 +86,7 @@ export function VerifyOtpScreen({
         className="flex-1 bg-bg"
         style={{
           paddingTop: insets.top + 8,
-          paddingBottom: insets.bottom + 16,
+          paddingBottom: isKeyboardVisible ? 12 : insets.bottom + 16,
         }}
       >
         <KeyboardAvoidingView
@@ -80,6 +97,7 @@ export function VerifyOtpScreen({
             className="flex-1 px-5"
             contentContainerStyle={{ flexGrow: 1 }}
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
           >
             <View className="flex-row items-center">
               <Button
