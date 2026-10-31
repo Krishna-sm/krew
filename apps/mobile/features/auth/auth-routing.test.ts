@@ -1,8 +1,8 @@
+import MainLayout from "@/app/(main)/_layout"
+import { StorageKey, storage } from "@/hooks/use-storage"
 import { Redirect, Stack } from "expo-router"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import MainLayout from "../../app/(main)/_layout"
-import { StorageKey, storage } from "../../hooks/use-storage"
 import {
   AUTH_SUCCESS_MESSAGES,
   SEND_FAILURE,

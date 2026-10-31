@@ -26,6 +26,10 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        find: "@",
+        replacement: path.resolve(dirname, "."),
+      },
+      {
         find: "react-native",
         replacement: path.resolve(
           dirname,

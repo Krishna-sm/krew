@@ -1,3 +1,6 @@
+import { authGateway } from "@/features/auth/lib/auth-gateway"
+import { authClient } from "@/lib/auth-client"
+import { BRAND } from "@/lib/brand"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
 import { Image } from "@krew/ui-native/components/image"
@@ -6,9 +9,6 @@ import { router } from "expo-router"
 import * as React from "react"
 import { View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { authGateway } from "../../features/auth/lib/auth-gateway"
-import { authClient } from "../../lib/auth-client"
-import { BRAND } from "../../lib/brand"
 
 export default function MainHomeRoute() {
   const { t } = useT()
