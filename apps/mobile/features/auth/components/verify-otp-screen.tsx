@@ -1,4 +1,5 @@
 import { OTP_CODE_LENGTH } from "@krew/contracts-auth"
+import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
 import { Field } from "@krew/ui-native/components/field"
 import { Icon } from "@krew/ui-native/components/icon"
@@ -30,6 +31,7 @@ export function VerifyOtpScreen({
   onResend,
   onChangeNumber,
 }: VerifyOtpScreenProps) {
+  const { t } = useT()
   const insets = useSafeAreaInsets()
   const [code, setCode] = React.useState("")
   const [localError, setLocalError] = React.useState<string | null>(null)
@@ -93,11 +95,11 @@ export function VerifyOtpScreen({
 
             <View className="mt-6 gap-2">
               <Typography variant="display-28" color="text">
-                Verify phone
+                {t("auth.otp.verifyPhone")}
               </Typography>
               <View className="flex-row flex-wrap items-center gap-1.5">
                 <Typography variant="body-14" color="text-muted">
-                  Code sent to
+                  {t("auth.otp.sentTo")}
                 </Typography>
                 <Typography variant="body-14-medium" color="text">
                   {phoneNumber}
@@ -116,7 +118,9 @@ export function VerifyOtpScreen({
 
             <View className="mt-8">
               <Field id="verify-otp-input" invalid={Boolean(activeError)}>
-                <Field.Label>Enter 6-digit code</Field.Label>
+                <Field.Label>
+                  {t("auth.otp.enterDigits", { count: codeLength })}
+                </Field.Label>
 
                 <View className="py-2">
                   <InputOTPGroup
@@ -162,13 +166,13 @@ export function VerifyOtpScreen({
                     color="text-muted"
                     style={{ fontVariant: ["tabular-nums"] }}
                   >
-                    Resend in {formattedTime}
+                    {t("auth.otp.resendInTimer", { time: formattedTime })}
                   </Typography>
                 </View>
               ) : !isLockedOut ? (
                 <View className="flex-row items-center gap-2">
                   <Typography variant="body-14" color="text-muted">
-                    Didn’t get the code?
+                    {t("auth.otp.didntGetCode")}
                   </Typography>
                   <Button
                     variant="ghost"
@@ -178,12 +182,12 @@ export function VerifyOtpScreen({
                     accessibilityLabel="Resend verification code"
                     className="h-8 min-h-0 px-2 py-0"
                   >
-                    <Button.Label>Resend code</Button.Label>
+                    <Button.Label>{t("auth.otp.resendCode")}</Button.Label>
                   </Button>
                 </View>
               ) : (
                 <Typography variant="caption-12" color="status-rejected">
-                  Too many attempts. Please try again later.
+                  {t("auth.otp.rateLimited")}
                 </Typography>
               )}
             </View>
@@ -200,7 +204,7 @@ export function VerifyOtpScreen({
                 testID="verify-submit-button"
                 className="w-full"
               >
-                <Button.Label>Verify</Button.Label>
+                <Button.Label>{t("auth.actions.verifyButton")}</Button.Label>
               </Button>
             </View>
           </ScrollView>

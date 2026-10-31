@@ -116,6 +116,42 @@ export const restrictedSyntaxRule = {
   ],
 }
 
+export const noHardcodedStringsSelectors = [
+  {
+    selector: ":matches(JSXElement, JSXFragment) > JSXText[value=/[^\\s]/]",
+    message:
+      "Hardcoded string in JSX text is not allowed in UI. Use localization via '@krew/locals' (e.g. useT() or t()).",
+  },
+  {
+    selector:
+      ":matches(JSXElement, JSXFragment) > JSXExpressionContainer > :matches(Literal[value=/[^\\s]/], TemplateLiteral)",
+    message:
+      "Hardcoded string in JSX expression is not allowed in UI. Use localization via '@krew/locals' (e.g. useT() or t()).",
+  },
+  {
+    selector:
+      "JSXAttribute[name.name='children'] > :matches(Literal[value=/[^\\s]/], TemplateLiteral)",
+    message:
+      "Hardcoded string in children prop is not allowed in UI. Use localization via '@krew/locals' (e.g. useT() or t()).",
+  },
+]
+
+export const noHardcodedStringsRule = {
+  "no-restricted-syntax": ["error", ...noHardcodedStringsSelectors],
+}
+
+export const createRestrictedSyntaxRule = (...extraSelectors) => ({
+  "no-restricted-syntax": [
+    "error",
+    ...restrictedSyntaxRule["no-restricted-syntax"].slice(1),
+    ...extraSelectors.flat(),
+  ],
+})
+
+export const uiRestrictedSyntaxRule = createRestrictedSyntaxRule(
+  noHardcodedStringsSelectors
+)
+
 export const baseConfig = [
   js.configs.recommended,
   eslintConfigPrettier,

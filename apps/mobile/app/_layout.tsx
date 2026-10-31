@@ -1,4 +1,5 @@
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet"
+import { LocalsProvider } from "@krew/locals/client"
 import { Toaster } from "@krew/ui-native/components/toast"
 import { useFonts } from "expo-font"
 import { Stack } from "expo-router"
@@ -17,7 +18,9 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <BottomSheetModalProvider>
-        <RootContent />
+        <LocalsProvider>
+          <RootContent />
+        </LocalsProvider>
       </BottomSheetModalProvider>
       <Toaster insets={insets} />
     </GestureHandlerRootView>

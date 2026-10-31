@@ -1,3 +1,5 @@
+import { locales, type Locale } from "@krew/locals"
+import { LocalsProvider } from "@krew/locals/client"
 import { colors, fonts, radius } from "@krew/ui-shared/tokens"
 import {
   DocsContainer,
@@ -7,7 +9,7 @@ import { withThemeByClassName } from "@storybook/addon-themes"
 import type { Preview } from "@storybook/react-vite"
 import { useEffect, useState } from "react"
 import { GLOBALS_UPDATED } from "storybook/internal/core-events"
-import { addons } from "storybook/preview-api"
+import { addons, useGlobals } from "storybook/preview-api"
 import { create } from "storybook/theming"
 import "./globals.css"
 import "./preview.css"
@@ -157,7 +159,34 @@ const preview: Preview = {
   initialGlobals: {
     theme: import.meta.env.VITE_STORYBOOK_THEME ?? "light",
   },
+  globalTypes: {
+    locale: {
+      name: "Locale",
+      description: "Internationalization language selector",
+      defaultValue: locales[0],
+      toolbar: {
+        icon: "globe",
+        items: [
+          { value: locales[0], title: "English", right: "🇺🇸" },
+          { value: locales[1], title: "Hindi (हिंदी)", right: "🇮🇳" },
+        ],
+        dynamicTitle: true,
+      },
+    },
+  },
   decorators: [
+    (Story, context) => {
+      const [globals] = useGlobals()
+      const locale =
+        (globals?.locale as Locale) ||
+        (context.globals?.locale as Locale) ||
+        locales[0]
+      return (
+        <LocalsProvider key={locale} locale={locale}>
+          <Story />
+        </LocalsProvider>
+      )
+    },
     withThemeByClassName({
       themes: {
         light: "",

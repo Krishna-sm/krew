@@ -3,6 +3,7 @@ const expoConfig = require("eslint-config-expo/flat")
 const {
   restrictedImportsRule,
   restrictedSyntaxRule,
+  uiRestrictedSyntaxRule,
 } = require("@krew/eslint-config/base")
 
 module.exports = defineConfig([
@@ -11,6 +12,12 @@ module.exports = defineConfig([
     rules: {
       ...restrictedImportsRule,
       ...restrictedSyntaxRule,
+    },
+  },
+  {
+    files: ["**/*.tsx", "**/*.stories.ts"],
+    rules: {
+      ...uiRestrictedSyntaxRule,
     },
   },
   {

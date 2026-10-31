@@ -1,3 +1,5 @@
+import { locales } from "@krew/locals"
+import { LocalsProvider } from "@krew/locals/client"
 import type { Metadata } from "next"
 import type React from "react"
 import "./globals.css"
@@ -13,8 +15,10 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
-      <body className="antialiased bg-bg">{children}</body>
+    <html lang={locales[0]}>
+      <body className="antialiased bg-bg">
+        <LocalsProvider>{children}</LocalsProvider>
+      </body>
     </html>
   )
 }

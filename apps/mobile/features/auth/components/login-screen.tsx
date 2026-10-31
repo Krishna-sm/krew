@@ -4,6 +4,7 @@ import {
   type SupportedCountryCode,
   toNationalNumber,
 } from "@krew/infra/phoneNumber"
+import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
 import { CountryPicker } from "@krew/ui-native/components/country-picker"
 import { Field } from "@krew/ui-native/components/field"
@@ -30,6 +31,7 @@ export function LoginScreen({
   errorMessage = null,
   onSendCode,
 }: LoginScreenProps) {
+  const { t } = useT()
   const insets = useSafeAreaInsets()
   const [country, setCountry] = React.useState<SupportedCountryCode>(
     defaultValues.country
@@ -96,7 +98,7 @@ export function LoginScreen({
               />
               <View className="flex-row items-end">
                 <Typography variant="heading-20" color="text">
-                  krew
+                  {BRAND.name.toLowerCase()}
                 </Typography>
                 <View className="mb-1.5 ml-0.5 h-1.5 w-1.5 rounded-full bg-brand" />
               </View>
@@ -104,10 +106,10 @@ export function LoginScreen({
 
             <View className="mt-8 gap-2">
               <Typography variant="display-28" color="text">
-                Sign in to Krew
+                {t("auth.signInTitle")}
               </Typography>
               <Typography variant="body-14" color="text-muted">
-                Use the mobile number registered with your company.
+                {t("auth.signInSubtitle")}
               </Typography>
             </View>
 
@@ -116,7 +118,7 @@ export function LoginScreen({
                 id="login-phone"
                 invalid={Boolean(errorMessage || showValidationWarning)}
               >
-                <Field.Label>Mobile number</Field.Label>
+                <Field.Label>{t("auth.phone.label")}</Field.Label>
 
                 <CountryPicker
                   value={country}
@@ -171,11 +173,15 @@ export function LoginScreen({
                   <Field.Error>{errorMessage}</Field.Error>
                 ) : showValidationWarning ? (
                   <Field.Error>
-                    {`Please enter a valid mobile number for ${countryConfig.name}.`}
+                    {t("auth.phone.invalidForCountry", {
+                      country: countryConfig.name,
+                    })}
                   </Field.Error>
                 ) : (
                   <Field.Description>
-                    {`We’ll text you a ${OTP_CODE_LENGTH}-digit code.`}
+                    {t("auth.phone.codeDescription", {
+                      count: OTP_CODE_LENGTH,
+                    })}
                   </Field.Description>
                 )}
               </Field>
@@ -193,7 +199,7 @@ export function LoginScreen({
                 testID="login-submit-button"
                 className="w-full"
               >
-                <Button.Label>Send code</Button.Label>
+                <Button.Label>{t("auth.actions.sendOtp")}</Button.Label>
               </Button>
             </View>
           </ScrollView>

@@ -1,11 +1,13 @@
+import { locales, type Locale } from "@krew/locals"
+import { LocalsProvider } from "@krew/locals/client"
 import type { Preview } from "@storybook/react-native"
 import { colorScheme } from "nativewind"
 import * as React from "react"
 import { View } from "react-native"
 import {
+  parseThemePreference,
   THEME_PREFERENCES,
   type ThemePreference,
-  parseThemePreference,
 } from "../features/theme/theme-preference"
 
 function ThemedCanvas({
@@ -24,18 +26,36 @@ function ThemedCanvas({
 
 const preview: Preview = {
   argTypes: {
+    locale: {
+      control: { type: "select" },
+      options: locales,
+    },
     theme: {
       control: { type: "select" },
       options: THEME_PREFERENCES,
     },
   },
-  args: { theme: "system" },
+  args: {
+    locale: locales[0],
+    theme: "system",
+  },
   decorators: [
-    (Story, { args: { theme, ...args } }) => (
-      <ThemedCanvas theme={parseThemePreference(theme)}>
-        {Story({ args })}
-      </ThemedCanvas>
-    ),
+    (Story, context) => {
+      const { args } = context
+      const theme = (args.theme as string) || "system"
+      const locale =
+        (context.globals?.locale as Locale) ||
+        (args.locale as Locale) ||
+        locales[0]
+
+      return (
+        <LocalsProvider key={locale} locale={locale}>
+          <ThemedCanvas theme={parseThemePreference(theme)}>
+            {Story({ args })}
+          </ThemedCanvas>
+        </LocalsProvider>
+      )
+    },
   ],
   parameters: {
     controls: {

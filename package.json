@@ -10,6 +10,7 @@
     "lint": "turbo run lint",
     "typecheck": "bun --env-file=.env turbo run typecheck",
     "test": "bun --env-file=.env turbo run test",
+    "locals:check": "bun run packages/locals/src/server/check-locales.ts",
     "check:deps": "bun scripts/check-catalog.ts",
     "check:components-doc": "bun scripts/check-components-doc.ts",
     "format": "prettier --write .",
@@ -65,6 +66,7 @@
       "drizzle-orm": "^0.45.2",
       "eslint": "^9.20.0",
       "eslint-plugin-storybook": "^10.6.5",
+      "hono": "^4.13.13",
       "lucide-react": "^1.61.0",
       "playwright": "^1.64.1",
       "react": "19.3.0",
@@ -103,6 +105,9 @@
     ],
     "**/package.json": [
       "bun run check:deps"
+    ],
+    "packages/locals/src/shared/locales/**/*.json": [
+      "bun run locals:check"
     ]
   }
 }

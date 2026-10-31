@@ -1,11 +1,14 @@
 "use client"
 
 import { Image } from "@/components/image"
+import { useT } from "@krew/locals/client"
 import { Card } from "@krew/ui/components/card"
 import { Typography } from "@krew/ui/components/typography"
 import type { ReactNode } from "react"
 
 export function AuthShell({ children }: { children: ReactNode }) {
+  const { t } = useT()
+
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-8 px-4 py-12">
       <Image
@@ -26,7 +29,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         color="text-muted"
         className="text-center"
       >
-        Trouble signing in? Contact your HR team.
+        {t("auth.troubleSigningIn")}
       </Typography>
     </main>
   )

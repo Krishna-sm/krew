@@ -20,7 +20,7 @@
     "@krew/feature-auth": "*",
     "@krew/feature-user": "*",
     "@krew/infra": "*",
-    "hono": "^4.13.13"
+    "hono": "catalog:"
   },
   "devDependencies": {
     "@krew/deploy": "*",

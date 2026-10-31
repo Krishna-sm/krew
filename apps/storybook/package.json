@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@krew/infra": "*",
+    "@krew/locals": "*",
     "@krew/ui": "*",
     "@krew/ui-shared": "*",
     "react": "catalog:",

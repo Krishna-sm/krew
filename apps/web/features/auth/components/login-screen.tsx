@@ -2,6 +2,7 @@
 
 import { OTP_CODE_LENGTH, type PhoneSignInInput } from "@krew/contracts-auth"
 import { COUNTRIES } from "@krew/infra/phoneNumber"
+import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { CountryPicker } from "@krew/ui/components/country-picker"
 import { Field } from "@krew/ui/components/field"
@@ -21,6 +22,7 @@ export function LoginScreen({
   defaultValues = { country: "IN", phone: "" },
   onSendCode,
 }: LoginScreenProps) {
+  const { t } = useT()
   const form = useForm<PhoneSignInInput>({
     resolver: phoneFormResolver,
     defaultValues,
@@ -40,15 +42,15 @@ export function LoginScreen({
     <form noValidate onSubmit={submit} className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <Typography as="h1" variant="heading-20" color="text">
-          Sign in to Krew
+          {t("auth.signInTitle")}
         </Typography>
         <Typography as="p" variant="body-14" color="text-muted">
-          Use the mobile number registered with your company.
+          {t("auth.signInSubtitle")}
         </Typography>
       </div>
 
       <Field invalid={Boolean(fieldError)}>
-        <Field.Label>Mobile number</Field.Label>
+        <Field.Label>{t("auth.phone.label")}</Field.Label>
         <div className="flex gap-2">
           <Controller
             control={form.control}
@@ -79,7 +81,7 @@ export function LoginScreen({
         </div>
         <Field.Error>{fieldError}</Field.Error>
         <Field.Description>
-          We&apos;ll text you a {OTP_CODE_LENGTH}-digit code.
+          {t("auth.phone.codeDescription", { count: OTP_CODE_LENGTH })}
         </Field.Description>
       </Field>
 
@@ -90,7 +92,7 @@ export function LoginScreen({
           loading={isSubmitting}
           className="w-full"
         >
-          Send code
+          {t("auth.actions.sendOtp")}
         </Button>
         {errors.root?.message ? (
           <Typography

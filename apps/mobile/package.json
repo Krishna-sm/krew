@@ -18,6 +18,7 @@
     "@krew/contracts-auth": "*",
     "@krew/env": "*",
     "@krew/infra": "*",
+    "@krew/locals": "*",
     "@krew/ui-native": "*",
     "@krew/ui-shared": "*",
     "@react-native-async-storage/async-storage": "2.2.0",

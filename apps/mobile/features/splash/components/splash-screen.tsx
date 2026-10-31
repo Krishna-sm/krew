@@ -65,7 +65,7 @@ export function SplashScreen({ onFinish, durationMs }: SplashScreenProps) {
       </Animated.View>
       <View className="flex-row items-end">
         <Typography variant="display-28" color="text">
-          krew
+          {BRAND.name.toLowerCase()}
         </Typography>
         <View className="mb-2 ml-0.5 h-2 w-2 rounded-full bg-brand" />
       </View>

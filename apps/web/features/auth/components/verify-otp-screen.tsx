@@ -1,6 +1,7 @@
 "use client"
 
 import { OTP_CODE_LENGTH, type VerifyCodeInput } from "@krew/contracts-auth"
+import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Field } from "@krew/ui/components/field"
 import { Icon } from "@krew/ui/components/icon"
@@ -34,6 +35,7 @@ export function VerifyOtpScreen({
   onResend,
   onChangeNumber,
 }: VerifyOtpScreenProps) {
+  const { t } = useT()
   const [mountTime] = useState(Date.now)
   const [resendAt, setResendAt] = useState<number | null>(null)
   const effectiveSentAt = resendAt ?? sentAt ?? mountTime
@@ -88,10 +90,10 @@ export function VerifyOtpScreen({
     <form noValidate onSubmit={submit} className="flex flex-col gap-6">
       <div className="flex flex-col items-start gap-1">
         <Typography as="h1" variant="heading-20" color="text">
-          Enter your code
+          {t("auth.otp.enterYourCode")}
         </Typography>
         <Typography as="p" variant="body-14" color="text-muted">
-          Enter the {OTP_CODE_LENGTH}-digit code sent to{" "}
+          {t("auth.otp.codeSentTo", { count: OTP_CODE_LENGTH })}
           <span className="inline-flex items-center gap-0.5 whitespace-nowrap align-middle">
             <Typography as="span" variant="body-14-medium" color="text">
               {phoneNumber}
@@ -101,7 +103,7 @@ export function VerifyOtpScreen({
               size="sm"
               onClick={onChangeNumber}
               disabled={pending}
-              aria-label="Edit mobile number"
+              aria-label={t("auth.otp.editNumber")}
               className="size-8 px-0"
             >
               <Icon name="PencilSimple" size="sm" />
@@ -115,7 +117,7 @@ export function VerifyOtpScreen({
         disabled={locked}
         readOnly={pending}
       >
-        <Field.Label>Verification code</Field.Label>
+        <Field.Label>{t("auth.otp.inputLabel")}</Field.Label>
         <Controller
           control={form.control}
           name="code"
@@ -187,10 +189,12 @@ function ResendCode({
   sentAt: number
   onResend: () => Promise<void>
 }) {
+  const { t } = useT()
   const secondsLeft = useSecondsLeft(sentAt + RESEND_AFTER_MS)
   const [resending, setResending] = useState(false)
 
   if (secondsLeft > 0) {
+    const formatted = `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")}`
     return (
       <Typography
         as="p"
@@ -198,8 +202,7 @@ function ResendCode({
         color="text-muted"
         className="text-center tabular-nums"
       >
-        Resend code in {Math.floor(secondsLeft / 60)}:
-        {String(secondsLeft % 60).padStart(2, "0")}
+        {t("auth.otp.resendIn", { time: formatted })}
       </Typography>
     )
   }
@@ -215,7 +218,7 @@ function ResendCode({
         setResending(false)
       }}
     >
-      {resending ? "Sending a new code…" : "Resend code"}
+      {resending ? t("auth.otp.resending") : t("auth.otp.resendCode")}
     </Button>
   )
 }
