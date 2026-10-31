@@ -30,7 +30,7 @@ verify (ci.yml) + storybook (storybook.yml) → re-read the PR → download the 
 
 ### Preview, per PR
 
-1. Add the **`Preview`** label to a non-draft PR from this repo.
+1. Add the **`Preview:ui`** label to a non-draft PR from this repo.
 2. The workflow runs CI and the Storybook test suite on the PR's commit, then deploys.
 3. The deployment gets the alias `https://krew-storybook-pr-<n>.vercel.app`, and the workflow posts or updates one comment on the PR with the URL.
 
@@ -43,7 +43,7 @@ A deploy is skipped when nothing Storybook depends on changed:
 - the root `package.json`, `bun.lock`, `.github/actions/lfs-pull`
 - `deploy-storybook.yml`, `storybook.yml` and `ci.yml`
 
-`storybook.yml` still runs on its own for PRs that aren't deployed (drafts, PRs without `Preview`, forks). It skips a ready PR labeled `Preview`, because the deploy workflow runs the same suite on it. Keep its `paths:` a subset of the list above.
+`storybook.yml` still runs on its own for PRs that aren't deployed (drafts, PRs without `Preview:ui`, forks). It skips a ready PR labeled `Preview:ui`, because the deploy workflow runs the same suite on it. Keep its `paths:` a subset of the list above.
 
 ### Production
 

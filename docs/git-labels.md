@@ -12,7 +12,8 @@ This table is the full set. GitHub has exactly these labels, and a new label is 
 
 | Label              | Color    | Description                                                   | Apply when                                                                                                                     | Applied by            | Effect                                                                                                                                                         |
 | :----------------- | :------- | :------------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------- | :-------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Preview`          | `5319e7` | Deploy this PR's apps/api preview to Vercel                   | You want a live preview of the PR                                                                                              | PR author or reviewer | `deploy-api.yml` deploys `krew-api-pr-<n>.vercel.app` on its own Neon branch; removing the label deletes both. See [apps/api/README.md](../apps/api/README.md) |
+| `Preview:api`      | `5319e7` | Deploy this PR's apps/api preview to Vercel                   | You want a live API preview of the PR                                                                                          | PR author or reviewer | `deploy-api.yml` deploys `krew-api-pr-<n>.vercel.app` on its own Neon branch; removing the label deletes both. See [apps/api/README.md](../apps/api/README.md) |
+| `Preview:ui`       | `5319e7` | Deploy this PR's Storybook (@krew/ui) preview to Vercel       | You want a live Storybook preview of the PR                                                                                    | PR author or reviewer | `deploy-storybook.yml` deploys `krew-storybook-pr-<n>.vercel.app`; removing the label deletes it. See [apps/storybook/README.md](../apps/storybook/README.md)  |
 | `one-way-door`     | `B60205` | A revert does not undo this change                            | Data migration that drops or rewrites data, git history rewrite, a call to an outside system, a published version              | PR author             | Gate: the code owner of the files that make it one-way reviews and merges                                                                                      |
 | `needs-code-owner` | `FBCA04` | Touches auth, permissions, DB schema, dependencies or deploys | The diff touches login, permissions, a DB schema or migration, `bun.lock` or a `package.json` dependency, or a deploy workflow | PR author             | Gate: the code owner of that area reviews and merges                                                                                                           |
 | `bug`              | `d73a4a` | Something isn't working                                       | An issue reports broken behavior                                                                                               | Issue author          | A PR fixing it is a `fix` and must link the issue                                                                                                              |
@@ -26,14 +27,15 @@ This table is the full set. GitHub has exactly these labels, and a new label is 
 | `invalid`          | `e4e669` | This doesn't seem right                                       | Not a real problem, or not reproducible                                                                                        | Maintainer            | Close it                                                                                                                                                       |
 | `wontfix`          | `ffffff` | This will not be worked on                                    | A deliberate no, with the reason in a comment                                                                                  | Maintainer            | Close it                                                                                                                                                       |
 
-When #44 (web) and #45 (Storybook) reuse `Preview`, they update its description and its row here to name every app it deploys.
+Each deployed app has its own `Preview:<target>` label, so a PR deploys only the previews it asks for. A new app (for example web in #44, as `Preview:web`) adds its label, its row here and its `gh label create` line in the same change. Closing a PR or converting it to draft removes every preview it has.
 
 ## Recreate the labels
 
-The defaults come with every new GitHub repo. These three are ours:
+The defaults come with every new GitHub repo. These four are ours:
 
 ```sh
-gh label create Preview          --color 5319e7 --description "Deploy this PR's apps/api preview to Vercel"
+gh label create Preview:api      --color 5319e7 --description "Deploy this PR's apps/api preview to Vercel"
+gh label create Preview:ui       --color 5319e7 --description "Deploy this PR's Storybook (@krew/ui) preview to Vercel"
 gh label create one-way-door     --color B60205 --description "A revert does not undo this change"
 gh label create needs-code-owner --color FBCA04 --description "Touches auth, permissions, DB schema, dependencies or deploys"
 ```
