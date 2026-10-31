@@ -26,7 +26,13 @@ export function useInputOTPGroup(): InputOTPGroupContextValue | null {
   return React.useContext(InputOTPGroupContext)
 }
 
+export interface InputOTPGroupHandle {
+  focus: () => void
+  blur: () => void
+}
+
 export interface InputOTPGroupProps extends ViewProps {
+  ref?: React.Ref<InputOTPGroupHandle>
   type?: "number" | "text"
   length?: number
   value?: string
@@ -43,6 +49,7 @@ export interface InputOTPGroupProps extends ViewProps {
 }
 
 export function InputOTPGroup({
+  ref,
   type = "number",
   length,
   value,
@@ -69,6 +76,25 @@ export function InputOTPGroup({
 
   const [isFocused, setIsFocused] = React.useState(false)
   const inputRef = React.useRef<TextInputHandle | null>(null)
+
+  React.useEffect(() => {
+    if (!ref) return
+    const handle: InputOTPGroupHandle = {
+      focus: () => {
+        if (!isDisabled && !isReadOnly) {
+          inputRef.current?.focus()
+        }
+      },
+      blur: () => {
+        inputRef.current?.blur()
+      },
+    }
+    if (typeof ref === "function") {
+      ref(handle)
+    } else if (ref && "current" in ref) {
+      ;(ref as React.RefObject<InputOTPGroupHandle | null>).current = handle
+    }
+  }, [ref, isDisabled, isReadOnly])
 
   const childCount = React.Children.count(children)
   const resolvedLength = length ?? (childCount > 0 ? childCount : 6)

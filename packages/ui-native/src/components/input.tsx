@@ -248,7 +248,7 @@ export function InputGroupInput({
     if (typeof ref === "function") {
       ref(node)
     } else if (ref && "current" in ref) {
-      ;(ref as React.MutableRefObject<TextInputHandle | null>).current = node
+      ;(ref as React.RefObject<TextInputHandle | null>).current = node
     }
   }
 

@@ -1,10 +1,12 @@
 import { OTP_CODE_LENGTH } from "@krew/contracts-auth"
 import { useT } from "@krew/locals/client"
+import { Alert } from "@krew/ui-native/components/alert"
 import { Button } from "@krew/ui-native/components/button"
 import { Field } from "@krew/ui-native/components/field"
 import { Icon } from "@krew/ui-native/components/icon"
 import {
   InputOTPGroup,
+  type InputOTPGroupHandle,
   InputOTPSlot,
 } from "@krew/ui-native/components/otp-input"
 import { Typography } from "@krew/ui-native/components/typography"
@@ -27,6 +29,8 @@ export function VerifyOtpScreen({
   loading = false,
   errorMessage = null,
   attemptsLeft,
+  rateLimited = false,
+  onRateLimitDismiss,
   onVerify,
   onResend,
   onChangeNumber,
@@ -36,7 +40,16 @@ export function VerifyOtpScreen({
   const [code, setCode] = React.useState("")
   const [localError, setLocalError] = React.useState<string | null>(null)
   const [isKeyboardVisible, setIsKeyboardVisible] = React.useState(false)
+  const [localRateLimited, setLocalRateLimited] = React.useState(false)
+  const otpInputRef = React.useRef<InputOTPGroupHandle | null>(null)
   const { formattedTime, isExpired, reset } = useResendCountdown(120)
+
+  React.useEffect(() => {
+    if (rateLimited) {
+      otpInputRef.current?.blur()
+      Keyboard.dismiss()
+    }
+  }, [rateLimited])
 
   React.useEffect(() => {
     const show = Keyboard.addListener(
@@ -56,20 +69,40 @@ export function VerifyOtpScreen({
 
   const isLockedOut = attemptsLeft !== undefined && attemptsLeft <= 0
   const activeError = errorMessage ?? localError
+  const isAlertOpen = Boolean(rateLimited || localRateLimited)
 
-  const handleVerify = (codeToVerify: string) => {
-    if (codeToVerify.length !== codeLength || loading || isLockedOut) return
-    Keyboard.dismiss()
-    setLocalError(null)
-    onVerify(codeToVerify)
+  const handleDismissAlert = () => {
+    setLocalRateLimited(false)
+    onRateLimitDismiss?.()
   }
 
-  const handleResend = () => {
+  const handleVerify = async (codeToVerify: string) => {
+    if (codeToVerify.length !== codeLength || loading || isLockedOut) return
+    otpInputRef.current?.blur()
+    Keyboard.dismiss()
+    setLocalError(null)
+    const result = await onVerify(codeToVerify)
+    if (result === "too-many-attempts") {
+      otpInputRef.current?.blur()
+      Keyboard.dismiss()
+      setLocalRateLimited(true)
+    }
+  }
+
+  const handleResend = async () => {
     if (!isExpired || loading || isLockedOut) return
+    otpInputRef.current?.blur()
+    Keyboard.dismiss()
     setCode("")
     setLocalError(null)
-    reset(120)
-    onResend()
+    const result = await onResend()
+    if (result === "rate-limited") {
+      otpInputRef.current?.blur()
+      Keyboard.dismiss()
+      setLocalRateLimited(true)
+    } else {
+      reset(120)
+    }
   }
 
   const handleCodeChange = (val: string) => {
@@ -142,12 +175,13 @@ export function VerifyOtpScreen({
 
                 <View className="py-2">
                   <InputOTPGroup
+                    ref={otpInputRef}
                     type="number"
                     value={code}
                     onValueChange={handleCodeChange}
                     onComplete={handleVerify}
                     invalid={Boolean(activeError)}
-                    disabled={loading || isLockedOut}
+                    disabled={loading || isLockedOut || isAlertOpen}
                     autoFocus
                     className="justify-between"
                   >
@@ -227,6 +261,26 @@ export function VerifyOtpScreen({
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
+        <Alert
+          open={isAlertOpen}
+          onOpenChange={(open) => {
+            if (!open) handleDismissAlert()
+          }}
+          brand={
+            <View className="size-12 items-center justify-center rounded-full bg-status-rejected-bg">
+              <Icon name="WarningCircle" size={24} color="status-rejected" />
+            </View>
+          }
+          title={t("auth.otp.tooManyAttemptsTitle")}
+          description={t("auth.otp.tooManyAttempts")}
+          actions={[
+            {
+              children: t("common.actions.close"),
+              variant: "secondary",
+              onPress: handleDismissAlert,
+            },
+          ]}
+        />
       </View>
     </TouchableWithoutFeedback>
   )

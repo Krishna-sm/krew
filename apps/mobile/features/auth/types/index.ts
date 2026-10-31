@@ -25,6 +25,8 @@ export interface VerifyOtpScreenProps {
   loading?: boolean
   errorMessage?: string | null
   attemptsLeft?: number
+  rateLimited?: boolean
+  onRateLimitDismiss?: () => void
   onVerify: (code: string) => Promise<VerifyCodeResult | void> | void
   onResend: () => Promise<SendCodeResult | void> | void
   onChangeNumber: () => void
