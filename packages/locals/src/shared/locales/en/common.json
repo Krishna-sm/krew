@@ -7,7 +7,9 @@
     "edit": "Edit",
     "close": "Close",
     "back": "Back",
-    "retry": "Try again"
+    "retry": "Try again",
+    "okay": "Okay",
+    "gotIt": "Got it"
   },
   "status": {
     "loading": "Loading...",

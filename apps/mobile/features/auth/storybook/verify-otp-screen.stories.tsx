@@ -57,3 +57,16 @@ export const LockedOut: Story = {
     onChangeNumber: createStorybookAction("Change / Edit Number"),
   },
 }
+
+export const RateLimitedAlert: Story = {
+  args: {
+    phoneNumber: "+91 98765 43210",
+    loading: false,
+    rateLimited: true,
+    attemptsLeft: 0,
+    onRateLimitDismiss: createStorybookAction("Dismiss Rate Limit Alert"),
+    onVerify: createStorybookAction("Verify Code"),
+    onResend: createStorybookAction("Resend Code"),
+    onChangeNumber: createStorybookAction("Change / Edit Number"),
+  },
+}

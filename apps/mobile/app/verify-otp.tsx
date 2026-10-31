@@ -25,6 +25,7 @@ export default function VerifyOtpRoute() {
   const { isOnline, status, retry } = useNetworkStatus()
   const { data: session, isPending: isSessionPending } = authClient.useSession()
   const [loading, setLoading] = React.useState(false)
+  const [rateLimited, setRateLimited] = React.useState(false)
 
   const params = useLocalSearchParams<{
     country?: string
@@ -64,15 +65,21 @@ export default function VerifyOtpRoute() {
           router.dismissAll()
         }
         router.replace("/(main)/home")
+      } else if (result === "too-many-attempts") {
+        setRateLimited(true)
       } else {
         if (result === "unavailable") {
-          reportNetworkError(new Error("unavailable"), () => handleVerify(code))
+          reportNetworkError(new Error("unavailable"), () => {
+            void handleVerify(code)
+          })
         }
         toast.error(VERIFY_FAILURE[result], { position: "top" })
       }
     } catch (error) {
       if (isNetworkError(error)) {
-        reportNetworkError(error, () => handleVerify(code))
+        reportNetworkError(error, () => {
+          void handleVerify(code)
+        })
         toast.error(VERIFY_FAILURE.unavailable, { position: "top" })
       } else {
         toast.error(VERIFY_FAILURE.unavailable, { position: "top" })
@@ -91,15 +98,21 @@ export default function VerifyOtpRoute() {
       const result = await authGateway.sendCode(e164)
       if (result === "sent") {
         toast.success(AUTH_SUCCESS_MESSAGES.OTP_SENT, { position: "top" })
+      } else if (result === "rate-limited") {
+        setRateLimited(true)
       } else {
         if (result === "unavailable") {
-          reportNetworkError(new Error("unavailable"), handleResend)
+          reportNetworkError(new Error("unavailable"), () => {
+            void handleResend()
+          })
         }
         toast.error(SEND_FAILURE[result], { position: "top" })
       }
     } catch (error) {
       if (isNetworkError(error)) {
-        reportNetworkError(error, handleResend)
+        reportNetworkError(error, () => {
+          void handleResend()
+        })
         toast.error(SEND_FAILURE.unavailable, { position: "top" })
       } else {
         toast.error(SEND_FAILURE.unavailable, { position: "top" })
@@ -117,6 +130,8 @@ export default function VerifyOtpRoute() {
     <VerifyOtpScreen
       phoneNumber={formattedPhone}
       loading={loading}
+      rateLimited={rateLimited}
+      onRateLimitDismiss={() => setRateLimited(false)}
       onVerify={handleVerify}
       onResend={handleResend}
       onChangeNumber={handleChangeNumber}
