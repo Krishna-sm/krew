@@ -69,3 +69,11 @@ describe("createApp auth mount", () => {
     expect(res.headers.get("access-control-allow-credentials")).toBe("true")
   })
 })
+
+describe("createApp api mount", () => {
+  it("rejects an unauthenticated request to /api/* with 401 without leaking existence", async () => {
+    const res = await app.request("/api/nonexistent")
+    expect(res.status).toBe(401)
+    expect(await res.json()).toMatchObject({ code: "UNAUTHORIZED" })
+  })
+})
