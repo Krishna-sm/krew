@@ -1,4 +1,4 @@
-export { assertNoSecrets } from "./output"
+export { assertNoSecrets, assertOutputMentions } from "./output"
 export { smoke, type SmokeOptions } from "./smoke"
 export {
   assertProjectName,
