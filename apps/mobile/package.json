@@ -14,6 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@better-auth/expo": "catalog:",
     "@gorhom/bottom-sheet": "catalog:native",
     "@krew/contracts-auth": "*",
     "@krew/env": "*",
@@ -28,6 +29,7 @@
     "@storybook/addon-ondevice-actions": "^10.7.0",
     "@storybook/addon-ondevice-controls": "^10.7.0",
     "@storybook/react-native": "catalog:native",
+    "better-auth": "catalog:",
     "expo": "~58.0.19",
     "expo-constants": "~58.0.13",
     "expo-font": "~58.0.10",
@@ -35,6 +37,7 @@
     "expo-image": "catalog:native",
     "expo-linking": "~58.0.14",
     "expo-router": "~58.0.26",
+    "expo-secure-store": "catalog:native",
     "expo-status-bar": "~58.0.4",
     "expo-system-ui": "~58.0.7",
     "lucide-react-native": "catalog:native",
@@ -51,6 +54,7 @@
   },
   "devDependencies": {
     "@krew/eslint-config": "*",
+    "@krew/feature-auth": "*",
     "@types/react": "catalog:",
     "babel-preset-expo": "~58.0.0",
     "eslint": "catalog:",

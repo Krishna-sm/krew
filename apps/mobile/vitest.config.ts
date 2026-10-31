@@ -7,7 +7,16 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 export default defineConfig({
   test: {
     environment: "node",
-    include: ["features/**/*.test.ts"],
+    include: ["features/**/*.test.ts", "lib/**/*.test.ts", "app/**/*.test.ts"],
+    env: {
+      EXPO_PUBLIC_API_URL: "http://localhost:3001",
+      EXPO_PUBLIC_STORYBOOK: "false",
+    },
+    server: {
+      deps: {
+        inline: ["@better-auth/expo"],
+      },
+    },
   },
   resolve: {
     alias: [
@@ -21,6 +30,18 @@ export default defineConfig({
       {
         find: "@react-native-community/netinfo",
         replacement: path.resolve(dirname, "src/__mocks__/netinfo.ts"),
+      },
+      {
+        find: "expo-secure-store",
+        replacement: path.resolve(dirname, "src/__mocks__/secure-store.ts"),
+      },
+      {
+        find: "expo-constants",
+        replacement: path.resolve(dirname, "src/__mocks__/expo-constants.ts"),
+      },
+      {
+        find: "expo-linking",
+        replacement: path.resolve(dirname, "src/__mocks__/expo-linking.ts"),
       },
     ],
   },

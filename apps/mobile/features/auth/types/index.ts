@@ -3,7 +3,7 @@ import type { SupportedCountryCode } from "@krew/infra/phoneNumber"
 export type SendCodeResult = "sent" | "rate-limited" | "unavailable"
 
 export type VerifyCodeResult =
-  "verified" | "invalid-code" | "too-many-attempts" | "expired"
+  "verified" | "invalid-code" | "too-many-attempts" | "expired" | "unavailable"
 
 export interface PhoneSignInData {
   country: SupportedCountryCode
@@ -13,6 +13,7 @@ export interface PhoneSignInData {
 export interface LoginScreenProps {
   defaultValues?: PhoneSignInData
   loading?: boolean
+  disabled?: boolean
   errorMessage?: string | null
   onSendCode: (data: PhoneSignInData) => Promise<SendCodeResult | void> | void
 }
