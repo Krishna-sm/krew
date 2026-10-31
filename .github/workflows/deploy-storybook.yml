@@ -26,16 +26,16 @@ env:
 
 jobs:
   changes:
-    # `labeled` fires for any label, so a preview deploys only when the Preview
+    # `labeled` fires for any label, so a preview deploys only when the Preview:ui
     # label itself is added, or on a code event while the label is present.
     if: >-
       github.event_name == 'push' || (
         github.event.pull_request.state == 'open' &&
         github.event.pull_request.draft == false &&
         github.event.pull_request.head.repo.full_name == github.repository &&
-        contains(github.event.pull_request.labels.*.name, 'Preview') &&
+        contains(github.event.pull_request.labels.*.name, 'Preview:ui') &&
         contains(fromJSON('["opened","synchronize","reopened","ready_for_review","labeled"]'), github.event.action) &&
-        (github.event.action != 'labeled' || github.event.label.name == 'Preview')
+        (github.event.action != 'labeled' || github.event.label.name == 'Preview:ui')
       )
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -114,7 +114,7 @@ jobs:
         id: live
         run: |
           wanted=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" \
-            --jq '.state == "open" and (.draft | not) and ([.labels[].name] | index("Preview") != null)')
+            --jq '.state == "open" and (.draft | not) and ([.labels[].name] | index("Preview:ui") != null)')
           echo "wanted=$wanted" >> "$GITHUB_OUTPUT"
 
       - name: Clean up instead
@@ -177,7 +177,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository && (
         github.event.action == 'closed' ||
         github.event.action == 'converted_to_draft' ||
-        (github.event.action == 'unlabeled' && github.event.label.name == 'Preview')
+        (github.event.action == 'unlabeled' && github.event.label.name == 'Preview:ui')
       )
     runs-on: ubuntu-latest
     timeout-minutes: 10

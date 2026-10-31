@@ -28,12 +28,12 @@ env:
 jobs:
   storybook:
     # deploy-storybook.yml calls this workflow for same-repo, ready PRs labeled
-    # Preview, so the standalone run would test the same commit twice.
+    # Preview:ui, so the standalone run would test the same commit twice.
     if: >-
       github.workflow != 'Storybook' || !(
         github.event.pull_request.head.repo.full_name == github.repository &&
         github.event.pull_request.draft == false &&
-        contains(github.event.pull_request.labels.*.name, 'Preview')
+        contains(github.event.pull_request.labels.*.name, 'Preview:ui')
       )
     runs-on: ubuntu-latest
     timeout-minutes: 30

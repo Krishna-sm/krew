@@ -29,7 +29,7 @@ verify (ci.yml) → migrate (Neon) → bundle → vercel deploy --prebuilt -e �
 
 ### Preview, per PR
 
-1. Add the **`Preview`** label to a non-draft PR from this repo.
+1. Add the **`Preview:api`** label to a non-draft PR from this repo.
 2. The workflow then runs CI and creates the Neon branch `pr-<n>` in the `krew-preview` project. It migrates that branch and deploys.
 3. The deployment gets the alias `https://krew-api-pr-<n>.vercel.app`, and the workflow posts or updates one comment on the PR with the URL.
 
