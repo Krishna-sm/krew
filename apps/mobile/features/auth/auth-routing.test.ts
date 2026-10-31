@@ -2,11 +2,7 @@ import { Redirect, Stack } from "expo-router"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import MainLayout from "../../app/(main)/_layout"
-import {
-  hasCompletedOnboarding,
-  resetOnboarding,
-  setCompletedOnboarding,
-} from "../onboarding/storage"
+import { StorageKey, storage } from "../../hooks/use-storage"
 import {
   AUTH_SUCCESS_MESSAGES,
   SEND_FAILURE,
@@ -115,16 +111,18 @@ describe("Session Gate ((main)/_layout)", () => {
 describe("Splash and Onboarding session check", () => {
   beforeEach(async () => {
     vi.clearAllMocks()
-    await resetOnboarding()
+    await storage.remove(StorageKey.ONBOARDING_COMPLETED)
   })
 
   it("first run without session routes to /onboarding", async () => {
-    expect(await hasCompletedOnboarding()).toBe(false)
+    expect(await storage.get(StorageKey.ONBOARDING_COMPLETED, false)).toBe(
+      false
+    )
   })
 
   it("subsequent run after completing onboarding routes to /login", async () => {
-    await setCompletedOnboarding(true)
-    expect(await hasCompletedOnboarding()).toBe(true)
+    await storage.set(StorageKey.ONBOARDING_COMPLETED, true)
+    expect(await storage.get(StorageKey.ONBOARDING_COMPLETED, false)).toBe(true)
   })
 })
 

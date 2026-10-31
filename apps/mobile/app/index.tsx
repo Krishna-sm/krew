@@ -5,12 +5,13 @@ import {
   NetworkErrorView,
   useNetworkStatus,
 } from "../features/network"
-import { hasCompletedOnboarding } from "../features/onboarding/storage"
 import { SplashScreen } from "../features/splash/components/splash-screen"
+import { StorageKey, useStorage } from "../hooks/use-storage"
 import { authClient } from "../lib/auth-client"
 
 export default function Index() {
   const { isOnline, status, retry } = useNetworkStatus()
+  const storage = useStorage()
   const [networkFailed, setNetworkFailed] = React.useState(false)
 
   const checkSession = React.useCallback(async () => {
@@ -29,7 +30,10 @@ export default function Index() {
         return
       }
 
-      const onboarded = await hasCompletedOnboarding()
+      const onboarded = await storage.get(
+        StorageKey.ONBOARDING_COMPLETED,
+        false
+      )
       if (router.canDismiss()) {
         router.dismissAll()
       }
@@ -43,14 +47,17 @@ export default function Index() {
         // Losing network on splash does not count as signed out
         setNetworkFailed(true)
       } else {
-        const onboarded = await hasCompletedOnboarding()
+        const onboarded = await storage.get(
+          StorageKey.ONBOARDING_COMPLETED,
+          false
+        )
         if (router.canDismiss()) {
           router.dismissAll()
         }
         router.replace(onboarded ? "/login" : "/onboarding")
       }
     }
-  }, [isOnline])
+  }, [isOnline, storage])
 
   const handleRetry = React.useCallback(async () => {
     setNetworkFailed(false)

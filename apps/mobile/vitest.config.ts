@@ -7,7 +7,12 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 export default defineConfig({
   test: {
     environment: "node",
-    include: ["features/**/*.test.ts", "lib/**/*.test.ts", "app/**/*.test.ts"],
+    include: [
+      "features/**/*.test.ts",
+      "lib/**/*.test.ts",
+      "app/**/*.test.ts",
+      "hooks/**/*.test.ts",
+    ],
     env: {
       EXPO_PUBLIC_API_URL: "http://localhost:3001",
       EXPO_PUBLIC_STORYBOOK: "false",
