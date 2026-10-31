@@ -1,0 +1,278 @@
+name: Deploy Web
+
+on:
+  pull_request:
+    types:
+      [
+        opened,
+        labeled,
+        unlabeled,
+        synchronize,
+        reopened,
+        ready_for_review,
+        converted_to_draft,
+        closed,
+      ]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: "1.4.3"
+  VERCEL_CLI_VERSION: "53.4.0"
+  PRODUCTION_URL: "https://krew-web.vercel.app"
+  PRODUCTION_API_URL: "https://krew-api.vercel.app"
+
+jobs:
+  changes:
+    # `labeled` fires for any label, so a preview deploys only when the Preview:web
+    # label itself is added, or on a code event while the label is present.
+    if: >-
+      github.event_name == 'push' || (
+        github.event.pull_request.state == 'open' &&
+        github.event.pull_request.draft == false &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        contains(github.event.pull_request.labels.*.name, 'Preview:web') &&
+        contains(fromJSON('["opened","synchronize","reopened","ready_for_review","labeled"]'), github.event.action) &&
+        (github.event.action != 'labeled' || github.event.label.name == 'Preview:web')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      target: ${{ steps.diff.outputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changes the web app depends on
+        id: diff
+        env:
+          BASE: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
+          TARGET: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- \
+            apps/web packages/ui packages/ui-shared packages/env packages/infra \
+            packages/locals packages/deploy packages/typescript-config \
+            packages/contracts/auth packages/features/auth \
+            package.json bun.lock .github/actions/lfs-pull \
+            .github/workflows/deploy-web.yml .github/workflows/ci.yml; then
+            echo "No web changes since $BASE, skipping deploy"
+          else
+            echo "target=$TARGET" >> "$GITHUB_OUTPUT"
+          fi
+
+  verify:
+    needs: changes
+    if: needs.changes.outputs.target != ''
+    uses: ./.github/workflows/ci.yml
+
+  preview:
+    needs: [changes, verify]
+    if: needs.changes.outputs.target == 'preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: preview
+      url: https://krew-web-pr-${{ github.event.number }}.vercel.app
+    concurrency:
+      group: deploy-web-pr-${{ github.event.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      PR: ${{ github.event.number }}
+      PREVIEW_HOST: krew-web-pr-${{ github.event.number }}.vercel.app
+      API_URL: https://krew-api-pr-${{ github.event.number }}.vercel.app
+      GH_TOKEN: ${{ github.token }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_WEB_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/lfs-pull
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # The event payload is from before verify ran. If the PR was closed,
+      # drafted or unlabeled since, a cleanup may already have finished (or been
+      # cancelled by this job), so re-read the PR and clean up instead of deploying.
+      - name: Check the PR still wants a preview
+        id: live
+        run: |
+          wanted=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" \
+            --jq '.state == "open" and (.draft | not) and ([.labels[].name] | index("Preview:web") != null)')
+          echo "wanted=$wanted" >> "$GITHUB_OUTPUT"
+
+      - name: Clean up instead
+        if: steps.live.outputs.wanted != 'true'
+        run: bun packages/deploy/src/cli/remove-preview.ts --pr "$PR" --host "$PREVIEW_HOST"
+
+      - name: Install Vercel CLI
+        if: steps.live.outputs.wanted == 'true'
+        run: npm install --global vercel@${{ env.VERCEL_CLI_VERSION }}
+
+      # NEXT_PUBLIC_* is inlined at build time, so every preview is its own build.
+      - name: Build
+        if: steps.live.outputs.wanted == 'true'
+        env:
+          NEXT_PUBLIC_APP_URL: https://${{ env.PREVIEW_HOST }}
+          NEXT_PUBLIC_API_URL: ${{ env.API_URL }}
+          API_INTERNAL_URL: ${{ env.API_URL }}
+        run: bun apps/web/scripts/vercel-build.ts
+
+      - name: Deploy
+        id: deploy
+        if: steps.live.outputs.wanted == 'true'
+        env:
+          NEXT_PUBLIC_APP_URL: https://${{ env.PREVIEW_HOST }}
+          NEXT_PUBLIC_API_URL: ${{ env.API_URL }}
+          API_INTERNAL_URL: ${{ env.API_URL }}
+          LOG_LEVEL: ${{ vars.LOG_LEVEL }}
+          OTEL_SAMPLING_RATE: ${{ vars.OTEL_SAMPLING_RATE }}
+          OTEL_SERVICE_VERSION: ${{ github.event.pull_request.head.sha }}
+        run: |
+          url=$(bun apps/web/scripts/vercel-deploy.ts --pr "$PR")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      # `/` redirects to /login without a session, so /login is the page that answers 200.
+      - name: Smoke test the new deployment
+        if: steps.live.outputs.wanted == 'true'
+        run: bun packages/deploy/src/cli/smoke.ts --path /login "${{ steps.deploy.outputs.url }}"
+
+      - name: Alias to stable PR host
+        if: steps.live.outputs.wanted == 'true'
+        run: |
+          vercel alias set "${{ steps.deploy.outputs.url }}" "$PREVIEW_HOST"
+          bun packages/deploy/src/cli/smoke.ts --path /login "https://$PREVIEW_HOST"
+
+      # deploy-api.yml deploys this PR's API on Preview:web and allows this
+      # origin. It runs in parallel, so wait for it.
+      - name: Check the paired API preview allows this origin
+        if: steps.live.outputs.wanted == 'true'
+        run: |
+          origin="https://$PREVIEW_HOST"
+          for _ in $(seq 1 60); do
+            headers=$(curl --silent --max-time 10 --output /dev/null --dump-header - \
+              --header "Origin: $origin" "$API_URL/health" || true)
+            allowed=$(printf '%s' "$headers" | tr -d '\r' \
+              | awk -F': ' 'tolower($1) == "access-control-allow-origin" { print $2 }')
+            if [ "$allowed" = "$origin" ]; then
+              echo "$API_URL allows $origin"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$API_URL/health never answered access-control-allow-origin: $origin (last: '${allowed}')"
+          exit 1
+
+      - name: Post preview URL on the PR
+        if: steps.live.outputs.wanted == 'true'
+        env:
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          marker="<!-- deploy-web-preview -->"
+          body="$marker
+          **Web preview:** https://$PREVIEW_HOST
+          API: $API_URL
+          Commit: $SHA"
+          id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body"
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body"
+          fi
+
+  cleanup:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository && (
+        github.event.action == 'closed' ||
+        github.event.action == 'converted_to_draft' ||
+        (github.event.action == 'unlabeled' && github.event.label.name == 'Preview:web')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: preview
+    concurrency:
+      group: deploy-web-pr-${{ github.event.number }}
+      cancel-in-progress: true
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_WEB_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Remove Vercel preview
+        run: bun packages/deploy/src/cli/remove-preview.ts --pr ${{ github.event.number }} --host krew-web-pr-${{ github.event.number }}.vercel.app
+
+  production:
+    needs: [changes, verify]
+    if: needs.changes.outputs.target == 'production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ env.PRODUCTION_URL }}
+    concurrency:
+      group: deploy-web-prod
+      cancel-in-progress: false
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_WEB_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/lfs-pull
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@${{ env.VERCEL_CLI_VERSION }}
+
+      - name: Build
+        env:
+          NEXT_PUBLIC_APP_URL: ${{ env.PRODUCTION_URL }}
+          NEXT_PUBLIC_API_URL: ${{ env.PRODUCTION_API_URL }}
+          API_INTERNAL_URL: ${{ env.PRODUCTION_API_URL }}
+        run: bun apps/web/scripts/vercel-build.ts
+
+      - name: Deploy
+        id: deploy
+        env:
+          NEXT_PUBLIC_APP_URL: ${{ env.PRODUCTION_URL }}
+          NEXT_PUBLIC_API_URL: ${{ env.PRODUCTION_API_URL }}
+          API_INTERNAL_URL: ${{ env.PRODUCTION_API_URL }}
+          LOG_LEVEL: ${{ vars.LOG_LEVEL }}
+          OTEL_SAMPLING_RATE: ${{ vars.OTEL_SAMPLING_RATE }}
+          OTEL_SERVICE_VERSION: ${{ github.sha }}
+        run: |
+          url=$(bun apps/web/scripts/vercel-deploy.ts --prod)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test
+        run: bun packages/deploy/src/cli/smoke.ts --path /login "${{ steps.deploy.outputs.url }}" "$PRODUCTION_URL"

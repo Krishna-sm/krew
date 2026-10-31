@@ -23,6 +23,7 @@
     "react-hook-form": "catalog:"
   },
   "devDependencies": {
+    "@krew/deploy": "*",
     "@krew/eslint-config": "*",
     "@krew/feature-auth": "*",
     "@krew/typescript-config": "*",
