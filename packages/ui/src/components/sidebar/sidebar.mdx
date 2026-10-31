@@ -1,0 +1,71 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as SidebarStories from "./sidebar.stories"
+
+<Meta of={SidebarStories} />
+
+# Sidebar
+
+The Web Sidebar is a collapsible, mobile-responsive navigation primitive for application shells.
+
+### Key Capabilities
+
+- **Desktop Collapsible**: Supports full-width (`w-64`) and compact icon-rail (`w-16`) with tooltips.
+- **Brand as Solitary Toggle on Collapse**: When collapsed on desktop, the brand mark functions as the solitary interactive toggle button. On hover, it displays the collapse/expand icon overlay.
+- **Mobile Responsive Drawer**: On screens `< md`, it transitions into an off-canvas slide-out sheet with an animated backdrop overlay. Mobile sidebars are never collapsed into rails.
+- **No Redundant Triggers**: Collapse triggers are hidden when collapsed or in drawer mode, avoiding duplicate icons.
+- **Compound Navigation Tree**: `Sidebar.Header`, `Sidebar.Brand`, `Sidebar.Nav`, `Sidebar.Item`, expandable `Sidebar.Group`, `Sidebar.SubItem`, `Sidebar.Footer`, and `Sidebar.Trigger`.
+- **Keyboard Shortcut**: `Cmd+B` / `Ctrl+B` toggles sidebar collapse.
+
+### Usage
+
+```tsx
+import { Sidebar, SidebarProvider } from "@krew/ui/components/sidebar"
+import { Icon } from "@krew/ui/components/icon"
+import { Image } from "@krew/ui/components/image"
+
+export function DashboardNavigation() {
+  return (
+    <SidebarProvider defaultCollapsed={false}>
+      <Sidebar>
+        <Sidebar.Header>
+          <Sidebar.Brand
+            logo={
+              <Image
+                src="/brand/krew-icon.svg"
+                alt="Krew"
+                width={32}
+                height={32}
+              />
+            }
+            title="Krew"
+            subtitle="Acme Corp"
+          />
+          <Sidebar.Trigger />
+        </Sidebar.Header>
+        <Sidebar.Nav>
+          <Sidebar.Item
+            icon={<Icon name="House" size="sm" />}
+            label="Overview"
+            active
+          />
+          <Sidebar.Group
+            icon={<Icon name="Users" size="sm" />}
+            label="Team"
+            defaultOpen
+          >
+            <Sidebar.SubItem label="Members" active />
+            <Sidebar.SubItem label="Departments" />
+          </Sidebar.Group>
+          <Sidebar.Item
+            icon={<Icon name="Settings" size="sm" />}
+            label="Settings"
+          />
+        </Sidebar.Nav>
+        <Sidebar.Footer>
+          <span>v.1.1.1</span>
+        </Sidebar.Footer>
+      </Sidebar>
+    </SidebarProvider>
+  )
+}
+```

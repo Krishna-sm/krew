@@ -24,10 +24,13 @@ import {
   ImageOff,
   Info,
   LoaderCircle,
+  LogOut,
   Mail,
+  Menu,
   MessageSquare,
   Minus,
   Moon,
+  PanelLeft,
   Pencil,
   Plane,
   Plus,
@@ -361,6 +364,31 @@ export const ICON_REGISTRY = {
     glyph: "pencil-simple",
     action: "Edit a value already entered",
     description: "Pencil for editing a field or detail",
+  },
+  Menu: {
+    Component: Menu,
+    glyph: "menu",
+    action: "Toggle mobile navigation drawer",
+    description: "Three horizontal bars for responsive hamburger navigation",
+  },
+  SidebarSimple: {
+    Component: PanelLeft,
+    glyph: "sidebar-simple",
+    action: "Collapse or expand workspace navigation rail",
+    description:
+      "Panel with left sidebar column representing desktop sidebar collapse",
+  },
+  PanelLeft: {
+    Component: PanelLeft,
+    glyph: "panel-left",
+    action: "Collapse or expand sidebar",
+    description: "Sidebar panel collapse and expand icon",
+  },
+  LogOut: {
+    Component: LogOut,
+    glyph: "log-out",
+    action: "Sign out of active account session",
+    description: "Door with outward arrow representing sign out",
   },
 } as const satisfies Record<string, IconDefinition>
 

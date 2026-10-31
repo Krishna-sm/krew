@@ -1,5 +1,5 @@
 import { describe, expectTypeOf, it } from "vitest"
-import { authClient, type Session } from "./use-auth"
+import { authClient, authSession, type Session } from "./use-auth"
 
 describe("authClient", () => {
   it("types the session user's role from the API's auth config", () => {
@@ -11,5 +11,10 @@ describe("authClient", () => {
   it("exposes phone OTP sign-in", () => {
     expectTypeOf(authClient.phoneNumber.sendOtp).toBeFunction()
     expectTypeOf(authClient.phoneNumber.verify).toBeFunction()
+  })
+
+  it("exposes authSession and signOut", () => {
+    expectTypeOf(authSession).toBeFunction()
+    expectTypeOf(authClient.signOut).toBeFunction()
   })
 })
