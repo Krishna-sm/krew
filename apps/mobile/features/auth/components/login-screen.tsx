@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand"
 import { OTP_CODE_LENGTH } from "@krew/contracts-auth"
 import {
   COUNTRIES,
@@ -22,7 +23,6 @@ import {
   View,
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { BRAND } from "../../../lib/brand"
 import type { LoginScreenProps, PhoneSignInData } from "../types"
 
 export function LoginScreen({

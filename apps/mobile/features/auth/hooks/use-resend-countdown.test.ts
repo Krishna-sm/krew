@@ -1,5 +1,5 @@
+import { runHook } from "@/test/run-hook"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { runHook } from "../../../test/run-hook"
 import { formatCountdownTime, useResendCountdown } from "./use-resend-countdown"
 
 describe("formatCountdownTime", () => {

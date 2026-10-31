@@ -1,6 +1,6 @@
+import { StorageKey, storage, useStorage } from "@/hooks/use-storage"
+import { runHook } from "@/test/run-hook"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { runHook } from "../test/run-hook"
-import { StorageKey, storage, useStorage } from "./use-storage"
 
 const mockStorageMap = new Map<string, string>()
 

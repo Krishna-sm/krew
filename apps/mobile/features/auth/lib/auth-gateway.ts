@@ -1,5 +1,5 @@
-import { authClient } from "../../../lib/auth-client"
-import { isNetworkError } from "../../network/utils/is-network-error"
+import { isNetworkError } from "@/features/network/utils/is-network-error"
+import { authClient } from "@/lib/auth-client"
 import type { SendCodeResult, VerifyCodeResult } from "../types"
 
 export interface AuthGateway {

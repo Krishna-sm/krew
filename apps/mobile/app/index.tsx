@@ -1,13 +1,13 @@
-import { router } from "expo-router"
-import * as React from "react"
 import {
   isNetworkError,
   NetworkErrorView,
   useNetworkStatus,
-} from "../features/network"
-import { SplashScreen } from "../features/splash/components/splash-screen"
-import { StorageKey, useStorage } from "../hooks/use-storage"
-import { authClient } from "../lib/auth-client"
+} from "@/features/network"
+import { SplashScreen } from "@/features/splash/components/splash-screen"
+import { StorageKey, useStorage } from "@/hooks/use-storage"
+import { authClient } from "@/lib/auth-client"
+import { router } from "expo-router"
+import * as React from "react"
 
 export default function Index() {
   const { isOnline, status, retry } = useNetworkStatus()

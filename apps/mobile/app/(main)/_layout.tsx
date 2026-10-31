@@ -1,6 +1,6 @@
+import { authClient } from "@/lib/auth-client"
 import { Redirect, Stack } from "expo-router"
 import { ActivityIndicator, View } from "react-native"
-import { authClient } from "../../lib/auth-client"
 
 export default function MainLayout() {
   const { data: session, isPending } = authClient.useSession()

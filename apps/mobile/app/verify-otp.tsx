@@ -1,3 +1,17 @@
+import { VerifyOtpScreen } from "@/features/auth/components/verify-otp-screen"
+import {
+  AUTH_SUCCESS_MESSAGES,
+  SEND_FAILURE,
+  VERIFY_FAILURE,
+} from "@/features/auth/lib/auth-errors"
+import { authGateway } from "@/features/auth/lib/auth-gateway"
+import {
+  isNetworkError,
+  NetworkErrorView,
+  reportNetworkError,
+  useNetworkStatus,
+} from "@/features/network"
+import { authClient } from "@/lib/auth-client"
 import {
   formatPhoneNumber,
   normalizeToE164,
@@ -6,20 +20,6 @@ import {
 import { toast } from "@krew/ui-native/components/toast"
 import { router, useLocalSearchParams } from "expo-router"
 import * as React from "react"
-import { VerifyOtpScreen } from "../features/auth/components/verify-otp-screen"
-import {
-  AUTH_SUCCESS_MESSAGES,
-  SEND_FAILURE,
-  VERIFY_FAILURE,
-} from "../features/auth/lib/auth-errors"
-import { authGateway } from "../features/auth/lib/auth-gateway"
-import {
-  isNetworkError,
-  NetworkErrorView,
-  reportNetworkError,
-  useNetworkStatus,
-} from "../features/network"
-import { authClient } from "../lib/auth-client"
 
 export default function VerifyOtpRoute() {
   const { isOnline, status, retry } = useNetworkStatus()

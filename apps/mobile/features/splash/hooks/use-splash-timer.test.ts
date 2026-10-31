@@ -1,5 +1,5 @@
+import { runHook } from "@/test/run-hook"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { runHook } from "../../../test/run-hook"
 import { SPLASH_DURATION_MS, useSplashTimer } from "./use-splash-timer"
 
 describe("useSplashTimer", () => {

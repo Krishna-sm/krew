@@ -1,8 +1,8 @@
+import { OnboardingScreen } from "@/features/onboarding/components/onboarding-screen"
+import { StorageKey, useStorage } from "@/hooks/use-storage"
+import { authClient } from "@/lib/auth-client"
 import { router } from "expo-router"
 import * as React from "react"
-import { OnboardingScreen } from "../features/onboarding/components/onboarding-screen"
-import { StorageKey, useStorage } from "../hooks/use-storage"
-import { authClient } from "../lib/auth-client"
 
 export default function Onboarding() {
   const { data: session, isPending } = authClient.useSession()

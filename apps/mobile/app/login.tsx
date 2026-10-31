@@ -1,21 +1,21 @@
-import { normalizeToE164 } from "@krew/infra/phoneNumber"
-import { toast } from "@krew/ui-native/components/toast"
-import { router } from "expo-router"
-import * as React from "react"
-import { LoginScreen } from "../features/auth/components/login-screen"
+import { LoginScreen } from "@/features/auth/components/login-screen"
 import {
   AUTH_SUCCESS_MESSAGES,
   SEND_FAILURE,
-} from "../features/auth/lib/auth-errors"
-import { authGateway } from "../features/auth/lib/auth-gateway"
-import type { PhoneSignInData } from "../features/auth/types"
+} from "@/features/auth/lib/auth-errors"
+import { authGateway } from "@/features/auth/lib/auth-gateway"
+import type { PhoneSignInData } from "@/features/auth/types"
 import {
   isNetworkError,
   NetworkErrorView,
   reportNetworkError,
   useNetworkStatus,
-} from "../features/network"
-import { authClient } from "../lib/auth-client"
+} from "@/features/network"
+import { authClient } from "@/lib/auth-client"
+import { normalizeToE164 } from "@krew/infra/phoneNumber"
+import { toast } from "@krew/ui-native/components/toast"
+import { router } from "expo-router"
+import * as React from "react"
 
 export default function LoginRoute() {
   const { isOnline, status, retry } = useNetworkStatus()
