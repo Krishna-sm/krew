@@ -4,6 +4,7 @@ import type { Logger } from "@krew/infra/o11y"
 import { Hono } from "hono"
 import { cors } from "hono/cors"
 import { requestId } from "hono/request-id"
+import { createDepartmentRoutes } from "./controllers/department"
 import { healthRoute } from "./controllers/health"
 import { createMeRoutes } from "./controllers/me"
 import { createAuthMiddleware } from "./middleware/auth"
@@ -21,6 +22,7 @@ import type { PublicEnv, UserEnv } from "./types"
  *
  * Signed-in routes under `/api`, behind a session:
  * - `/me`: the signed-in user's profile
+ * - `/departments`: department management
  */
 export const createApp = (options: {
   corsOrigins: string[]
@@ -32,6 +34,7 @@ export const createApp = (options: {
   const api = new Hono<UserEnv>()
     .use(createAuthMiddleware(options.auth))
     .route("/me", createMeRoutes(options.services))
+    .route("/departments", createDepartmentRoutes(options.services))
 
   return new Hono<PublicEnv>()
     .use(

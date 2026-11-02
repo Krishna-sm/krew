@@ -1,0 +1,269 @@
+import type { Database } from "@krew/db"
+import { department, user } from "@krew/db/schema"
+import { and, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm"
+import { alias } from "drizzle-orm/pg-core"
+import type {
+  DepartmentMember,
+  DepartmentRecord,
+  DepartmentSummary,
+} from "../dtos/department"
+import type { IDepartmentRepository } from "./department-repository"
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
+export class DrizzleDepartmentRepository implements IDepartmentRepository {
+  constructor(private readonly db: Database) {}
+
+  async findById(id: string): Promise<DepartmentRecord | null> {
+    const [row] = await this.db
+      .select()
+      .from(department)
+      .where(eq(department.id, id))
+      .limit(1)
+
+    return row ?? null
+  }
+
+  async findBySlug(slug: string): Promise<DepartmentRecord | null> {
+    const [row] = await this.db
+      .select()
+      .from(department)
+      .where(eq(sql`lower(${department.slug})`, slug.toLowerCase()))
+      .limit(1)
+
+    return row ?? null
+  }
+
+  async findByIdOrSlug(identifier: string): Promise<DepartmentRecord | null> {
+    if (UUID_REGEX.test(identifier)) {
+      const byId = await this.findById(identifier)
+      if (byId) return byId
+    }
+    return this.findBySlug(identifier)
+  }
+
+  async findActiveByName(name: string): Promise<DepartmentRecord | null> {
+    const [row] = await this.db
+      .select()
+      .from(department)
+      .where(
+        and(
+          eq(sql`lower(${department.name})`, name.toLowerCase().trim()),
+          isNull(department.archivedAt)
+        )
+      )
+      .limit(1)
+
+    return row ?? null
+  }
+
+  async findActiveByCode(code: string): Promise<DepartmentRecord | null> {
+    const [row] = await this.db
+      .select()
+      .from(department)
+      .where(
+        and(
+          eq(sql`lower(${department.code})`, code.toLowerCase().trim()),
+          isNull(department.archivedAt)
+        )
+      )
+      .limit(1)
+
+    return row ?? null
+  }
+
+  async findActiveBySlug(slug: string): Promise<DepartmentRecord | null> {
+    const [row] = await this.db
+      .select()
+      .from(department)
+      .where(
+        and(
+          eq(sql`lower(${department.slug})`, slug.toLowerCase().trim()),
+          isNull(department.archivedAt)
+        )
+      )
+      .limit(1)
+
+    return row ?? null
+  }
+
+  async list(filter?: {
+    search?: string
+    includeArchived?: boolean
+  }): Promise<DepartmentSummary[]> {
+    const leadUser = alias(user, "lead_user")
+    const conditions = []
+
+    if (!filter?.includeArchived) {
+      conditions.push(isNull(department.archivedAt))
+    }
+
+    if (filter?.search?.trim()) {
+      const pattern = `%${filter.search.trim()}%`
+      conditions.push(
+        or(
+          ilike(department.name, pattern),
+          ilike(department.code, pattern),
+          ilike(department.slug, pattern)
+        )
+      )
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined
+
+    const rows = await this.db
+      .select({
+        id: department.id,
+        name: department.name,
+        code: department.code,
+        slug: department.slug,
+        description: department.description,
+        leadId: department.leadId,
+        createdAt: department.createdAt,
+        updatedAt: department.updatedAt,
+        archivedAt: department.archivedAt,
+        remark: department.remark,
+        memberCount: sql<number>`coalesce((
+          select count(*)::int
+          from "user"
+          where "user"."department_id" = ${department.id}
+            and "user"."archivedAt" is null
+        ), 0)`,
+        leadName: leadUser.name,
+        leadEmail: leadUser.email,
+        leadImage: leadUser.image,
+      })
+      .from(department)
+      .leftJoin(leadUser, eq(department.leadId, leadUser.id))
+      .where(whereClause)
+      .orderBy(desc(department.createdAt))
+
+    return rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      code: r.code,
+      slug: r.slug,
+      description: r.description,
+      leadId: r.leadId,
+      createdAt: r.createdAt,
+      updatedAt: r.updatedAt,
+      archivedAt: r.archivedAt,
+      remark: r.remark,
+      memberCount: Number(r.memberCount),
+      lead: r.leadId
+        ? {
+            id: r.leadId,
+            name: r.leadName ?? "",
+            email: r.leadEmail ?? "",
+            image: r.leadImage ?? null,
+          }
+        : null,
+    }))
+  }
+
+  async create(data: {
+    name: string
+    code: string
+    slug: string
+    description?: string | null
+    leadId?: string | null
+  }): Promise<DepartmentRecord> {
+    const [row] = await this.db
+      .insert(department)
+      .values({
+        name: data.name,
+        code: data.code,
+        slug: data.slug,
+        description: data.description ?? null,
+        leadId: data.leadId ?? null,
+      })
+      .returning()
+
+    if (!row) {
+      throw new Error("Failed to insert department")
+    }
+
+    return row
+  }
+
+  async update(
+    id: string,
+    patch: Partial<{
+      name: string
+      code: string
+      slug: string
+      description: string | null
+      leadId: string | null
+      archivedAt: Date | null
+      remark: string | null
+    }>
+  ): Promise<DepartmentRecord | null> {
+    const [row] = await this.db
+      .update(department)
+      .set({
+        ...patch,
+        updatedAt: new Date(),
+      })
+      .where(eq(department.id, id))
+      .returning()
+
+    return row ?? null
+  }
+
+  async archive(id: string, remark: string): Promise<void> {
+    await this.db
+      .update(department)
+      .set({
+        archivedAt: new Date(),
+        remark: remark.trim(),
+        updatedAt: new Date(),
+      })
+      .where(eq(department.id, id))
+  }
+
+  async countActiveMembers(departmentId: string): Promise<number> {
+    const [row] = await this.db
+      .select({
+        count: sql<number>`count(*)::int`,
+      })
+      .from(user)
+      .where(and(eq(user.departmentId, departmentId), isNull(user.archivedAt)))
+
+    return Number(row?.count ?? 0)
+  }
+
+  async findMembers(departmentId: string): Promise<DepartmentMember[]> {
+    const rows = await this.db
+      .select({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        image: user.image,
+        role: user.role,
+      })
+      .from(user)
+      .where(and(eq(user.departmentId, departmentId), isNull(user.archivedAt)))
+      .orderBy(user.name)
+
+    return rows
+  }
+
+  async transferMembers(
+    userIds: string[],
+    targetDepartmentId: string
+  ): Promise<number> {
+    if (userIds.length === 0) return 0
+
+    const result = await this.db
+      .update(user)
+      .set({
+        departmentId: targetDepartmentId,
+        updatedAt: new Date(),
+      })
+      .where(and(inArray(user.id, userIds), isNull(user.archivedAt)))
+      .returning({ id: user.id })
+
+    return result.length
+  }
+}

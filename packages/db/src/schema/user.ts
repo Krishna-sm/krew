@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm"
 import {
+  type AnyPgColumn,
   boolean,
   pgEnum,
   pgTable,
@@ -9,6 +10,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core"
 import { commonColumns } from "../utils/common"
+import { department } from "./department"
 
 export const ROLES = ["super_admin", "admin", "manager", "employee"] as const
 
@@ -25,6 +27,12 @@ export const user = pgTable(
     phoneNumber: varchar({ length: 20 }).notNull().unique(),
     phoneNumberVerified: boolean().notNull().default(false),
     role: Role().notNull().default("employee"),
+    departmentId: uuid("department_id").references(
+      (): AnyPgColumn => department.id,
+      {
+        onDelete: "set null",
+      }
+    ),
     ...commonColumns(),
   },
   (table) => [
