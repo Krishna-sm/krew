@@ -123,6 +123,33 @@ describe("Department API client", () => {
     expect(result.success).toBe(true)
   })
 
+  it("unarchives an archived department", async () => {
+    const mockUnarchive = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true }),
+    })
+
+    const mockClient = {
+      api: {
+        departments: {
+          ":id": {
+            unarchive: {
+              $post: mockUnarchive,
+            },
+          },
+        },
+      },
+    } as unknown as ApiClient
+
+    const api = createDepartmentApi(mockClient)
+    const result = await api.unarchiveDepartment("dept-1")
+
+    expect(mockUnarchive).toHaveBeenCalledWith({
+      param: { id: "dept-1" },
+    })
+    expect(result.success).toBe(true)
+  })
+
   it("throws formatted error if response is not ok", async () => {
     const mockGet = vi.fn().mockResolvedValue({
       ok: false,

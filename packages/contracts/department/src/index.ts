@@ -147,6 +147,14 @@ export type ArchiveDepartmentResponse = z.output<
   typeof archiveDepartmentResponseSchema
 >
 
+export const unarchiveDepartmentResponseSchema = z.strictObject({
+  success: z.literal(true),
+})
+
+export type UnarchiveDepartmentResponse = z.output<
+  typeof unarchiveDepartmentResponseSchema
+>
+
 export const departmentFormMessages = {
   name: {
     required: "Please enter a department name.",

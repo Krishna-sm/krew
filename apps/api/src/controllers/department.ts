@@ -78,6 +78,15 @@ export const createDepartmentRoutes = (services: Services) =>
         return c.json({ success: true as const })
       }
     )
+    .post(
+      "/:id/unarchive",
+      requireAdmin,
+      validate("param", departmentIdParamSchema),
+      async (c) => {
+        await services.departments.unarchiveDepartment(c.req.valid("param").id)
+        return c.json({ success: true as const })
+      }
+    )
     .get(
       "/:identifier/members",
       validate("param", departmentIdentifierParamSchema),

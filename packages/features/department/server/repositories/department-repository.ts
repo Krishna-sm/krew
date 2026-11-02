@@ -8,9 +8,8 @@ export interface IDepartmentRepository {
   findById(id: string): Promise<DepartmentRecord | null>
   findBySlug(slug: string): Promise<DepartmentRecord | null>
   findByIdOrSlug(identifier: string): Promise<DepartmentRecord | null>
-  findActiveByName(name: string): Promise<DepartmentRecord | null>
-  findActiveByCode(code: string): Promise<DepartmentRecord | null>
-  findActiveBySlug(slug: string): Promise<DepartmentRecord | null>
+  findByName(name: string): Promise<DepartmentRecord | null>
+  findByCode(code: string): Promise<DepartmentRecord | null>
   list(filter?: {
     search?: string
     includeArchived?: boolean
@@ -35,6 +34,7 @@ export interface IDepartmentRepository {
     }>
   ): Promise<DepartmentRecord | null>
   archive(id: string, remark: string): Promise<void>
+  unarchive(id: string): Promise<void>
   countActiveMembers(departmentId: string): Promise<number>
   findMembers(departmentId: string): Promise<DepartmentMember[]>
   transferMembers(

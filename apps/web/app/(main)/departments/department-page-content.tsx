@@ -1,11 +1,5 @@
 "use client"
 
-import type {
-  CreateDepartmentInput,
-  DepartmentSummaryResponse,
-  UpdateDepartmentInput,
-} from "@krew/contracts-department"
-import * as React from "react"
 import {
   DepartmentListView,
   useAddDepartmentMutation,
@@ -13,9 +7,16 @@ import {
   useDepartmentMembersQuery,
   useDepartmentsQuery,
   useTransferMembersMutation,
+  useUnarchiveDepartmentMutation,
   useUpdateDepartmentMutation,
   type DepartmentStatusTab,
-} from "../../features/departments"
+} from "@/features/departments"
+import type {
+  CreateDepartmentInput,
+  DepartmentSummaryResponse,
+  UpdateDepartmentInput,
+} from "@krew/contracts-department"
+import * as React from "react"
 
 export function DepartmentPageContent() {
   const [searchQuery, setSearchQuery] = React.useState("")
@@ -37,6 +38,7 @@ export function DepartmentPageContent() {
   const addMutation = useAddDepartmentMutation()
   const updateMutation = useUpdateDepartmentMutation()
   const archiveMutation = useArchiveDepartmentMutation()
+  const unarchiveMutation = useUnarchiveDepartmentMutation()
   const transferMutation = useTransferMembersMutation()
 
   const handleCreate = async (data: CreateDepartmentInput) => {
@@ -51,6 +53,10 @@ export function DepartmentPageContent() {
     await archiveMutation.mutateAsync({ id, input: { remark } })
   }
 
+  const handleUnarchive = async (id: string) => {
+    await unarchiveMutation.mutateAsync(id)
+  }
+
   const handleTransfer = async (
     targetDepartmentId: string,
     userIds: string[]
@@ -60,7 +66,7 @@ export function DepartmentPageContent() {
   }
 
   return (
-    <main className="min-h-screen bg-bg">
+    <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
       <DepartmentListView
         departments={departments}
         isLoading={isLoading}
@@ -77,6 +83,7 @@ export function DepartmentPageContent() {
         onCreateDepartment={handleCreate}
         onUpdateDepartment={handleUpdate}
         onArchiveDepartment={handleArchive}
+        onUnarchiveDepartment={handleUnarchive}
         onTransferMembers={handleTransfer}
         membersForTransfer={membersForTransfer}
         onSelectDepartmentForTransfer={setSelectedForTransfer}
@@ -85,6 +92,6 @@ export function DepartmentPageContent() {
         isArchiving={archiveMutation.isPending}
         isTransferring={transferMutation.isPending}
       />
-    </main>
+    </div>
   )
 }

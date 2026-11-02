@@ -13,6 +13,7 @@ export interface DepartmentTableProps {
   isLoading?: boolean
   onEdit: (department: DepartmentSummaryResponse) => void
   onArchive: (department: DepartmentSummaryResponse) => void
+  onUnarchive?: (department: DepartmentSummaryResponse) => void
   onTransferMembers?: (department: DepartmentSummaryResponse) => void
   onViewMembers?: (department: DepartmentSummaryResponse) => void
 }
@@ -22,6 +23,7 @@ export function DepartmentTable({
   isLoading = false,
   onEdit,
   onArchive,
+  onUnarchive,
   onTransferMembers,
   onViewMembers,
 }: DepartmentTableProps) {
@@ -218,6 +220,19 @@ export function DepartmentTable({
 
                 <Table.Cell align="right">
                   <div className="flex items-center justify-end gap-1.5">
+                    {isArchived && onUnarchive && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onUnarchive(dept)}
+                        aria-label={`${t("department.actions.unarchive")} ${dept.name}`}
+                        className="h-8 px-2.5 text-caption-12-medium text-brand-text hover:bg-brand-soft"
+                      >
+                        <Icon name="ArrowsClockwise" size="sm" />
+                        {t("department.actions.unarchive")}
+                      </Button>
+                    )}
+
                     {!isArchived && (
                       <Button
                         variant="ghost"
