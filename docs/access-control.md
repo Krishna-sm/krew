@@ -1,0 +1,262 @@
+# Access control
+
+Who may do what, and to which rows. One engine answers it for the API, for every list query and for the web and mobile apps. It follows the role-policy model the MMI CRM runs on.
+
+**Status: planned, not built.** This page is the design and the map of the work. Each work item below gets an issue when it starts. The issue links back here, and its number goes in the [map](#the-map).
+
+Today, admin-only routes use `requireAdmin` (added in #140), which compares the role name. This design replaces it.
+
+---
+
+## Decisions
+
+| Question                            | Decision                                                                                                                                                                            |
+| :---------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Where do roles live?                | **Rows in the DB**: `role` + `role_policy`. An admin edits a role's rules from the roles page. The `user.role` enum is replaced by `user.role_id`.                                  |
+| Row scope (`own` / `team` / `all`)? | **The shape now, only `all` used.** `role_policy.scopes` and the predicate vocabulary exist from day one. `own` and `team` arrive with attendance and leave, with no schema change. |
+| Who has every permission?           | **`super_admin`, the locked role.** It holds no rules of its own: every check allows it, and its rules cannot be edited.                                                            |
+| Where does the UI check live?       | **`@krew/feature-access-control/client`**, which web and mobile both import (both are React). It holds `usePermissions` and `<HasPermission>`.                                      |
+| How is the work tracked?            | **This page is the map.** Each work item becomes its own issue.                                                                                                                     |
+
+---
+
+## The vocabulary
+
+A **resource** is a user-facing aggregate, never a table. Children (a department's members, a leave request's comments) inherit the rules of the resource they hang off.
+
+An **action** is something you do to a resource. Each resource has its own closed list, so `departments.claim` does not compile.
+
+A **predicate** is a named condition on a row. Each predicate must be expressible three ways:
+
+- a row check
+- a Drizzle `where`
+- a cell an admin picks on the roles page
+
+| Predicate | The row                          | The SQL                   | Arrives with     |
+| :-------- | :------------------------------- | :------------------------ | :--------------- |
+| `all`     | anything                         | `TRUE`                    | v1               |
+| `own`     | the record belongs to me         | `<owner column> = me`     | attendance/leave |
+| `team`    | the record's owner reports to me | `<owner>.manager_id = me` | attendance/leave |
+
+A **rule** is one row of `role_policy`: `(role_id, resource, action, scopes)`. `scopes` is a list of predicates, OR-ed. A missing rule and an empty `scopes` both deny, so the table holds grants only. An action that takes no predicate (`create`, and every action on `roles`) is stored as `["all"]`.
+
+### v1 resources
+
+Only resources that exist in code get a vocabulary entry. A feature adds its own resource in the same PR that builds it.
+
+| Resource      | Actions                                                 | Predicates |
+| :------------ | :------------------------------------------------------ | :--------- |
+| `departments` | `view`, `create`, `edit`, `archive`, `transfer_members` | `all`      |
+| `roles`       | `view`, `edit`                                          | `all`      |
+
+Planned, added by their own features: `employees`, `attendance` (`punch`, `view`, `review`), `leave` (`apply`, `view`, `review`), `policies` (leave types, holidays, office, work hours), `feedback` (`view_anonymous`), `audit` (`view`).
+
+### Where it lives
+
+The vocabulary goes in `@krew/contracts-access-control` (`packages/contracts/access-control`): `RESOURCES`, `ACTIONS`, `PREDICATES`, the `Action<R>` / `Predicate<R>` types, `RuleSet`, and the zod schema for a rule on the wire. Web, mobile and the API all import it, so it has no dependency on `@krew/db`.
+
+A `role_policy` row whose resource, action or scope is outside the vocabulary is dropped when the rules are read. A hand-edited `scopes` JSON cannot widen a grant.
+
+---
+
+## Roles
+
+| Role          | `locked` | Seeded rules                                                 |
+| :------------ | :------: | :----------------------------------------------------------- |
+| `super_admin` |   yes    | none: every check allows it                                  |
+| `admin`       |    no    | every `departments` action `["all"]`, `roles.view` `["all"]` |
+| `manager`     |    no    | `departments.view` `["all"]`                                 |
+| `employee`    |    no    | `departments.view` `["all"]`                                 |
+
+- **Exactly one locked role.** A partial unique index on `role(locked) WHERE locked` enforces it.
+- **Exactly one super admin user,** as today. The `super_admin` role has a fixed id, so the partial unique index on `user(role_id) WHERE role_id = '<that id>'` replaces `user_single_super_admin`.
+- **The super admin cannot be locked out.** No rule edit reaches it. That makes the old "last role holding `role:manage`" guard unnecessary.
+- **Grants only.** No deny rules and no per-user overrides.
+- **Never branch on a role name,** in the API or in the UI. `role.locked` is the one role property the UI may read, and only to draw the lock on the roles page.
+
+---
+
+## Data model
+
+```
+role         id uuid pk · name varchar(80) unique · locked boolean default false · commonColumns()
+role_policy  id uuid pk · role_id → role.id (cascade) · resource varchar(32) · action varchar(32)
+             · scopes jsonb (Predicate[]) · commonColumns() · unique(role_id, resource, action)
+user         role (pgEnum)  →  role_id → role.id, not null
+```
+
+### The migration
+
+1. Create `role` and `role_policy`, then insert the four roles. `super_admin` gets its fixed id.
+2. Add `user.role_id`, and backfill it from `user.role` by name.
+3. Set `user.role_id` not null, swap the super-admin index, then drop `user.role` and the `role` enum.
+4. Seed the rules in the table above.
+
+This rewrites stored data, so its PR carries `one-way-door` and `needs-code-owner`.
+
+Better Auth's `role` additional field becomes `roleId` (`input: false`). `seedSuperAdmin` writes `role_id`.
+
+---
+
+## The engine
+
+`PolicyService` (`@krew/feature-access-control/server`) answers for one **actor**: `{ userId, roleId, locked, rules }`. The actor is loaded once per request by the auth middleware and set on `c.var.actor`. It replaces `c.var.userRole`.
+
+```
+can(actor, resource, action, subject?)
+  actor.locked                            -> true
+  rule = rules[resource][action]; !rule   -> false
+  !subject                                -> true      // create, nav, entry to a list
+  subject                                 -> matches(view.scopes) AND matches(rule.scopes)
+
+where(actor, resource, action) = OR(rule.scopes.map(p => PREDICATES[p].sql(actor)))   // [] -> FALSE
+```
+
+Every record check is ANDed with `view`, so an action can never reach a row the role cannot see.
+
+### Guarding a route
+
+```ts
+.post("/", withPolicy("departments", "create"), validate("json", createDepartmentSchema), async (c) => …)
+```
+
+`withPolicy(resource, action)` asks `can` with no subject. It answers the entry question only:
+
+- **403** when the role holds no rule: `{ code: "FORBIDDEN", message: "Missing permission: departments.create" }`.
+- A check against a row belongs in the service that loaded the row.
+- A list is filtered with `where`, never checked row by row. That way a count and its list can't disagree.
+- A row outside the role's scope reads as **404, never 403**. The record is not there for that user to know about.
+
+`withPolicy` replaces `requireAdmin`. `requireAdmin` and `c.var.userRole` are deleted, not kept beside it.
+
+### Rules that run regardless of grants
+
+These come from the old architecture §4 and apply when their resources land:
+
+1. A `review` action never applies to your **own** request (no self-approval).
+2. `team` is checked against the **target's** `manager_id`, not the actor's role name.
+3. An employee edits only a whitelist of their own fields (phone, emergency contact, avatar). Role, manager, office, status and leave balances need `employees.edit` or `policies.edit`.
+4. Every approve, reject, role change and balance adjustment writes an **audit log** row.
+
+---
+
+## The API
+
+```
+GET  /api/me                   { id, name, email, phoneNumber, role: { id, name, locked }, rules }
+GET  /api/roles                [{ id, name, locked, memberCount }]           roles.view
+GET  /api/roles/:id/policies   { rules }                                     roles.view
+PUT  /api/roles/:id/policies   { rules } → { rules }                         roles.edit
+```
+
+- `rules` is `RuleSet`: `Record<Resource, Record<Action, Predicate[]>>`. For the locked role, `/me` returns every action as `["all"]`, so the UI needs no special case.
+- The `PUT` replaces the role's whole rule set in one transaction:
+  - A locked role returns **403**.
+  - A resource, action or predicate outside the vocabulary returns **400** `INVALID_INPUT` (via `validate`).
+- `/me` needs a session only. Its response schema lives in contracts, which closes the `/me` gap #140 left open.
+
+---
+
+## The client
+
+`@krew/feature-access-control/client` is plain React. It uses no DOM and no React Native primitives, so web and mobile both import it.
+
+```ts
+// apps/web/lib/access-control.ts (mobile has the same file with its own fetcher)
+export const { usePermissions, HasPermission, meQuery } =
+  createAccessControlClient({
+    fetchMe: async () => (await apiClient.api.me.$get()).json(),
+  })
+```
+
+```tsx
+<HasPermission resource="departments" action="create" fallback={null}>
+  <Button onPress={openCreate}>…</Button>
+</HasPermission>
+
+const { hasPermission, isLoading } = usePermissions()
+if (hasPermission("departments", "edit")) …
+```
+
+- `usePermissions()` returns `{ user, rules, hasPermission, isLoading, error }` from `GET /api/me` through TanStack Query (key `["auth", "me"]`).
+- `hasPermission(resource, action)` is true when the rule carries at least one scope. Which rows a scope covers is the server's answer.
+- `<HasPermission>` takes:
+  - `resource` and `action`, typed so that a resource can only take its own actions.
+  - `fallback`: required. Pass `null` to render nothing.
+  - `loading`: optional, defaults to `null`.
+
+  Each app passes its own spinner, because the package draws nothing itself.
+
+- The UI checks only questions with no row: create buttons and navigation. Anything about one record comes from the server on that record (a `_can` field on the row, added when a resource needs it).
+- The client hides UI. It never protects anything: the API answers 403/404 on its own.
+
+Mobile has no TanStack Query yet, so its work item adds it.
+
+---
+
+## The roles page
+
+`/roles` in the web admin:
+
+- A rail of roles.
+- A table per resource: rows are actions, and each cell is a switch (for `["all"]`-only actions) or a multi-select of predicates.
+- Edits stay a draft until **Review changes** lists them, and **Apply** sends one `PUT` per changed role.
+- The locked role shows its lock and is read-only.
+- The page is gated by `roles.view`. Editing is gated by `roles.edit`.
+
+---
+
+## The map
+
+Each row becomes one issue when work starts. Put its number in the **Issue** column in that PR.
+
+| #   | Work item                                                                     | Depends on | Issue |
+| :-- | :---------------------------------------------------------------------------- | :--------- | :---- |
+| 1   | Vocabulary, schema, migration and seed                                        | #138       | —     |
+| 2   | Engine, `withPolicy`, `/me` rules, roles API                                  | 1, #140    | —     |
+| 3   | Shared client: `usePermissions`, `<HasPermission>`, wired into web and mobile | 2          | —     |
+| 4   | Roles page (web)                                                              | 2, 3       | —     |
+
+### 1 — Vocabulary, schema, migration and seed
+
+- [ ] `@krew/contracts-access-control` exports `RESOURCES`, `ACTIONS`, `PREDICATES`, `Action<R>`, `Predicate<R>`, `RuleSet` and the rule zod schema, with no `@krew/db` import.
+- [ ] `role` and `role_policy` exist as in [Data model](#data-model), with `unique(role_id, resource, action)` and the one-locked-role index.
+- [ ] `user.role_id` replaces `user.role`. The enum is dropped, and `git grep -n "ROLES"` finds no reader of the old enum.
+- [ ] Every existing user keeps the same role by name after the migration. A migration test seeds all four enum values and asserts each user's `role_id`.
+- [ ] A second `super_admin` user, and a second locked role, both fail on insert. Each has a test.
+- [ ] The seed writes the rules in [Roles](#roles), and running it twice leaves the same rows.
+- [ ] The PR carries `one-way-door` and `needs-code-owner`.
+
+### 2 — Engine, `withPolicy`, `/me` rules, roles API
+
+- [ ] `PolicyService.can` and `where` behave as in [The engine](#the-engine), with unit tests for: locked role, missing rule, empty scopes, unknown vocabulary rows dropped, and subject ANDed with `view`.
+- [ ] `c.var.actor` replaces `c.var.userRole`. `requireAdmin` is deleted, and `git grep -n "requireAdmin\|userRole"` returns nothing.
+- [ ] Every department route carries `withPolicy`: list/get/members → `view`, `POST /` → `create`, `PATCH` → `edit`, archive → `archive`, transfer → `transfer_members`.
+- [ ] A route matrix test runs each seeded role against every department route and asserts 2xx or 403. `super_admin` passes every route with **zero** `role_policy` rows.
+- [ ] A 403 body is `{ code: "FORBIDDEN", message: "Missing permission: <resource>.<action>" }`.
+- [ ] `GET /api/me` returns `role` and `rules` under a strict response schema in contracts. For `super_admin`, `rules` lists every action as `["all"]`.
+- [ ] Roles API:
+  - `PUT /api/roles/:id/policies` on the locked role returns 403.
+  - An unknown resource, action or predicate returns 400.
+  - A valid `PUT` changes the very next request's answer, so no stale cache survives the write.
+- [ ] No route or service compares a role name. An ESLint rule in `apps/api` and `packages/features/*/server` bans comparing a value with `"super_admin"`, `"admin"`, `"manager"` or `"employee"` (`===`, `!==`, `switch`/`case`) outside seeds and tests.
+- [ ] This page's status line and the map are updated.
+
+### 3 — Shared client
+
+- [ ] `@krew/feature-access-control/client` exports `createAccessControlClient({ fetchMe })`, which returns `usePermissions`, `HasPermission` and `meQuery`. It imports no `react-dom`, `react-native`, `@krew/ui` or `@krew/ui-native`, and lint enforces it.
+- [ ] A type test shows `hasPermission("departments", "claim")` and `<HasPermission resource="roles" action="archive">` fail to compile.
+- [ ] Tests cover:
+  - `<HasPermission>` renders `loading` while `/me` is pending, `fallback` without the rule, `children` with it, and `children` for the locked role.
+  - `fallback` is a required prop.
+- [ ] Web: `apps/web/lib/access-control.ts` creates the client from the Hono RPC client, and one real screen uses `<HasPermission>`.
+- [ ] Mobile: adds `@tanstack/react-query`, creates the client in `apps/mobile/lib/access-control.ts`, and has a test that renders `<HasPermission>`.
+- [ ] Neither app branches on a role name: the role-name comparison rule from item 2 also covers `apps/web` and `apps/mobile`.
+
+### 4 — Roles page
+
+- [ ] `/roles` lists roles from `GET /api/roles` with member counts. The locked role shows a lock and has no editable cell.
+- [ ] Each resource's actions show as rows, and each cell offers only that resource's predicates.
+- [ ] Edits stay a draft until **Apply**. **Review changes** lists every changed cell, and Apply sends one `PUT` per changed role.
+- [ ] The page is behind `<HasPermission resource="roles" action="view">`, and every control is behind `roles.edit`.
+- [ ] It is built from `@krew/ui` components only. Any new component ships with its test, story and `docs/components.md` section.
