@@ -118,7 +118,7 @@ There is no upfront full schema. Each feature PR adds its own tables:
 1. Add `packages/db/schema/<feature>.ts` (Drizzle tables + `pgEnum`s).
 2. Add the matching Zod shapes and enums in `packages/contract/<feature>.ts`.
 3. `drizzle-kit generate` → commit the SQL migration with the feature.
-4. Add the API routes with `requirePermission` + `can()` checks, and add any new permission to the catalog.
+4. Add the feature's resource and actions to the access-control vocabulary, and guard its routes with `withPolicy` (see [access-control.md](./access-control.md)).
 
 Lessons from the first draft that every feature schema should follow:
 
