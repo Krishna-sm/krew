@@ -30,7 +30,6 @@ import {
   createHeightStore,
   isSnapChange,
   partitionSheetChildren,
-  SHEET_MIN_SNAP_POINT,
   SHEET_OVERLAY_OPACITY,
   SHEET_REDUCED_MOTION_DURATION,
   shouldDismissSheet,
@@ -273,7 +272,7 @@ export interface BottomSheetFooterProps {
 export interface BottomSheetProps {
   open: boolean
   onOpenChange?: (open: boolean) => void
-  /** Ascending snap points. Omit to open at the content height, never below 25% of the screen. */
+  /** Ascending snap points. Omit to open at, and rest only at, the content height. */
   snapPoints?: Array<string | number>
   /** Snap point the sheet opens at, when `snapPoints` is set. */
   initialSnapIndex?: number
@@ -307,10 +306,6 @@ function BottomSheetRoot({
   const snapKey = snapPoints ? JSON.stringify(snapPoints) : undefined
   const stableSnapPoints = React.useMemo(() => snapPoints, [snapKey])
   const sizesToContent = !stableSnapPoints
-  const detents = React.useMemo(
-    () => stableSnapPoints ?? [SHEET_MIN_SNAP_POINT],
-    [stableSnapPoints]
-  )
 
   React.useEffect(() => {
     if (open) {
@@ -406,9 +401,8 @@ function BottomSheetRoot({
   return (
     <BottomSheetModal
       ref={ref}
-      // Content-fit sheets get two detents, 25% and the content height; index 1 is the taller one.
-      index={sizesToContent ? 1 : initialSnapIndex}
-      snapPoints={detents}
+      index={sizesToContent ? 0 : initialSnapIndex}
+      snapPoints={stableSnapPoints}
       enableDynamicSizing={sizesToContent}
       enablePanDownToClose={dismissible}
       stackBehavior="push"

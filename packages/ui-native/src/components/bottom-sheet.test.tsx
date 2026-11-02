@@ -176,11 +176,11 @@ describe("BottomSheet (Native)", () => {
     expect(renderSheet().props.stackBehavior).toBe("push")
   })
 
-  it("opens at the content height, never below 25%, when no snap points are given", () => {
-    const sheet = renderSheet({ snapPoints: undefined, initialSnapIndex: 0 })
+  it("opens at and rests only at the content height when no snap points are given", () => {
+    const sheet = renderSheet({ snapPoints: undefined, initialSnapIndex: 2 })
     expect(sheet.props.enableDynamicSizing).toBe(true)
-    expect(sheet.props.snapPoints).toEqual(["25%"])
-    expect(sheet.props.index).toBe(1)
+    expect(sheet.props.snapPoints).toBeUndefined()
+    expect(sheet.props.index).toBe(0)
   })
 
   it("opens at the given snap index when snap points are set", () => {
