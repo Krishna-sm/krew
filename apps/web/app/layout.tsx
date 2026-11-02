@@ -3,6 +3,7 @@ import { LocalsProvider } from "@krew/locals/client"
 import type { Metadata } from "next"
 import type React from "react"
 import "./globals.css"
+import { Providers } from "./providers"
 
 export const metadata: Metadata = {
   title: "Krew",
@@ -17,7 +18,9 @@ export default function RootLayout({
   return (
     <html lang={locales[0]}>
       <body className="antialiased bg-bg">
-        <LocalsProvider>{children}</LocalsProvider>
+        <Providers>
+          <LocalsProvider>{children}</LocalsProvider>
+        </Providers>
       </body>
     </html>
   )

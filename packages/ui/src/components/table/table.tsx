@@ -30,17 +30,22 @@ export function TableRoot({
     <TableContext.Provider value={contextValue}>
       <div
         className={cn(
-          "w-full overflow-x-auto rounded-card bg-surface",
+          "w-full rounded-card bg-surface overflow-hidden",
           bordered && "border border-border",
           containerClassName
         )}
       >
-        <table
-          className={cn("w-full border-collapse text-left", className)}
-          {...props}
-        >
-          {children}
-        </table>
+        <div className="w-full overflow-x-auto">
+          <table
+            className={cn(
+              "w-full border-collapse text-left text-body-14",
+              className
+            )}
+            {...props}
+          >
+            {children}
+          </table>
+        </div>
       </div>
     </TableContext.Provider>
   )
@@ -54,10 +59,7 @@ export function TableHeader({
   ...props
 }: TableHeaderProps) {
   return (
-    <thead
-      className={cn("border-b border-border bg-bg/40", className)}
-      {...props}
-    >
+    <thead className={cn("border-b border-border bg-bg", className)} {...props}>
       {children}
     </thead>
   )
@@ -67,7 +69,10 @@ export type TableBodyProps = React.HTMLAttributes<HTMLTableSectionElement>
 
 export function TableBody({ className, children, ...props }: TableBodyProps) {
   return (
-    <tbody className={cn("divide-y divide-border", className)} {...props}>
+    <tbody
+      className={cn("divide-y divide-border bg-surface", className)}
+      {...props}
+    >
       {children}
     </tbody>
   )
@@ -80,7 +85,7 @@ export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement>
 
 export function TableRow({
   className,
-  interactive = true,
+  interactive = false,
   selected = false,
   children,
   ...props
@@ -89,9 +94,9 @@ export function TableRow({
     <tr
       data-selected={selected || undefined}
       className={cn(
-        "transition-colors",
-        interactive && "hover:bg-bg/40",
-        selected && "bg-brand-soft/40",
+        "group transition-colors duration-150",
+        interactive && "cursor-pointer",
+        selected ? "bg-brand-soft" : "hover:bg-bg",
         className
       )}
       {...props}
@@ -120,7 +125,7 @@ export function TableHead({
   return (
     <th
       className={cn(
-        "py-3 px-4 text-caption-12-medium text-text-muted font-semibold uppercase tracking-wider whitespace-nowrap",
+        "h-11 px-4 text-caption-12-medium text-text-muted font-medium select-none whitespace-nowrap align-middle",
         alignClass[align],
         className
       )}
@@ -151,7 +156,7 @@ export function TableCell({
 
   const densityPadding: Record<TableDensity, string> = {
     normal: "py-3.5 px-4 text-body-14",
-    compact: "py-2 px-4 text-caption-12",
+    compact: "py-2.5 px-3.5 text-caption-12",
   }
 
   return (
@@ -169,6 +174,26 @@ export function TableCell({
   )
 }
 
+export type TableFooterProps = React.HTMLAttributes<HTMLTableSectionElement>
+
+export function TableFooter({
+  className,
+  children,
+  ...props
+}: TableFooterProps) {
+  return (
+    <tfoot
+      className={cn(
+        "border-t border-border bg-bg text-caption-12-medium text-text-muted font-medium",
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </tfoot>
+  )
+}
+
 export interface TableEmptyProps extends React.HTMLAttributes<HTMLTableCellElement> {
   colSpan?: number
 }
@@ -183,7 +208,7 @@ export function TableEmpty({
     <tr>
       <td
         colSpan={colSpan}
-        className={cn("py-12 px-4 text-center text-text-muted", className)}
+        className={cn("py-14 px-4 text-center text-text-muted", className)}
         {...props}
       >
         {children}
@@ -216,6 +241,7 @@ export const Table = Object.assign(TableRoot, {
   Row: TableRow,
   Head: TableHead,
   Cell: TableCell,
+  Footer: TableFooter,
   Empty: TableEmpty,
   Caption: TableCaption,
 })

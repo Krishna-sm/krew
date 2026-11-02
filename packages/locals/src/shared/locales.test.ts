@@ -29,7 +29,7 @@ describe("locales", () => {
 
 describe("namespaces", () => {
   it("defines standard feature namespaces", () => {
-    expect(namespaces).toEqual(["common", "auth"])
+    expect(namespaces).toEqual(["common", "auth", "department"])
   })
 
   it("validates namespaces with isSupportedNamespace", () => {
