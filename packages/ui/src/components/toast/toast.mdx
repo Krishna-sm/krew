@@ -37,7 +37,7 @@ Toasts render inverted: the `inverse` token scope gives them the other theme's `
 | Part        | Notes                                                                      |
 | :---------- | :------------------------------------------------------------------------- |
 | Icon        | Set by the variant. The neutral `toast()` has none.                        |
-| Title       | One line, truncated first when space runs out.                             |
+| Title       | Wraps across lines when space runs out; never silently truncated.          |
 | Description | Up to 2 lines under the title, starting at the title's left edge.          |
 | Action      | One short verb, such as "Undo" or "Retry". Runs once and closes the toast. |
 | Close       | The "Dismiss" ✕. Always shown for `error` and for `duration: Infinity`.    |

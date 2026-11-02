@@ -34,7 +34,8 @@ export const LongContent: Story = {
     const item = await showOne("Show long toast")
     const title = within(item).getByText(/could not be synced/)
     const description = within(item).getByText(/We tried three times/)
-    await expect(title.scrollWidth).toBeGreaterThan(title.clientWidth)
+    await expect(title).toHaveClass("break-words")
+    await expect(title).not.toHaveClass("truncate")
     await expect(getComputedStyle(description).webkitLineClamp).toBe("2")
     await expect(item.scrollWidth).toBeLessThanOrEqual(item.clientWidth)
   },

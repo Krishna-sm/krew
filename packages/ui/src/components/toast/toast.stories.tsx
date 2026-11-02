@@ -240,3 +240,43 @@ export const Positions: Story = {
     await expect(box("bottom-left").left).toBeLessThan(width / 2)
   },
 }
+
+export const LongTitle: Story = {
+  render: () => (
+    <div className="flex flex-col gap-3">
+      <Button
+        variant="destructive"
+        onClick={() =>
+          toast.error(
+            'Department with name "Engineering and Infrastructure Platform Operations" already exists.'
+          )
+        }
+      >
+        Show long error toast
+      </Button>
+      <Button
+        onClick={() =>
+          toast.success(
+            "Your changes have been saved successfully and all team members have been notified of the updates.",
+            { dismissible: true }
+          )
+        }
+      >
+        Show long success toast
+      </Button>
+    </div>
+  ),
+  play: async () => {
+    const item = await showOne("Show long error toast")
+    await expect(item).toHaveTextContent(
+      'Department with name "Engineering and Infrastructure Platform Operations" already exists.'
+    )
+    await expect(item).toHaveAttribute("role", "alert")
+    const title = within(item).getByText(
+      /Department with name "Engineering and Infrastructure Platform Operations" already exists/
+    )
+    await expect(title).toHaveClass("break-words")
+    await expect(title).not.toHaveClass("truncate")
+    await expect(item.scrollWidth).toBeLessThanOrEqual(item.clientWidth)
+  },
+}

@@ -149,3 +149,29 @@ export const Positions: Story = {
     </Screen>
   ),
 }
+
+export const LongTitle: Story = {
+  render: () => (
+    <Screen>
+      <Typography color="text-muted">
+        Titles with long text wrap onto the next line without truncation.
+      </Typography>
+      <Trigger
+        label="Show long error toast"
+        onPress={() =>
+          toast.error(
+            'Department with name "Engineering and Infrastructure Platform Operations" already exists.'
+          )
+        }
+      />
+      <Trigger
+        label="Show long success toast"
+        onPress={() =>
+          toast.success(
+            "Your changes have been saved successfully and all team members have been notified of the updates."
+          )
+        }
+      />
+    </Screen>
+  ),
+}

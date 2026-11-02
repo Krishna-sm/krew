@@ -51,5 +51,3 @@ export const createApp = (options: {
     .route("/api", api)
     .onError(createErrorHandler(options.logger))
 }
-
-export type AppType = ReturnType<typeof createApp>

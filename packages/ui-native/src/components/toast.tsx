@@ -258,7 +258,7 @@ function ToastCard({
           onAccessibilityEscape={dismiss}
           className="min-w-0 flex-1"
         >
-          <View className="flex-row items-center gap-3">
+          <View className="flex-row items-start gap-3">
             {item.variant === "loading" && (
               <ActivityIndicator
                 testID="toast-icon"
@@ -274,10 +274,7 @@ function ToastCard({
                 color={palette.icon(variant)}
               />
             )}
-            <Text
-              numberOfLines={1}
-              style={[textStyles.title, { color: palette.text, flex: 1 }]}
-            >
+            <Text style={[textStyles.title, { color: palette.text, flex: 1 }]}>
               {item.title}
             </Text>
           </View>
