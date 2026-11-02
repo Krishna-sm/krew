@@ -635,3 +635,54 @@ describe("ESLint Config (no inline parsing)", () => {
     ).toHaveLength(1)
   })
 })
+
+describe("ESLint Config (no role-name branching)", () => {
+  const lint = async (code: string, filePath: string) => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: baseConfig,
+    })
+    const [result] = await eslint.lintText(code, { filePath })
+    return (result?.messages ?? []).filter(
+      (m) => m.ruleId === "no-restricted-syntax"
+    )
+  }
+
+  const declareRole = "declare const role: string\n"
+
+  it.each([
+    ["===", 'export const x = role === "admin"\n'],
+    ["!==", 'export const x = "super_admin" !== role\n'],
+    ["switch", 'switch (role) {\n  case "manager":\n    break\n}\n'],
+    ["includes", 'export const x = ["admin", "employee"].includes(role)\n'],
+  ])("fails lint when code compares a role name with %s", async (_, code) => {
+    for (const filePath of [
+      "src/middleware/sample.ts",
+      "src/controllers/sample.ts",
+      "server/services/sample.ts",
+    ]) {
+      expect(await lint(declareRole + code, filePath)).not.toHaveLength(0)
+    }
+  })
+
+  it("keeps the inline-parsing ban in controllers alongside it", async () => {
+    const code =
+      declareRole +
+      'declare const schema: { parse(v: unknown): unknown }\nexport const x = role === "admin"\nexport const y = schema.parse({})\n'
+
+    expect(await lint(code, "src/controllers/sample.ts")).toHaveLength(2)
+  })
+
+  it("allows role names in tests and seeds, and other strings anywhere", async () => {
+    const code = declareRole + 'export const x = role === "admin"\n'
+
+    expect(await lint(code, "src/controllers/sample.test.ts")).toHaveLength(0)
+    expect(await lint(code, "src/seed/super-admin.ts")).toHaveLength(0)
+    expect(
+      await lint(
+        declareRole + 'export const x = role === "owner"\n',
+        "src/middleware/sample.ts"
+      )
+    ).toHaveLength(0)
+  })
+})
