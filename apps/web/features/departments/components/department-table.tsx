@@ -2,10 +2,15 @@ import type { DepartmentSummaryResponse } from "@krew/contracts-department"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
 import { Button } from "@krew/ui/components/button"
+import {
+  DataTable,
+  type Column,
+  type DataTableLoadMore,
+} from "@krew/ui/components/data-table"
 import { Icon } from "@krew/ui/components/icon"
-import { Skeleton } from "@krew/ui/components/skeleton"
-import { Table } from "@krew/ui/components/table"
+import { Popover } from "@krew/ui/components/popover"
 import { Typography } from "@krew/ui/components/typography"
+import * as React from "react"
 import { Avatar } from "../../../components/avatar"
 
 export interface DepartmentTableProps {
@@ -16,6 +21,90 @@ export interface DepartmentTableProps {
   onUnarchive?: (department: DepartmentSummaryResponse) => void
   onTransferMembers?: (department: DepartmentSummaryResponse) => void
   onViewMembers?: (department: DepartmentSummaryResponse) => void
+  loadMore?: DataTableLoadMore
+}
+
+interface DepartmentRowActionsProps {
+  department: DepartmentSummaryResponse
+  onEdit: (department: DepartmentSummaryResponse) => void
+  onArchive: (department: DepartmentSummaryResponse) => void
+  onTransferMembers?: (department: DepartmentSummaryResponse) => void
+}
+
+function DepartmentRowActions({
+  department,
+  onEdit,
+  onArchive,
+  onTransferMembers,
+}: DepartmentRowActionsProps) {
+  const { t } = useT()
+  const [open, setOpen] = React.useState(false)
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <Popover.Trigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="size-8 p-0 text-text-muted hover:text-text hover:bg-bg rounded-button"
+          aria-label={t("department.actions.moreOptions", {
+            name: department.name,
+          })}
+        >
+          <Icon name="DotsThreeVertical" size="sm" />
+        </Button>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner side="bottom" align="end" sideOffset={4}>
+          <Popover.Popup
+            showPlacement={false}
+            className="z-50 min-w-36 rounded-button border border-border bg-surface p-1 shadow-lg outline-none flex flex-col gap-0.5"
+          >
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setOpen(false)
+                onEdit(department)
+              }}
+              className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-text hover:bg-bg rounded-[8px]"
+            >
+              <Icon name="PencilSimple" size="sm" color="text-muted" />
+              <span>{t("department.actions.edit")}</span>
+            </Button>
+
+            {department.memberCount > 0 && onTransferMembers && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setOpen(false)
+                  onTransferMembers(department)
+                }}
+                className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-text hover:bg-bg rounded-[8px]"
+              >
+                <Icon name="UsersThree" size="sm" color="text-muted" />
+                <span>{t("department.actions.transfer")}</span>
+              </Button>
+            )}
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setOpen(false)
+                onArchive(department)
+              }}
+              className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-status-rejected hover:bg-status-rejected-bg rounded-[8px]"
+            >
+              <Icon name="XCircle" size="sm" className="text-status-rejected" />
+              <span>{t("department.actions.archive")}</span>
+            </Button>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover>
+  )
 }
 
 export function DepartmentTable({
@@ -26,261 +115,288 @@ export function DepartmentTable({
   onUnarchive,
   onTransferMembers,
   onViewMembers,
+  loadMore,
 }: DepartmentTableProps) {
   const { t } = useT()
 
-  if (isLoading) {
-    return (
-      <Table>
-        <Table.Header>
-          <Table.Row>
-            <Table.Head>{t("department.table.name")}</Table.Head>
-            <Table.Head>{t("department.table.code")}</Table.Head>
-            <Table.Head>{t("department.table.lead")}</Table.Head>
-            <Table.Head align="right">
-              {t("department.table.members")}
-            </Table.Head>
-            <Table.Head>{t("department.table.status")}</Table.Head>
-            <Table.Head align="right">
-              {t("department.table.actions")}
-            </Table.Head>
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
-          {Array.from({ length: 4 }).map((_, index) => (
-            <Table.Row key={`skeleton-${index}`}>
-              <Table.Cell>
-                <div className="flex flex-col gap-1.5 py-1">
-                  <Skeleton width={140} height={16} />
-                  <Skeleton width={80} height={12} />
-                </div>
-              </Table.Cell>
-              <Table.Cell>
-                <Skeleton width={50} height={20} radius="chip" />
-              </Table.Cell>
-              <Table.Cell>
-                <div className="flex items-center gap-2">
-                  <Skeleton variant="circular" width={28} height={28} />
-                  <Skeleton width={90} height={14} />
-                </div>
-              </Table.Cell>
-              <Table.Cell align="right">
-                <Skeleton width={30} height={16} />
-              </Table.Cell>
-              <Table.Cell>
-                <Skeleton width={60} height={20} radius="chip" />
-              </Table.Cell>
-              <Table.Cell align="right">
-                <div className="flex justify-end gap-1">
-                  <Skeleton width={60} height={28} radius="button" />
-                </div>
-              </Table.Cell>
-            </Table.Row>
-          ))}
-        </Table.Body>
-      </Table>
-    )
-  }
-
-  return (
-    <Table>
-      <Table.Header>
-        <Table.Row>
-          <Table.Head>{t("department.table.name")}</Table.Head>
-          <Table.Head>{t("department.table.code")}</Table.Head>
-          <Table.Head>{t("department.table.lead")}</Table.Head>
-          <Table.Head align="right">{t("department.table.members")}</Table.Head>
-          <Table.Head>{t("department.table.status")}</Table.Head>
-          <Table.Head align="right">{t("department.table.actions")}</Table.Head>
-        </Table.Row>
-      </Table.Header>
-      <Table.Body>
-        {departments.length === 0 ? (
-          <Table.Empty colSpan={6}>
-            <div className="flex flex-col items-center justify-center gap-2 py-8">
-              <div className="flex size-12 items-center justify-center rounded-button bg-bg text-text-muted border border-border">
-                <Icon name="UsersThree" size="md" color="text-muted" />
+  const columns: Column<DepartmentSummaryResponse>[] = React.useMemo(
+    () => [
+      {
+        id: "name",
+        header: t("department.table.name"),
+        minWidth: 200,
+        grow: true,
+        skeleton: "line",
+        cell: (dept) => (
+          <Typography
+            as="span"
+            variant="body-14-medium"
+            color="text"
+            className="capitalize"
+          >
+            {dept.name}
+          </Typography>
+        ),
+      },
+      {
+        id: "code",
+        header: t("department.table.code"),
+        minWidth: 90,
+        skeleton: "line",
+        cell: (dept) => (
+          <Typography
+            as="span"
+            variant="body-14"
+            color="text-muted"
+            className="font-mono"
+          >
+            {dept.code}
+          </Typography>
+        ),
+      },
+      {
+        id: "lead",
+        header: t("department.table.lead"),
+        minWidth: 180,
+        skeleton: "avatar",
+        cell: (dept) =>
+          dept.lead ? (
+            <div className="flex items-center gap-2">
+              <Avatar name={dept.lead.name} src={dept.lead.image} size="xs" />
+              <div className="flex flex-col">
+                <Typography as="span" variant="caption-12-medium" color="text">
+                  {dept.lead.name}
+                </Typography>
+                <Typography as="span" variant="caption-12" color="text-muted">
+                  {dept.lead.email}
+                </Typography>
               </div>
-              <Typography as="span" variant="body-14-medium" color="text">
-                {t("department.empty.title")}
+            </div>
+          ) : (
+            <Typography
+              as="span"
+              variant="caption-12"
+              color="text-muted"
+              className="italic"
+            >
+              {t("department.table.noLead")}
+            </Typography>
+          ),
+      },
+      {
+        id: "members",
+        header: t("department.table.members"),
+        minWidth: 80,
+        numeric: true,
+        skeleton: "line",
+        cell: (dept) => {
+          if (onViewMembers) {
+            return (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onViewMembers(dept)}
+                className="h-auto px-1.5 py-0.5 text-body-14 text-text hover:text-brand-text font-medium"
+              >
+                <span>{dept.memberCount}</span>
+              </Button>
+            )
+          }
+
+          return (
+            <span className="text-body-14 text-text font-medium">
+              {dept.memberCount}
+            </span>
+          )
+        },
+      },
+      {
+        id: "status",
+        header: t("department.table.status"),
+        minWidth: 110,
+        skeleton: "pill",
+        cell: (dept) => {
+          const isArchived = Boolean(dept.archivedAt)
+          return isArchived ? (
+            <Badge variant="neutral">
+              <Badge.Dot />
+              <Badge.Label>{t("department.status.archived")}</Badge.Label>
+            </Badge>
+          ) : (
+            <Badge variant="success">
+              <Badge.Dot />
+              <Badge.Label>{t("department.status.active")}</Badge.Label>
+            </Badge>
+          )
+        },
+      },
+      {
+        id: "actions",
+        header: t("department.table.actions"),
+        minWidth: 110,
+        numeric: true,
+        skeleton: "actions",
+        cell: (dept) => {
+          const isArchived = Boolean(dept.archivedAt)
+          if (isArchived) {
+            return onUnarchive ? (
+              <div className="flex items-center justify-end">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onUnarchive(dept)}
+                  aria-label={`${t("department.actions.unarchive")} ${dept.name}`}
+                  className="h-8 px-2.5 text-caption-12-medium text-brand-text hover:bg-brand-soft"
+                >
+                  <Icon name="ArrowsClockwise" size="sm" />
+                  <span>{t("department.actions.unarchive")}</span>
+                </Button>
+              </div>
+            ) : null
+          }
+
+          return (
+            <div className="flex items-center justify-end">
+              <DepartmentRowActions
+                department={dept}
+                onEdit={onEdit}
+                onArchive={onArchive}
+                onTransferMembers={onTransferMembers}
+              />
+            </div>
+          )
+        },
+      },
+    ],
+    [t, onEdit, onArchive, onUnarchive, onTransferMembers, onViewMembers]
+  )
+
+  const renderMobileCard = React.useCallback(
+    (dept: DepartmentSummaryResponse) => {
+      const isArchived = Boolean(dept.archivedAt)
+
+      return (
+        <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-xs">
+          {/* Top row: Name, code, status, and 3-dot (if active) */}
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex flex-col gap-0.5">
+              <Typography
+                variant="body-14-medium"
+                className="text-text font-semibold capitalize"
+              >
+                {dept.name}
               </Typography>
-              <Typography as="span" variant="caption-12" color="text-muted">
-                {t("department.empty.description")}
+              <Typography
+                variant="caption-12"
+                className="text-text-muted font-mono"
+              >
+                {dept.code}
               </Typography>
             </div>
-          </Table.Empty>
-        ) : (
-          departments.map((dept) => {
-            const isArchived = Boolean(dept.archivedAt)
-            const slugDisplay = `/${dept.slug}`
-            const memberCountUnit =
-              dept.memberCount === 1
-                ? t("department.table.member")
-                : t("department.table.membersPlural")
+            <div className="flex items-center gap-2 shrink-0">
+              {isArchived ? (
+                <Badge variant="neutral">
+                  <Badge.Dot />
+                  <Badge.Label>{t("department.status.archived")}</Badge.Label>
+                </Badge>
+              ) : (
+                <Badge variant="success">
+                  <Badge.Dot />
+                  <Badge.Label>{t("department.status.active")}</Badge.Label>
+                </Badge>
+              )}
 
-            return (
-              <Table.Row key={dept.id}>
-                <Table.Cell>
-                  <div className="flex flex-col gap-0.5">
-                    <Typography as="span" variant="body-14-medium" color="text">
-                      {dept.name}
-                    </Typography>
-                    <Typography
-                      as="span"
-                      variant="caption-12"
-                      color="text-muted"
-                      className="font-mono"
-                    >
-                      {slugDisplay}
-                    </Typography>
-                  </div>
-                </Table.Cell>
+              {!isArchived && (
+                <DepartmentRowActions
+                  department={dept}
+                  onEdit={onEdit}
+                  onArchive={onArchive}
+                  onTransferMembers={onTransferMembers}
+                />
+              )}
+            </div>
+          </div>
 
-                <Table.Cell>
-                  <Badge variant="neutral">
-                    <Badge.Label>{dept.code}</Badge.Label>
-                  </Badge>
-                </Table.Cell>
+          {/* Middle: Lead & Members count without text */}
+          <div className="flex items-center justify-between text-body-14 text-text py-2 border-y border-border/60">
+            <div>
+              {dept.lead ? (
+                <div className="flex items-center gap-2">
+                  <Avatar
+                    name={dept.lead.name}
+                    src={dept.lead.image}
+                    size="xs"
+                  />
+                  <Typography variant="caption-12" className="text-text">
+                    {dept.lead.name}
+                  </Typography>
+                </div>
+              ) : (
+                <Typography
+                  variant="caption-12"
+                  className="text-text-muted italic"
+                >
+                  {t("department.table.noLead")}
+                </Typography>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Typography variant="caption-12" className="text-text-muted">
+                {t("department.table.members")}
+              </Typography>
+              <Typography
+                variant="caption-12-medium"
+                className="text-text font-semibold"
+              >
+                {dept.memberCount}
+              </Typography>
+            </div>
+          </div>
 
-                <Table.Cell>
-                  {dept.lead ? (
-                    <div className="flex items-center gap-2">
-                      <Avatar
-                        name={dept.lead.name}
-                        src={dept.lead.image}
-                        size="xs"
-                      />
-                      <div className="flex flex-col">
-                        <Typography
-                          as="span"
-                          variant="caption-12-medium"
-                          color="text"
-                        >
-                          {dept.lead.name}
-                        </Typography>
-                        <Typography
-                          as="span"
-                          variant="caption-12"
-                          color="text-muted"
-                        >
-                          {dept.lead.email}
-                        </Typography>
-                      </div>
-                    </div>
-                  ) : (
-                    <Typography
-                      as="span"
-                      variant="caption-12"
-                      color="text-muted"
-                      className="italic"
-                    >
-                      {t("department.table.noLead")}
-                    </Typography>
-                  )}
-                </Table.Cell>
+          {/* Bottom row: Restore button for archived only */}
+          {isArchived && onUnarchive && (
+            <div className="flex items-center justify-end pt-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onUnarchive(dept)}
+                className="h-8 px-2.5 text-caption-12-medium text-brand-text hover:bg-brand-soft"
+              >
+                <Icon name="ArrowsClockwise" size="sm" />
+                <span>{t("department.actions.unarchive")}</span>
+              </Button>
+            </div>
+          )}
+        </div>
+      )
+    },
+    [t, onEdit, onArchive, onUnarchive, onTransferMembers]
+  )
 
-                <Table.Cell align="right">
-                  {onViewMembers ? (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onViewMembers(dept)}
-                      className="h-auto px-1.5 py-0.5 text-body-14 text-text hover:text-brand-text"
-                    >
-                      <span>{dept.memberCount}</span>
-                      <span className="text-text-muted text-caption-12 ml-1">
-                        {memberCountUnit}
-                      </span>
-                    </Button>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 text-body-14 text-text">
-                      <span>{dept.memberCount}</span>
-                      <span className="text-text-muted text-caption-12">
-                        {memberCountUnit}
-                      </span>
-                    </span>
-                  )}
-                </Table.Cell>
+  const emptyState = (
+    <div className="flex flex-col items-center justify-center gap-2 py-12 rounded-card border border-border bg-surface">
+      <div className="flex size-12 items-center justify-center rounded-button bg-bg text-text-muted border border-border">
+        <Icon name="UsersThree" size="md" color="text-muted" />
+      </div>
+      <Typography as="span" variant="body-14-medium" color="text">
+        {t("department.empty.title")}
+      </Typography>
+      <Typography as="span" variant="caption-12" color="text-muted">
+        {t("department.empty.description")}
+      </Typography>
+    </div>
+  )
 
-                <Table.Cell>
-                  {isArchived ? (
-                    <Badge variant="neutral">
-                      <Badge.Dot />
-                      <Badge.Label>
-                        {t("department.status.archived")}
-                      </Badge.Label>
-                    </Badge>
-                  ) : (
-                    <Badge variant="success">
-                      <Badge.Dot />
-                      <Badge.Label>{t("department.status.active")}</Badge.Label>
-                    </Badge>
-                  )}
-                </Table.Cell>
-
-                <Table.Cell align="right">
-                  <div className="flex items-center justify-end gap-1.5">
-                    {isArchived && onUnarchive && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onUnarchive(dept)}
-                        aria-label={`${t("department.actions.unarchive")} ${dept.name}`}
-                        className="h-8 px-2.5 text-caption-12-medium text-brand-text hover:bg-brand-soft"
-                      >
-                        <Icon name="ArrowsClockwise" size="sm" />
-                        {t("department.actions.unarchive")}
-                      </Button>
-                    )}
-
-                    {!isArchived && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onEdit(dept)}
-                        aria-label={`${t("department.actions.edit")} ${dept.name}`}
-                        className="h-8 px-2.5 text-caption-12-medium"
-                      >
-                        <Icon
-                          name="PencilSimple"
-                          size="sm"
-                          color="text-muted"
-                        />
-                        {t("department.actions.edit")}
-                      </Button>
-                    )}
-
-                    {!isArchived &&
-                      dept.memberCount > 0 &&
-                      onTransferMembers && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => onTransferMembers(dept)}
-                          className="h-8 px-2.5 text-caption-12-medium text-text-muted hover:text-text"
-                        >
-                          {t("department.actions.transfer")}
-                        </Button>
-                      )}
-
-                    {!isArchived && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onArchive(dept)}
-                        aria-label={`${t("department.actions.archive")} ${dept.name}`}
-                        className="h-8 px-2.5 text-caption-12-medium text-status-rejected hover:bg-status-rejected-bg"
-                      >
-                        {t("department.actions.archive")}
-                      </Button>
-                    )}
-                  </div>
-                </Table.Cell>
-              </Table.Row>
-            )
-          })
-        )}
-      </Table.Body>
-    </Table>
+  return (
+    <DataTable<DepartmentSummaryResponse>
+      label="Departments list"
+      columns={columns}
+      rows={departments}
+      rowKey={(dept) => dept.id}
+      status={isLoading ? "loading" : "ready"}
+      empty={emptyState}
+      mobile={renderMobileCard}
+      loadMore={loadMore}
+    />
   )
 }

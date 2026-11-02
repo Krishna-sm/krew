@@ -6,13 +6,15 @@ export type DepartmentStatusTab = "active" | "archived"
 export interface DepartmentStatusTabsProps {
   value: DepartmentStatusTab
   onValueChange: (value: DepartmentStatusTab) => void
-  activeCount?: number
-  archivedCount?: number
+  variant?: "line" | "switcher" | "section" | "pills"
+  className?: string
 }
 
 export function DepartmentStatusTabs({
   value,
   onValueChange,
+  variant = "switcher",
+  className,
 }: DepartmentStatusTabsProps) {
   const { t } = useT()
 
@@ -20,7 +22,8 @@ export function DepartmentStatusTabs({
     <Tabs
       value={value}
       onValueChange={(val) => onValueChange(val as DepartmentStatusTab)}
-      variant="switcher"
+      variant={variant}
+      className={className ?? "w-fit"}
     >
       <Tabs.List aria-label="Department status filter">
         <Tabs.Tab value="active">

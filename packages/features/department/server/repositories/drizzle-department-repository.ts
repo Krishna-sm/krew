@@ -1,6 +1,18 @@
 import type { Database } from "@krew/db"
 import { department, user } from "@krew/db/schema"
-import { and, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm"
+import { ConflictError } from "@krew/infra/errors"
+import {
+  and,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNotNull,
+  isNull,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm"
 import { alias } from "drizzle-orm/pg-core"
 import type {
   DepartmentMember,
@@ -63,14 +75,61 @@ export class DrizzleDepartmentRepository implements IDepartmentRepository {
     return row ?? null
   }
 
+  async findActiveByName(
+    name: string,
+    excludeId?: string
+  ): Promise<DepartmentRecord | null> {
+    const conditions = [
+      eq(sql`lower(${department.name})`, name.toLowerCase().trim()),
+      isNull(department.archivedAt),
+    ]
+    if (excludeId) {
+      conditions.push(ne(department.id, excludeId))
+    }
+
+    const [row] = await this.db
+      .select()
+      .from(department)
+      .where(and(...conditions))
+      .limit(1)
+
+    return row ?? null
+  }
+
+  async findActiveByCode(
+    code: string,
+    excludeId?: string
+  ): Promise<DepartmentRecord | null> {
+    const conditions = [
+      eq(sql`lower(${department.code})`, code.toLowerCase().trim()),
+      isNull(department.archivedAt),
+    ]
+    if (excludeId) {
+      conditions.push(ne(department.id, excludeId))
+    }
+
+    const [row] = await this.db
+      .select()
+      .from(department)
+      .where(and(...conditions))
+      .limit(1)
+
+    return row ?? null
+  }
+
   async list(filter?: {
     search?: string
     includeArchived?: boolean
+    status?: "active" | "archived"
   }): Promise<DepartmentSummary[]> {
     const leadUser = alias(user, "lead_user")
     const conditions = []
 
-    if (!filter?.includeArchived) {
+    if (filter?.status === "active") {
+      conditions.push(isNull(department.archivedAt))
+    } else if (filter?.status === "archived") {
+      conditions.push(isNotNull(department.archivedAt))
+    } else if (!filter?.includeArchived) {
       conditions.push(isNull(department.archivedAt))
     }
 
@@ -80,7 +139,8 @@ export class DrizzleDepartmentRepository implements IDepartmentRepository {
         or(
           ilike(department.name, pattern),
           ilike(department.code, pattern),
-          ilike(department.slug, pattern)
+          ilike(department.slug, pattern),
+          ilike(leadUser.name, pattern)
         )
       )
     }
@@ -194,14 +254,25 @@ export class DrizzleDepartmentRepository implements IDepartmentRepository {
   }
 
   async unarchive(id: string): Promise<void> {
-    await this.db
-      .update(department)
-      .set({
-        archivedAt: null,
-        remark: null,
-        updatedAt: new Date(),
-      })
-      .where(eq(department.id, id))
+    try {
+      await this.db
+        .update(department)
+        .set({
+          archivedAt: null,
+          remark: null,
+          updatedAt: new Date(),
+        })
+        .where(eq(department.id, id))
+    } catch (err: unknown) {
+      const pgErr = err as { code?: string }
+      if (pgErr?.code === "23505") {
+        throw new ConflictError(
+          "DEPARTMENT_NAME_EXISTS",
+          "Cannot restore department: an active department with this name or code already exists"
+        )
+      }
+      throw err
+    }
   }
 
   async countActiveMembers(departmentId: string): Promise<number> {

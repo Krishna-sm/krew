@@ -4,6 +4,8 @@ import type {
   DepartmentSummaryResponse,
   UpdateDepartmentInput,
 } from "@krew/contracts-department"
+import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
+import type { DataTableLoadMore } from "@krew/ui/components/data-table"
 import * as React from "react"
 import { ArchiveDepartmentDialog } from "./archive-department-dialog"
 import { CreateDepartmentModal } from "./create-department-modal"
@@ -19,14 +21,17 @@ import { TransferMembersModal } from "./transfer-members-modal"
 
 export interface DepartmentListViewProps {
   departments: DepartmentSummaryResponse[]
+  allDepartments?: DepartmentSummaryResponse[]
   isLoading?: boolean
   searchQuery: string
   onSearchChange: (search: string) => void
   statusTab: DepartmentStatusTab
   onStatusTabChange: (tab: DepartmentStatusTab) => void
   page: number
-  pageSize: number
+  pageSize?: number
+  totalCount?: number
   onPageChange: (page: number) => void
+  loadMore?: DataTableLoadMore
   onCreateDepartment: (data: CreateDepartmentInput) => Promise<void> | void
   onUpdateDepartment: (
     id: string,
@@ -50,14 +55,17 @@ export interface DepartmentListViewProps {
 
 export function DepartmentListView({
   departments,
+  allDepartments,
   isLoading = false,
   searchQuery,
   onSearchChange,
   statusTab,
   onStatusTabChange,
   page,
-  pageSize,
+  pageSize = DEFAULT_PAGE_SIZE,
+  totalCount,
   onPageChange,
+  loadMore,
   onCreateDepartment,
   onUpdateDepartment,
   onArchiveDepartment,
@@ -78,38 +86,7 @@ export function DepartmentListView({
   const [transferDepartment, setTransferDepartment] =
     React.useState<DepartmentSummaryResponse | null>(null)
 
-  const filteredDepartments = React.useMemo(() => {
-    return departments.filter((dept) => {
-      const isArchived = Boolean(dept.archivedAt)
-      if (statusTab === "active" && isArchived) return false
-      if (statusTab === "archived" && !isArchived) return false
-
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase()
-        const matchesName = dept.name.toLowerCase().includes(query)
-        const matchesCode = dept.code.toLowerCase().includes(query)
-        const matchesSlug = dept.slug.toLowerCase().includes(query)
-        const matchesLead = dept.lead?.name.toLowerCase().includes(query)
-        return matchesName || matchesCode || matchesSlug || matchesLead
-      }
-
-      return true
-    })
-  }, [departments, statusTab, searchQuery])
-
-  const activeCount = React.useMemo(
-    () => departments.filter((d) => !d.archivedAt).length,
-    [departments]
-  )
-  const archivedCount = React.useMemo(
-    () => departments.filter((d) => Boolean(d.archivedAt)).length,
-    [departments]
-  )
-
-  const paginatedDepartments = React.useMemo(() => {
-    const startIndex = (page - 1) * pageSize
-    return filteredDepartments.slice(startIndex, startIndex + pageSize)
-  }, [filteredDepartments, page, pageSize])
+  const effectiveTotal = totalCount ?? departments.length
 
   const handleOpenTransfer = (department: DepartmentSummaryResponse) => {
     setTransferDepartment(department)
@@ -124,40 +101,40 @@ export function DepartmentListView({
         onAddClick={() => setIsCreateOpen(true)}
       />
 
-      <div className="flex items-center justify-between border-b border-border pb-3">
+      <div className="w-fit">
         <DepartmentStatusTabs
           value={statusTab}
           onValueChange={onStatusTabChange}
-          activeCount={activeCount}
-          archivedCount={archivedCount}
+          variant="switcher"
         />
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         <DepartmentTable
-          departments={paginatedDepartments}
+          departments={departments}
           isLoading={isLoading}
           onEdit={(dept) => setEditingDepartment(dept)}
           onArchive={(dept) => setArchivingDepartment(dept)}
           onUnarchive={(dept) => onUnarchiveDepartment?.(dept.id)}
           onTransferMembers={handleOpenTransfer}
+          loadMore={loadMore}
         />
 
-        <DepartmentPagination
-          page={page}
-          pageSize={pageSize}
-          totalItems={filteredDepartments.length}
-          onPageChange={onPageChange}
-        />
+        {/* Hide pagination on mobile since cards use infinite scroll */}
+        <div className="max-sm:hidden">
+          <DepartmentPagination
+            page={page}
+            pageSize={pageSize}
+            totalItems={effectiveTotal}
+            onPageChange={onPageChange}
+          />
+        </div>
       </div>
 
       <CreateDepartmentModal
         open={isCreateOpen}
         onOpenChange={setIsCreateOpen}
-        onSubmit={async (data) => {
-          await onCreateDepartment(data)
-          setIsCreateOpen(false)
-        }}
+        onSubmit={onCreateDepartment}
         isSubmitting={isCreating}
       />
 
@@ -165,10 +142,7 @@ export function DepartmentListView({
         open={Boolean(editingDepartment)}
         onOpenChange={(open) => !open && setEditingDepartment(null)}
         department={editingDepartment}
-        onSubmit={async (id, data) => {
-          await onUpdateDepartment(id, data)
-          setEditingDepartment(null)
-        }}
+        onSubmit={onUpdateDepartment}
         isSubmitting={isUpdating}
       />
 
@@ -176,10 +150,7 @@ export function DepartmentListView({
         open={Boolean(archivingDepartment)}
         onOpenChange={(open) => !open && setArchivingDepartment(null)}
         department={archivingDepartment}
-        onConfirm={async (id, remark) => {
-          await onArchiveDepartment(id, remark)
-          setArchivingDepartment(null)
-        }}
+        onConfirm={onArchiveDepartment}
         onTransferClick={(dept) => {
           setArchivingDepartment(null)
           handleOpenTransfer(dept)
@@ -192,7 +163,7 @@ export function DepartmentListView({
           open={Boolean(transferDepartment)}
           onOpenChange={(open) => !open && setTransferDepartment(null)}
           sourceDepartment={transferDepartment}
-          availableDepartments={departments}
+          availableDepartments={allDepartments ?? departments}
           members={membersForTransfer}
           onTransfer={async (targetId, userIds) => {
             await onTransferMembers(targetId, userIds)

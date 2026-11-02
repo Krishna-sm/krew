@@ -53,6 +53,7 @@ export type UpdateDepartmentOutput = z.output<typeof updateDepartmentSchema>
 
 export const listDepartmentsQuerySchema = z.object({
   search: z.string().optional(),
+  status: z.enum(["active", "archived"]).optional(),
   includeArchived: z.stringbool().default(false),
 })
 

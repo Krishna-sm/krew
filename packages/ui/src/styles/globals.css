@@ -93,3 +93,19 @@ body {
     animation: none !important;
   }
 }
+
+@utility min-w-sm {
+  min-width: 24rem;
+}
+
+@utility min-w-md {
+  min-width: 28rem;
+}
+
+@utility min-w-lg {
+  min-width: 32rem;
+}
+
+@utility min-w-xl {
+  min-width: 36rem;
+}

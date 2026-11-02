@@ -6,10 +6,12 @@ import {
   transferMembersResponseSchema,
   unarchiveDepartmentResponseSchema,
 } from "@krew/contracts-department"
+import { department } from "@krew/db/schema"
 import { DEFAULT_SUPER_ADMIN, seedSuperAdmin } from "@krew/db/seed/super-admin"
 import { createTestDatabase, type TestDatabase } from "@krew/db/testing"
 import { createAuth } from "@krew/feature-auth/server"
 import { createLogger } from "@krew/infra/o11y"
+import { eq } from "drizzle-orm"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { createApp } from "../app"
 import { createServices } from "../services"
@@ -358,6 +360,55 @@ describe("Department API Routes", () => {
       const dept = await getRes.json()
       expect(dept.archivedAt).toBeNull()
       expect(dept.remark).toBeNull()
+    })
+
+    it("rejects unarchiving with 409 when an active department already has that name", async () => {
+      const cookie = await signInSuperAdmin()
+
+      const createRes = await app.request("/api/departments", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({
+          name: "Collision Test Dept",
+          code: "COLL1",
+        }),
+      })
+      const created = await createRes.json()
+
+      await app.request(`/api/departments/${created.id}/archive`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ remark: "Archiving for collision test" }),
+      })
+
+      // Create a second active department with a different code
+      const secondRes = await app.request("/api/departments", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({
+          name: "Second Active Dept",
+          code: "COLL2",
+        }),
+      })
+      const second = await secondRes.json()
+
+      // Rename second active department directly or simulate active name collision
+      await testDb.db
+        .update(department)
+        .set({ name: "Collision Test Dept" })
+        .where(eq(department.id, second.id))
+
+      const unarchiveRes = await app.request(
+        `/api/departments/${created.id}/unarchive`,
+        {
+          method: "POST",
+          headers: { cookie },
+        }
+      )
+
+      expect(unarchiveRes.status).toBe(409)
+      const err = await unarchiveRes.json()
+      expect(err.code).toBe("DEPARTMENT_NAME_EXISTS")
     })
   })
 

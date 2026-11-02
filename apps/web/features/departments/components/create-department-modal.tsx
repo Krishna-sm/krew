@@ -1,13 +1,13 @@
 import {
   createDepartmentSchema,
   departmentFormMessages,
-  toSlug,
   type CreateDepartmentInput,
 } from "@krew/contracts-department"
 import { createZodResolver } from "@krew/infra/forms"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Field } from "@krew/ui/components/field"
+import { Icon } from "@krew/ui/components/icon"
 import { InputGroup } from "@krew/ui/components/input"
 import { Modal } from "@krew/ui/components/modal"
 import * as React from "react"
@@ -28,12 +28,14 @@ export function CreateDepartmentModal({
 }: CreateDepartmentModalProps) {
   const { t } = useT()
 
-  const [nameValue, setNameValue] = React.useState("")
+  const [serverError, setServerError] = React.useState<string | null>(null)
 
   const {
     register,
     handleSubmit,
     reset,
+    setError,
+    clearErrors,
     formState: { errors },
   } = useForm<CreateDepartmentInput>({
     resolver: createZodResolver(createDepartmentSchema, departmentFormMessages),
@@ -46,7 +48,7 @@ export function CreateDepartmentModal({
 
   const handleClose = (nextOpen: boolean) => {
     if (!nextOpen) {
-      setNameValue("")
+      setServerError(null)
       reset({
         name: "",
         code: "",
@@ -56,13 +58,38 @@ export function CreateDepartmentModal({
     onOpenChange(nextOpen)
   }
 
-  const computedSlug = React.useMemo(() => toSlug(nameValue), [nameValue])
-  const slugPreview = `/${computedSlug}`
+  const handleFormSubmit = async (data: CreateDepartmentInput) => {
+    setServerError(null)
+    try {
+      await onSubmit(data)
+      handleClose(false)
+    } catch (err: unknown) {
+      const apiErr = err as { code?: string; message?: string }
+      if (
+        apiErr?.code === "DEPARTMENT_NAME_EXISTS" ||
+        apiErr?.code === "DEPARTMENT_SLUG_EXISTS"
+      ) {
+        setError("name", {
+          type: "server",
+          message: apiErr.message || t("department.errors.nameExists"),
+        })
+      } else if (apiErr?.code === "DEPARTMENT_CODE_EXISTS") {
+        setError("code", {
+          type: "server",
+          message: apiErr.message || t("department.errors.codeExists"),
+        })
+      } else if (apiErr?.message) {
+        setServerError(apiErr.message)
+      } else {
+        setServerError(t("department.errors.resourceExists"))
+      }
+    }
+  }
 
   return (
     <Modal open={open} onOpenChange={handleClose}>
       <Modal.Backdrop />
-      <Modal.Content className="sm:min-w-lg sm:max-w-xl">
+      <Modal.Content className="sm:w-[32rem] sm:min-w-lg sm:max-w-xl">
         <Modal.Header>
           <Modal.Title>{t("department.create.title")}</Modal.Title>
           <Modal.Description>
@@ -71,8 +98,15 @@ export function CreateDepartmentModal({
           <Modal.CloseButton />
         </Modal.Header>
 
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit(handleFormSubmit)}>
           <Modal.Body className="space-y-4">
+            {serverError && (
+              <div className="flex items-center gap-2 rounded-button bg-status-rejected-bg px-3.5 py-2.5 text-caption-12 text-status-rejected">
+                <Icon name="WarningCircle" size="sm" />
+                <span>{serverError}</span>
+              </div>
+            )}
+
             <Field invalid={Boolean(errors.name)}>
               <Field.Label htmlFor="dept-name">
                 {t("department.create.nameLabel")}
@@ -82,16 +116,13 @@ export function CreateDepartmentModal({
                   id="dept-name"
                   placeholder={t("department.create.namePlaceholder")}
                   {...register("name", {
-                    onChange: (e) => setNameValue(e.target.value),
+                    onChange: () => {
+                      clearErrors("name")
+                      setServerError(null)
+                    },
                   })}
                 />
               </InputGroup>
-              {computedSlug ? (
-                <Field.Description>
-                  {t("department.create.slugPrefix")}
-                  <span className="font-mono text-text">{slugPreview}</span>
-                </Field.Description>
-              ) : null}
               {errors.name && <Field.Error>{errors.name.message}</Field.Error>}
             </Field>
 
@@ -107,6 +138,8 @@ export function CreateDepartmentModal({
                   className="uppercase font-mono"
                   {...register("code", {
                     onChange: (e) => {
+                      clearErrors("code")
+                      setServerError(null)
                       e.target.value = e.target.value.toUpperCase()
                     },
                   })}

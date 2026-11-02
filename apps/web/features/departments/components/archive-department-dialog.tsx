@@ -36,11 +36,14 @@ export function ArchiveDepartmentDialog({
   isArchiving = false,
 }: ArchiveDepartmentDialogProps) {
   const { t } = useT()
+  const [serverError, setServerError] = React.useState<string | null>(null)
 
   const {
     register,
     handleSubmit,
     reset,
+    setError,
+    clearErrors,
     formState: { errors },
   } = useForm<ArchiveFormValues>({
     resolver: createZodResolver(
@@ -52,21 +55,44 @@ export function ArchiveDepartmentDialog({
     },
   })
 
-  React.useEffect(() => {
-    if (!open) {
+  const handleClose = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      setServerError(null)
       reset({ remark: "" })
     }
-  }, [open, reset])
+    onOpenChange(nextOpen)
+  }
 
   if (!department) return null
 
   const hasMembers = department.memberCount > 0
   const departmentSubtitle = `${department.name} (${department.code})`
 
+  const handleArchiveSubmit = async (data: ArchiveFormValues) => {
+    setServerError(null)
+    try {
+      await onConfirm(department.id, data.remark)
+      handleClose(false)
+    } catch (err: unknown) {
+      const apiErr = err as { code?: string; message?: string }
+      if (apiErr?.code === "CANNOT_ARCHIVE_WITH_ACTIVE_MEMBERS") {
+        setError("remark", {
+          type: "server",
+          message:
+            apiErr.message || "Cannot archive department with active members",
+        })
+      } else if (apiErr?.message) {
+        setServerError(apiErr.message)
+      } else {
+        setServerError("Failed to archive department")
+      }
+    }
+  }
+
   return (
-    <Modal open={open} onOpenChange={onOpenChange}>
+    <Modal open={open} onOpenChange={handleClose}>
       <Modal.Backdrop />
-      <Modal.Content className="sm:min-w-lg sm:max-w-xl">
+      <Modal.Content className="sm:w-[32rem] sm:min-w-lg sm:max-w-xl">
         <Modal.Header>
           <div className="flex items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-button bg-status-rejected-bg text-status-rejected">
@@ -128,12 +154,15 @@ export function ArchiveDepartmentDialog({
             </Modal.Footer>
           </div>
         ) : (
-          <form
-            onSubmit={handleSubmit((data) =>
-              onConfirm(department.id, data.remark)
-            )}
-          >
+          <form onSubmit={handleSubmit(handleArchiveSubmit)}>
             <Modal.Body className="space-y-4">
+              {serverError && (
+                <div className="flex items-center gap-2 rounded-button bg-status-rejected-bg px-3.5 py-2.5 text-caption-12 text-status-rejected">
+                  <Icon name="WarningCircle" size="sm" />
+                  <span>{serverError}</span>
+                </div>
+              )}
+
               <Typography as="p" variant="body-14" color="text">
                 {t("department.archive.explanation")}
               </Typography>
@@ -147,7 +176,12 @@ export function ArchiveDepartmentDialog({
                     id="archive-remark"
                     placeholder={t("department.archive.remarkPlaceholder")}
                     className="w-full h-full bg-transparent border-0 outline-none resize-none text-body-14 text-text placeholder:text-text-muted"
-                    {...register("remark")}
+                    {...register("remark", {
+                      onChange: () => {
+                        clearErrors("remark")
+                        setServerError(null)
+                      },
+                    })}
                   />
                 </InputGroup>
                 {errors.remark ? (

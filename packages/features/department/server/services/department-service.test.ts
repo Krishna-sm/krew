@@ -50,6 +50,34 @@ class InMemoryDepartmentRepository implements IDepartmentRepository {
     )
   }
 
+  async findActiveByName(
+    name: string,
+    excludeId?: string
+  ): Promise<DepartmentRecord | null> {
+    return (
+      this.departments.find(
+        (d) =>
+          d.name.toLowerCase() === name.toLowerCase() &&
+          d.archivedAt === null &&
+          (!excludeId || d.id !== excludeId)
+      ) ?? null
+    )
+  }
+
+  async findActiveByCode(
+    code: string,
+    excludeId?: string
+  ): Promise<DepartmentRecord | null> {
+    return (
+      this.departments.find(
+        (d) =>
+          d.code.toLowerCase() === code.toLowerCase() &&
+          d.archivedAt === null &&
+          (!excludeId || d.id !== excludeId)
+      ) ?? null
+    )
+  }
+
   async list(filter?: {
     search?: string
     includeArchived?: boolean
@@ -348,6 +376,31 @@ describe("DepartmentService", () => {
       await expect(
         service.unarchiveDepartment(crypto.randomUUID())
       ).rejects.toThrow(NotFoundError)
+    })
+
+    it("rejects restoring if an active department with the same name already exists", async () => {
+      const dept1 = await service.createDepartment({
+        name: "DevOps",
+        code: "DEVOPS",
+      })
+      await service.archiveDepartment(dept1.id, "Archived old devops")
+
+      repo.departments.push({
+        id: crypto.randomUUID(),
+        name: "DevOps",
+        code: "DEVOPS2",
+        slug: "devops-2",
+        description: null,
+        leadId: null,
+        createdAt: new Date(),
+        updatedAt: null,
+        archivedAt: null,
+        remark: null,
+      })
+
+      await expect(service.unarchiveDepartment(dept1.id)).rejects.toThrow(
+        ConflictError
+      )
     })
   })
 

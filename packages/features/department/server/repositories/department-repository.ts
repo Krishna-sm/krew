@@ -10,9 +10,18 @@ export interface IDepartmentRepository {
   findByIdOrSlug(identifier: string): Promise<DepartmentRecord | null>
   findByName(name: string): Promise<DepartmentRecord | null>
   findByCode(code: string): Promise<DepartmentRecord | null>
+  findActiveByName(
+    name: string,
+    excludeId?: string
+  ): Promise<DepartmentRecord | null>
+  findActiveByCode(
+    code: string,
+    excludeId?: string
+  ): Promise<DepartmentRecord | null>
   list(filter?: {
     search?: string
     includeArchived?: boolean
+    status?: "active" | "archived"
   }): Promise<DepartmentSummary[]>
   create(data: {
     name: string
