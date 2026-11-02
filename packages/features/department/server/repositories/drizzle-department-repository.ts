@@ -180,11 +180,7 @@ export class DrizzleDepartmentRepository implements IDepartmentRepository {
       })
       .returning()
 
-    if (!row) {
-      throw new Error("Failed to insert department")
-    }
-
-    return row
+    return row!
   }
 
   async update(
