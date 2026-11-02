@@ -1,3 +1,10 @@
+import {
+  archiveDepartmentResponseSchema,
+  departmentListResponseSchema,
+  departmentMembersResponseSchema,
+  departmentResponseSchema,
+  transferMembersResponseSchema,
+} from "@krew/contracts-department"
 import { DEFAULT_SUPER_ADMIN, seedSuperAdmin } from "@krew/db/seed/super-admin"
 import { createTestDatabase, type TestDatabase } from "@krew/db/testing"
 import { createAuth } from "@krew/feature-auth/server"
@@ -83,7 +90,7 @@ describe("Department API Routes", () => {
       })
 
       expect(res.status).toBe(201)
-      const data = await res.json()
+      const data = departmentResponseSchema.parse(await res.json())
       expect(data).toMatchObject({
         name: "DevOps & Cloud",
         code: "DEVOPS",
@@ -108,7 +115,10 @@ describe("Department API Routes", () => {
 
       expect(res.status).toBe(400)
       const data = await res.json()
-      expect(data.code).toBe("INVALID_DEPARTMENT_INPUT")
+      expect(data).toMatchObject({
+        code: "INVALID_INPUT",
+        details: { target: "json" },
+      })
     })
 
     it("rejects duplicate department name or code (409)", async () => {
@@ -139,9 +149,8 @@ describe("Department API Routes", () => {
       })
 
       expect(res.status).toBe(200)
-      const list = await res.json()
-      expect(Array.isArray(list)).toBe(true)
-      expect(list.some((d: { code: string }) => d.code === "DEVOPS")).toBe(true)
+      const list = departmentListResponseSchema.parse(await res.json())
+      expect(list.some((d) => d.code === "DEVOPS")).toBe(true)
     })
 
     it("supports search query filter", async () => {
@@ -165,7 +174,7 @@ describe("Department API Routes", () => {
       })
 
       expect(res.status).toBe(200)
-      const data = await res.json()
+      const data = departmentResponseSchema.parse(await res.json())
       expect(data.code).toBe("DEVOPS")
     })
 
@@ -202,7 +211,7 @@ describe("Department API Routes", () => {
       })
 
       expect(patchRes.status).toBe(200)
-      const updated = await patchRes.json()
+      const updated = departmentResponseSchema.parse(await patchRes.json())
       expect(updated.name).toBe("Software Engineering")
       expect(updated.slug).toBe("software-engineering")
     })
@@ -234,7 +243,9 @@ describe("Department API Routes", () => {
       )
 
       expect(archiveRes.status).toBe(200)
-      expect(await archiveRes.json()).toEqual({ success: true })
+      expect(
+        archiveDepartmentResponseSchema.parse(await archiveRes.json())
+      ).toEqual({ success: true })
 
       const listRes = await app.request("/api/departments", {
         headers: { cookie },
@@ -267,7 +278,140 @@ describe("Department API Routes", () => {
 
       expect(archiveRes.status).toBe(400)
       const data = await archiveRes.json()
-      expect(data.code).toBe("INVALID_ARCHIVE_INPUT")
+      expect(data).toMatchObject({
+        code: "INVALID_INPUT",
+        details: { target: "json" },
+      })
+    })
+  })
+
+  describe("POST /api/departments/transfer and GET /:identifier/members", () => {
+    it("moves users into a department and lists them as members", async () => {
+      const cookie = await signInSuperAdmin()
+      const me = await (
+        await app.request("/api/me", { headers: { cookie } })
+      ).json()
+
+      const created = departmentResponseSchema.parse(
+        await (
+          await app.request("/api/departments", {
+            method: "POST",
+            headers: { "content-type": "application/json", cookie },
+            body: JSON.stringify({ name: "Leadership", code: "LEAD" }),
+          })
+        ).json()
+      )
+
+      const transferRes = await app.request("/api/departments/transfer", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({
+          targetDepartmentId: created.id,
+          userIds: [me.id],
+        }),
+      })
+      expect(transferRes.status).toBe(200)
+      expect(
+        transferMembersResponseSchema.parse(await transferRes.json())
+      ).toEqual({ transferredCount: 1 })
+
+      const membersRes = await app.request(
+        `/api/departments/${created.slug}/members`,
+        { headers: { cookie } }
+      )
+      expect(membersRes.status).toBe(200)
+      const members = departmentMembersResponseSchema.parse(
+        await membersRes.json()
+      )
+      expect(members.map((m) => m.id)).toEqual([me.id])
+    })
+  })
+
+  describe("Input validation", () => {
+    it("rejects a malformed JSON body (400)", async () => {
+      const cookie = await signInSuperAdmin()
+      const res = await app.request("/api/departments", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: "{ not json",
+      })
+
+      expect(res.status).toBe(400)
+      expect(await res.json()).toMatchObject({ code: "INVALID_INPUT" })
+    })
+
+    it("rejects a body that is not sent as JSON (400)", async () => {
+      const cookie = await signInSuperAdmin()
+      const res = await app.request("/api/departments", {
+        method: "POST",
+        headers: { cookie },
+        body: JSON.stringify({ name: "Finance", code: "FIN" }),
+      })
+
+      expect(res.status).toBe(400)
+      expect(await res.json()).toMatchObject({
+        code: "INVALID_INPUT",
+        details: { target: "json" },
+      })
+    })
+
+    it("rejects a non-uuid :id (400)", async () => {
+      const cookie = await signInSuperAdmin()
+      const res = await app.request("/api/departments/not-a-uuid", {
+        method: "PATCH",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ name: "Anything" }),
+      })
+
+      expect(res.status).toBe(400)
+      expect(await res.json()).toMatchObject({
+        code: "INVALID_INPUT",
+        details: { target: "param" },
+      })
+    })
+
+    it("rejects an :identifier that is neither a uuid nor a slug (400)", async () => {
+      const cookie = await signInSuperAdmin()
+      const res = await app.request("/api/departments/not%20a%20slug!", {
+        headers: { cookie },
+      })
+
+      expect(res.status).toBe(400)
+      expect(await res.json()).toMatchObject({
+        code: "INVALID_INPUT",
+        details: { target: "param" },
+      })
+    })
+
+    it("treats includeArchived=false as false and includeArchived=true as true", async () => {
+      const cookie = await signInSuperAdmin()
+      const list = async (includeArchived: string) =>
+        departmentListResponseSchema.parse(
+          await (
+            await app.request(
+              `/api/departments?includeArchived=${includeArchived}`,
+              { headers: { cookie } }
+            )
+          ).json()
+        )
+
+      const archived = (d: { archivedAt: string | null }) =>
+        d.archivedAt !== null
+      expect((await list("false")).some(archived)).toBe(false)
+      expect((await list("true")).some(archived)).toBe(true)
+    })
+
+    it("rejects an includeArchived value that is not a boolean (400)", async () => {
+      const cookie = await signInSuperAdmin()
+      const res = await app.request("/api/departments?includeArchived=maybe", {
+        headers: { cookie },
+      })
+
+      expect(res.status).toBe(400)
+      expect(await res.json()).toMatchObject({
+        code: "INVALID_INPUT",
+        details: { target: "query" },
+      })
     })
   })
 })
