@@ -47,6 +47,18 @@
     "dev": {
       "cache": false,
       "persistent": true
+    },
+    "dev:android": {
+      "cache": false,
+      "persistent": true,
+      "interactive": true,
+      "env": ["EXPO_PUBLIC_API_URL", "EXPO_PUBLIC_STORYBOOK"]
+    },
+    "dev:ios": {
+      "cache": false,
+      "persistent": true,
+      "interactive": true,
+      "env": ["EXPO_PUBLIC_API_URL", "EXPO_PUBLIC_STORYBOOK"]
     }
   }
 }

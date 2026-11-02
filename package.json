@@ -4,8 +4,10 @@
   "scripts": {
     "dev:web": "bun --env-file=.env turbo run dev --filter=@krew/web --filter=@krew/api --filter=@krew/storybook",
     "dev": "bun --env-file=.env turbo run dev",
-    "dev:mobile": "bun --env-file=.env turbo run dev --filter=@krew/mobile --filter=@krew/api",
-    "dev:mobile:storybook": "EXPO_PUBLIC_STORYBOOK=true bun --env-file=.env turbo run dev --filter=@krew/mobile --filter=@krew/api",
+    "dev:android": "bun --env-file=.env turbo run @krew/mobile#dev:android @krew/api#dev --env-mode=loose",
+    "dev:ios": "bun --env-file=.env turbo run @krew/mobile#dev:ios @krew/api#dev --env-mode=loose",
+    "dev:android:storybook": "EXPO_PUBLIC_STORYBOOK=true bun --env-file=.env turbo run @krew/mobile#dev:android --env-mode=loose",
+    "dev:ios:storybook": "EXPO_PUBLIC_STORYBOOK=true bun --env-file=.env turbo run @krew/mobile#dev:ios --env-mode=loose",
     "build": "NODE_ENV=production bun --env-file=.env turbo run build",
     "lint": "turbo run lint",
     "typecheck": "bun --env-file=.env turbo run typecheck",
