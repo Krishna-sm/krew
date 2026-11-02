@@ -1,8 +1,6 @@
 # Access control
 
-**Status: planned, not built.** This page is the design and the map of the work. The work is tracked in #143, and each work item in the [map](#the-map) is a sub-issue of it.
-
-Today, admin-only routes use `requireAdmin` (added in #140), which compares the role name. This design replaces it.
+**Status: partly built.** Items 1 and 2 of the [map](#the-map) (the roles, the engine and the API) are built. Items 3 and 4 (the client and the roles page) are planned. This page is the design and the map of the work. The work is tracked in #143, and each work item in the map is a sub-issue of it.
 
 ---
 
@@ -67,7 +65,8 @@ A `role_policy` row whose resource, action or scope is outside the vocabulary is
 | `employee`    |    no    | `departments.view` `["all"]`                                 |
 
 - **Exactly one locked role.** A partial unique index on `role(locked) WHERE locked` enforces it.
-- **Exactly one super admin user,** as today. The `super_admin` role has a fixed id, so the partial unique index on `user(role_id) WHERE role_id = '<that id>'` replaces `user_single_super_admin`.
+- **Fixed ids.** The four seeded roles have fixed ids (`ROLE_IDS` in `@krew/db`), so code and tests never look a role up by name. A new user defaults to `employee`.
+- **Exactly one super admin user.** A partial unique index on `user(role_id) WHERE role_id = '<super_admin id>'` enforces it.
 - **The super admin cannot be locked out.** No rule edit reaches it. That makes the old "last role holding `role:manage`" guard unnecessary.
 - **Grants only.** No deny rules and no per-user overrides.
 - **Never branch on a role name,** in the API or in the UI. `role.locked` is the one role property the UI may read, and only to draw the lock on the roles page.
@@ -80,25 +79,25 @@ A `role_policy` row whose resource, action or scope is outside the vocabulary is
 role         id uuid pk · name varchar(80) unique · locked boolean default false · commonColumns()
 role_policy  id uuid pk · role_id → role.id (cascade) · resource varchar(32) · action varchar(32)
              · scopes jsonb (Predicate[]) · commonColumns() · unique(role_id, resource, action)
-user         role (pgEnum)  →  role_id → role.id, not null
+user         role_id → role.id, not null, default employee
 ```
 
-### The migration
+### The migrations
 
-1. Create `role` and `role_policy`, then insert the four roles. `super_admin` gets its fixed id.
-2. Add `user.role_id`, and backfill it from `user.role` by name.
-3. Set `user.role_id` not null, swap the super-admin index, then drop `user.role` and the `role` enum.
-4. Seed the rules in the table above.
+No database held data when this landed, so the migration history was reset instead of migrating the old `user.role` enum:
 
-This rewrites stored data, so its PR carries `one-way-door` and `needs-code-owner`.
+1. `0000_init` creates every table from the schema.
+2. `0001_seed_roles` inserts the four roles and the rules in [Roles](#roles). A migration runs once per database, so every database (prod, preview, test, local) gets the same rows.
 
-Better Auth's `role` additional field becomes `roleId` (`input: false`). `seedSuperAdmin` writes `role_id`.
+Every database was flushed (the `public` and `drizzle` schemas) before the reset reached it.
+
+Better Auth's `roleId` additional field is `input: false`, so a user cannot set their own role. `seedSuperAdmin` writes `role_id`.
 
 ---
 
 ## The engine
 
-`PolicyService` (`@krew/feature-access-control/server`) answers for one **actor**: `{ userId, roleId, locked, rules }`. The actor is loaded once per request by the auth middleware and set on `c.var.actor`. It replaces `c.var.userRole`.
+`PolicyService.loadActor` (`@krew/feature-access-control/server`) loads one **actor**: `{ userId, role: { id, name } }` with `locked: true`, or with `locked: false` and its `rules`. The auth middleware loads it once per request and sets it on `c.var.actor`. `can`, `where` and `effectiveRules` are plain functions of the actor.
 
 ```
 can(actor, resource, action, subject?)
@@ -125,7 +124,7 @@ Every record check is ANDed with `view`, so an action can never reach a row the 
 - A list is filtered with `where`, never checked row by row. That way a count and its list can't disagree.
 - A row outside the role's scope reads as **404, never 403**. The record is not there for that user to know about.
 
-`withPolicy` replaces `requireAdmin`. `requireAdmin` and `c.var.userRole` are deleted, not kept beside it.
+`withPolicy` is the only route guard. Un-archiving a department takes `departments.archive`, the action it reverses.
 
 ### Rules that run regardless of grants
 
@@ -217,28 +216,28 @@ Each row is a sub-issue of #143. A PR that finishes one ticks its checks here.
 
 ### 1 — Vocabulary, schema, migration and seed
 
-- [ ] `@krew/contracts-access-control` exports `RESOURCES`, `ACTIONS`, `PREDICATES`, `Action<R>`, `Predicate<R>`, `RuleSet` and the rule zod schema, with no `@krew/db` import.
-- [ ] `role` and `role_policy` exist as in [Data model](#data-model), with `unique(role_id, resource, action)` and the one-locked-role index.
-- [ ] `user.role_id` replaces `user.role`. The enum is dropped, and `git grep -n "ROLES"` finds no reader of the old enum.
-- [ ] Every existing user keeps the same role by name after the migration. A migration test seeds all four enum values and asserts each user's `role_id`.
-- [ ] A second `super_admin` user, and a second locked role, both fail on insert. Each has a test.
-- [ ] The seed writes the rules in [Roles](#roles), and running it twice leaves the same rows.
-- [ ] The PR carries `one-way-door` and `needs-code-owner`.
+- [x] `@krew/contracts-access-control` exports `RESOURCES`, `ACTIONS`, `PREDICATES`, `Action<R>`, `Predicate<R>`, `RuleSet` and the rule zod schema, with no `@krew/db` import.
+- [x] `role` and `role_policy` exist as in [Data model](#data-model), with `unique(role_id, resource, action)` and the one-locked-role index.
+- [x] `user.role_id` replaces `user.role`. The enum is dropped, and `git grep -n "ROLES"` finds no reader of the old enum.
+- [x] ~~Every existing user keeps the same role by name after the migration.~~ Replaced by the [migration reset](#the-migrations): no user existed. A test asserts a new user defaults to `employee`.
+- [x] A second `super_admin` user, and a second locked role, both fail on insert. Each has a test.
+- [x] `0001_seed_roles` writes the rules in [Roles](#roles), and a test asserts every role's rows. A migration runs once per database, which replaces "the seed runs twice".
+- [x] The PR carries `one-way-door` and `needs-code-owner`.
 
 ### 2 — Engine, `withPolicy`, `/me` rules, roles API
 
-- [ ] `PolicyService.can` and `where` behave as in [The engine](#the-engine), with unit tests for: locked role, missing rule, empty scopes, unknown vocabulary rows dropped, and subject ANDed with `view`.
-- [ ] `c.var.actor` replaces `c.var.userRole`. `requireAdmin` is deleted, and `git grep -n "requireAdmin\|userRole"` returns nothing.
-- [ ] Every department route carries `withPolicy`: list/get/members → `view`, `POST /` → `create`, `PATCH` → `edit`, archive → `archive`, transfer → `transfer_members`.
-- [ ] A route matrix test runs each seeded role against every department route and asserts 2xx or 403. `super_admin` passes every route with **zero** `role_policy` rows.
-- [ ] A 403 body is `{ code: "FORBIDDEN", message: "Missing permission: <resource>.<action>" }`.
-- [ ] `GET /api/me` returns `role` and `rules` under a strict response schema in contracts. For `super_admin`, `rules` lists every action as `["all"]`.
-- [ ] Roles API:
-  - `PUT /api/roles/:id/policies` on the locked role returns 403.
+- [x] `can` and `where` behave as in [The engine](#the-engine), with unit tests for: locked role, missing rule, empty scopes, unknown vocabulary rows dropped, and subject ANDed with `view`.
+- [x] `c.var.actor` replaces `c.var.userRole`. `requireAdmin` is deleted, and `git grep -n "requireAdmin\|userRole"` finds no code.
+- [x] Every department route carries `withPolicy`: list/get/members → `view`, `POST /` → `create`, `PATCH` → `edit`, archive and unarchive → `archive`, transfer → `transfer_members`.
+- [x] A route matrix test runs each seeded role against every department route and asserts 2xx or 403. `super_admin` passes every route with **zero** `role_policy` rows.
+- [x] A 403 body is `{ code: "FORBIDDEN", message: "Missing permission: <resource>.<action>" }`.
+- [x] `GET /api/me` returns `role` and `rules` under a strict response schema in contracts. For `super_admin`, `rules` lists every action as `["all"]`.
+- [x] Roles API:
+  - `PUT /api/roles/:id/policies` on the locked role returns 403 `ROLE_LOCKED`, and an unknown role returns 404 `ROLE_NOT_FOUND`.
   - An unknown resource, action or predicate returns 400.
   - A valid `PUT` changes the very next request's answer, so no stale cache survives the write.
-- [ ] No route or service compares a role name. An ESLint rule in `apps/api` and `packages/features/*/server` bans comparing a value with `"super_admin"`, `"admin"`, `"manager"` or `"employee"` (`===`, `!==`, `switch`/`case`) outside seeds and tests.
-- [ ] This page's status line and the map are updated.
+- [x] No route or service compares a role name. An ESLint rule bans comparing a value with `"super_admin"`, `"admin"`, `"manager"` or `"employee"` (`===`, `!==`, `switch`/`case`, `[...].includes`) in `src/**` and `server/**`, outside seeds and tests.
+- [x] This page's status line and the map are updated.
 
 ### 3 — Shared client
 
