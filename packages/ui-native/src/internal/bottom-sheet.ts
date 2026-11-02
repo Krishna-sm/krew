@@ -4,7 +4,6 @@ export const SHEET_DISMISS_DISTANCE = 120
 export const SHEET_FLICK_VELOCITY = 1000
 export const SHEET_OVERLAY_OPACITY = 0.45
 export const SHEET_REDUCED_MOTION_DURATION = 150
-export const SHEET_MIN_SNAP_POINT = "25%"
 
 /** Released below the lowest snap point: close past 120px or on a fast downward flick (design.md §8). */
 export function shouldDismissSheet(dragBelowLowest: number, velocityY: number) {
