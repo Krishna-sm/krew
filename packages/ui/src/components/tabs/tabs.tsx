@@ -48,7 +48,11 @@ export function TabsRoot({
             : undefined
         }
         orientation={orientation}
-        className={cn("flex flex-col w-full", className)}
+        className={cn(
+          "flex flex-col",
+          variant === "switcher" || variant === "pills" ? "w-fit" : "w-full",
+          className
+        )}
       >
         {children}
       </BaseTabs.Root>
@@ -61,8 +65,8 @@ const LIST_CLASSES: Record<TabsVariant, string> = {
   section:
     "flex items-center gap-1 border-b border-border bg-bg px-3 pt-2 w-full",
   switcher:
-    "inline-flex items-center gap-1 rounded-button bg-bg p-1 border border-border",
-  pills: "inline-flex items-center gap-2 flex-wrap",
+    "inline-flex w-fit items-center gap-1 rounded-button bg-bg p-1 border border-border",
+  pills: "inline-flex w-fit items-center gap-2 flex-wrap",
 }
 
 const TAB_CLASSES: Record<TabsVariant, string> = {
@@ -70,27 +74,27 @@ const TAB_CLASSES: Record<TabsVariant, string> = {
     "relative inline-flex items-center justify-center gap-2 py-3 px-1 text-body-14 text-text-muted font-medium transition-colors select-none",
     "hover:text-text",
     "-mb-px border-b-2 border-transparent",
-    "aria-selected:border-brand-strong aria-selected:text-text aria-selected:font-medium",
-    "data-[active]:border-brand-strong data-[active]:text-text data-[active]:font-medium"
+    "aria-selected:border-brand aria-selected:text-text aria-selected:font-semibold",
+    "data-[active]:border-brand data-[active]:text-text data-[active]:font-semibold"
   ),
   section: cn(
-    "inline-flex items-center justify-center gap-2 px-4 py-2.5 text-body-14 text-text-muted select-none",
+    "inline-flex items-center justify-center gap-2 px-4 py-2.5 text-body-14 text-text-muted font-medium select-none",
     "hover:text-text transition-colors",
     "rounded-t-button border border-transparent border-b-0 -mb-px",
-    "aria-selected:bg-surface aria-selected:border-border aria-selected:border-b-surface aria-selected:text-text aria-selected:font-medium",
-    "data-[active]:bg-surface data-[active]:border-border data-[active]:border-b-surface data-[active]:text-text data-[active]:font-medium"
+    "aria-selected:bg-surface aria-selected:border-border aria-selected:border-b-surface aria-selected:text-text aria-selected:font-semibold",
+    "data-[active]:bg-surface data-[active]:border-border data-[active]:border-b-surface data-[active]:text-text data-[active]:font-semibold"
   ),
   switcher: cn(
-    "inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-[8px] text-caption-12-medium text-text-muted select-none",
-    "hover:text-text transition-all duration-150 border border-transparent",
-    "aria-selected:bg-surface aria-selected:text-text aria-selected:border-border aria-selected:font-medium aria-selected:shadow-xs",
-    "data-[active]:bg-surface data-[active]:text-text data-[active]:border-border data-[active]:font-medium data-[active]:shadow-xs"
+    "inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-[8px] text-body-14-medium text-text-muted select-none",
+    "hover:text-text hover:bg-surface/50 transition-all duration-150",
+    "aria-selected:bg-brand-strong aria-selected:text-surface aria-selected:font-semibold aria-selected:shadow-xs",
+    "data-[active]:bg-brand-strong data-[active]:text-surface data-[active]:font-semibold data-[active]:shadow-xs"
   ),
   pills: cn(
-    "inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-chip border text-caption-12-medium transition-all select-none",
+    "inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-chip border text-body-14-medium transition-all select-none",
     "border-border bg-surface text-text-muted hover:text-text hover:bg-bg hover:border-text-muted/40",
-    "aria-selected:bg-brand-strong aria-selected:text-surface dark:aria-selected:text-bg aria-selected:border-brand-strong aria-selected:font-medium",
-    "data-[active]:bg-brand-strong data-[active]:text-surface dark:data-[active]:text-bg data-[active]:border-brand-strong data-[active]:font-medium"
+    "aria-selected:bg-brand-soft aria-selected:text-brand-strong aria-selected:border-brand/40 aria-selected:font-semibold",
+    "data-[active]:bg-brand-soft data-[active]:text-brand-strong data-[active]:border-brand/40 data-[active]:font-semibold"
   ),
 }
 

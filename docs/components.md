@@ -291,6 +291,16 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 - Stacking: `z-60`, above `Modal` (`z-50`). Toasts stay across route changes inside the layout that renders the `Toaster`.
 - Store, timers, ids and the deck layout live in `@krew/ui-shared/toast`, shared with native. `createToastStore(position, { maxVisible })` sets how many toasts a position shows (3 on web, 1 on native). No `toast.promise()` yet; a loading → done flow is two calls with the same `id`.
 
+### DataTable
+
+**Source:** [`packages/ui/src/components/data-table/data-table.tsx`](../packages/ui/src/components/data-table/data-table.tsx)
+
+- High-level, responsive data table component for Web lists.
+- Desktop view renders a structured tabular view with columns, widths, grow weights, and skeleton shimmer kinds.
+- Mobile view (`max-sm:hidden` / `cardsBelow`) hides table headers and renders responsive row cards using `mobile: (row: T) => React.ReactNode`.
+- Built-in `LoadMoreSentinel` for seamless mobile infinite scrolling.
+- State handling: `status="loading" | "ready" | "error"`, `empty`, `error`, `skeletonRows`.
+
 ### Table
 
 **Source:** [`packages/ui/src/components/table/table.tsx`](../packages/ui/src/components/table/table.tsx)

@@ -1,3 +1,4 @@
+import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
 import { locales } from "@krew/locals"
 import { LocalsProvider } from "@krew/locals/client"
 import type { Meta, StoryObj } from "@storybook/react-vite"
@@ -20,7 +21,7 @@ const meta = {
     statusTab: "active",
     onStatusTabChange: () => {},
     page: 1,
-    pageSize: 5,
+    pageSize: DEFAULT_PAGE_SIZE,
     onPageChange: () => {},
     onCreateDepartment: () => {},
     onUpdateDepartment: () => {},
@@ -49,16 +50,33 @@ function DepartmentListViewWrapper({
     React.useState<DepartmentStatusTab>(initialStatus)
   const [page, setPage] = React.useState(1)
 
+  const displayedDepartments = React.useMemo(() => {
+    return departments.filter((d) => {
+      const isArchived = Boolean(d.archivedAt)
+      if (statusTab === "active" && isArchived) return false
+      if (statusTab === "archived" && !isArchived) return false
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase()
+        return (
+          d.name.toLowerCase().includes(q) ||
+          d.code.toLowerCase().includes(q) ||
+          d.slug.toLowerCase().includes(q)
+        )
+      }
+      return true
+    })
+  }, [departments, statusTab, searchQuery])
+
   return (
     <DepartmentListView
-      departments={departments}
+      departments={displayedDepartments}
       isLoading={isLoading}
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
       statusTab={statusTab}
       onStatusTabChange={setStatusTab}
       page={page}
-      pageSize={5}
+      pageSize={DEFAULT_PAGE_SIZE}
       onPageChange={setPage}
       onCreateDepartment={async (data) => {
         const newDept = {
@@ -110,9 +128,9 @@ export const Default: Story = {
   render: () => <DepartmentListViewWrapper />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(canvas.getByText("Programming")).toBeVisible()
-    await expect(canvas.getByText("Human Resource")).toBeVisible()
-    await expect(canvas.getByText("DevOps & Cloud")).toBeVisible()
+    await expect(canvas.getAllByText("Programming")[0]).toBeVisible()
+    await expect(canvas.getAllByText("Human Resource")[0]).toBeVisible()
+    await expect(canvas.getAllByText("DevOps & Cloud")[0]).toBeVisible()
   },
 }
 
@@ -120,7 +138,7 @@ export const Archived: Story = {
   render: () => <DepartmentListViewWrapper initialStatus="archived" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(canvas.getByText("Legacy Support")).toBeVisible()
+    await expect(canvas.getAllByText("Legacy Support")[0]).toBeVisible()
   },
 }
 

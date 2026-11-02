@@ -1,0 +1,43 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as DataTableStories from "./data-table.stories"
+
+<Meta of={DataTableStories} />
+
+# DataTable Component
+
+The `DataTable` component for Web (`@krew/ui`) provides a high-level, responsive data grid that adapts cleanly across screen sizes.
+
+On desktop screens, it renders a structured table with fixed column floors, elastic grow weights, and typed column cell renderers. On mobile viewports, the table header is hidden and rows fold into individual cards with support for infinite scrolling / load more.
+
+### Usage
+
+```tsx
+import { DataTable, type Column } from "@krew/ui/components/data-table"
+
+const columns: Column<User>[] = [
+  { id: "name", header: "Name", cell: (u) => u.name, minWidth: 200, grow: true },
+  { id: "email", header: "Email", cell: (u) => u.email, minWidth: 200 },
+]
+
+<DataTable
+  label="Users List"
+  columns={columns}
+  rows={users}
+  rowKey={(u) => u.id}
+  status="ready"
+  empty={<div>No users</div>}
+  mobile={(u) => <UserCard user={u} />}
+  loadMore={{
+    onLoadMore: fetchNextPage,
+    hasMore: hasNextPage,
+    loading: isFetchingNextPage,
+  }}
+/>
+```
+
+### Features
+
+- **Responsive Viewport Folding**: On mobile (`max-sm:hidden`), desktop table header and rows are hidden, and `mobile` card items are rendered.
+- **Infinite Scroll Sentinel**: Built-in IntersectionObserver sentinel for progressive card loading on mobile devices.
+- **Loading & Skeleton States**: Column-level skeleton variants (`line`, `lines`, `pill`, `avatar`, `actions`) for shimmer loading.
+- **Empty & Error State Fallbacks**: Full support for zero-data and failure handling.

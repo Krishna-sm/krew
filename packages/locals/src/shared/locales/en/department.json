@@ -84,6 +84,24 @@
     "archive": "Archive",
     "unarchive": "Restore",
     "transfer": "Transfer",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "moreOptions": "More options for {{name}}"
+  },
+  "errors": {
+    "nameExists": "A department with this name already exists",
+    "codeExists": "A department with this code already exists",
+    "resourceExists": "Resource already exists"
+  },
+  "toast": {
+    "created": "Department created successfully.",
+    "createFailed": "Failed to create department.",
+    "updated": "Department updated successfully.",
+    "updateFailed": "Failed to update department.",
+    "archived": "Department archived successfully.",
+    "archiveFailed": "Failed to archive department.",
+    "unarchived": "Department restored successfully.",
+    "unarchiveFailed": "Failed to restore department.",
+    "transferred": "Department members transferred successfully.",
+    "transferFailed": "Failed to transfer members."
   }
 }

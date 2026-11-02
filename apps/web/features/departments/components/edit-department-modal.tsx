@@ -8,6 +8,7 @@ import { createZodResolver } from "@krew/infra/forms"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Field } from "@krew/ui/components/field"
+import { Icon } from "@krew/ui/components/icon"
 import { InputGroup } from "@krew/ui/components/input"
 import { Modal } from "@krew/ui/components/modal"
 import * as React from "react"
@@ -29,32 +30,66 @@ export function EditDepartmentModal({
   isSubmitting = false,
 }: EditDepartmentModalProps) {
   const { t } = useT()
+  const [serverError, setServerError] = React.useState<string | null>(null)
 
   const {
     register,
     handleSubmit,
-    reset,
+    setError,
+    clearErrors,
     formState: { errors },
   } = useForm<UpdateDepartmentInput>({
     resolver: createZodResolver(updateDepartmentSchema, departmentFormMessages),
+    values: department
+      ? {
+          name: department.name,
+          code: department.code,
+          description: department.description ?? "",
+        }
+      : undefined,
   })
-
-  React.useEffect(() => {
-    if (department && open) {
-      reset({
-        name: department.name,
-        code: department.code,
-        description: department.description ?? "",
-      })
-    }
-  }, [department, open, reset])
 
   if (!department) return null
 
+  const handleClose = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      setServerError(null)
+    }
+    onOpenChange(nextOpen)
+  }
+
+  const handleFormSubmit = async (data: UpdateDepartmentInput) => {
+    setServerError(null)
+    try {
+      await onSubmit(department.id, data)
+      handleClose(false)
+    } catch (err: unknown) {
+      const apiErr = err as { code?: string; message?: string }
+      if (
+        apiErr?.code === "DEPARTMENT_NAME_EXISTS" ||
+        apiErr?.code === "DEPARTMENT_SLUG_EXISTS"
+      ) {
+        setError("name", {
+          type: "server",
+          message: apiErr.message || t("department.errors.nameExists"),
+        })
+      } else if (apiErr?.code === "DEPARTMENT_CODE_EXISTS") {
+        setError("code", {
+          type: "server",
+          message: apiErr.message || t("department.errors.codeExists"),
+        })
+      } else if (apiErr?.message) {
+        setServerError(apiErr.message)
+      } else {
+        setServerError(t("department.errors.resourceExists"))
+      }
+    }
+  }
+
   return (
-    <Modal open={open} onOpenChange={onOpenChange}>
+    <Modal open={open} onOpenChange={handleClose}>
       <Modal.Backdrop />
-      <Modal.Content className="sm:min-w-lg sm:max-w-xl">
+      <Modal.Content className="sm:w-[32rem] sm:min-w-lg sm:max-w-xl">
         <Modal.Header>
           <Modal.Title>{t("department.edit.title")}</Modal.Title>
           <Modal.Description>
@@ -63,8 +98,15 @@ export function EditDepartmentModal({
           <Modal.CloseButton />
         </Modal.Header>
 
-        <form onSubmit={handleSubmit((data) => onSubmit(department.id, data))}>
+        <form onSubmit={handleSubmit(handleFormSubmit)}>
           <Modal.Body className="space-y-4">
+            {serverError && (
+              <div className="flex items-center gap-2 rounded-button bg-status-rejected-bg px-3.5 py-2.5 text-caption-12 text-status-rejected">
+                <Icon name="WarningCircle" size="sm" />
+                <span>{serverError}</span>
+              </div>
+            )}
+
             <Field invalid={Boolean(errors.name)}>
               <Field.Label htmlFor="edit-dept-name">
                 {t("department.edit.nameLabel")}
@@ -73,7 +115,12 @@ export function EditDepartmentModal({
                 <InputGroup.Input
                   id="edit-dept-name"
                   placeholder={t("department.edit.namePlaceholder")}
-                  {...register("name")}
+                  {...register("name", {
+                    onChange: () => {
+                      clearErrors("name")
+                      setServerError(null)
+                    },
+                  })}
                 />
               </InputGroup>
               {errors.name && <Field.Error>{errors.name.message}</Field.Error>}
@@ -91,6 +138,8 @@ export function EditDepartmentModal({
                   className="uppercase font-mono"
                   {...register("code", {
                     onChange: (e) => {
+                      clearErrors("code")
+                      setServerError(null)
                       e.target.value = e.target.value.toUpperCase()
                     },
                   })}

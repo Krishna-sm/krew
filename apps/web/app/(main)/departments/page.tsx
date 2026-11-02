@@ -2,6 +2,7 @@ import { locales } from "@krew/locals"
 import { LocalsProvider } from "@krew/locals/client"
 import { getResources } from "@krew/locals/server"
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import { DepartmentPageContent } from "./department-page-content"
 
 export const metadata: Metadata = {
@@ -21,7 +22,9 @@ export default async function DepartmentsPage() {
       initialResources={initialData.resources}
       fallbackResources={initialData.fallbackResources}
     >
-      <DepartmentPageContent />
+      <Suspense fallback={null}>
+        <DepartmentPageContent />
+      </Suspense>
     </LocalsProvider>
   )
 }

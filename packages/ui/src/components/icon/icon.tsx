@@ -30,6 +30,7 @@ import {
   MessageSquare,
   Minus,
   Moon,
+  MoreVertical,
   PanelLeft,
   Pencil,
   Plane,
@@ -389,6 +390,12 @@ export const ICON_REGISTRY = {
     glyph: "log-out",
     action: "Sign out of active account session",
     description: "Door with outward arrow representing sign out",
+  },
+  DotsThreeVertical: {
+    Component: MoreVertical,
+    glyph: "dots-three-vertical",
+    action: "More options menu",
+    description: "Three vertical dots indicating contextual actions menu",
   },
 } as const satisfies Record<string, IconDefinition>
 

@@ -202,6 +202,30 @@ export class DepartmentService {
       return current
     }
 
+    const activeWithSameName = await this.departments.findActiveByName(
+      current.name,
+      id
+    )
+    if (activeWithSameName) {
+      throw new ConflictError(
+        "DEPARTMENT_NAME_EXISTS",
+        `Cannot restore department: an active department with name "${current.name}" already exists`,
+        { name: current.name }
+      )
+    }
+
+    const activeWithSameCode = await this.departments.findActiveByCode(
+      current.code,
+      id
+    )
+    if (activeWithSameCode) {
+      throw new ConflictError(
+        "DEPARTMENT_CODE_EXISTS",
+        `Cannot restore department: an active department with code "${current.code}" already exists`,
+        { code: current.code }
+      )
+    }
+
     await this.departments.unarchive(id)
     const restored = await this.departments.findById(id)
     return restored!

@@ -7,6 +7,7 @@
     "./errors": "./src/errors/index.ts",
     "./forms": "./src/forms/index.ts",
     "./phoneNumber": "./src/lib/phoneNumber.ts",
+    "./pagination": "./src/lib/pagination.ts",
     "./validation": "./src/validation/index.ts",
     "./o11y": "./src/o11y/index.ts",
     ".": "./src/index.ts"

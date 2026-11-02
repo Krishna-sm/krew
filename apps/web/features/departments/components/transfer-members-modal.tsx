@@ -71,7 +71,7 @@ export function TransferMembersModal({
   return (
     <Modal open={open} onOpenChange={handleClose}>
       <Modal.Backdrop />
-      <Modal.Content className="sm:min-w-lg sm:max-w-xl">
+      <Modal.Content className="sm:w-[32rem] sm:min-w-lg sm:max-w-xl">
         <Modal.Header>
           <Modal.Title>{t("department.transfer.title")}</Modal.Title>
           <Modal.Description>

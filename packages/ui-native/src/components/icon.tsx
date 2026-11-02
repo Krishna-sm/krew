@@ -27,6 +27,7 @@ import {
   MessageSquare,
   Minus,
   Moon,
+  MoreVertical,
   Pencil,
   Plane,
   Plus,
@@ -351,6 +352,12 @@ export const ICON_REGISTRY = {
     glyph: "pencil-simple",
     action: "Edit a value already entered",
     description: "Pencil for editing a field or detail",
+  },
+  DotsThreeVertical: {
+    Component: MoreVertical,
+    glyph: "dots-three-vertical",
+    action: "More options menu",
+    description: "Three vertical dots indicating contextual actions menu",
   },
 } as const satisfies Record<string, IconDefinition>
 

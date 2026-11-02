@@ -31,7 +31,8 @@ export function createDepartmentApi(client: ApiClient = apiClient) {
     ): Promise<DepartmentSummaryResponse[]> {
       const res = await client.api.departments.$get({
         query: {
-          search: query?.search,
+          search: query?.search || undefined,
+          status: query?.status,
           includeArchived:
             query?.includeArchived !== undefined
               ? String(query.includeArchived)
