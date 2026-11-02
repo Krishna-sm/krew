@@ -14,6 +14,7 @@ export default [
       "src/components/input.tsx",
       "src/components/radio-group.tsx",
       "src/components/switch.tsx",
+      "src/components/tab-bar.tsx",
       "src/components/time-picker.tsx",
       "src/components/toast.tsx",
     ],

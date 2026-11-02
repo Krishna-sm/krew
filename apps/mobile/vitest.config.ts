@@ -8,10 +8,11 @@ export default defineConfig({
   test: {
     environment: "node",
     include: [
-      "features/**/*.test.ts",
+      "features/**/*.test.ts*",
       "lib/**/*.test.ts",
       "app/**/*.test.ts",
       "hooks/**/*.test.ts",
+      "components/**/*.test.ts*",
     ],
     env: {
       EXPO_PUBLIC_API_URL: "http://localhost:3001",
@@ -19,7 +20,11 @@ export default defineConfig({
     },
     server: {
       deps: {
-        inline: ["@better-auth/expo"],
+        inline: [
+          "@better-auth/expo",
+          "lucide-react-native",
+          "react-native-safe-area-context",
+        ],
       },
     },
   },
@@ -30,10 +35,38 @@ export default defineConfig({
         replacement: path.resolve(dirname, "."),
       },
       {
+        find: /\.(png|jpg|jpeg|gif|webp)$/,
+        replacement: path.resolve(
+          dirname,
+          "../../packages/ui-native/src/__mocks__/file-mock.ts"
+        ),
+      },
+      {
         find: "react-native",
         replacement: path.resolve(
           dirname,
           "../../packages/ui-native/src/__mocks__/react-native.ts"
+        ),
+      },
+      {
+        find: "react-native-svg",
+        replacement: path.resolve(
+          dirname,
+          "../../packages/ui-native/src/__mocks__/react-native-svg.ts"
+        ),
+      },
+      {
+        find: "react-native-reanimated",
+        replacement: path.resolve(
+          dirname,
+          "../../packages/ui-native/src/__mocks__/react-native-reanimated.ts"
+        ),
+      },
+      {
+        find: "expo-haptics",
+        replacement: path.resolve(
+          dirname,
+          "../../packages/ui-native/src/__mocks__/expo-haptics.ts"
         ),
       },
       {
@@ -51,6 +84,13 @@ export default defineConfig({
       {
         find: "expo-linking",
         replacement: path.resolve(dirname, "src/__mocks__/expo-linking.ts"),
+      },
+      {
+        find: "expo-router/native-tabs",
+        replacement: path.resolve(
+          dirname,
+          "src/__mocks__/expo-router-native-tabs.ts"
+        ),
       },
     ],
   },
