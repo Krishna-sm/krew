@@ -150,13 +150,18 @@ export type ArchiveDepartmentResponse = z.output<
 export const departmentFormMessages = {
   name: {
     required: "Please enter a department name.",
+    tooShort: "Department name must be at least 2 characters.",
+    tooLong: "Department name cannot exceed 100 characters.",
     invalid: "Department name must be between 2 and 100 characters.",
   },
   code: {
     required: "Please enter a department code.",
+    tooShort: "Department code must be at least 2 characters.",
+    tooLong: "Department code cannot exceed 10 characters.",
     invalid: "Code must be 2 to 10 alphanumeric characters (e.g. HR, DEVOPS).",
   },
   description: {
+    tooLong: "Description cannot exceed 500 characters.",
     invalid: "Description cannot exceed 500 characters.",
   },
   leadId: {
@@ -164,6 +169,8 @@ export const departmentFormMessages = {
   },
   remark: {
     required: "Please provide a remark for archiving this department.",
+    tooShort: "Archive remark must be at least 2 characters.",
+    tooLong: "Archive remark cannot exceed 500 characters.",
     invalid: "Archive remark must be between 2 and 500 characters.",
   },
 } as const

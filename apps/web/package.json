@@ -11,12 +11,18 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@krew/api": "*",
     "@krew/contracts-auth": "*",
+    "@krew/contracts-department": "*",
     "@krew/env": "*",
     "@krew/infra": "*",
     "@krew/locals": "*",
     "@krew/ui": "*",
+    "@krew/ui-shared": "*",
+    "@tanstack/react-query": "catalog:",
+    "@hookform/resolvers": "catalog:",
     "better-auth": "catalog:",
+    "hono": "catalog:",
     "next": "16.4.2",
     "react": "catalog:",
     "react-dom": "catalog:",

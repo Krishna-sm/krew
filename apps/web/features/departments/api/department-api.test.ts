@@ -1,0 +1,151 @@
+import { describe, expect, it, vi } from "vitest"
+import type { ApiClient } from "../../../lib/api-client"
+import { createDepartmentApi } from "./department-api"
+
+describe("Department API client", () => {
+  it("lists departments with optional query parameters", async () => {
+    const mockGet = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [
+        { id: "1", name: "Engineering", code: "ENG", slug: "engineering" },
+      ],
+    })
+
+    const mockClient = {
+      api: {
+        departments: {
+          $get: mockGet,
+        },
+      },
+    } as unknown as ApiClient
+
+    const api = createDepartmentApi(mockClient)
+    const result = await api.listDepartments({
+      search: "eng",
+      includeArchived: false,
+    })
+
+    expect(mockGet).toHaveBeenCalledWith({
+      query: { search: "eng", includeArchived: "false" },
+    })
+    expect(result).toHaveLength(1)
+    expect(result[0]?.name).toBe("Engineering")
+  })
+
+  it("fetches single department by identifier", async () => {
+    const mockGet = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        id: "dept-1",
+        name: "Engineering",
+        code: "ENG",
+        slug: "engineering",
+      }),
+    })
+
+    const mockClient = {
+      api: {
+        departments: {
+          ":identifier": {
+            $get: mockGet,
+          },
+        },
+      },
+    } as unknown as ApiClient
+
+    const api = createDepartmentApi(mockClient)
+    const result = await api.getDepartment("engineering")
+
+    expect(mockGet).toHaveBeenCalledWith({
+      param: { identifier: "engineering" },
+    })
+    expect(result.id).toBe("dept-1")
+  })
+
+  it("creates a new department via POST", async () => {
+    const mockPost = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        id: "new-dept",
+        name: "Design",
+        code: "DES",
+        slug: "design",
+      }),
+    })
+
+    const mockClient = {
+      api: {
+        departments: {
+          $post: mockPost,
+        },
+      },
+    } as unknown as ApiClient
+
+    const api = createDepartmentApi(mockClient)
+    const result = await api.addDepartment({
+      name: "Design",
+      code: "DES",
+    })
+
+    expect(mockPost).toHaveBeenCalledWith({
+      json: { name: "Design", code: "DES" },
+    })
+    expect(result.code).toBe("DES")
+  })
+
+  it("archives a department with required remark", async () => {
+    const mockArchive = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true }),
+    })
+
+    const mockClient = {
+      api: {
+        departments: {
+          ":id": {
+            archive: {
+              $post: mockArchive,
+            },
+          },
+        },
+      },
+    } as unknown as ApiClient
+
+    const api = createDepartmentApi(mockClient)
+    const result = await api.archiveDepartment("dept-1", {
+      remark: "Merged into product team",
+    })
+
+    expect(mockArchive).toHaveBeenCalledWith({
+      param: { id: "dept-1" },
+      json: { remark: "Merged into product team" },
+    })
+    expect(result.success).toBe(true)
+  })
+
+  it("throws formatted error if response is not ok", async () => {
+    const mockGet = vi.fn().mockResolvedValue({
+      ok: false,
+      json: async () => ({
+        code: "NOT_FOUND",
+        message: "Department not found",
+      }),
+    })
+
+    const mockClient = {
+      api: {
+        departments: {
+          ":identifier": {
+            $get: mockGet,
+          },
+        },
+      },
+    } as unknown as ApiClient
+
+    const api = createDepartmentApi(mockClient)
+    await expect(api.getDepartment("unknown")).rejects.toEqual({
+      code: "NOT_FOUND",
+      message: "Department not found",
+    })
+  })
+})

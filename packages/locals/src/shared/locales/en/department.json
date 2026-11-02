@@ -1,0 +1,88 @@
+{
+  "title": "Departments",
+  "subtitle": "Manage company departments, track leads, and oversee member headcount.",
+  "searchPlaceholder": "Search departments...",
+  "status": {
+    "active": "Active",
+    "archived": "Archived"
+  },
+  "table": {
+    "name": "Department",
+    "code": "Code",
+    "lead": "Lead",
+    "members": "Members",
+    "status": "Status",
+    "actions": "Actions",
+    "noLead": "No lead assigned",
+    "member": "member",
+    "membersPlural": "members"
+  },
+  "empty": {
+    "title": "No departments found",
+    "description": "No department records match your search criteria or filter."
+  },
+  "pagination": {
+    "showing": "Showing {{start}}–{{end}} of {{total}} departments"
+  },
+  "create": {
+    "title": "Add Department",
+    "description": "Create a new department to group team members and assign leadership.",
+    "nameLabel": "Department Name",
+    "namePlaceholder": "e.g. Engineering & Platform",
+    "codeLabel": "Department Code",
+    "codePlaceholder": "e.g. ENG",
+    "codeDescription": "Short 2–10 character alphanumeric identifier.",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Briefly describe this department's role and responsibilities...",
+    "slugPrefix": "Slug: ",
+    "cancel": "Cancel",
+    "submit": "Create Department",
+    "submitting": "Creating..."
+  },
+  "edit": {
+    "title": "Edit Department",
+    "description": "Update details for {{name}}.",
+    "nameLabel": "Department Name",
+    "namePlaceholder": "Department name",
+    "codeLabel": "Department Code",
+    "codePlaceholder": "e.g. ENG",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Briefly describe this department...",
+    "cancel": "Cancel",
+    "submit": "Save Changes",
+    "submitting": "Saving..."
+  },
+  "archive": {
+    "title": "Archive Department",
+    "warningTitle": "Active members detected",
+    "warningMessage": "This department currently has {{count}} active members. Before archiving, you must transfer all team members to another active department.",
+    "explanation": "Archiving will hide this department from active selectors and team directories. Historical records will be preserved.",
+    "remarkLabel": "Reason for archiving",
+    "remarkPlaceholder": "e.g. Restructured into Product Engineering team...",
+    "remarkDescription": "Provide an audit note explaining why this department is being archived.",
+    "cancel": "Cancel",
+    "transferMembers": "Transfer Members →",
+    "submit": "Archive Department",
+    "submitting": "Archiving..."
+  },
+  "transfer": {
+    "title": "Transfer Department Members",
+    "description": "Reassign all members from {{name}} to another active department.",
+    "targetLabel": "Target Department",
+    "targetPlaceholder": "Select target department...",
+    "membersToTransfer": "Members to be transferred ({{count}}):",
+    "loadingMembers": "Loading members or no members found...",
+    "cancel": "Cancel",
+    "submit": "Transfer {{count}} Members",
+    "submitting": "Transferring...",
+    "selectTargetError": "Please select a target department.",
+    "noMembersError": "No members to transfer."
+  },
+  "actions": {
+    "add": "Add Department",
+    "edit": "Edit",
+    "archive": "Archive",
+    "transfer": "Transfer",
+    "clearSearch": "Clear search"
+  }
+}

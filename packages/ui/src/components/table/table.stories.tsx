@@ -23,6 +23,7 @@ const rows = [
     code: "PROG",
     lead: "Aarav Sharma",
     members: 14,
+    status: "active",
   },
   {
     name: "Human Resource",
@@ -30,6 +31,7 @@ const rows = [
     code: "HR",
     lead: "Priya Nair",
     members: 3,
+    status: "active",
   },
   {
     name: "DevOps & Cloud",
@@ -37,6 +39,7 @@ const rows = [
     code: "DEVOPS",
     lead: "Rohan Verma",
     members: 6,
+    status: "active",
   },
 ]
 
@@ -57,7 +60,7 @@ export const Default: Story = {
           {rows.map((row) => (
             <Table.Row key={row.code}>
               <Table.Cell>
-                <div className="flex flex-col">
+                <div className="flex flex-col gap-0.5">
                   <Typography as="span" variant="body-14-medium" color="text">
                     {row.name}
                   </Typography>
@@ -132,12 +135,13 @@ export const Empty: Story = {
         </Table.Header>
         <Table.Body>
           <Table.Empty colSpan={3}>
-            <div className="flex flex-col items-center justify-center gap-1">
+            <div className="flex flex-col items-center justify-center gap-1.5 py-6">
               <Typography as="span" variant="body-14-medium" color="text">
                 No departments found
               </Typography>
               <Typography as="span" variant="caption-12" color="text-muted">
-                Try adjusting your search or filters
+                Try adjusting your search or filter to find what you&apos;re
+                looking for.
               </Typography>
             </div>
           </Table.Empty>

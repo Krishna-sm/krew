@@ -70,12 +70,12 @@ export function TabsList({
   const { variant, orientation } = React.useContext(TabsContext)
 
   const listClasses: Record<TabsVariant, string> = {
-    line: "flex items-center gap-6 border-b border-border",
+    line: "flex items-center gap-6 border-b border-border bg-transparent w-full",
     section:
-      "flex items-center gap-1 border-b border-border bg-bg/50 px-2 py-1",
+      "flex items-center gap-1 border-b border-border bg-bg px-3 pt-2 w-full",
     switcher:
       "inline-flex items-center gap-1 rounded-button bg-bg p-1 border border-border",
-    pills: "inline-flex items-center gap-2",
+    pills: "inline-flex items-center gap-2 flex-wrap",
   }
 
   return (
@@ -109,21 +109,30 @@ export function TabsTab({
 
   const tabClasses: Record<TabsVariant, string> = {
     line: cn(
-      "relative py-2.5 px-1 text-body-14 text-text-muted hover:text-text",
-      "data-selected:text-brand-text data-selected:font-semibold",
-      "-mb-px border-b-2 border-transparent data-selected:border-brand"
+      "relative inline-flex items-center justify-center gap-2 py-3 px-1 text-body-14 text-text-muted font-medium transition-colors select-none",
+      "hover:text-text",
+      "-mb-px border-b-2 border-transparent",
+      "aria-selected:border-brand-strong aria-selected:text-text aria-selected:font-medium",
+      "data-[active]:border-brand-strong data-[active]:text-text data-[active]:font-medium"
     ),
     section: cn(
-      "px-3 py-1.5 rounded-button text-body-14 text-text-muted hover:text-text",
-      "data-selected:bg-surface data-selected:text-text data-selected:shadow-xs data-selected:font-semibold"
+      "inline-flex items-center justify-center gap-2 px-4 py-2.5 text-body-14 text-text-muted select-none",
+      "hover:text-text transition-colors",
+      "rounded-t-button border border-transparent border-b-0 -mb-px",
+      "aria-selected:bg-surface aria-selected:border-border aria-selected:border-b-surface aria-selected:text-text aria-selected:font-medium",
+      "data-[active]:bg-surface data-[active]:border-border data-[active]:border-b-surface data-[active]:text-text data-[active]:font-medium"
     ),
     switcher: cn(
-      "px-3 py-1.5 rounded-[8px] text-caption-12-medium text-text-muted hover:text-text",
-      "data-selected:bg-surface data-selected:text-text data-selected:shadow-xs data-selected:font-semibold"
+      "inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-[8px] text-caption-12-medium text-text-muted select-none",
+      "hover:text-text transition-all duration-150 border border-transparent",
+      "aria-selected:bg-surface aria-selected:text-text aria-selected:border-border aria-selected:font-medium aria-selected:shadow-xs",
+      "data-[active]:bg-surface data-[active]:text-text data-[active]:border-border data-[active]:font-medium data-[active]:shadow-xs"
     ),
     pills: cn(
-      "px-3.5 py-1.5 rounded-chip text-body-14 text-text-muted hover:bg-surface hover:text-text",
-      "data-selected:bg-brand-soft data-selected:text-brand-text data-selected:font-semibold"
+      "inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-chip border text-caption-12-medium transition-all select-none",
+      "border-border bg-surface text-text-muted hover:text-text hover:bg-bg hover:border-text-muted/40",
+      "aria-selected:bg-brand-strong aria-selected:text-surface dark:aria-selected:text-bg aria-selected:border-brand-strong aria-selected:font-medium",
+      "data-[active]:bg-brand-strong data-[active]:text-surface dark:data-[active]:text-bg data-[active]:border-brand-strong data-[active]:font-medium"
     ),
   }
 
@@ -132,9 +141,9 @@ export function TabsTab({
       value={value}
       disabled={disabled}
       className={cn(
-        "cursor-pointer outline-none transition-all duration-150 font-medium select-none",
+        "cursor-pointer outline-none transition-all duration-150 select-none",
         "disabled:cursor-not-allowed disabled:opacity-50",
-        "focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
         tabClasses[variant],
         className
       )}
@@ -155,7 +164,7 @@ export function TabsPanel({ value, className, children }: TabsPanelProps) {
     <BaseTabs.Panel
       value={value}
       className={cn(
-        "pt-4 outline-none focus-visible:ring-2 focus-visible:ring-brand",
+        "pt-4 outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
         className
       )}
     >
