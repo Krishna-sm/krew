@@ -16,8 +16,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang={locales[0]}>
-      <body className="antialiased bg-bg">
+    <html lang={locales[0]} suppressHydrationWarning>
+      <body className="antialiased bg-bg" suppressHydrationWarning>
         <Providers>
           <LocalsProvider>{children}</LocalsProvider>
         </Providers>

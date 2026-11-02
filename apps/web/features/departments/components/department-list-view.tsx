@@ -1,3 +1,5 @@
+"use client"
+
 import type {
   CreateDepartmentInput,
   DepartmentMemberResponse,
@@ -21,6 +23,7 @@ import { TransferMembersModal } from "./transfer-members-modal"
 
 export interface DepartmentListViewProps {
   departments: DepartmentSummaryResponse[]
+  mobileDepartments?: DepartmentSummaryResponse[]
   allDepartments?: DepartmentSummaryResponse[]
   isLoading?: boolean
   searchQuery: string
@@ -55,6 +58,7 @@ export interface DepartmentListViewProps {
 
 export function DepartmentListView({
   departments,
+  mobileDepartments,
   allDepartments,
   isLoading = false,
   searchQuery,
@@ -112,6 +116,7 @@ export function DepartmentListView({
       <div className="flex flex-col gap-4">
         <DepartmentTable
           departments={departments}
+          mobileDepartments={mobileDepartments}
           isLoading={isLoading}
           onEdit={(dept) => setEditingDepartment(dept)}
           onArchive={(dept) => setArchivingDepartment(dept)}
@@ -121,7 +126,7 @@ export function DepartmentListView({
         />
 
         {/* Hide pagination on mobile since cards use infinite scroll */}
-        <div className="max-sm:hidden">
+        <div className="max-sm:hidden w-full">
           <DepartmentPagination
             page={page}
             pageSize={pageSize}

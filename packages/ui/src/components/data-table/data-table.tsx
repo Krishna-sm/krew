@@ -43,6 +43,7 @@ export interface DataTableProps<T> {
   label: string
   columns: readonly Column<T>[]
   rows: readonly T[]
+  mobileRows?: readonly T[]
   rowKey: (row: T) => string
   mobile: (row: T) => React.ReactNode
   cardsBelow?: CardsBelow
@@ -159,6 +160,7 @@ export function DataTable<T>({
   label,
   columns,
   rows,
+  mobileRows,
   rowKey,
   mobile,
   cardsBelow = "phone",
@@ -168,7 +170,7 @@ export function DataTable<T>({
   empty,
   error,
   density = "normal",
-  skeletonRows = 5,
+  skeletonRows = 1,
   cardGap = 12,
   loadMore,
   onRowClick,
@@ -338,7 +340,7 @@ export function DataTable<T>({
           </div>
         ) : (
           <div className="flex flex-col" style={{ gap: `${cardGap}px` }}>
-            {rows.map((row) => (
+            {(mobileRows ?? rows).map((row) => (
               <React.Fragment key={rowKey(row)}>{mobile(row)}</React.Fragment>
             ))}
 

@@ -22,18 +22,18 @@
     "description": "No department records match your search criteria or filter."
   },
   "pagination": {
-    "showing": "Showing {{start}}–{{end}} of {{total}} departments"
+    "showing": "{{start}}–{{end}} of {{total}}"
   },
   "create": {
     "title": "Add Department",
     "description": "Create a new department to group team members and assign leadership.",
     "nameLabel": "Department Name",
-    "namePlaceholder": "e.g. Engineering & Platform",
+    "namePlaceholder": "Enter department name",
     "codeLabel": "Department Code",
-    "codePlaceholder": "e.g. ENG",
+    "codePlaceholder": "Enter department code",
     "codeDescription": "Short 2–10 character alphanumeric identifier.",
     "descriptionLabel": "Description",
-    "descriptionPlaceholder": "Briefly describe this department's role and responsibilities...",
+    "descriptionPlaceholder": "Enter department description",
     "slugPrefix": "Slug: ",
     "cancel": "Cancel",
     "submit": "Create Department",
@@ -43,11 +43,11 @@
     "title": "Edit Department",
     "description": "Update details for {{name}}.",
     "nameLabel": "Department Name",
-    "namePlaceholder": "Department name",
+    "namePlaceholder": "Enter department name",
     "codeLabel": "Department Code",
-    "codePlaceholder": "e.g. ENG",
+    "codePlaceholder": "Enter department code",
     "descriptionLabel": "Description",
-    "descriptionPlaceholder": "Briefly describe this department...",
+    "descriptionPlaceholder": "Enter department description",
     "cancel": "Cancel",
     "submit": "Save Changes",
     "submitting": "Saving..."

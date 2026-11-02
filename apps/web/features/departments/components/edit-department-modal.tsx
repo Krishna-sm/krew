@@ -1,3 +1,5 @@
+"use client"
+
 import {
   departmentFormMessages,
   updateDepartmentSchema,
@@ -11,6 +13,7 @@ import { Field } from "@krew/ui/components/field"
 import { Icon } from "@krew/ui/components/icon"
 import { InputGroup } from "@krew/ui/components/input"
 import { Modal } from "@krew/ui/components/modal"
+import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
 import { useForm } from "react-hook-form"
 
@@ -39,6 +42,7 @@ export function EditDepartmentModal({
     clearErrors,
     formState: { errors },
   } = useForm<UpdateDepartmentInput>({
+    mode: "all",
     resolver: createZodResolver(updateDepartmentSchema, departmentFormMessages),
     values: department
       ? {
@@ -103,12 +107,18 @@ export function EditDepartmentModal({
             {serverError && (
               <div className="flex items-center gap-2 rounded-button bg-status-rejected-bg px-3.5 py-2.5 text-caption-12 text-status-rejected">
                 <Icon name="WarningCircle" size="sm" />
-                <span>{serverError}</span>
+                <Typography
+                  as="span"
+                  variant="caption-12"
+                  color="status-rejected"
+                >
+                  {serverError}
+                </Typography>
               </div>
             )}
 
             <Field invalid={Boolean(errors.name)}>
-              <Field.Label htmlFor="edit-dept-name">
+              <Field.Label htmlFor="edit-dept-name" required>
                 {t("department.edit.nameLabel")}
               </Field.Label>
               <InputGroup>
@@ -127,7 +137,7 @@ export function EditDepartmentModal({
             </Field>
 
             <Field invalid={Boolean(errors.code)}>
-              <Field.Label htmlFor="edit-dept-code">
+              <Field.Label htmlFor="edit-dept-code" required>
                 {t("department.edit.codeLabel")}
               </Field.Label>
               <InputGroup>
@@ -149,7 +159,7 @@ export function EditDepartmentModal({
             </Field>
 
             <Field invalid={Boolean(errors.description)} required={false}>
-              <Field.Label htmlFor="edit-dept-description" optional>
+              <Field.Label htmlFor="edit-dept-description" optional={false}>
                 {t("department.edit.descriptionLabel")}
               </Field.Label>
               <InputGroup className="h-20 items-start py-2">
@@ -166,7 +176,7 @@ export function EditDepartmentModal({
             </Field>
           </Modal.Body>
 
-          <Modal.Footer>
+          <Modal.Footer className="border-t-0 pt-2 sm:pt-3">
             <Button
               type="button"
               variant="secondary"

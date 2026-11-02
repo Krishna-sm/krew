@@ -1,3 +1,5 @@
+"use client"
+
 import { useT } from "@krew/locals/client"
 import { Tabs } from "@krew/ui/components/tabs"
 
@@ -26,12 +28,8 @@ export function DepartmentStatusTabs({
       className={className ?? "w-fit"}
     >
       <Tabs.List aria-label="Department status filter">
-        <Tabs.Tab value="active">
-          <span>{t("department.status.active")}</span>
-        </Tabs.Tab>
-        <Tabs.Tab value="archived">
-          <span>{t("department.status.archived")}</span>
-        </Tabs.Tab>
+        <Tabs.Tab value="active">{t("department.status.active")}</Tabs.Tab>
+        <Tabs.Tab value="archived">{t("department.status.archived")}</Tabs.Tab>
       </Tabs.List>
     </Tabs>
   )

@@ -1,3 +1,5 @@
+"use client"
+
 import type { DepartmentSummaryResponse } from "@krew/contracts-department"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
@@ -15,6 +17,7 @@ import { Avatar } from "../../../components/avatar"
 
 export interface DepartmentTableProps {
   departments: DepartmentSummaryResponse[]
+  mobileDepartments?: DepartmentSummaryResponse[]
   isLoading?: boolean
   onEdit: (department: DepartmentSummaryResponse) => void
   onArchive: (department: DepartmentSummaryResponse) => void
@@ -70,7 +73,7 @@ function DepartmentRowActions({
               className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-text hover:bg-bg rounded-[8px]"
             >
               <Icon name="PencilSimple" size="sm" color="text-muted" />
-              <span>{t("department.actions.edit")}</span>
+              {t("department.actions.edit")}
             </Button>
 
             {department.memberCount > 0 && onTransferMembers && (
@@ -84,7 +87,7 @@ function DepartmentRowActions({
                 className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-text hover:bg-bg rounded-[8px]"
               >
                 <Icon name="UsersThree" size="sm" color="text-muted" />
-                <span>{t("department.actions.transfer")}</span>
+                {t("department.actions.transfer")}
               </Button>
             )}
 
@@ -98,7 +101,7 @@ function DepartmentRowActions({
               className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-status-rejected hover:bg-status-rejected-bg rounded-[8px]"
             >
               <Icon name="XCircle" size="sm" className="text-status-rejected" />
-              <span>{t("department.actions.archive")}</span>
+              {t("department.actions.archive")}
             </Button>
           </Popover.Popup>
         </Popover.Positioner>
@@ -109,6 +112,7 @@ function DepartmentRowActions({
 
 export function DepartmentTable({
   departments,
+  mobileDepartments,
   isLoading = false,
   onEdit,
   onArchive,
@@ -198,15 +202,15 @@ export function DepartmentTable({
                 onClick={() => onViewMembers(dept)}
                 className="h-auto px-1.5 py-0.5 text-body-14 text-text hover:text-brand-text font-medium"
               >
-                <span>{dept.memberCount}</span>
+                {dept.memberCount}
               </Button>
             )
           }
 
           return (
-            <span className="text-body-14 text-text font-medium">
+            <Typography as="span" variant="body-14-medium" color="text">
               {dept.memberCount}
-            </span>
+            </Typography>
           )
         },
       },
@@ -249,7 +253,7 @@ export function DepartmentTable({
                   className="h-8 px-2.5 text-caption-12-medium text-brand-text hover:bg-brand-soft"
                 >
                   <Icon name="ArrowsClockwise" size="sm" />
-                  <span>{t("department.actions.unarchive")}</span>
+                  {t("department.actions.unarchive")}
                 </Button>
               </div>
             ) : null
@@ -363,7 +367,7 @@ export function DepartmentTable({
                 className="h-8 px-2.5 text-caption-12-medium text-brand-text hover:bg-brand-soft"
               >
                 <Icon name="ArrowsClockwise" size="sm" />
-                <span>{t("department.actions.unarchive")}</span>
+                {t("department.actions.unarchive")}
               </Button>
             </div>
           )}
@@ -392,8 +396,10 @@ export function DepartmentTable({
       label="Departments list"
       columns={columns}
       rows={departments}
+      mobileRows={mobileDepartments}
       rowKey={(dept) => dept.id}
       status={isLoading ? "loading" : "ready"}
+      skeletonRows={1}
       empty={emptyState}
       mobile={renderMobileCard}
       loadMore={loadMore}

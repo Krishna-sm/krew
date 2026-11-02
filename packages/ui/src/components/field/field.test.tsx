@@ -119,6 +119,16 @@ describe("Field (Web)", () => {
       </Field>
     )
     expect(htmlExplicitOptional).toContain("(optional)")
+
+    // Explicit required prop on Field.Label renders red asterisk
+    const htmlExplicitRequired = renderToString(
+      <Field>
+        <Field.Label required>Required Name</Field.Label>
+        <Input />
+      </Field>
+    )
+    expect(htmlExplicitRequired).toContain("text-status-rejected")
+    expect(htmlExplicitRequired).toContain("*")
   })
 
   it("propagates disabled and readOnly states to child controls", () => {

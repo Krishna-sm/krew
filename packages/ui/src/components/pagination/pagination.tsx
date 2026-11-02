@@ -97,23 +97,33 @@ export interface PaginationPreviousProps extends Omit<
   "variant" | "size"
 > {
   label?: string
+  showLabel?: boolean
 }
 
 export function PaginationPrevious({
   className,
   label = "Previous",
+  showLabel = true,
   children,
+  "aria-label": ariaLabel,
   ...props
 }: PaginationPreviousProps) {
+  const resolvedAriaLabel =
+    ariaLabel ?? (typeof children === "string" ? children : label)
   return (
     <Button
       variant="ghost"
       size="sm"
-      className={cn("h-9 gap-1.5 px-2.5", className)}
+      aria-label={resolvedAriaLabel}
+      className={cn(
+        "h-9 gap-1.5 px-2.5",
+        !showLabel && "size-9 p-0 gap-0",
+        className
+      )}
       {...props}
     >
       <Icon name="ChevronLeft" size="sm" />
-      <span>{children ?? label}</span>
+      {showLabel ? <span>{children ?? label}</span> : null}
     </Button>
   )
 }
@@ -123,22 +133,32 @@ export interface PaginationNextProps extends Omit<
   "variant" | "size"
 > {
   label?: string
+  showLabel?: boolean
 }
 
 export function PaginationNext({
   className,
   label = "Next",
+  showLabel = true,
   children,
+  "aria-label": ariaLabel,
   ...props
 }: PaginationNextProps) {
+  const resolvedAriaLabel =
+    ariaLabel ?? (typeof children === "string" ? children : label)
   return (
     <Button
       variant="ghost"
       size="sm"
-      className={cn("h-9 gap-1.5 px-2.5", className)}
+      aria-label={resolvedAriaLabel}
+      className={cn(
+        "h-9 gap-1.5 px-2.5",
+        !showLabel && "size-9 p-0 gap-0",
+        className
+      )}
       {...props}
     >
-      <span>{children ?? label}</span>
+      {showLabel ? <span>{children ?? label}</span> : null}
       <Icon name="ChevronRight" size="sm" />
     </Button>
   )

@@ -22,18 +22,18 @@
     "description": "आपकी खोज या फ़िल्टर से कोई विभाग मेल नहीं खाता।"
   },
   "pagination": {
-    "showing": "{{total}} विभागों में से {{start}}–{{end}} प्रदर्शित"
+    "showing": "{{total}} में से {{start}}–{{end}}"
   },
   "create": {
     "title": "विभाग जोड़ें",
     "description": "टीम के सदस्यों को समूहीकृत करने और नेतृत्व सौंपने के लिए एक नया विभाग बनाएं।",
     "nameLabel": "विभाग का नाम",
-    "namePlaceholder": "उदा. इंजीनियरिंग और प्लेटफ़ॉर्म",
+    "namePlaceholder": "विभाग का नाम दर्ज करें",
     "codeLabel": "विभाग कोड",
-    "codePlaceholder": "उदा. ENG",
+    "codePlaceholder": "विभाग कोड दर्ज करें",
     "codeDescription": "संक्षिप्त 2–10 अक्षरों का अल्फ़ान्यूमेरिक पहचानकर्ता।",
     "descriptionLabel": "विवरण",
-    "descriptionPlaceholder": "इस विभाग की भूमिका और जिम्मेदारियों का संक्षेप में वर्णन करें...",
+    "descriptionPlaceholder": "विभाग का विवरण दर्ज करें",
     "slugPrefix": "स्लग: ",
     "cancel": "रद्द करें",
     "submit": "विभाग बनाएं",
@@ -43,11 +43,11 @@
     "title": "विभाग संपादित करें",
     "description": "{{name}} के विवरण अपडेट करें।",
     "nameLabel": "विभाग का नाम",
-    "namePlaceholder": "विभाग का नाम",
+    "namePlaceholder": "विभाग का नाम दर्ज करें",
     "codeLabel": "विभाग कोड",
-    "codePlaceholder": "उदा. ENG",
+    "codePlaceholder": "विभाग कोड दर्ज करें",
     "descriptionLabel": "विवरण",
-    "descriptionPlaceholder": "इस विभाग का संक्षेप में वर्णन करें...",
+    "descriptionPlaceholder": "विभाग का विवरण दर्ज करें",
     "cancel": "रद्द करें",
     "submit": "परिवर्तन सहेजें",
     "submitting": "सहेजा जा रहा है..."

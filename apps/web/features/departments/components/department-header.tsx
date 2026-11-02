@@ -1,3 +1,5 @@
+"use client"
+
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Icon } from "@krew/ui/components/icon"

@@ -1,3 +1,5 @@
+"use client"
+
 import { useT } from "@krew/locals/client"
 import { getPaginationRange } from "@krew/ui-shared/pagination"
 import {
@@ -37,28 +39,25 @@ export function DepartmentPagination({
     total: totalItems,
   })
 
-  if (totalPages <= 1 && totalItems <= pageSize) {
-    return (
-      <div className="flex items-center justify-between px-2 py-3 text-caption-12 text-text-muted">
-        <Typography as="span" variant="caption-12" color="text-muted">
-          {label}
-        </Typography>
-      </div>
-    )
-  }
-
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-2 py-3">
-      <Typography as="span" variant="caption-12" color="text-muted">
+    <div className="flex items-center justify-between gap-4 px-2 py-3 w-full">
+      <Typography
+        as="span"
+        variant="caption-12"
+        color="text-muted"
+        className="whitespace-nowrap shrink-0"
+      >
         {label}
       </Typography>
 
-      <Pagination>
+      <Pagination className="mx-0 w-auto justify-end">
         <PaginationContent>
           <PaginationItem>
             <PaginationPrevious
               onClick={() => onPageChange(page - 1)}
               disabled={page <= 1}
+              showLabel={false}
+              aria-label="Previous page"
             />
           </PaginationItem>
 
@@ -86,6 +85,8 @@ export function DepartmentPagination({
             <PaginationNext
               onClick={() => onPageChange(page + 1)}
               disabled={page >= totalPages}
+              showLabel={false}
+              aria-label="Next page"
             />
           </PaginationItem>
         </PaginationContent>

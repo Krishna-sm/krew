@@ -72,6 +72,27 @@ describe("Pagination component (Web)", () => {
     expect(buttons[1]?.textContent).toContain("Next")
   })
 
+  it("supports icon-only previous and next controls with showLabel=false", async () => {
+    await renderPagination(
+      <Pagination>
+        <Pagination.Content>
+          <Pagination.Item>
+            <Pagination.Previous showLabel={false} />
+          </Pagination.Item>
+          <Pagination.Item>
+            <Pagination.Next showLabel={false} />
+          </Pagination.Item>
+        </Pagination.Content>
+      </Pagination>
+    )
+
+    const buttons = container.querySelectorAll("button")
+    expect(buttons[0]?.textContent).not.toContain("Previous")
+    expect(buttons[0]?.getAttribute("aria-label")).toBe("Previous")
+    expect(buttons[1]?.textContent).not.toContain("Next")
+    expect(buttons[1]?.getAttribute("aria-label")).toBe("Next")
+  })
+
   it("renders ellipsis with aria-hidden", async () => {
     await renderPagination(
       <Pagination>

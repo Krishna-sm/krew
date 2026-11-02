@@ -62,8 +62,12 @@ export const Default: Story = {
     await waitFor(() =>
       expect(within(dialog).getByText("Add Department")).toBeVisible()
     )
-    await expect(within(dialog).getByLabelText("Department Name")).toBeVisible()
-    await expect(within(dialog).getByLabelText("Department Code")).toBeVisible()
+    await expect(
+      within(dialog).getByLabelText(/Department Name/i)
+    ).toBeVisible()
+    await expect(
+      within(dialog).getByLabelText(/Department Code/i)
+    ).toBeVisible()
   },
 }
 

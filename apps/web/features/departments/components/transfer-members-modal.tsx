@@ -1,3 +1,5 @@
+"use client"
+
 import type {
   DepartmentMemberResponse,
   DepartmentSummaryResponse,
@@ -154,7 +156,7 @@ export function TransferMembersModal({
           </div>
         </Modal.Body>
 
-        <Modal.Footer>
+        <Modal.Footer className="border-t-0 pt-2 sm:pt-3">
           <Button
             type="button"
             variant="secondary"
