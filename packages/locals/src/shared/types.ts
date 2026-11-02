@@ -1,11 +1,13 @@
 import type authEn from "./locales/en/auth.json"
 import type commonEn from "./locales/en/common.json"
 import type departmentEn from "./locales/en/department.json"
+import type punchEn from "./locales/en/punch.json"
 
 export interface MasterTranslations {
   common: typeof commonEn
   auth: typeof authEn
   department: typeof departmentEn
+  punch: typeof punchEn
 }
 
 type Prev = [never, 0, 1, 2, 3, 4, ...0[]]

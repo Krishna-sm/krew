@@ -26,5 +26,17 @@
   "tabs": {
     "home": "Home",
     "settings": "Settings"
+  },
+  "permissions": {
+    "location": {
+      "title": "Location required",
+      "description": "Allow location access so the app can confirm where you are.",
+      "blockedDescription": "Location access is turned off for this app. Turn it on in Settings to continue.",
+      "servicesOffDescription": "Your phone's location is turned off. Turn it on to continue.",
+      "allow": "Allow",
+      "openSettings": "Open Settings",
+      "turnOn": "Turn on location",
+      "notNow": "Not now"
+    }
   }
 }

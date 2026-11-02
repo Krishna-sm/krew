@@ -1,4 +1,8 @@
 import { authGateway } from "@/features/auth/lib/auth-gateway"
+import {
+  LocationPermissionSheet,
+  useLocationGate,
+} from "@/features/permissions"
 import { authClient } from "@/lib/auth-client"
 import { BRAND } from "@/lib/brand"
 import { useT } from "@krew/locals/client"
@@ -15,6 +19,7 @@ export default function MainHomeRoute() {
   const insets = useSafeAreaInsets()
   const { data: session } = authClient.useSession()
   const [signingOut, setSigningOut] = React.useState(false)
+  const locationGate = useLocationGate()
 
   const handleSignOut = async () => {
     setSigningOut(true)
@@ -79,6 +84,20 @@ export default function MainHomeRoute() {
           </Typography>
         ) : null}
       </View>
+
+      <Button
+        variant="primary"
+        size="lg"
+        loading={locationGate.busy}
+        disabled={locationGate.busy}
+        onPress={() => locationGate.ensure(() => router.push("/punch"))}
+        className="mt-8 w-full"
+        testID="punch-entry-button"
+      >
+        {t("punch.actions.punch")}
+      </Button>
+
+      <LocationPermissionSheet {...locationGate.sheet} />
     </View>
   )
 }
