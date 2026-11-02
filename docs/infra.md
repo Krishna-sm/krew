@@ -104,7 +104,7 @@ app.onError((err, c) => {
 ```ts
 .patch(
   "/:id",
-  requireAdmin,
+  withPolicy("departments", "edit"),
   validate("param", departmentIdParamSchema),
   validate("json", updateDepartmentSchema),
   async (c) =>
