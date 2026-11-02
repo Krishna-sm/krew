@@ -161,7 +161,34 @@ const noInlineParsingSelectors = [
   },
 ]
 
-const noInlineParsingRule = createRestrictedSyntaxRule(noInlineParsingSelectors)
+const roleName = "/^(super_admin|admin|manager|employee)$/"
+
+const roleNameMessage =
+  "Never branch on a role name. Guard a route with withPolicy(resource, action) and check access with can() from @krew/feature-access-control/server (docs/access-control.md)."
+
+const noRoleNameSelectors = [
+  {
+    selector: `BinaryExpression[operator=/^[!=]==?$/] > Literal[value=${roleName}]`,
+    message: roleNameMessage,
+  },
+  {
+    selector: `SwitchCase > Literal.test[value=${roleName}]`,
+    message: roleNameMessage,
+  },
+  {
+    selector: `CallExpression[callee.property.name='includes'] > MemberExpression.callee > ArrayExpression.object > Literal[value=${roleName}]`,
+    message: roleNameMessage,
+  },
+]
+
+const noRoleNameRule = createRestrictedSyntaxRule(noRoleNameSelectors)
+
+const controllerAndServiceRule = createRestrictedSyntaxRule(
+  noInlineParsingSelectors,
+  noRoleNameSelectors
+)
+
+const testFiles = ["**/*.test.ts", "**/*.test.tsx", "**/*.test-d.ts"]
 
 export const baseConfig = [
   js.configs.recommended,
@@ -185,9 +212,14 @@ export const baseConfig = [
     },
   },
   {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: [...testFiles, "src/seed/**"],
+    rules: noRoleNameRule,
+  },
+  {
     files: ["src/controllers/**/*.ts", "server/**/*.ts"],
-    ignores: ["**/*.test.ts"],
-    rules: noInlineParsingRule,
+    ignores: testFiles,
+    rules: controllerAndServiceRule,
   },
   {
     ignores: [
