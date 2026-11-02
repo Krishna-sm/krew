@@ -32,11 +32,14 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Input           |       ✓        |            ✓             |
 | Modal           |       ✓        |                          |
 | NoInternetAlert |                |            ✓             |
+| Pagination      |       ✓        |                          |
 | Popover         |       ✓        |                          |
 | RadioGroup      |       ✓        |            ✓             |
 | Select          |       ✓        |                          |
 | Skeleton        |       ✓        |            ✓             |
 | Switch          |       ✓        |            ✓             |
+| Table           |       ✓        |                          |
+| Tabs            |       ✓        |                          |
 | TimePicker      |       ✓        |            ✓             |
 | Toast           |       ✓        |            ✓             |
 | Typography      |       ✓        |            ✓             |
@@ -180,6 +183,18 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 - Nest a `Modal` inside `Modal.Content` for a confirm step; its own `Modal.Backdrop` dims the parent. `Modal.Body` becomes focusable while its content overflows, so keyboard users can scroll it. Long unbroken text (emails, IDs) wraps inside the popup.
 - Stories under `Components/Modal/*` cover nested, large data, recipes (form, unsaved-changes guard) and resilience cases, each with a mobile variant.
 
+### Pagination
+
+**Source:** [`packages/ui/src/components/pagination/pagination.tsx`](../packages/ui/src/components/pagination/pagination.tsx)
+
+- Parts: `Pagination.Root` (or `Pagination`), `Pagination.Content`, `Pagination.Item`, `Pagination.Link`, `Pagination.Previous`, `Pagination.Next`, `Pagination.Ellipsis`, `Pagination.Info`
+- Composes `Button` and `Typography` from `@krew/ui` for accessible, token-compliant navigation across paginated datasets and tables.
+- `Pagination.Root` renders `<nav aria-label="Pagination">`.
+- `Pagination.Link` highlights the active page with `aria-current="page"` and `variant="secondary"`.
+- `Pagination.Previous` and `Pagination.Next` provide accessible chevron icon buttons.
+- `Pagination.Info` renders concise range text ("Showing 1–10 of 48 items").
+- Range calculation utility lives in `@krew/ui-shared/pagination`.
+
 ### Playground
 
 **Source:** [`packages/ui/src/components/playground/playground.tsx`](../packages/ui/src/components/playground/playground.tsx)
@@ -275,6 +290,27 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 - Accessibility: `role="status"` (`role="alert"` for `error`), with the variant read as visually hidden text ("Success: …") and the description in the same announcement. Showing a toast never moves focus; `F6` focuses the newest toast, then `Tab` reaches the action and ✕. Reduced motion fades without sliding or scaling.
 - Stacking: `z-60`, above `Modal` (`z-50`). Toasts stay across route changes inside the layout that renders the `Toaster`.
 - Store, timers, ids and the deck layout live in `@krew/ui-shared/toast`, shared with native. `createToastStore(position, { maxVisible })` sets how many toasts a position shows (3 on web, 1 on native). No `toast.promise()` yet; a loading → done flow is two calls with the same `id`.
+
+### Table
+
+**Source:** [`packages/ui/src/components/table/table.tsx`](../packages/ui/src/components/table/table.tsx)
+
+- Parts: `Table.Root` (or `Table`), `Table.Header`, `Table.Body`, `Table.Row`, `Table.Head`, `Table.Cell`, `Table.Empty`, `Table.Caption`
+- `density`: `normal` (default; `py-3.5 px-4`, `text-body-14`) | `compact` (`py-2 px-4`, `text-caption-12`)
+- `bordered`: `true` (default; wrapped in `rounded-card` with `border-border`) | `false`
+- `align`: `left` (default) | `center` | `right` on `Table.Head` and `Table.Cell`
+- Interactive rows support `selected` state (`data-selected="true"`) and subtle hover highlighting (`hover:bg-bg/40`).
+- Responsive horizontal-scroll wrapper built into `Table.Root`. Full-width `Table.Empty` placeholder for empty states.
+
+### Tabs
+
+**Source:** [`packages/ui/src/components/tabs/tabs.tsx`](../packages/ui/src/components/tabs/tabs.tsx)
+
+- Parts: `Tabs.Root`, `Tabs.List`, `Tabs.Tab` (or `Tabs.Trigger`), `Tabs.Panel` (or `Tabs.Content`), `Tabs.Indicator`
+- `variant`: `line` (default) | `section` | `switcher` | `pills`
+- `orientation`: `horizontal` (default) | `vertical`
+- Powered by `@base-ui/react/tabs` headless primitives for accessibility (WAI-ARIA `tablist`, `tab`, `tabpanel`), keyboard arrows navigation, and focus management. Styled strictly with Krew Design System tokens.
+- `line` renders an underline indicator (`border-brand`). `section` provides segmented section header tabs. `switcher` renders an elevated pill inside a muted container. `pills` renders independent rounded chip badges.
 
 ### Typography
 

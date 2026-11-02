@@ -1,0 +1,45 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as TableStories from "./table.stories"
+
+<Meta of={TableStories} />
+
+# Table Primitive
+
+The `Table` primitive for Web (`@krew/ui`) provides accessible, responsive tabular layouts styled with Krew Design System tokens.
+
+### Anatomy & Composition
+
+```tsx
+import { Table } from "@krew/ui/components/table"
+
+;<Table>
+  <Table.Header>
+    <Table.Row>
+      <Table.Head>Name</Table.Head>
+      <Table.Head align="right">Count</Table.Head>
+    </Table.Row>
+  </Table.Header>
+  <Table.Body>
+    <Table.Row>
+      <Table.Cell>Programming</Table.Cell>
+      <Table.Cell align="right">14</Table.Cell>
+    </Table.Row>
+  </Table.Body>
+</Table>
+```
+
+### Subcomponents
+
+- **`Table.Root`**: Responsive horizontal-scroll wrapper with optional card border.
+- **`Table.Header`**: Styled `<thead>` container.
+- **`Table.Body`**: Container with subtle dividers.
+- **`Table.Row`**: Table row with interactive hover state and `selected` highlighting.
+- **`Table.Head`**: Uppercase column header with `left`, `center`, `right` alignments.
+- **`Table.Cell`**: Standard or compact cell with vertical centering and alignment.
+- **`Table.Empty`**: Full-width empty state placeholder for zero-result states.
+- **`Table.Caption`**: Screen-reader accessible table caption.
+
+### Density
+
+- `density="normal"` (default): `py-3.5 px-4` with `text-body-14`.
+- `density="compact"`: `py-2 px-4` with `text-caption-12`.
