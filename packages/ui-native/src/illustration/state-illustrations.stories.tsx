@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
 import { View } from "react-native"
 import { KudosHeartIllustration } from "./empty"
+import { LocationIllustration } from "./location"
 import {
   type ConnectionIllustrationProps,
   RadarIllustration,
@@ -128,6 +129,14 @@ export const ForcedUpdate: Story = {
   render: () => (
     <Frame>
       <ForcedUpdateIllustration />
+    </Frame>
+  ),
+}
+
+export const LocationRequired: Story = {
+  render: () => (
+    <Frame>
+      <LocationIllustration />
     </Frame>
   ),
 }

@@ -2,6 +2,10 @@ export { ChaiIllustration } from "./chai"
 export { CrewRingIllustration } from "./crew-ring"
 export { KudosHeartIllustration } from "./empty"
 export type { IllustrationProps } from "./kit"
+export {
+  LocationIllustration,
+  type LocationIllustrationProps,
+} from "./location"
 export { NamasteIllustration } from "./namaste"
 export {
   RadarIllustration,
