@@ -1,5 +1,6 @@
 "use client"
 
+import { applyApiFormError } from "@/lib/api"
 import {
   departmentFormMessages,
   updateDepartmentSchema,
@@ -68,25 +69,22 @@ export function EditDepartmentModal({
       await onSubmit(department.id, data)
       handleClose(false)
     } catch (err: unknown) {
-      const apiErr = err as { code?: string; message?: string }
-      if (
-        apiErr?.code === "DEPARTMENT_NAME_EXISTS" ||
-        apiErr?.code === "DEPARTMENT_SLUG_EXISTS"
-      ) {
-        setError("name", {
-          type: "server",
-          message: apiErr.message || t("department.errors.nameExists"),
-        })
-      } else if (apiErr?.code === "DEPARTMENT_CODE_EXISTS") {
-        setError("code", {
-          type: "server",
-          message: apiErr.message || t("department.errors.codeExists"),
-        })
-      } else if (apiErr?.message) {
-        setServerError(apiErr.message)
-      } else {
-        setServerError(t("department.errors.resourceExists"))
-      }
+      applyApiFormError(err, {
+        setError,
+        setServerError,
+        fieldMap: {
+          DEPARTMENT_NAME_EXISTS: "name",
+          DEPARTMENT_SLUG_EXISTS: "name",
+          DEPARTMENT_CODE_EXISTS: "code",
+        },
+        messageMap: {
+          DEPARTMENT_NAME_EXISTS: t("department.errors.nameExists"),
+          DEPARTMENT_SLUG_EXISTS: t("department.errors.nameExists"),
+          DEPARTMENT_CODE_EXISTS: t("department.errors.codeExists"),
+        },
+        fallbackMessage: t("department.errors.resourceExists"),
+        action: "update department",
+      })
     }
   }
 

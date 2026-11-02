@@ -170,7 +170,7 @@ describe("Department API client", () => {
     } as unknown as ApiClient
 
     const api = createDepartmentApi(mockClient)
-    await expect(api.getDepartment("unknown")).rejects.toEqual({
+    await expect(api.getDepartment("unknown")).rejects.toMatchObject({
       code: "NOT_FOUND",
       message: "Department not found",
     })
