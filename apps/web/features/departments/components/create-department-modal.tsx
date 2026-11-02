@@ -91,7 +91,7 @@ export function CreateDepartmentModal({
   return (
     <Modal open={open} onOpenChange={handleClose}>
       <Modal.Backdrop />
-      <Modal.Content className="sm:w-[32rem] sm:min-w-lg sm:max-w-xl">
+      <Modal.Content className="sm:w-lg sm:min-w-lg sm:max-w-xl">
         <Modal.Header>
           <Modal.Title>{t("department.create.title")}</Modal.Title>
           <Modal.Description>
@@ -167,7 +167,7 @@ export function CreateDepartmentModal({
                 <textarea
                   id="dept-description"
                   placeholder={t("department.create.descriptionPlaceholder")}
-                  className="w-full h-full bg-transparent border-0 outline-none resize-none text-body-14 text-text placeholder:text-text-muted"
+                  className="w-full h-full bg-transparent border-0 outline-none resize-none text-body-14 placeholder:text-text-muted"
                   {...register("description")}
                 />
               </InputGroup>

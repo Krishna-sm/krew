@@ -1,9 +1,16 @@
-import type { AppType } from "@krew/api"
-import { hc } from "hono/client"
+import {
+  apiClient as createRpcClient,
+  type ApiClient,
+  type AppType,
+} from "@krew/api/rpc"
 import { webEnv } from "../env"
 
-export function createApiClient(baseUrl = webEnv.NEXT_PUBLIC_API_URL) {
-  return hc<AppType>(baseUrl, {
+export type { ApiClient, AppType }
+
+export function createApiClient(
+  baseUrl = webEnv.NEXT_PUBLIC_API_URL
+): ApiClient {
+  return createRpcClient(baseUrl, {
     init: {
       credentials: "include",
     },
@@ -11,4 +18,3 @@ export function createApiClient(baseUrl = webEnv.NEXT_PUBLIC_API_URL) {
 }
 
 export const apiClient = createApiClient()
-export type ApiClient = typeof apiClient

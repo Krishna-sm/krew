@@ -280,7 +280,7 @@ function ToastCard({
             as="span"
             variant="body-14-medium"
             color="text"
-            className="min-w-0 flex-1 truncate"
+            className="min-w-0 flex-1 break-words"
           >
             {variant && <span className="sr-only">{variant.label}: </span>}
             {item.title}

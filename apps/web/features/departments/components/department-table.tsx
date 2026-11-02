@@ -49,7 +49,7 @@ function DepartmentRowActions({
         <Button
           variant="ghost"
           size="sm"
-          className="size-8 p-0 text-text-muted hover:text-text hover:bg-bg rounded-button"
+          className="size-8 cursor-pointer"
           aria-label={t("department.actions.moreOptions", {
             name: department.name,
           })}
