@@ -2,6 +2,7 @@ import { ConflictError, ValidationError } from "@krew/infra/errors"
 import { isValidE164 } from "@krew/infra/phoneNumber"
 import { eq, or } from "drizzle-orm"
 import type { Database } from "../index"
+import { ROLE_IDS } from "../schema/role"
 import { user } from "../schema/user"
 
 export interface SuperAdmin {
@@ -43,7 +44,7 @@ export async function seedSuperAdmin(
     const [existing] = await tx
       .select({ id: user.id, phoneNumber: user.phoneNumber })
       .from(user)
-      .where(eq(user.role, "super_admin"))
+      .where(eq(user.roleId, ROLE_IDS.superAdmin))
       .limit(1)
 
     if (existing) {
@@ -77,7 +78,7 @@ export async function seedSuperAdmin(
       )
     }
 
-    await tx.insert(user).values({ ...admin, role: "super_admin" })
+    await tx.insert(user).values({ ...admin, roleId: ROLE_IDS.superAdmin })
     return "created"
   })
 }

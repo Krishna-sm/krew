@@ -15,7 +15,7 @@ export const createRequestLogger =
         path: c.req.path,
         status: c.res.status,
         durationMs: Math.round(performance.now() - start),
-        ...(c.var.userId && { userId: c.var.userId }),
+        ...(c.var.actor && { userId: c.var.actor.userId }),
       },
       "request completed"
     )

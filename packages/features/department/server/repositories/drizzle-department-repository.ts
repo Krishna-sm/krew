@@ -1,5 +1,5 @@
 import type { Database } from "@krew/db"
-import { department, user } from "@krew/db/schema"
+import { department, role, user } from "@krew/db/schema"
 import { ConflictError } from "@krew/infra/errors"
 import {
   and,
@@ -293,9 +293,10 @@ export class DrizzleDepartmentRepository implements IDepartmentRepository {
         name: user.name,
         email: user.email,
         image: user.image,
-        role: user.role,
+        role: role.name,
       })
       .from(user)
+      .innerJoin(role, eq(user.roleId, role.id))
       .where(and(eq(user.departmentId, departmentId), isNull(user.archivedAt)))
       .orderBy(user.name)
 

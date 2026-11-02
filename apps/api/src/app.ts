@@ -7,6 +7,7 @@ import { requestId } from "hono/request-id"
 import { createDepartmentRoutes } from "./controllers/department"
 import { healthRoute } from "./controllers/health"
 import { createMeRoutes } from "./controllers/me"
+import { createRoleRoutes } from "./controllers/roles"
 import { createAuthMiddleware } from "./middleware/auth"
 import { createErrorHandler } from "./middleware/error-handler"
 import { createRequestLogger } from "./middleware/request-logger"
@@ -23,6 +24,7 @@ import type { PublicEnv, UserEnv } from "./types"
  * Signed-in routes under `/api`, behind a session:
  * - `/me`: the signed-in user's profile
  * - `/departments`: department management
+ * - `/roles`: roles and their policies
  */
 export const createApp = (options: {
   corsOrigins: string[]
@@ -32,9 +34,10 @@ export const createApp = (options: {
   logger: Logger
 }) => {
   const api = new Hono<UserEnv>()
-    .use(createAuthMiddleware(options.auth))
+    .use(createAuthMiddleware(options.auth, options.services.policy))
     .route("/me", createMeRoutes(options.services))
     .route("/departments", createDepartmentRoutes(options.services))
+    .route("/roles", createRoleRoutes(options.services))
 
   return new Hono<PublicEnv>()
     .use(

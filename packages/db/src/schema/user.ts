@@ -2,7 +2,6 @@ import { sql } from "drizzle-orm"
 import {
   type AnyPgColumn,
   boolean,
-  pgEnum,
   pgTable,
   text,
   uniqueIndex,
@@ -11,10 +10,7 @@ import {
 } from "drizzle-orm/pg-core"
 import { commonColumns } from "../utils/common"
 import { department } from "./department"
-
-export const ROLES = ["super_admin", "admin", "manager", "employee"] as const
-
-export const Role = pgEnum("role", ROLES)
+import { role, ROLE_IDS } from "./role"
 
 export const user = pgTable(
   "user",
@@ -26,7 +22,10 @@ export const user = pgTable(
     image: text(),
     phoneNumber: varchar({ length: 20 }).notNull().unique(),
     phoneNumberVerified: boolean().notNull().default(false),
-    role: Role().notNull().default("employee"),
+    roleId: uuid("role_id")
+      .notNull()
+      .default(ROLE_IDS.employee)
+      .references(() => role.id),
     departmentId: uuid("department_id").references(
       (): AnyPgColumn => department.id,
       {
@@ -37,7 +36,7 @@ export const user = pgTable(
   },
   (table) => [
     uniqueIndex("user_single_super_admin")
-      .on(table.role)
-      .where(sql`${table.role} = 'super_admin'`),
+      .on(table.roleId)
+      .where(sql`${table.roleId} = ${sql.raw(`'${ROLE_IDS.superAdmin}'`)}`),
   ]
 )

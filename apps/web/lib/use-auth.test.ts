@@ -2,9 +2,9 @@ import { describe, expectTypeOf, it } from "vitest"
 import { authClient, authSession, type Session } from "./use-auth"
 
 describe("authClient", () => {
-  it("types the session user's role from the API's auth config", () => {
-    expectTypeOf<Session["user"]["role"]>().toEqualTypeOf<
-      "super_admin" | "admin" | "manager" | "employee" | null | undefined
+  it("types the session user's role id from the API's auth config", () => {
+    expectTypeOf<Session["user"]["roleId"]>().toEqualTypeOf<
+      string | null | undefined
     >()
   })
 
