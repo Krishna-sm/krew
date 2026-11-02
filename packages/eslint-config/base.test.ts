@@ -592,3 +592,46 @@ describe("ESLint Config (No Hardcoded Strings)", () => {
     expect(syntaxErrors).toHaveLength(0)
   })
 })
+
+describe("ESLint Config (no inline parsing)", () => {
+  const lint = async (code: string, filePath: string) => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: baseConfig,
+    })
+    const [result] = await eslint.lintText(code, { filePath })
+    return (result?.messages ?? []).filter(
+      (m) => m.ruleId === "no-restricted-syntax"
+    )
+  }
+
+  const parsing =
+    "declare const schema: { safeParse(v: unknown): unknown }\nexport const x = schema.safeParse({})\n"
+
+  it("fails lint when a controller or feature service parses with a schema", async () => {
+    expect(await lint(parsing, "src/controllers/sample.ts")).toHaveLength(1)
+    expect(await lint(parsing, "server/services/sample.ts")).toHaveLength(1)
+  })
+
+  it("allows schema parsing elsewhere, in tests, and JSON.parse", async () => {
+    expect(await lint(parsing, "src/lib/sample.ts")).toHaveLength(0)
+    expect(await lint(parsing, "src/controllers/sample.test.ts")).toHaveLength(
+      0
+    )
+    expect(
+      await lint(
+        "export const x = JSON.parse('{}')\n",
+        "src/controllers/sample.ts"
+      )
+    ).toHaveLength(0)
+  })
+
+  it("keeps the base restricted-syntax selectors in controllers", async () => {
+    expect(
+      await lint(
+        "export const x = window.alert('hi')\n",
+        "src/controllers/sample.ts"
+      )
+    ).toHaveLength(1)
+  })
+})
