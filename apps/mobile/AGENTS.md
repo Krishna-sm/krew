@@ -10,15 +10,15 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+Run from the repo root. Each one builds the native app with `expo run:*`, installs it on the connected device and starts Metro for the dev build. Expo Go is not used (`expo-dev-client` is installed).
 
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+bun run dev:android            # Android app + API
+bun run dev:ios                # iOS app + API
+bun run dev:android:storybook  # Android Storybook only
+bun run dev:ios:storybook      # iOS Storybook only
+bunx expo install <package>    # in apps/mobile: resolves SDK-compatible versions; never npm/yarn/pnpm
+bunx expo-doctor               # diagnose dependency and config issues
 ```
 
 Run lint and typecheck before declaring any task done.
@@ -36,6 +36,6 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Rules
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
+- `ios/` and `android/` are committed (not Continuous Native Generation), so `expo run:*` and EAS build use them as they are and never regenerate them. A change to `app.json` (plugins, permissions, icons, app ID `com.krew.app`) does not reach the native projects on its own: apply it with `bunx expo prebuild --no-install` in `apps/mobile`, review the native diff and commit it. Never use `prebuild --clean`; it wipes hand edits in the native folders.
+- After adding a library with native code, rebuild with `bun run dev:android` / `bun run dev:ios`; reloading JS is not enough.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md

@@ -21,6 +21,11 @@ module.exports = defineConfig([
     },
   },
   {
-    ignores: ["dist/*", ".rnstorybook/storybook.requires.ts"],
+    ignores: [
+      "dist/*",
+      ".rnstorybook/storybook.requires.ts",
+      "android/*",
+      "ios/*",
+    ],
   },
 ])

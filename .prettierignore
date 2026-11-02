@@ -17,4 +17,6 @@ packages/ui-native/src/tokens.css
 packages/ui-native/src/tailwind-preset.cjs
 apps/mobile/.rnstorybook/storybook.requires.ts
 apps/mobile/nativewind-env.d.ts
+apps/mobile/android/
+apps/mobile/ios/
 .vercel/
