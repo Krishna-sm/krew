@@ -25,7 +25,7 @@ export class DepartmentService {
   ): Promise<DepartmentRecord> {
     const slug = toSlug(params.name)
 
-    const existingName = await this.departments.findActiveByName(params.name)
+    const existingName = await this.departments.findByName(params.name)
     if (existingName) {
       throw new ConflictError(
         "DEPARTMENT_NAME_EXISTS",
@@ -34,7 +34,7 @@ export class DepartmentService {
       )
     }
 
-    const existingCode = await this.departments.findActiveByCode(params.code)
+    const existingCode = await this.departments.findByCode(params.code)
     if (existingCode) {
       throw new ConflictError(
         "DEPARTMENT_CODE_EXISTS",
@@ -43,7 +43,7 @@ export class DepartmentService {
       )
     }
 
-    const existingSlug = await this.departments.findActiveBySlug(slug)
+    const existingSlug = await this.departments.findBySlug(slug)
     if (existingSlug) {
       throw new ConflictError(
         "DEPARTMENT_SLUG_EXISTS",
@@ -85,7 +85,7 @@ export class DepartmentService {
       params.leadId !== undefined ? params.leadId : current.leadId
 
     if (nextName !== current.name) {
-      const existingName = await this.departments.findActiveByName(nextName)
+      const existingName = await this.departments.findByName(nextName)
       if (existingName && existingName.id !== id) {
         throw new ConflictError(
           "DEPARTMENT_NAME_EXISTS",
@@ -96,7 +96,7 @@ export class DepartmentService {
     }
 
     if (nextSlug !== current.slug) {
-      const existingSlug = await this.departments.findActiveBySlug(nextSlug)
+      const existingSlug = await this.departments.findBySlug(nextSlug)
       if (existingSlug && existingSlug.id !== id) {
         throw new ConflictError(
           "DEPARTMENT_SLUG_EXISTS",
@@ -107,7 +107,7 @@ export class DepartmentService {
     }
 
     if (nextCode !== current.code) {
-      const existingCode = await this.departments.findActiveByCode(nextCode)
+      const existingCode = await this.departments.findByCode(nextCode)
       if (existingCode && existingCode.id !== id) {
         throw new ConflictError(
           "DEPARTMENT_CODE_EXISTS",
@@ -186,6 +186,25 @@ export class DepartmentService {
     }
 
     await this.departments.archive(id, remark)
+  }
+
+  async unarchiveDepartment(id: string): Promise<DepartmentRecord> {
+    const current = await this.departments.findById(id)
+    if (!current) {
+      throw new NotFoundError(
+        "DEPARTMENT_NOT_FOUND",
+        `Department with id "${id}" was not found`,
+        { id }
+      )
+    }
+
+    if (!current.archivedAt) {
+      return current
+    }
+
+    await this.departments.unarchive(id)
+    const restored = await this.departments.findById(id)
+    return restored!
   }
 
   async getDepartmentMembers(identifier: string): Promise<DepartmentMember[]> {

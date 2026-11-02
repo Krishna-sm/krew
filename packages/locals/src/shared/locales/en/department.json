@@ -82,6 +82,7 @@
     "add": "Add Department",
     "edit": "Edit",
     "archive": "Archive",
+    "unarchive": "Restore",
     "transfer": "Transfer",
     "clearSearch": "Clear search"
   }

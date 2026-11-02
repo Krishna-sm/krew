@@ -54,7 +54,7 @@ export function EditDepartmentModal({
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
       <Modal.Backdrop />
-      <Modal.Content className="sm:max-w-md">
+      <Modal.Content className="sm:min-w-lg sm:max-w-xl">
         <Modal.Header>
           <Modal.Title>{t("department.edit.title")}</Modal.Title>
           <Modal.Description>

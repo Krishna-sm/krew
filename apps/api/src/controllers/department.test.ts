@@ -4,6 +4,7 @@ import {
   departmentMembersResponseSchema,
   departmentResponseSchema,
   transferMembersResponseSchema,
+  unarchiveDepartmentResponseSchema,
 } from "@krew/contracts-department"
 import { DEFAULT_SUPER_ADMIN, seedSuperAdmin } from "@krew/db/seed/super-admin"
 import { createTestDatabase, type TestDatabase } from "@krew/db/testing"
@@ -282,6 +283,81 @@ describe("Department API Routes", () => {
         code: "INVALID_INPUT",
         details: { target: "json" },
       })
+    })
+
+    it("rejects creating department with same name as an archived department (409)", async () => {
+      const cookie = await signInSuperAdmin()
+
+      const createRes = await app.request("/api/departments", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({
+          name: "Unique Archived",
+          code: "UNIQ",
+        }),
+      })
+      const created = await createRes.json()
+
+      await app.request(`/api/departments/${created.id}/archive`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ remark: "Archiving for uniqueness test" }),
+      })
+
+      const duplicateRes = await app.request("/api/departments", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({
+          name: "Unique Archived",
+          code: "UNIQ2",
+        }),
+      })
+
+      expect(duplicateRes.status).toBe(409)
+      const err = await duplicateRes.json()
+      expect(err.code).toBe("DEPARTMENT_NAME_EXISTS")
+    })
+  })
+
+  describe("POST /api/departments/:id/unarchive", () => {
+    it("unarchives an archived department", async () => {
+      const cookie = await signInSuperAdmin()
+
+      const createRes = await app.request("/api/departments", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({
+          name: "Revivable Dept",
+          code: "REV",
+        }),
+      })
+      const created = await createRes.json()
+
+      await app.request(`/api/departments/${created.id}/archive`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ remark: "Temporarily down" }),
+      })
+
+      const unarchiveRes = await app.request(
+        `/api/departments/${created.id}/unarchive`,
+        {
+          method: "POST",
+          headers: { cookie },
+        }
+      )
+
+      expect(unarchiveRes.status).toBe(200)
+      expect(
+        unarchiveDepartmentResponseSchema.parse(await unarchiveRes.json())
+      ).toEqual({ success: true })
+
+      const getRes = await app.request(`/api/departments/${created.id}`, {
+        headers: { cookie },
+      })
+      const dept = await getRes.json()
+      expect(dept.archivedAt).toBeNull()
+      expect(dept.remark).toBeNull()
     })
   })
 

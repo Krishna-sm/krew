@@ -55,3 +55,15 @@ export const Empty: Story = {
     await expect(canvas.getByText("No departments found")).toBeVisible()
   },
 }
+
+export const Archived: Story = {
+  args: {
+    departments: mockDepartments.filter((d) => Boolean(d.archivedAt)),
+    onUnarchive: () => {},
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByText("Legacy Support")).toBeVisible()
+    await expect(canvas.getByText("Restore")).toBeVisible()
+  },
+}

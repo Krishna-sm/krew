@@ -43,46 +43,21 @@ export class DrizzleDepartmentRepository implements IDepartmentRepository {
     return this.findBySlug(identifier)
   }
 
-  async findActiveByName(name: string): Promise<DepartmentRecord | null> {
+  async findByName(name: string): Promise<DepartmentRecord | null> {
     const [row] = await this.db
       .select()
       .from(department)
-      .where(
-        and(
-          eq(sql`lower(${department.name})`, name.toLowerCase().trim()),
-          isNull(department.archivedAt)
-        )
-      )
+      .where(eq(sql`lower(${department.name})`, name.toLowerCase().trim()))
       .limit(1)
 
     return row ?? null
   }
 
-  async findActiveByCode(code: string): Promise<DepartmentRecord | null> {
+  async findByCode(code: string): Promise<DepartmentRecord | null> {
     const [row] = await this.db
       .select()
       .from(department)
-      .where(
-        and(
-          eq(sql`lower(${department.code})`, code.toLowerCase().trim()),
-          isNull(department.archivedAt)
-        )
-      )
-      .limit(1)
-
-    return row ?? null
-  }
-
-  async findActiveBySlug(slug: string): Promise<DepartmentRecord | null> {
-    const [row] = await this.db
-      .select()
-      .from(department)
-      .where(
-        and(
-          eq(sql`lower(${department.slug})`, slug.toLowerCase().trim()),
-          isNull(department.archivedAt)
-        )
-      )
+      .where(eq(sql`lower(${department.code})`, code.toLowerCase().trim()))
       .limit(1)
 
     return row ?? null
@@ -213,6 +188,17 @@ export class DrizzleDepartmentRepository implements IDepartmentRepository {
       .set({
         archivedAt: new Date(),
         remark: remark.trim(),
+        updatedAt: new Date(),
+      })
+      .where(eq(department.id, id))
+  }
+
+  async unarchive(id: string): Promise<void> {
+    await this.db
+      .update(department)
+      .set({
+        archivedAt: null,
+        remark: null,
         updatedAt: new Date(),
       })
       .where(eq(department.id, id))

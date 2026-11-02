@@ -15,7 +15,6 @@ export function DepartmentHeader({
   searchQuery,
   onSearchChange,
   onAddClick,
-  totalCount,
 }: DepartmentHeaderProps) {
   const { t } = useT()
 
@@ -26,11 +25,6 @@ export function DepartmentHeader({
           <Typography as="h1" variant="heading-20" color="text">
             {t("department.title")}
           </Typography>
-          {totalCount !== undefined && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-chip text-caption-12-medium bg-bg text-text-muted border border-border">
-              {totalCount}
-            </span>
-          )}
         </div>
         <Typography as="p" variant="body-14" color="text-muted">
           {t("department.subtitle")}

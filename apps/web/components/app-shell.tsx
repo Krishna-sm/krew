@@ -2,20 +2,28 @@
 
 import { Avatar } from "@/components/avatar"
 import { Image } from "@/components/image"
+import {
+  isGroupActive,
+  isNavGroup,
+  isRouteActive,
+  NAVIGATION_ROUTES,
+} from "@/components/navigation-route"
 import { authClient, authSession } from "@/lib/use-auth"
 import { Badge } from "@krew/ui/components/badge"
 import { Button } from "@krew/ui/components/button"
 import { Icon } from "@krew/ui/components/icon"
 import { Playground } from "@krew/ui/components/playground"
 import { Popover } from "@krew/ui/components/popover"
-import { Sidebar, SidebarProvider } from "@krew/ui/components/sidebar"
+import {
+  Sidebar,
+  SidebarProvider,
+  useSidebar,
+} from "@krew/ui/components/sidebar"
 import { Topbar } from "@krew/ui/components/topbar"
 import { Typography } from "@krew/ui/components/typography"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import * as React from "react"
 
-const APPROVALS_COUNT = 5
-const LEAVES_COUNT = 2
 const SYSTEM_LABEL = "System"
 const SYSTEM_VERSION = "v.1.1.1"
 
@@ -29,13 +37,81 @@ const USER_PROFILE = {
   signOut: "Sign out",
 } as const
 
+function SidebarNavRoutes() {
+  const router = useRouter()
+  const pathname = usePathname()
+  const { closeMobile } = useSidebar()
+
+  const handleNavigate = (href: string) => {
+    closeMobile()
+    router.push(href)
+  }
+
+  return (
+    <Sidebar.Nav>
+      {NAVIGATION_ROUTES.map((route) => {
+        if (isNavGroup(route)) {
+          const groupActive = isGroupActive(pathname, route)
+          return (
+            <Sidebar.Group
+              key={route.id}
+              icon={
+                route.icon ? <Icon name={route.icon} size="sm" /> : undefined
+              }
+              label={route.label}
+              defaultOpen={route.defaultOpen ?? groupActive}
+              active={groupActive}
+            >
+              {route.items.map((subItem) => {
+                const active = isRouteActive(
+                  pathname,
+                  subItem.href,
+                  subItem.exact
+                )
+                return (
+                  <Sidebar.SubItem
+                    key={subItem.id}
+                    label={subItem.label}
+                    active={active}
+                    badge={
+                      subItem.badge !== undefined ? (
+                        <Badge variant="info">{subItem.badge}</Badge>
+                      ) : undefined
+                    }
+                    onClick={() => handleNavigate(subItem.href)}
+                  />
+                )
+              })}
+            </Sidebar.Group>
+          )
+        }
+
+        const active = isRouteActive(pathname, route.href, route.exact)
+        return (
+          <Sidebar.Item
+            key={route.id}
+            icon={route.icon ? <Icon name={route.icon} size="sm" /> : undefined}
+            label={route.label}
+            active={active}
+            badge={
+              route.badge !== undefined ? (
+                <Badge variant="info">{route.badge}</Badge>
+              ) : undefined
+            }
+            onClick={() => handleNavigate(route.href)}
+          />
+        )
+      })}
+    </Sidebar.Nav>
+  )
+}
+
 export interface AppShellProps {
   children?: React.ReactNode
 }
 
 export function AppShell({ children }: AppShellProps) {
   const router = useRouter()
-  const [activeTab, setActiveTab] = React.useState("overview")
   const { user } = authSession()
 
   const userName = user?.name || USER_PROFILE.name
@@ -74,69 +150,7 @@ export function AppShell({ children }: AppShellProps) {
             <Sidebar.Trigger />
           </Sidebar.Header>
 
-          <Sidebar.Nav>
-            <Sidebar.Item
-              icon={<Icon name="House" size="sm" />}
-              label="Overview"
-              active={activeTab === "overview"}
-              onClick={() => setActiveTab("overview")}
-            />
-
-            <Sidebar.Group
-              icon={<Icon name="Users" size="sm" />}
-              label="People"
-              defaultOpen
-            >
-              <Sidebar.SubItem
-                label="Directory"
-                active={activeTab === "directory"}
-                onClick={() => setActiveTab("directory")}
-              />
-              <Sidebar.SubItem
-                label="Departments"
-                active={activeTab === "departments"}
-                onClick={() => setActiveTab("departments")}
-              />
-              <Sidebar.SubItem
-                label="Contractors"
-                active={activeTab === "contractors"}
-                onClick={() => setActiveTab("contractors")}
-              />
-            </Sidebar.Group>
-
-            <Sidebar.Group
-              icon={<Icon name="CalendarBlank" size="sm" />}
-              label="Attendance"
-              defaultOpen
-            >
-              <Sidebar.SubItem
-                label="Daily Logs"
-                active={activeTab === "daily-logs"}
-                onClick={() => setActiveTab("daily-logs")}
-              />
-              <Sidebar.SubItem
-                label="Approvals"
-                active={activeTab === "approvals"}
-                onClick={() => setActiveTab("approvals")}
-                badge={<Badge variant="warning">{APPROVALS_COUNT}</Badge>}
-              />
-            </Sidebar.Group>
-
-            <Sidebar.Item
-              icon={<Icon name="Plane" size="sm" />}
-              label="Leaves"
-              badge={<Badge variant="info">{LEAVES_COUNT}</Badge>}
-              active={activeTab === "leaves"}
-              onClick={() => setActiveTab("leaves")}
-            />
-
-            <Sidebar.Item
-              icon={<Icon name="Settings" size="sm" />}
-              label="Settings"
-              active={activeTab === "settings"}
-              onClick={() => setActiveTab("settings")}
-            />
-          </Sidebar.Nav>
+          <SidebarNavRoutes />
 
           <Sidebar.Footer>
             <div className="flex w-full items-center justify-between">

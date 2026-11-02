@@ -7,6 +7,7 @@ import type {
   DepartmentSummaryResponse,
   ListDepartmentsQuery,
   TransferMembersResponse,
+  UnarchiveDepartmentResponse,
   UpdateDepartmentInput,
 } from "@krew/contracts-department"
 import * as React from "react"
@@ -104,6 +105,18 @@ export function createDepartmentApi(client: ApiClient = apiClient) {
       return handleResponse<ArchiveDepartmentResponse>(
         res,
         "Failed to archive department"
+      )
+    },
+
+    async unarchiveDepartment(
+      id: string
+    ): Promise<UnarchiveDepartmentResponse> {
+      const res = await client.api.departments[":id"].unarchive.$post({
+        param: { id },
+      })
+      return handleResponse<UnarchiveDepartmentResponse>(
+        res,
+        "Failed to unarchive department"
       )
     },
 

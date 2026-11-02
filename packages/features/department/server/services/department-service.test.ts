@@ -34,29 +34,18 @@ class InMemoryDepartmentRepository implements IDepartmentRepository {
     return this.findBySlug(identifier)
   }
 
-  async findActiveByName(name: string): Promise<DepartmentRecord | null> {
+  async findByName(name: string): Promise<DepartmentRecord | null> {
     return (
       this.departments.find(
-        (d) =>
-          d.name.toLowerCase() === name.toLowerCase() && d.archivedAt === null
+        (d) => d.name.toLowerCase() === name.toLowerCase()
       ) ?? null
     )
   }
 
-  async findActiveByCode(code: string): Promise<DepartmentRecord | null> {
+  async findByCode(code: string): Promise<DepartmentRecord | null> {
     return (
       this.departments.find(
-        (d) =>
-          d.code.toLowerCase() === code.toLowerCase() && d.archivedAt === null
-      ) ?? null
-    )
-  }
-
-  async findActiveBySlug(slug: string): Promise<DepartmentRecord | null> {
-    return (
-      this.departments.find(
-        (d) =>
-          d.slug.toLowerCase() === slug.toLowerCase() && d.archivedAt === null
+        (d) => d.code.toLowerCase() === code.toLowerCase()
       ) ?? null
     )
   }
@@ -134,6 +123,15 @@ class InMemoryDepartmentRepository implements IDepartmentRepository {
     }
   }
 
+  async unarchive(id: string): Promise<void> {
+    const dept = this.departments.find((d) => d.id === id)
+    if (dept) {
+      dept.archivedAt = null
+      dept.remark = null
+      dept.updatedAt = new Date()
+    }
+  }
+
   async countActiveMembers(departmentId: string): Promise<number> {
     return this.membersByDepartment.get(departmentId)?.length ?? 0
   }
@@ -183,6 +181,21 @@ describe("DepartmentService", () => {
       expect(dept.slug).toBe("devops-cloud")
       expect(dept.description).toBe("Infrastructure and platform team")
       expect(dept.archivedAt).toBeNull()
+    })
+
+    it("rejects duplicate department name even if existing department is archived", async () => {
+      const dept = await service.createDepartment({
+        name: "Mobile",
+        code: "MOB",
+      })
+      await service.archiveDepartment(dept.id, "Closing mobile team")
+
+      await expect(
+        service.createDepartment({
+          name: "mobile",
+          code: "MOB2",
+        })
+      ).rejects.toThrow(ConflictError)
     })
 
     it("rejects duplicate active department name", async () => {
@@ -303,6 +316,38 @@ describe("DepartmentService", () => {
       const archived = await repo.findById(dept.id)
       expect(archived?.archivedAt).not.toBeNull()
       expect(archived?.remark).toBe("Consolidated into Mobile team")
+    })
+  })
+
+  describe("unarchiveDepartment", () => {
+    it("restores an archived department and clears remark", async () => {
+      const dept = await service.createDepartment({
+        name: "Security",
+        code: "SEC",
+      })
+
+      await service.archiveDepartment(dept.id, "Temporarily dissolved")
+      const restored = await service.unarchiveDepartment(dept.id)
+
+      expect(restored.archivedAt).toBeNull()
+      expect(restored.remark).toBeNull()
+    })
+
+    it("returns unchanged department if already active", async () => {
+      const dept = await service.createDepartment({
+        name: "Design",
+        code: "DSGN",
+      })
+
+      const result = await service.unarchiveDepartment(dept.id)
+      expect(result.id).toBe(dept.id)
+      expect(result.archivedAt).toBeNull()
+    })
+
+    it("throws NotFoundError if department does not exist", async () => {
+      await expect(
+        service.unarchiveDepartment(crypto.randomUUID())
+      ).rejects.toThrow(NotFoundError)
     })
   })
 

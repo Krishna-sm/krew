@@ -95,6 +95,21 @@ export function useArchiveDepartmentMutation() {
   })
 }
 
+export function useUnarchiveDepartmentMutation() {
+  const api = useDepartmentApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: string) => api.unarchiveDepartment(id),
+    onSuccess: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: departmentKeys.lists() })
+      queryClient.invalidateQueries({
+        queryKey: departmentKeys.detail(id),
+      })
+    },
+  })
+}
+
 export function useTransferMembersMutation() {
   const api = useDepartmentApi()
   const queryClient = useQueryClient()

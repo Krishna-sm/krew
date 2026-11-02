@@ -33,6 +33,7 @@ export interface DepartmentListViewProps {
     data: UpdateDepartmentInput
   ) => Promise<void> | void
   onArchiveDepartment: (id: string, remark: string) => Promise<void> | void
+  onUnarchiveDepartment?: (id: string) => Promise<void> | void
   onTransferMembers?: (
     targetDepartmentId: string,
     userIds: string[]
@@ -60,6 +61,7 @@ export function DepartmentListView({
   onCreateDepartment,
   onUpdateDepartment,
   onArchiveDepartment,
+  onUnarchiveDepartment,
   onTransferMembers,
   membersForTransfer = [],
   onSelectDepartmentForTransfer,
@@ -115,12 +117,11 @@ export function DepartmentListView({
   }
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-7xl mx-auto py-6 px-4 sm:px-6">
+    <div className="flex bg-surface flex-col gap-6 w-full max-w-7xl mx-auto py-6 px-4 sm:px-6">
       <DepartmentHeader
         searchQuery={searchQuery}
         onSearchChange={onSearchChange}
         onAddClick={() => setIsCreateOpen(true)}
-        totalCount={filteredDepartments.length}
       />
 
       <div className="flex items-center justify-between border-b border-border pb-3">
@@ -138,6 +139,7 @@ export function DepartmentListView({
           isLoading={isLoading}
           onEdit={(dept) => setEditingDepartment(dept)}
           onArchive={(dept) => setArchivingDepartment(dept)}
+          onUnarchive={(dept) => onUnarchiveDepartment?.(dept.id)}
           onTransferMembers={handleOpenTransfer}
         />
 

@@ -91,6 +91,13 @@ function DepartmentListViewWrapper({
           )
         )
       }}
+      onUnarchiveDepartment={async (id) => {
+        setDepartments((prev) =>
+          prev.map((d) =>
+            d.id === id ? { ...d, archivedAt: null, remark: null } : d
+          )
+        )
+      }}
       onTransferMembers={async () => {
         // mock transfer
       }}

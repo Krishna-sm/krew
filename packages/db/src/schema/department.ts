@@ -24,14 +24,8 @@ export const department = pgTable(
     ...commonColumns(),
   },
   (table) => [
-    uniqueIndex("department_name_active_idx")
-      .on(sql`lower(${table.name})`)
-      .where(sql`${table.archivedAt} is null`),
-    uniqueIndex("department_code_active_idx")
-      .on(sql`lower(${table.code})`)
-      .where(sql`${table.archivedAt} is null`),
-    uniqueIndex("department_slug_active_idx")
-      .on(sql`lower(${table.slug})`)
-      .where(sql`${table.archivedAt} is null`),
+    uniqueIndex("department_name_idx").on(sql`lower(${table.name})`),
+    uniqueIndex("department_code_idx").on(sql`lower(${table.code})`),
+    uniqueIndex("department_slug_idx").on(sql`lower(${table.slug})`),
   ]
 )

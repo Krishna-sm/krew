@@ -66,7 +66,7 @@ export function ArchiveDepartmentDialog({
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
       <Modal.Backdrop />
-      <Modal.Content className="sm:max-w-md">
+      <Modal.Content className="sm:min-w-lg sm:max-w-xl">
         <Modal.Header>
           <div className="flex items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-button bg-status-rejected-bg text-status-rejected">
