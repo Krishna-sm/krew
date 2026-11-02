@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@better-auth/expo": "catalog:",
     "@krew/db": "*",
     "@krew/infra": "*",
     "better-auth": "catalog:",

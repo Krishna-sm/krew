@@ -1,3 +1,4 @@
+import { expo } from "@better-auth/expo"
 import type { Database } from "@krew/db"
 import { account, ROLES, session, user, verification } from "@krew/db/schema"
 import { isValidE164 } from "@krew/infra/phoneNumber"
@@ -59,7 +60,7 @@ export function createAuth(db: Database, options: CreateAuthOptions) {
   return betterAuth({
     secret: options.secret,
     baseURL: options.baseURL,
-    trustedOrigins: options.trustedOrigins,
+    trustedOrigins: [...options.trustedOrigins, "krew://", "exp://"],
     database: drizzleAdapter(db, {
       provider: "pg",
       schema: { user, session, account, verification },
@@ -95,6 +96,7 @@ export function createAuth(db: Database, options: CreateAuthOptions) {
       "/phone-number/reset-password",
     ],
     plugins: [
+      expo(),
       phoneNumber({
         sendOTP: options.otpSender.send,
         phoneNumberValidator: isValidE164,
