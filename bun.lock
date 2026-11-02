@@ -259,6 +259,7 @@
       "name": "@krew/feature-auth",
       "version": "0.0.0",
       "dependencies": {
+        "@better-auth/expo": "catalog:",
         "@krew/db": "*",
         "@krew/infra": "*",
         "better-auth": "catalog:",

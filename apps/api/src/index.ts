@@ -20,6 +20,7 @@ const o11y = startO11y({
 })
 
 const server = Bun.serve({
+  hostname: "0.0.0.0",
   port: apiEnv.PORT,
   fetch: createApp({
     corsOrigins: apiEnv.CORS_ORIGINS,

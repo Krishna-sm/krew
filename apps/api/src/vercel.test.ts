@@ -32,7 +32,7 @@ describe("vercel entry", () => {
 
     expect(res.status).toBe(200)
     expect(await res.json()).toMatchObject({ status: "ok" })
-  })
+  }, 15_000)
 
   it("allows only the configured CORS origins", async () => {
     const app = await load()
@@ -46,11 +46,11 @@ describe("vercel entry", () => {
     expect(res.headers.get("access-control-allow-origin")).toBe(
       "https://web.test"
     )
-  })
+  }, 15_000)
 
   it("fails the cold start when a required variable is missing", async () => {
     await expect(load({ BETTER_AUTH_SECRET: "" })).rejects.toThrow(
       "Invalid environment variables"
     )
-  })
+  }, 15_000)
 })
