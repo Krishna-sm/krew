@@ -1,7 +1,5 @@
 # Access control
 
-Who may do what, and to which rows. One engine answers it for the API, for every list query and for the web and mobile apps. It follows the role-policy model the MMI CRM runs on.
-
 **Status: planned, not built.** This page is the design and the map of the work. Each work item below gets an issue when it starts. The issue links back here, and its number goes in the [map](#the-map).
 
 Today, admin-only routes use `requireAdmin` (added in #140), which compares the role name. This design replaces it.
