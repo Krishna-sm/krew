@@ -1,6 +1,6 @@
 # Access control
 
-**Status: planned, not built.** This page is the design and the map of the work. Each work item below gets an issue when it starts. The issue links back here, and its number goes in the [map](#the-map).
+**Status: planned, not built.** This page is the design and the map of the work. The work is tracked in #143, and each work item in the [map](#the-map) is a sub-issue of it.
 
 Today, admin-only routes use `requireAdmin` (added in #140), which compares the role name. This design replaces it.
 
@@ -206,14 +206,14 @@ Mobile has no TanStack Query yet, so its work item adds it.
 
 ## The map
 
-Each row becomes one issue when work starts. Put its number in the **Issue** column in that PR.
+Each row is a sub-issue of #143. A PR that finishes one ticks its checks here.
 
 | #   | Work item                                                                     | Depends on | Issue |
 | :-- | :---------------------------------------------------------------------------- | :--------- | :---- |
-| 1   | Vocabulary, schema, migration and seed                                        | #138       | —     |
-| 2   | Engine, `withPolicy`, `/me` rules, roles API                                  | 1, #140    | —     |
-| 3   | Shared client: `usePermissions`, `<HasPermission>`, wired into web and mobile | 2          | —     |
-| 4   | Roles page (web)                                                              | 2, 3       | —     |
+| 1   | Vocabulary, schema, migration and seed                                        | #138       | #144  |
+| 2   | Engine, `withPolicy`, `/me` rules, roles API                                  | 1, #140    | #145  |
+| 3   | Shared client: `usePermissions`, `<HasPermission>`, wired into web and mobile | 2          | #146  |
+| 4   | Roles page (web)                                                              | 2, 3       | #147  |
 
 ### 1 — Vocabulary, schema, migration and seed
 
