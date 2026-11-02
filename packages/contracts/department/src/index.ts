@@ -53,7 +53,7 @@ export type UpdateDepartmentOutput = z.output<typeof updateDepartmentSchema>
 
 export const listDepartmentsQuerySchema = z.object({
   search: z.string().optional(),
-  includeArchived: z.coerce.boolean().default(false),
+  includeArchived: z.stringbool().default(false),
 })
 
 export type ListDepartmentsQuery = z.infer<typeof listDepartmentsQuerySchema>
@@ -70,6 +70,82 @@ export const archiveDepartmentSchema = z.object({
 })
 
 export type ArchiveDepartmentInput = z.infer<typeof archiveDepartmentSchema>
+
+export const departmentIdParamSchema = z.object({ id: z.uuid() })
+
+export const departmentIdentifierParamSchema = z.object({
+  identifier: z.union([
+    z.uuid(),
+    z.string().toLowerCase().regex(departmentSlugRegex),
+  ]),
+})
+
+export const departmentResponseSchema = z.strictObject({
+  id: z.uuid(),
+  name: z.string(),
+  code: z.string(),
+  slug: z.string(),
+  description: z.string().nullable(),
+  leadId: z.uuid().nullable(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime().nullable(),
+  archivedAt: z.iso.datetime().nullable(),
+  remark: z.string().nullable(),
+})
+
+export type DepartmentResponse = z.output<typeof departmentResponseSchema>
+
+const departmentLeadResponseSchema = z.strictObject({
+  id: z.uuid(),
+  name: z.string(),
+  email: z.string(),
+  image: z.string().nullable(),
+})
+
+const departmentSummaryResponseSchema = departmentResponseSchema.extend({
+  memberCount: z.number().int().nonnegative(),
+  lead: departmentLeadResponseSchema.nullable(),
+})
+
+export type DepartmentSummaryResponse = z.output<
+  typeof departmentSummaryResponseSchema
+>
+
+export const departmentListResponseSchema = z.array(
+  departmentSummaryResponseSchema
+)
+
+export const departmentMemberResponseSchema = z.strictObject({
+  id: z.uuid(),
+  name: z.string(),
+  email: z.string(),
+  image: z.string().nullable(),
+  role: z.string(),
+})
+
+export type DepartmentMemberResponse = z.output<
+  typeof departmentMemberResponseSchema
+>
+
+export const departmentMembersResponseSchema = z.array(
+  departmentMemberResponseSchema
+)
+
+export const transferMembersResponseSchema = z.strictObject({
+  transferredCount: z.number().int().nonnegative(),
+})
+
+export type TransferMembersResponse = z.output<
+  typeof transferMembersResponseSchema
+>
+
+export const archiveDepartmentResponseSchema = z.strictObject({
+  success: z.literal(true),
+})
+
+export type ArchiveDepartmentResponse = z.output<
+  typeof archiveDepartmentResponseSchema
+>
 
 export const departmentFormMessages = {
   name: {

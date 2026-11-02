@@ -3,6 +3,8 @@ import {
   archiveDepartmentSchema,
   bulkTransferMembersSchema,
   createDepartmentSchema,
+  departmentIdentifierParamSchema,
+  listDepartmentsQuerySchema,
   toSlug,
   updateDepartmentSchema,
 } from "./index"
@@ -130,5 +132,44 @@ describe("archiveDepartmentSchema", () => {
       remark: "   ",
     })
     expect(result.success).toBe(false)
+  })
+})
+
+describe("listDepartmentsQuerySchema", () => {
+  it("parses includeArchived from its query-string form", () => {
+    expect(
+      listDepartmentsQuerySchema.parse({ includeArchived: "false" })
+    ).toEqual({ includeArchived: false })
+    expect(
+      listDepartmentsQuerySchema.parse({ includeArchived: "true" })
+    ).toEqual({ includeArchived: true })
+    expect(listDepartmentsQuerySchema.parse({})).toEqual({
+      includeArchived: false,
+    })
+  })
+
+  it("rejects an includeArchived value that is not a boolean", () => {
+    expect(
+      listDepartmentsQuerySchema.safeParse({ includeArchived: "maybe" }).success
+    ).toBe(false)
+  })
+})
+
+describe("departmentIdentifierParamSchema", () => {
+  it("accepts a uuid or a slug, lower-casing the slug", () => {
+    const id = crypto.randomUUID()
+    expect(departmentIdentifierParamSchema.parse({ identifier: id })).toEqual({
+      identifier: id,
+    })
+    expect(
+      departmentIdentifierParamSchema.parse({ identifier: "DevOps-Cloud" })
+    ).toEqual({ identifier: "devops-cloud" })
+  })
+
+  it("rejects anything else", () => {
+    expect(
+      departmentIdentifierParamSchema.safeParse({ identifier: "not a slug!" })
+        .success
+    ).toBe(false)
   })
 })
