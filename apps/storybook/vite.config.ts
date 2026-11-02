@@ -6,10 +6,22 @@ import { defineConfig } from "vite"
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(dirname, "../..")
 
+const webEnvDefaults = {
+  API_INTERNAL_URL: "http://localhost:3001",
+  NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+  NEXT_PUBLIC_API_URL: "http://localhost:3001",
+  NEXT_PUBLIC_IMAGE_HOST: "",
+}
+
+const webEnvDefines = Object.fromEntries(
+  Object.entries(webEnvDefaults).map(([name, fallback]) => [
+    `process.env.${name}`,
+    JSON.stringify(process.env[name] ?? fallback),
+  ])
+)
+
 export default defineConfig({
-  define: {
-    "process.env": process.env,
-  },
+  define: webEnvDefines,
   esbuild: {
     jsx: "automatic",
   },
