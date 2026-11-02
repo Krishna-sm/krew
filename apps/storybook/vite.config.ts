@@ -7,6 +7,9 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(dirname, "../..")
 
 export default defineConfig({
+  define: {
+    "process.env": process.env,
+  },
   esbuild: {
     jsx: "automatic",
   },

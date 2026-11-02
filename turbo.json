@@ -1,8 +1,9 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
-  "globalEnv": ["NODE_ENV", "NEXT_RUNTIME"],
-  "globalPassThroughEnv": [
+  "globalEnv": [
+    "NODE_ENV",
+    "NEXT_RUNTIME",
     "PORT",
     "DATABASE_URL",
     "BETTER_AUTH_SECRET",
@@ -13,7 +14,12 @@
     "OTEL_SERVICE_VERSION",
     "OTEL_EXPORTER_OTLP_ENDPOINT",
     "OTEL_SAMPLING_RATE",
-    "API_INTERNAL_URL"
+    "API_INTERNAL_URL",
+    "NEXT_PUBLIC_APP_URL",
+    "NEXT_PUBLIC_API_URL",
+    "NEXT_PUBLIC_IMAGE_HOST",
+    "EXPO_PUBLIC_API_URL",
+    "EXPO_PUBLIC_STORYBOOK"
   ],
   "tasks": {
     "build": {
@@ -26,13 +32,6 @@
         "out/**",
         "dist/**",
         "storybook-static/**"
-      ],
-      "env": [
-        "NEXT_PUBLIC_APP_URL",
-        "NEXT_PUBLIC_API_URL",
-        "NEXT_PUBLIC_IMAGE_HOST",
-        "EXPO_PUBLIC_API_URL",
-        "EXPO_PUBLIC_STORYBOOK"
       ]
     },
     "lint": {
@@ -47,8 +46,7 @@
     },
     "dev": {
       "cache": false,
-      "persistent": true,
-      "env": ["EXPO_PUBLIC_API_URL", "EXPO_PUBLIC_STORYBOOK"]
+      "persistent": true
     }
   }
 }
