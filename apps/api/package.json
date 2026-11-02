@@ -15,9 +15,11 @@
     "@better-auth/expo": "catalog:",
     "@hono/otel": "^1.2.0",
     "@hono/zod-validator": "^0.9.1",
+    "@krew/contracts-department": "*",
     "@krew/db": "*",
     "@krew/env": "*",
     "@krew/feature-auth": "*",
+    "@krew/feature-department": "*",
     "@krew/feature-user": "*",
     "@krew/infra": "*",
     "hono": "catalog:"
