@@ -22,5 +22,9 @@
   "language": {
     "english": "English",
     "hindi": "Hindi"
+  },
+  "tabs": {
+    "home": "Home",
+    "settings": "Settings"
   }
 }

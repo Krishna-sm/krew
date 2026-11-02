@@ -426,6 +426,18 @@ Styled with NativeWind `className`.
 - `checked` / `defaultChecked` / `onCheckedChange` · `disabled` · `accessibilityLabel`
 - Platform adaptive: native `UISwitch` on iOS; custom gesture-friendly pan/tap with spring animations and `expo-haptics` on Android.
 
+### TabBar
+
+**Source:** [`packages/ui-native/src/components/tab-bar.tsx`](../packages/ui-native/src/components/tab-bar.tsx)
+
+- Presentational bottom tab bar for Android (`items`, `activeKey`, `onSelect`, `onLongPress`, `bottomInset`).
+- Items provide `key`, `label`, `icon({ active, color })`, and optional `badge`.
+- Centered floating pill bar with 1px border (`border-border`), no shadow, and safe area margin.
+- Smooth sliding indicator pill with fluid spring physics (`springs.fluid`) tracking the active tab.
+- Gesture-friendly touch feedback: responsive scale bounce (`springs.quick`) on `onPressIn`/`onPressOut`, `expo-haptics` impact (`Light` on tap, `Medium` on long press), and comfortable hit targets.
+- Respects `useReducedMotion()` to snap active indicator immediately and avoid bounce when reduced motion is preferred.
+- Each tab item has `accessibilityRole="tab"` with `accessibilityState={{ selected }}`.
+
 ### TimePicker
 
 **Source:** [`packages/ui-native/src/components/time-picker.tsx`](../packages/ui-native/src/components/time-picker.tsx)

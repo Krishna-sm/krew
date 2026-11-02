@@ -29,8 +29,13 @@ vi.mock("expo-router", () => ({
   },
   Redirect: ({ href }: { href: string }) =>
     React.createElement("RNRedirect", { href }),
-  Stack: (props: Record<string, unknown>) =>
-    React.createElement("RNStack", props),
+  Stack: Object.assign(
+    (props: Record<string, unknown>) => React.createElement("RNStack", props),
+    {
+      Screen: (props: Record<string, unknown>) =>
+        React.createElement("RNStackScreen", props),
+    }
+  ),
   useLocalSearchParams: () => ({}),
 }))
 
@@ -105,6 +110,11 @@ describe("Session Gate ((main)/_layout)", () => {
     }
     const element = MainLayout()
     expect(element.type).toBe(Stack)
+    const children = React.Children.toArray(
+      element.props.children
+    ) as React.ReactElement<{ name?: string }>[]
+    expect(children.length).toBe(1)
+    expect(children[0]?.props.name).toBe("(tabs)")
   })
 })
 

@@ -35,7 +35,7 @@ export default function MainHomeRoute() {
       className="flex-1 bg-bg px-5"
       style={{
         paddingTop: insets.top + 16,
-        paddingBottom: insets.bottom + 16,
+        paddingBottom: insets.bottom + 96,
       }}
     >
       <View className="flex-row items-center justify-between">
