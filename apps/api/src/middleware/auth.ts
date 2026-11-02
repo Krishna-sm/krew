@@ -1,5 +1,5 @@
 import type { Auth } from "@krew/feature-auth/server"
-import { AuthenticationError } from "@krew/infra/errors"
+import { AuthenticationError, AuthorizationError } from "@krew/infra/errors"
 import { addTraceAttribute } from "@krew/infra/o11y"
 import type { MiddlewareHandler } from "hono"
 import type { UserEnv } from "../types"
@@ -21,3 +21,10 @@ export const createAuthMiddleware =
 
     await next()
   }
+
+export const requireAdmin: MiddlewareHandler<UserEnv> = async (c, next) => {
+  if (c.var.userRole !== "admin" && c.var.userRole !== "super_admin") {
+    throw new AuthorizationError("FORBIDDEN", "Only admins can do this")
+  }
+  await next()
+}

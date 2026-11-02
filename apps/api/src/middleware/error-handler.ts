@@ -1,19 +1,30 @@
-import { DomainError, mapDomainErrorToHttp } from "@krew/infra/errors"
+import {
+  DomainError,
+  mapDomainErrorToHttp,
+  ValidationError,
+} from "@krew/infra/errors"
 import type { Logger } from "@krew/infra/o11y"
 import type { ErrorHandler } from "hono"
 import { HTTPException } from "hono/http-exception"
 import type { ContentfulStatusCode } from "hono/utils/http-status"
 import type { PublicEnv } from "../types"
 
+const isBodyParseFailure = (err: Error) =>
+  err instanceof HTTPException && err.status === 400 && !err.res
+
 /** App-wide error handler: domain errors map to their status, the rest to 500. */
 export const createErrorHandler =
   (logger: Logger): ErrorHandler<PublicEnv> =>
-  (err, c) => {
+  (thrown, c) => {
     const request = {
       requestId: c.var.requestId,
       method: c.req.method,
       path: c.req.path,
     }
+
+    const err = isBodyParseFailure(thrown)
+      ? new ValidationError("INVALID_INPUT", thrown.message)
+      : thrown
 
     if (err instanceof HTTPException) return err.getResponse()
 
