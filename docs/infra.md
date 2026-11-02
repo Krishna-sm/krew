@@ -8,6 +8,7 @@ Read this before writing backend routes, database updates, validation logic, for
 
 - **Use domain errors:** Throw typed `DomainError` subclasses (`NotFoundError`, `ValidationError`, `ConflictError`, `AuthenticationError`, `AuthorizationError`) in domain/service logic. Never throw generic `Error` or return ad-hoc error shapes.
 - **Standard HTTP error mapping:** Use `mapDomainErrorToHttp` to convert domain errors into standardized `{ status, code, message, details? }` responses in API routes or global error handlers.
+- **Route input and output:** Validate every request input at the route with `validate(target, schema)` and read it with `c.req.valid(target)`. Controllers and feature services never call `parse`/`safeParse`; ESLint enforces it. Each route's response shape is a schema in its `@krew/contracts-*` package. See [Route validation](#route-validation-appsapi).
 - **Query array parameters:** Use `commaSeparatedArray` when parsing comma-delimited strings from query parameters (e.g. `?status=pending,approved`) into typed Zod arrays.
 - **Database updates:** Use `buildRowPatch(before, after)` when updating rows in Drizzle via `.set(patch)`. It skips unchanged fields and updates modified JSON/array columns atomically.
 - **Form validation:** Use `createZodResolver(schema, messages)` for form validation requiring exhaustive, typed error messages validated against the schema AST.
@@ -95,6 +96,40 @@ app.onError((err, c) => {
 ---
 
 ## 2. Validation Helpers
+
+### Route validation (`apps/api`)
+
+`validate(target, schema)` in `apps/api/src/middleware/validate.ts` wraps `@hono/zod-validator`. It covers `json`, `query`, `param`, `header` and `form`. The schemas come from the feature's `@krew/contracts-*` package, and the handler reads typed, already-parsed data:
+
+```ts
+.patch(
+  "/:id",
+  requireAdmin,
+  validate("param", departmentIdParamSchema),
+  validate("json", updateDepartmentSchema),
+  async (c) =>
+    c.json(
+      await services.departments.updateDepartment(
+        c.req.valid("param").id,
+        c.req.valid("json")
+      )
+    )
+)
+```
+
+Every validation failure returns the same `400`, so a client handles it once:
+
+```json
+{
+  "code": "INVALID_INPUT",
+  "message": "Invalid json",
+  "details": { "target": "json", "issues": [] }
+}
+```
+
+The `json` target also rejects a body sent without an `application/json` content-type, and a malformed JSON body, with `INVALID_INPUT`. A feature service takes the schema's `z.output<>` type and trusts it: no trimming, case changes or re-checks the schema already made.
+
+Responses follow the contract too. Each route has a strict response schema for the wire shape (dates as ISO strings) in its contract package. A `.test-d.ts` beside the controller asserts, through the Hono client types, that each route's request and response types equal the contract types. The controller tests parse each response with its schema.
 
 ### `commaSeparatedArray`
 
