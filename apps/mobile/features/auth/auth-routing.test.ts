@@ -103,7 +103,7 @@ describe("Session Gate ((main)/_layout)", () => {
   it("renders Stack navigator when user has a valid session", () => {
     mockSession = {
       data: {
-        user: { id: "u1", name: "Alice", role: "employee" },
+        user: { id: "u1", name: "Alice" },
         session: { id: "s1" },
       },
       isPending: false,

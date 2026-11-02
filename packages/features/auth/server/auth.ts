@@ -1,6 +1,6 @@
 import { expo } from "@better-auth/expo"
 import type { Database } from "@krew/db"
-import { account, ROLES, session, user, verification } from "@krew/db/schema"
+import { account, session, user, verification } from "@krew/db/schema"
 import { isValidE164 } from "@krew/infra/phoneNumber"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
@@ -67,7 +67,7 @@ export function createAuth(db: Database, options: CreateAuthOptions) {
     }),
     user: {
       additionalFields: {
-        role: { type: [...ROLES], required: false, input: false },
+        roleId: { type: "string", required: false, input: false },
       },
     },
     advanced: {

@@ -1,58 +1,22 @@
-import { DEFAULT_SUPER_ADMIN, seedSuperAdmin } from "@krew/db/seed/super-admin"
-import { createTestDatabase, type TestDatabase } from "@krew/db/testing"
-import { createAuth } from "@krew/feature-auth/server"
-import { createLogger } from "@krew/infra/o11y"
+import { GRANT_ALL, meResponseSchema } from "@krew/contracts-access-control"
+import { ROLE_IDS, user } from "@krew/db/schema"
+import { DEFAULT_SUPER_ADMIN } from "@krew/db/seed/super-admin"
+import { eq } from "drizzle-orm"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
-import { createApp } from "../app"
-import { createServices } from "../services"
+import { createTestApp, type TestApp } from "../testing"
 
-const ORIGIN = "http://localhost:3000"
-
-let testDb: TestDatabase
-let app: ReturnType<typeof createApp>
-const codes: string[] = []
+let t: TestApp
 
 beforeAll(async () => {
-  testDb = await createTestDatabase()
-  await seedSuperAdmin(testDb.db, DEFAULT_SUPER_ADMIN)
-  app = createApp({
-    corsOrigins: [ORIGIN],
-    serviceVersion: "0.0.0-test",
-    auth: createAuth(testDb.db, {
-      secret: "test-secret-0123456789abcdef0123456789",
-      baseURL: "http://localhost:3001",
-      trustedOrigins: [ORIGIN],
-      otpSender: { send: async ({ code }) => void codes.push(code) },
-    }),
-    services: createServices({ db: testDb.db }),
-    logger: createLogger("krew-api-test", "fatal"),
-  })
+  t = await createTestApp()
 }, 30_000)
 
 afterAll(async () => {
-  await testDb.drop()
+  await t.drop()
 })
 
-const post = (path: string, body: unknown) =>
-  app.request(`/api/auth${path}`, {
-    method: "POST",
-    headers: { "content-type": "application/json", origin: ORIGIN },
-    body: JSON.stringify(body),
-  })
-
-const signIn = async () => {
-  const { phoneNumber } = DEFAULT_SUPER_ADMIN
-  await post("/phone-number/send-otp", { phoneNumber })
-  const res = await post("/phone-number/verify", {
-    phoneNumber,
-    code: codes.at(-1),
-  })
-  expect(res.status).toBe(200)
-  return res.headers.getSetCookie().join("; ")
-}
-
 const getMe = (cookie?: string) =>
-  app.request("/api/me", { headers: cookie ? { cookie } : {} })
+  t.app.request("/api/me", { headers: cookie ? { cookie } : {} })
 
 describe("GET /api/me", () => {
   it("rejects a request with no session", async () => {
@@ -68,39 +32,64 @@ describe("GET /api/me", () => {
     expect(res.status).toBe(401)
   })
 
-  it("returns only id, name, email, phone number and role", async () => {
-    const seeded = await testDb.db.query.user.findFirst({
-      where: (user, { eq }) =>
-        eq(user.phoneNumber, DEFAULT_SUPER_ADMIN.phoneNumber),
-    })
-
-    const res = await getMe(await signIn())
+  it("returns the super admin's profile, locked role and every action as all", async () => {
+    const res = await getMe(await t.signInSuperAdmin())
 
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({
-      id: seeded?.id,
-      name: seeded?.name,
-      email: seeded?.email,
+    expect(meResponseSchema.parse(await res.json())).toEqual({
+      id: t.superAdmin.id,
+      name: t.superAdmin.name,
+      email: t.superAdmin.email,
       phoneNumber: DEFAULT_SUPER_ADMIN.phoneNumber,
-      role: "super_admin",
+      role: { id: ROLE_IDS.superAdmin, name: "super_admin", locked: true },
+      rules: GRANT_ALL,
     })
   })
 
+  it("returns an unlocked role with only its own rules", async () => {
+    const { cookie } = await t.userWithRole(ROLE_IDS.manager, "+919822222203")
+
+    const me = meResponseSchema.parse(await (await getMe(cookie)).json())
+
+    expect(me.role).toEqual({
+      id: ROLE_IDS.manager,
+      name: "manager",
+      locked: false,
+    })
+    expect(me.rules).toEqual({ departments: { view: ["all"] } })
+  })
+
+  it("rejects a session whose user was archived", async () => {
+    const phoneNumber = "+919822222204"
+    const { userId, cookie } = await t.userWithRole(
+      ROLE_IDS.employee,
+      phoneNumber
+    )
+    await t.db
+      .update(user)
+      .set({ archivedAt: new Date() })
+      .where(eq(user.id, userId))
+
+    const res = await getMe(cookie)
+
+    expect(res.status).toBe(401)
+  })
+
   it("returns 404 for obsolete /api/v1/me when signed in", async () => {
-    const res = await app.request("/api/v1/me", {
-      headers: { cookie: await signIn() },
+    const res = await t.app.request("/api/v1/me", {
+      headers: { cookie: await t.signInSuperAdmin() },
     })
 
     expect(res.status).toBe(404)
   })
 
   it("rejects unknown /api routes with 401 when unauthenticated", async () => {
-    const res = await app.request("/api/unknown")
+    const res = await t.app.request("/api/unknown")
 
     expect(res.status).toBe(401)
     expect(await res.json()).toMatchObject({ code: "UNAUTHORIZED" })
 
-    const obsoleteRes = await app.request("/api/v1/me")
+    const obsoleteRes = await t.app.request("/api/v1/me")
 
     expect(obsoleteRes.status).toBe(401)
     expect(await obsoleteRes.json()).toMatchObject({ code: "UNAUTHORIZED" })

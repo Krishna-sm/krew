@@ -8,19 +8,23 @@ import {
   updateDepartmentSchema,
 } from "@krew/contracts-department"
 import { Hono } from "hono"
-import { requireAdmin } from "../middleware/auth"
+import { withPolicy } from "../middleware/policy"
 import { validate } from "../middleware/validate"
 import type { Services } from "../services"
 import type { UserEnv } from "../types"
 
 export const createDepartmentRoutes = (services: Services) =>
   new Hono<UserEnv>()
-    .get("/", validate("query", listDepartmentsQuerySchema), async (c) =>
-      c.json(await services.departments.listDepartments(c.req.valid("query")))
+    .get(
+      "/",
+      withPolicy("departments", "view"),
+      validate("query", listDepartmentsQuerySchema),
+      async (c) =>
+        c.json(await services.departments.listDepartments(c.req.valid("query")))
     )
     .post(
       "/",
-      requireAdmin,
+      withPolicy("departments", "create"),
       validate("json", createDepartmentSchema),
       async (c) =>
         c.json(
@@ -30,7 +34,7 @@ export const createDepartmentRoutes = (services: Services) =>
     )
     .post(
       "/transfer",
-      requireAdmin,
+      withPolicy("departments", "transfer_members"),
       validate("json", bulkTransferMembersSchema),
       async (c) => {
         const { targetDepartmentId, userIds } = c.req.valid("json")
@@ -44,6 +48,7 @@ export const createDepartmentRoutes = (services: Services) =>
     )
     .get(
       "/:identifier",
+      withPolicy("departments", "view"),
       validate("param", departmentIdentifierParamSchema),
       async (c) =>
         c.json(
@@ -54,7 +59,7 @@ export const createDepartmentRoutes = (services: Services) =>
     )
     .patch(
       "/:id",
-      requireAdmin,
+      withPolicy("departments", "edit"),
       validate("param", departmentIdParamSchema),
       validate("json", updateDepartmentSchema),
       async (c) =>
@@ -67,7 +72,7 @@ export const createDepartmentRoutes = (services: Services) =>
     )
     .post(
       "/:id/archive",
-      requireAdmin,
+      withPolicy("departments", "archive"),
       validate("param", departmentIdParamSchema),
       validate("json", archiveDepartmentSchema),
       async (c) => {
@@ -80,7 +85,7 @@ export const createDepartmentRoutes = (services: Services) =>
     )
     .post(
       "/:id/unarchive",
-      requireAdmin,
+      withPolicy("departments", "archive"),
       validate("param", departmentIdParamSchema),
       async (c) => {
         await services.departments.unarchiveDepartment(c.req.valid("param").id)
@@ -89,6 +94,7 @@ export const createDepartmentRoutes = (services: Services) =>
     )
     .get(
       "/:identifier/members",
+      withPolicy("departments", "view"),
       validate("param", departmentIdentifierParamSchema),
       async (c) =>
         c.json(

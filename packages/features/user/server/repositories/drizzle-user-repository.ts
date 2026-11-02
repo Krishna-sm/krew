@@ -9,7 +9,6 @@ const profileSelect = {
   name: user.name,
   email: user.email,
   phoneNumber: user.phoneNumber,
-  role: user.role,
 }
 
 export class DrizzleUserRepository implements IUserRepository {

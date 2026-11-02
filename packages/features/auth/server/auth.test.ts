@@ -1,4 +1,4 @@
-import { session, user, verification } from "@krew/db/schema"
+import { ROLE_IDS, session, user, verification } from "@krew/db/schema"
 import { DEFAULT_SUPER_ADMIN, seedSuperAdmin } from "@krew/db/seed/super-admin"
 import { createTestDatabase, type TestDatabase } from "@krew/db/testing"
 import { eq } from "drizzle-orm"
@@ -112,7 +112,7 @@ describe("send OTP", () => {
 })
 
 describe("verify OTP", () => {
-  it("signs in with the right code and the session carries the role", async () => {
+  it("signs in with the right code and the session carries the role id", async () => {
     await sendOtp(PHONE)
 
     const res = await verify(PHONE, lastCode())
@@ -130,7 +130,7 @@ describe("verify OTP", () => {
       user: {
         phoneNumber: PHONE,
         phoneNumberVerified: true,
-        role: "super_admin",
+        roleId: ROLE_IDS.superAdmin,
         name: DEFAULT_SUPER_ADMIN.name,
       },
     })
@@ -229,15 +229,15 @@ describe("closed endpoints", () => {
 
     const res = await post(
       "/update-user",
-      { role: "employee" },
+      { roleId: ROLE_IDS.employee },
       { cookie: cookie ?? "" }
     )
 
     expect(res.status).toBe(400)
     const [row] = await testDb.db
-      .select({ role: user.role })
+      .select({ roleId: user.roleId })
       .from(user)
       .where(eq(user.phoneNumber, PHONE))
-    expect(row?.role).toBe("super_admin")
+    expect(row?.roleId).toBe(ROLE_IDS.superAdmin)
   })
 })

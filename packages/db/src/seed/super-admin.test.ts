@@ -1,6 +1,7 @@
 import { ConflictError, ValidationError } from "@krew/infra/errors"
 import { eq } from "drizzle-orm"
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
+import { ROLE_IDS } from "../schema/role"
 import { user } from "../schema/user"
 import { createTestDatabase, type TestDatabase } from "../testing"
 import {
@@ -24,7 +25,7 @@ beforeEach(async () => {
 })
 
 const superAdmins = () =>
-  testDb.db.select().from(user).where(eq(user.role, "super_admin"))
+  testDb.db.select().from(user).where(eq(user.roleId, ROLE_IDS.superAdmin))
 
 describe("superAdminFromEnv", () => {
   it("defaults to the krew owner, stored as E.164", () => {
@@ -58,7 +59,7 @@ describe("seedSuperAdmin", () => {
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({
       ...DEFAULT_SUPER_ADMIN,
-      role: "super_admin",
+      roleId: ROLE_IDS.superAdmin,
       emailVerified: false,
       phoneNumberVerified: false,
     })
@@ -132,7 +133,7 @@ describe("user table", () => {
         name: "Second",
         email: "second@krew.app",
         phoneNumber: "+919876543210",
-        role: "super_admin",
+        roleId: ROLE_IDS.superAdmin,
       })
     ).rejects.toMatchObject({
       cause: expect.objectContaining({
@@ -142,11 +143,15 @@ describe("user table", () => {
     })
   })
 
-  it("allows many users with other roles", async () => {
+  it("allows many users with other roles, and a new user is an employee", async () => {
     await testDb.db.insert(user).values([
       { name: "A", email: "a@krew.app", phoneNumber: "+919876543210" },
       { name: "B", email: "b@krew.app", phoneNumber: "+919876543211" },
     ])
-    expect(await testDb.db.select().from(user)).toHaveLength(2)
+    const rows = await testDb.db.select().from(user)
+    expect(rows.map((row) => row.roleId)).toEqual([
+      ROLE_IDS.employee,
+      ROLE_IDS.employee,
+    ])
   })
 })
