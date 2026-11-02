@@ -1,0 +1,40 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as TabsStories from "./tabs.stories"
+
+<Meta of={TabsStories} />
+
+# Tabs Primitive
+
+The `Tabs` primitive for Web (`@krew/ui`) provides accessible tabbed navigation powered by `@base-ui/react/tabs` headless primitives and styled with Krew Design System tokens.
+
+### Anatomy & Composition
+
+```tsx
+import { Tabs } from "@krew/ui/components/tabs"
+
+;<Tabs defaultValue="active" variant="line">
+  <Tabs.List aria-label="Department sections">
+    <Tabs.Tab value="active">Active</Tabs.Tab>
+    <Tabs.Tab value="archived">Archived</Tabs.Tab>
+  </Tabs.List>
+  <Tabs.Panel value="active">
+    <p>Active items</p>
+  </Tabs.Panel>
+  <Tabs.Panel value="archived">
+    <p>Archived items</p>
+  </Tabs.Panel>
+</Tabs>
+```
+
+### Variants
+
+- **`line` (default):** Clean bottom border underline indicator (`border-brand`) with subtle inactive text. Ideal for page-level navigation and primary views.
+- **`section`:** Elevated section header tabs with light muted background container. Ideal for sub-views and card containers.
+- **`switcher`:** Segmented control container with elevated active pill. Ideal for binary or tertiary toggles (e.g. Active vs Archived).
+- **`pills`:** Independent rounded chips with soft brand background when active. Ideal for category filters.
+
+### Accessibility
+
+- Full WAI-ARIA `tablist`, `tab`, and `tabpanel` compliance via `@base-ui/react/tabs`.
+- Keyboard navigation: Left/Right arrows cycle through tabs; Home/End jump to first/last tab.
+- Focus-visible rings bound to `--brand` with proper offset.

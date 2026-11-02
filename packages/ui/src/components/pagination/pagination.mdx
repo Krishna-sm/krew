@@ -1,0 +1,47 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as PaginationStories from "./pagination.stories"
+
+<Meta of={PaginationStories} />
+
+# Pagination Primitive
+
+The `Pagination` primitive for Web (`@krew/ui`) provides accessible navigation for paginated datasets and tables.
+
+### Anatomy & Composition
+
+```tsx
+import { Pagination } from "@krew/ui/components/pagination"
+
+<Pagination aria-label="Department pages">
+  <Pagination.Content>
+    <Pagination.Item>
+      <Pagination.Previous onClick={() => setPage(p => p - 1)} />
+    </Pagination.Item>
+    <Pagination.Item>
+      <Pagination.Link page={1} isActive>1</Pagination.Link>
+    </Pagination.Item>
+    <Pagination.Item>
+      <Pagination.Link page={2}>2</Pagination.Link>
+    </Pagination.Item>
+    <Pagination.Item>
+      <Pagination.Ellipsis />
+    </Pagination.Item>
+    <Pagination.Item>
+      <Pagination.Next onClick={() => setPage(p => p + 1)} />
+    </Pagination.Item>
+  </Pagination.Content>
+</Pagination>
+
+<Pagination.Info current={1} pageSize={10} total={48} />
+```
+
+### Components
+
+- **`Pagination.Root`**: `<nav>` wrapper with `role="navigation"`.
+- **`Pagination.Content`**: Horizontal flex container for pagination controls.
+- **`Pagination.Item`**: List item wrapper for each button or ellipsis.
+- **`Pagination.Link`**: Page number button composing `Button` variant="ghost" or "secondary" with `aria-current="page"`.
+- **`Pagination.Previous`**: Button with `ChevronLeft` icon.
+- **`Pagination.Next`**: Button with `ChevronRight` icon.
+- **`Pagination.Ellipsis`**: Accessible `...` symbol for truncated page ranges.
+- **`Pagination.Info`**: Micro-copy displaying the current slice and total items.
