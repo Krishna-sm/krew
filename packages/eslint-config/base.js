@@ -152,6 +152,17 @@ export const uiRestrictedSyntaxRule = createRestrictedSyntaxRule(
   noHardcodedStringsSelectors
 )
 
+const noInlineParsingSelectors = [
+  {
+    selector:
+      "CallExpression[callee.property.name=/^(safeParse|parse|safeParseAsync|parseAsync)$/]:not([callee.object.name='JSON'])",
+    message:
+      "Validate input at the route with validate(target, schema) from apps/api/src/middleware/validate.ts and read c.req.valid(target). Controllers and feature services take parsed contract types and never parse.",
+  },
+]
+
+const noInlineParsingRule = createRestrictedSyntaxRule(noInlineParsingSelectors)
+
 export const baseConfig = [
   js.configs.recommended,
   eslintConfigPrettier,
@@ -172,6 +183,11 @@ export const baseConfig = [
       ...restrictedImportsRule,
       ...restrictedSyntaxRule,
     },
+  },
+  {
+    files: ["src/controllers/**/*.ts", "server/**/*.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: noInlineParsingRule,
   },
   {
     ignores: [
