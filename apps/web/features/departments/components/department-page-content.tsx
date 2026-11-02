@@ -1,17 +1,18 @@
 "use client"
 
-import {
-  DepartmentListView,
-  useDepartmentsFeature,
-} from "@/features/departments"
+import { LocalsProvider } from "@krew/locals/client"
+import * as React from "react"
+import { useDepartmentsFeature } from "../hooks"
+import { DepartmentListView } from "./department-list-view"
 
-export function DepartmentPageContent() {
+function DepartmentPageInner() {
   const feature = useDepartmentsFeature()
 
   return (
     <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
       <DepartmentListView
         departments={feature.desktopDepartments}
+        mobileDepartments={feature.mobileDepartments}
         allDepartments={feature.departments}
         isLoading={feature.isLoading}
         searchQuery={feature.searchQuery}
@@ -39,5 +40,15 @@ export function DepartmentPageContent() {
         isTransferring={feature.isTransferring}
       />
     </div>
+  )
+}
+
+export function DepartmentPageContent() {
+  return (
+    <LocalsProvider>
+      <React.Suspense fallback={null}>
+        <DepartmentPageInner />
+      </React.Suspense>
+    </LocalsProvider>
   )
 }

@@ -109,6 +109,7 @@ export interface FieldLabelProps extends Omit<
   "color"
 > {
   optional?: boolean
+  required?: boolean
   children?: React.ReactNode
 }
 
@@ -116,6 +117,7 @@ export function FieldLabel({
   className,
   children,
   optional,
+  required,
   htmlFor,
   id,
   ...props
@@ -124,6 +126,7 @@ export function FieldLabel({
   const resolvedHtmlFor = htmlFor ?? field?.controlId
   const resolvedId = id ?? field?.labelId
   const isOptional = optional ?? (field ? !field.required : false)
+  const isRequired = required ?? false
 
   return (
     <label
@@ -138,6 +141,11 @@ export function FieldLabel({
     >
       <Typography as="span" variant="body-14-medium" color="text">
         {children}
+        {isRequired ? (
+          <span className="text-status-rejected ml-0.5" aria-hidden="true">
+            *
+          </span>
+        ) : null}
       </Typography>
       {isOptional ? (
         <Typography as="span" variant="body-14" color="text-muted">

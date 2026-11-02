@@ -1,3 +1,5 @@
+"use client"
+
 import {
   archiveDepartmentSchema,
   departmentFormMessages,
@@ -131,7 +133,7 @@ export function ArchiveDepartmentDialog({
               </div>
             </Modal.Body>
 
-            <Modal.Footer>
+            <Modal.Footer className="border-t-0 pt-2 sm:pt-3">
               <Button
                 type="button"
                 variant="secondary"
@@ -159,7 +161,13 @@ export function ArchiveDepartmentDialog({
               {serverError && (
                 <div className="flex items-center gap-2 rounded-button bg-status-rejected-bg px-3.5 py-2.5 text-caption-12 text-status-rejected">
                   <Icon name="WarningCircle" size="sm" />
-                  <span>{serverError}</span>
+                  <Typography
+                    as="span"
+                    variant="caption-12"
+                    color="status-rejected"
+                  >
+                    {serverError}
+                  </Typography>
                 </div>
               )}
 
@@ -194,7 +202,7 @@ export function ArchiveDepartmentDialog({
               </Field>
             </Modal.Body>
 
-            <Modal.Footer>
+            <Modal.Footer className="border-t-0 pt-2 sm:pt-3">
               <Button
                 type="button"
                 variant="secondary"
