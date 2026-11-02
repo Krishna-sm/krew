@@ -59,10 +59,6 @@ export function CreateDepartmentModal({
   const computedSlug = React.useMemo(() => toSlug(nameValue), [nameValue])
   const slugPreview = `/${computedSlug}`
 
-  const handleFormSubmit = async (data: CreateDepartmentInput) => {
-    await onSubmit(data)
-  }
-
   return (
     <Modal open={open} onOpenChange={handleClose}>
       <Modal.Backdrop />
@@ -75,7 +71,7 @@ export function CreateDepartmentModal({
           <Modal.CloseButton />
         </Modal.Header>
 
-        <form onSubmit={handleSubmit(handleFormSubmit)}>
+        <form onSubmit={handleSubmit(onSubmit)}>
           <Modal.Body className="space-y-4">
             <Field invalid={Boolean(errors.name)}>
               <Field.Label htmlFor="dept-name">

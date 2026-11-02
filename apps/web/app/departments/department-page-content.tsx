@@ -25,7 +25,6 @@ export function DepartmentPageContent() {
   const [selectedForTransfer, setSelectedForTransfer] =
     React.useState<DepartmentSummaryResponse | null>(null)
 
-  // API Queries & Mutations
   const { data: departments = [], isLoading } = useDepartmentsQuery({
     includeArchived: true,
   })

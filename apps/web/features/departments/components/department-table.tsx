@@ -111,6 +111,10 @@ export function DepartmentTable({
           departments.map((dept) => {
             const isArchived = Boolean(dept.archivedAt)
             const slugDisplay = `/${dept.slug}`
+            const memberCountUnit =
+              dept.memberCount === 1
+                ? t("department.table.member")
+                : t("department.table.membersPlural")
 
             return (
               <Table.Row key={dept.id}>
@@ -183,18 +187,14 @@ export function DepartmentTable({
                     >
                       <span>{dept.memberCount}</span>
                       <span className="text-text-muted text-caption-12 ml-1">
-                        {dept.memberCount === 1
-                          ? t("department.table.member")
-                          : t("department.table.membersPlural")}
+                        {memberCountUnit}
                       </span>
                     </Button>
                   ) : (
                     <span className="inline-flex items-center gap-1.5 text-body-14 text-text">
                       <span>{dept.memberCount}</span>
                       <span className="text-text-muted text-caption-12">
-                        {dept.memberCount === 1
-                          ? t("department.table.member")
-                          : t("department.table.membersPlural")}
+                        {memberCountUnit}
                       </span>
                     </span>
                   )}

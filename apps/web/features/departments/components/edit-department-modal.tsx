@@ -51,10 +51,6 @@ export function EditDepartmentModal({
 
   if (!department) return null
 
-  const handleFormSubmit = async (data: UpdateDepartmentInput) => {
-    await onSubmit(department.id, data)
-  }
-
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
       <Modal.Backdrop />
@@ -67,7 +63,7 @@ export function EditDepartmentModal({
           <Modal.CloseButton />
         </Modal.Header>
 
-        <form onSubmit={handleSubmit(handleFormSubmit)}>
+        <form onSubmit={handleSubmit((data) => onSubmit(department.id, data))}>
           <Modal.Body className="space-y-4">
             <Field invalid={Boolean(errors.name)}>
               <Field.Label htmlFor="edit-dept-name">

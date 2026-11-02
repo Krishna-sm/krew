@@ -106,6 +106,17 @@ export function TableRow({
   )
 }
 
+const ALIGN_CLASSES: Record<TableAlign, string> = {
+  left: "text-left",
+  center: "text-center",
+  right: "text-right",
+}
+
+const DENSITY_PADDING: Record<TableDensity, string> = {
+  normal: "py-3.5 px-4 text-body-14",
+  compact: "py-2.5 px-3.5 text-caption-12",
+}
+
 export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElement> {
   align?: TableAlign
 }
@@ -116,17 +127,11 @@ export function TableHead({
   children,
   ...props
 }: TableHeadProps) {
-  const alignClass: Record<TableAlign, string> = {
-    left: "text-left",
-    center: "text-center",
-    right: "text-right",
-  }
-
   return (
     <th
       className={cn(
         "h-11 px-4 text-caption-12-medium text-text-muted font-medium select-none whitespace-nowrap align-middle",
-        alignClass[align],
+        ALIGN_CLASSES[align],
         className
       )}
       {...props}
@@ -148,23 +153,12 @@ export function TableCell({
 }: TableCellProps) {
   const { density } = React.useContext(TableContext)
 
-  const alignClass: Record<TableAlign, string> = {
-    left: "text-left",
-    center: "text-center",
-    right: "text-right",
-  }
-
-  const densityPadding: Record<TableDensity, string> = {
-    normal: "py-3.5 px-4 text-body-14",
-    compact: "py-2.5 px-3.5 text-caption-12",
-  }
-
   return (
     <td
       className={cn(
         "text-text align-middle",
-        densityPadding[density],
-        alignClass[align],
+        DENSITY_PADDING[density],
+        ALIGN_CLASSES[align],
         className
       )}
       {...props}
