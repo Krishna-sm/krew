@@ -561,9 +561,11 @@ Geometry, timing and keyframes live once in [`packages/ui-shared/state-illustrat
 | `WanderingPeriodIllustration` | Not found  |  ✓  |   ✓    |                                                 |
 | `RingFillIllustration`        | App update |     |   ✓    | `progress` (0–1; leave unset while idle)        |
 | `ForcedUpdateIllustration`    | App update |     |   ✓    |                                                 |
+| `LocationIllustration`        | Location   |     |   ✓    |                                                 |
 
 - Network art: pass `status="reconnecting"` while a retry is in flight (the search speeds up) and `"online"` when it succeeds (the dot turns green and settles).
 - `RingFillIllustration`: a short arc circles the ring until `progress` is set, then the ring tracks it and a check pops at `1`.
+- `LocationIllustration`: static (no animation), a folded map with a pin and a warning badge. Use it wherever location permission or location services are missing, as in `LocationPermissionSheet` in `apps/mobile/features/permissions`.
 - Where each one goes: a full screen or page (`SignalHunt`, `FourOhFour`, `WanderingPeriod`), inside a `Card` (`UnpluggedDot`, `KudosHeart`), or in a `Modal` on web and a `BottomSheet` on mobile (`Radar`, `FallenDot`, `RingFill`, `ForcedUpdate`). Make the forced-update sheet `dismissible={false}` with no handle.
 - Stories: `Illustrations/System states` shows each one alone; `Illustrations/System states/Recipes` shows it in its screen, card, dialog or sheet.
 
