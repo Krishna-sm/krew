@@ -4,6 +4,7 @@ import {
   NotFoundError,
   ValidationError,
 } from "@krew/infra/errors"
+import { buildRowPatch } from "@krew/infra/validation"
 import type {
   DepartmentMember,
   DepartmentRecord,
@@ -82,59 +83,72 @@ export class DepartmentService {
       )
     }
 
-    const patch: Partial<{
-      name: string
-      code: string
-      slug: string
-      description: string | null
-      leadId: string | null
-    }> = {}
+    const nextName =
+      params.name !== undefined ? params.name.trim() : current.name
+    const nextCode =
+      params.code !== undefined
+        ? params.code.trim().toUpperCase()
+        : current.code
+    const nextSlug = params.name !== undefined ? toSlug(nextName) : current.slug
+    const nextDescription =
+      params.description !== undefined
+        ? (params.description?.trim() ?? null)
+        : current.description
+    const nextLeadId =
+      params.leadId !== undefined ? (params.leadId ?? null) : current.leadId
 
-    if (params.name && params.name.trim() !== current.name) {
-      const trimmedName = params.name.trim()
-      const newSlug = toSlug(trimmedName)
-
-      const existingName = await this.departments.findActiveByName(trimmedName)
+    if (nextName !== current.name) {
+      const existingName = await this.departments.findActiveByName(nextName)
       if (existingName && existingName.id !== id) {
         throw new ConflictError(
           "DEPARTMENT_NAME_EXISTS",
-          `Department with name "${trimmedName}" already exists`,
-          { name: trimmedName }
+          `Department with name "${nextName}" already exists`,
+          { name: nextName }
         )
       }
+    }
 
-      const existingSlug = await this.departments.findActiveBySlug(newSlug)
+    if (nextSlug !== current.slug) {
+      const existingSlug = await this.departments.findActiveBySlug(nextSlug)
       if (existingSlug && existingSlug.id !== id) {
         throw new ConflictError(
           "DEPARTMENT_SLUG_EXISTS",
-          `Department with slug "${newSlug}" already exists`,
-          { slug: newSlug }
+          `Department with slug "${nextSlug}" already exists`,
+          { slug: nextSlug }
         )
       }
-
-      patch.name = trimmedName
-      patch.slug = newSlug
     }
 
-    if (params.code && params.code.trim().toUpperCase() !== current.code) {
-      const trimmedCode = params.code.trim().toUpperCase()
-      const existingCode = await this.departments.findActiveByCode(trimmedCode)
+    if (nextCode !== current.code) {
+      const existingCode = await this.departments.findActiveByCode(nextCode)
       if (existingCode && existingCode.id !== id) {
         throw new ConflictError(
           "DEPARTMENT_CODE_EXISTS",
-          `Department with code "${trimmedCode}" already exists`,
-          { code: trimmedCode }
+          `Department with code "${nextCode}" already exists`,
+          { code: nextCode }
         )
       }
-      patch.code = trimmedCode
     }
 
-    if (params.description !== undefined) {
-      patch.description = params.description?.trim() ?? null
-    }
+    const patch = buildRowPatch(
+      {
+        name: current.name,
+        code: current.code,
+        slug: current.slug,
+        description: current.description,
+        leadId: current.leadId,
+      },
+      {
+        name: nextName,
+        code: nextCode,
+        slug: nextSlug,
+        description: nextDescription,
+        leadId: nextLeadId,
+      }
+    )
 
-    if (params.leadId !== undefined) {
-      patch.leadId = params.leadId ?? null
+    if (Object.keys(patch).length === 0) {
+      return current
     }
 
     const updated = await this.departments.update(id, patch)

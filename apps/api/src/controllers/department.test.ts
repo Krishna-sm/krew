@@ -183,7 +183,6 @@ describe("Department API Routes", () => {
     it("updates name and auto-syncs slug", async () => {
       const cookie = await signInSuperAdmin()
 
-      // Create a department first
       const createRes = await app.request("/api/departments", {
         method: "POST",
         headers: { "content-type": "application/json", cookie },
@@ -194,7 +193,6 @@ describe("Department API Routes", () => {
       })
       const created = await createRes.json()
 
-      // Update its name
       const patchRes = await app.request(`/api/departments/${created.id}`, {
         method: "PATCH",
         headers: { "content-type": "application/json", cookie },
@@ -238,7 +236,6 @@ describe("Department API Routes", () => {
       expect(archiveRes.status).toBe(200)
       expect(await archiveRes.json()).toEqual({ success: true })
 
-      // Active list should not include it anymore
       const listRes = await app.request("/api/departments", {
         headers: { cookie },
       })
