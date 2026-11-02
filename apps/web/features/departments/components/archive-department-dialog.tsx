@@ -63,10 +63,6 @@ export function ArchiveDepartmentDialog({
   const hasMembers = department.memberCount > 0
   const departmentSubtitle = `${department.name} (${department.code})`
 
-  const handleArchive = async (data: ArchiveFormValues) => {
-    await onConfirm(department.id, data.remark)
-  }
-
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
       <Modal.Backdrop />
@@ -132,7 +128,11 @@ export function ArchiveDepartmentDialog({
             </Modal.Footer>
           </div>
         ) : (
-          <form onSubmit={handleSubmit(handleArchive)}>
+          <form
+            onSubmit={handleSubmit((data) =>
+              onConfirm(department.id, data.remark)
+            )}
+          >
             <Modal.Body className="space-y-4">
               <Typography as="p" variant="body-14" color="text">
                 {t("department.archive.explanation")}

@@ -68,7 +68,6 @@ export function DepartmentListView({
   isArchiving = false,
   isTransferring = false,
 }: DepartmentListViewProps) {
-  // Modal states
   const [isCreateOpen, setIsCreateOpen] = React.useState(false)
   const [editingDepartment, setEditingDepartment] =
     React.useState<DepartmentSummaryResponse | null>(null)
@@ -77,7 +76,6 @@ export function DepartmentListView({
   const [transferDepartment, setTransferDepartment] =
     React.useState<DepartmentSummaryResponse | null>(null)
 
-  // Filter departments by active status tab and search query
   const filteredDepartments = React.useMemo(() => {
     return departments.filter((dept) => {
       const isArchived = Boolean(dept.archivedAt)
@@ -97,7 +95,6 @@ export function DepartmentListView({
     })
   }, [departments, statusTab, searchQuery])
 
-  // Compute counts
   const activeCount = React.useMemo(
     () => departments.filter((d) => !d.archivedAt).length,
     [departments]
@@ -107,7 +104,6 @@ export function DepartmentListView({
     [departments]
   )
 
-  // Paginate filtered results
   const paginatedDepartments = React.useMemo(() => {
     const startIndex = (page - 1) * pageSize
     return filteredDepartments.slice(startIndex, startIndex + pageSize)
@@ -120,7 +116,6 @@ export function DepartmentListView({
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-7xl mx-auto py-6 px-4 sm:px-6">
-      {/* Page Header */}
       <DepartmentHeader
         searchQuery={searchQuery}
         onSearchChange={onSearchChange}
@@ -128,7 +123,6 @@ export function DepartmentListView({
         totalCount={filteredDepartments.length}
       />
 
-      {/* Filter Tabs Bar */}
       <div className="flex items-center justify-between border-b border-border pb-3">
         <DepartmentStatusTabs
           value={statusTab}
@@ -138,7 +132,6 @@ export function DepartmentListView({
         />
       </div>
 
-      {/* Table & Pagination Container */}
       <div className="flex flex-col gap-3">
         <DepartmentTable
           departments={paginatedDepartments}
@@ -156,7 +149,6 @@ export function DepartmentListView({
         />
       </div>
 
-      {/* Modals */}
       <CreateDepartmentModal
         open={isCreateOpen}
         onOpenChange={setIsCreateOpen}

@@ -12,6 +12,17 @@ import type {
 import * as React from "react"
 import { apiClient, type ApiClient } from "../../../lib/api-client"
 
+async function handleResponse<T>(
+  res: { ok: boolean; json: () => Promise<unknown> },
+  fallbackMessage: string
+): Promise<T> {
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({ message: fallbackMessage }))
+    throw error
+  }
+  return (await res.json()) as T
+}
+
 export function createDepartmentApi(client: ApiClient = apiClient) {
   return {
     async listDepartments(
@@ -26,13 +37,10 @@ export function createDepartmentApi(client: ApiClient = apiClient) {
               : undefined,
         },
       })
-      if (!res.ok) {
-        const error = await res
-          .json()
-          .catch(() => ({ message: "Failed to fetch departments" }))
-        throw error
-      }
-      return (await res.json()) as DepartmentSummaryResponse[]
+      return handleResponse<DepartmentSummaryResponse[]>(
+        res,
+        "Failed to fetch departments"
+      )
     },
 
     async getDepartment(
@@ -41,13 +49,10 @@ export function createDepartmentApi(client: ApiClient = apiClient) {
       const res = await client.api.departments[":identifier"].$get({
         param: { identifier },
       })
-      if (!res.ok) {
-        const error = await res
-          .json()
-          .catch(() => ({ message: "Department not found" }))
-        throw error
-      }
-      return (await res.json()) as DepartmentSummaryResponse
+      return handleResponse<DepartmentSummaryResponse>(
+        res,
+        "Department not found"
+      )
     },
 
     async getDepartmentMembers(
@@ -56,13 +61,10 @@ export function createDepartmentApi(client: ApiClient = apiClient) {
       const res = await client.api.departments[":identifier"].members.$get({
         param: { identifier },
       })
-      if (!res.ok) {
-        const error = await res
-          .json()
-          .catch(() => ({ message: "Failed to fetch members" }))
-        throw error
-      }
-      return (await res.json()) as DepartmentMemberResponse[]
+      return handleResponse<DepartmentMemberResponse[]>(
+        res,
+        "Failed to fetch members"
+      )
     },
 
     async addDepartment(
@@ -71,13 +73,10 @@ export function createDepartmentApi(client: ApiClient = apiClient) {
       const res = await client.api.departments.$post({
         json: input,
       })
-      if (!res.ok) {
-        const error = await res
-          .json()
-          .catch(() => ({ message: "Failed to create department" }))
-        throw error
-      }
-      return (await res.json()) as DepartmentSummaryResponse
+      return handleResponse<DepartmentSummaryResponse>(
+        res,
+        "Failed to create department"
+      )
     },
 
     async updateDepartment(
@@ -88,13 +87,10 @@ export function createDepartmentApi(client: ApiClient = apiClient) {
         param: { id },
         json: input,
       })
-      if (!res.ok) {
-        const error = await res
-          .json()
-          .catch(() => ({ message: "Failed to update department" }))
-        throw error
-      }
-      return (await res.json()) as DepartmentSummaryResponse
+      return handleResponse<DepartmentSummaryResponse>(
+        res,
+        "Failed to update department"
+      )
     },
 
     async archiveDepartment(
@@ -105,13 +101,10 @@ export function createDepartmentApi(client: ApiClient = apiClient) {
         param: { id },
         json: input,
       })
-      if (!res.ok) {
-        const error = await res
-          .json()
-          .catch(() => ({ message: "Failed to archive department" }))
-        throw error
-      }
-      return (await res.json()) as ArchiveDepartmentResponse
+      return handleResponse<ArchiveDepartmentResponse>(
+        res,
+        "Failed to archive department"
+      )
     },
 
     async transferMembers(
@@ -120,13 +113,10 @@ export function createDepartmentApi(client: ApiClient = apiClient) {
       const res = await client.api.departments.transfer.$post({
         json: input,
       })
-      if (!res.ok) {
-        const error = await res
-          .json()
-          .catch(() => ({ message: "Failed to transfer members" }))
-        throw error
-      }
-      return (await res.json()) as TransferMembersResponse
+      return handleResponse<TransferMembersResponse>(
+        res,
+        "Failed to transfer members"
+      )
     },
   }
 }
