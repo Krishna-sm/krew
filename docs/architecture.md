@@ -62,68 +62,9 @@ The auth feature lives in `packages/features/auth` (`@krew/feature-auth/server`)
 
 ## 4. Permissions (RBAC with scope)
 
-**Model:** role → list of `(permission, scope)` grants.
+Roles are rows, each holding `(resource, action, scopes)` rules. `super_admin` is the locked role that every check allows. The API guards routes with `withPolicy`, and web and mobile gate UI with `<HasPermission>` from `@krew/feature-access-control/client`.
 
-- **Permission catalog lives in code** (`packages/contract/permissions.ts`) — the admin panel can only pick from this list.
-- **Roles and their grants live in the DB**, so an admin can edit them from the admin panel. Three system roles are seeded: Employee, Manager, Admin.
-- **Scope:** `own` (my records) · `team` (people whose `manager_id` is me) · `all`.
-
-```ts
-// packages/contract/permissions.ts
-export const PERMISSIONS = [
-  "attendance:punch",
-  "attendance:read",
-  "attendance:review", // regularization approve/reject
-  "leave:apply",
-  "leave:read",
-  "leave:review", // approve/reject
-  "employee:read",
-  "employee:manage", // invite, edit, deactivate
-  "role:manage",
-  "policy:manage", // leave types, holidays, office, work hours
-  "feedback:anonymous:read",
-  "audit:read",
-] as const
-
-export type Permission = (typeof PERMISSIONS)[number]
-export type Scope = "own" | "team" | "all"
-```
-
-| Role     | Typical grants                                                                                                      |
-| :------- | :------------------------------------------------------------------------------------------------------------------ |
-| Employee | `attendance:punch` own, `attendance:read` own, `leave:apply` own, `leave:read` own, `employee:read` all (directory) |
-| Manager  | Employee grants + `attendance:read` team, `attendance:review` team, `leave:read` team, `leave:review` team          |
-| Admin    | Everything, scope `all`                                                                                             |
-
-**Hard rules the API enforces regardless of grants**
-
-1. A `*:review` permission never applies to your **own** request (no self-approval).
-2. `team` scope is checked against the **target's** `manager_id`, not the actor's role name.
-3. An employee can edit only a whitelist of their own fields (phone, emergency contact, avatar). Role, manager, office, status and leave balances are `employee:manage` / `policy:manage` only.
-4. The last role holding `role:manage` cannot lose it (no admin lockout).
-5. Every approve / reject / role change / balance adjustment writes an **audit log** row.
-
-```ts
-// apps/api/src/authz.ts
-export async function can(
-  actor: Actor,
-  perm: Permission,
-  target?: { employeeId: string; managerId: string | null }
-) {
-  const scope = actor.grants.get(perm)
-  if (!scope) return false
-  if (!target || scope === "all") return true
-  if (scope === "team") return target.managerId === actor.employeeId
-  return target.employeeId === actor.employeeId // own
-}
-
-export const requirePermission = (perm: Permission) =>
-  createMiddleware<Env>(async (c, next) => {
-    if (!c.get("actor").grants.has(perm))
-      return c.json({ error: "forbidden" }, 403)
-    await next()
-  })
-```
+The design, the vocabulary, the rules that run regardless of grants, and the map of the work are in **[access-control.md](./access-control.md)**.
 
 ---
 

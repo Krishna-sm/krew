@@ -20,5 +20,5 @@ Business logic lives in a feature package (`packages/features/<name>/server`), n
 - Map domain errors to HTTP responses with `mapDomainErrorToHttp`. Never return ad-hoc error shapes.
 - Use `commaSeparatedArray` for comma-delimited query parameters and `buildRowPatch(before, after)` for Drizzle `.set(patch)` updates.
 - Use `createLogger` from `@krew/infra/o11y` (no `console.log`).
-- Permissions and scope checks live in [docs/architecture.md](../../docs/architecture.md#4-permissions-rbac--scope). Server-side business rules live in [docs/architecture.md](../../docs/architecture.md#5-rules-that-must-run-on-the-server).
+- Permissions and scope checks live in [docs/access-control.md](../../docs/access-control.md). Server-side business rules live in [docs/architecture.md](../../docs/architecture.md#5-rules-that-must-run-on-the-server).
 - Deployments and environment variables live in [README.md](./README.md).

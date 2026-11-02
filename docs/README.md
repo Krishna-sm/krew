@@ -12,6 +12,7 @@
 | **[architecture.md](./architecture.md)**                       | Stack, repo layout, auth, permissions (RBAC + scope), server-side rules, hosting & cost, how features add schema               |
 | **[design.md](./design.md)**                                   | Tokens (Light/Dark), WCAG contrast, typography, icons, 18 components, motion & haptics                                         |
 | **[components.md](./components.md)**                           | Every built component on web and native: source, parts and key props. Read first before building UI                            |
+| **[access-control.md](./access-control.md)**                   | Roles and role policy (RBAC with scope), `withPolicy`, `<HasPermission>`, super admin, and the map of the access-control work  |
 | **[infra.md](./infra.md)**                                     | Infrastructure primitives: domain errors & HTTP mapping, validation helpers, form resolvers, and observability (`@krew/infra`) |
 | **[git-labels.md](./git-labels.md)**                           | When a PR needs an issue, every label: when to apply it, who applies it, what it triggers                                      |
 | **[phone-login-flow-design.md](./phone-login-flow-design.md)** | Phone login + OTP design exploration: 5 visual variants, screen anatomy, states. Reference for the phone login epic            |
