@@ -2,126 +2,89 @@ import {
   archiveDepartmentSchema,
   bulkTransferMembersSchema,
   createDepartmentSchema,
+  departmentIdentifierParamSchema,
+  departmentIdParamSchema,
   listDepartmentsQuerySchema,
   updateDepartmentSchema,
 } from "@krew/contracts-department"
-import { AuthorizationError, ValidationError } from "@krew/infra/errors"
 import { Hono } from "hono"
+import { requireAdmin } from "../middleware/auth"
+import { validate } from "../middleware/validate"
 import type { Services } from "../services"
 import type { UserEnv } from "../types"
 
-function requireAdmin(role?: string) {
-  if (role !== "admin" && role !== "super_admin") {
-    throw new AuthorizationError(
-      "FORBIDDEN",
-      "Only admins can manage departments"
-    )
-  }
-}
-
 export const createDepartmentRoutes = (services: Services) =>
   new Hono<UserEnv>()
-    .get("/", async (c) => {
-      const query = c.req.query()
-      const parsed = listDepartmentsQuerySchema.safeParse(query)
-      if (!parsed.success) {
-        throw new ValidationError(
-          "INVALID_QUERY_PARAMS",
-          "Invalid query parameters",
-          {
-            issues: parsed.error.issues,
-          }
+    .get("/", validate("query", listDepartmentsQuerySchema), async (c) =>
+      c.json(await services.departments.listDepartments(c.req.valid("query")))
+    )
+    .post(
+      "/",
+      requireAdmin,
+      validate("json", createDepartmentSchema),
+      async (c) =>
+        c.json(
+          await services.departments.createDepartment(c.req.valid("json")),
+          201
+        )
+    )
+    .post(
+      "/transfer",
+      requireAdmin,
+      validate("json", bulkTransferMembersSchema),
+      async (c) => {
+        const { targetDepartmentId, userIds } = c.req.valid("json")
+        return c.json(
+          await services.departments.transferMembers(
+            targetDepartmentId,
+            userIds
+          )
         )
       }
-
-      const departments = await services.departments.listDepartments(
-        parsed.data
-      )
-      return c.json(departments)
-    })
-    .post("/", async (c) => {
-      requireAdmin(c.var.userRole)
-
-      const body = await c.req.json().catch(() => ({}))
-      const parsed = createDepartmentSchema.safeParse(body)
-      if (!parsed.success) {
-        throw new ValidationError(
-          "INVALID_DEPARTMENT_INPUT",
-          "Validation failed",
-          {
-            issues: parsed.error.issues,
-          }
+    )
+    .get(
+      "/:identifier",
+      validate("param", departmentIdentifierParamSchema),
+      async (c) =>
+        c.json(
+          await services.departments.getDepartment(
+            c.req.valid("param").identifier
+          )
         )
-      }
-
-      const dept = await services.departments.createDepartment(parsed.data)
-      return c.json(dept, 201)
-    })
-    .post("/transfer", async (c) => {
-      requireAdmin(c.var.userRole)
-
-      const body = await c.req.json().catch(() => ({}))
-      const parsed = bulkTransferMembersSchema.safeParse(body)
-      if (!parsed.success) {
-        throw new ValidationError(
-          "INVALID_TRANSFER_INPUT",
-          "Validation failed",
-          {
-            issues: parsed.error.issues,
-          }
+    )
+    .patch(
+      "/:id",
+      requireAdmin,
+      validate("param", departmentIdParamSchema),
+      validate("json", updateDepartmentSchema),
+      async (c) =>
+        c.json(
+          await services.departments.updateDepartment(
+            c.req.valid("param").id,
+            c.req.valid("json")
+          )
         )
-      }
-
-      const result = await services.departments.transferMembers(
-        parsed.data.targetDepartmentId,
-        parsed.data.userIds
-      )
-      return c.json(result)
-    })
-    .get("/:identifier", async (c) => {
-      const identifier = c.req.param("identifier")
-      const dept = await services.departments.getDepartment(identifier)
-      return c.json(dept)
-    })
-    .patch("/:id", async (c) => {
-      requireAdmin(c.var.userRole)
-
-      const id = c.req.param("id")
-      const body = await c.req.json().catch(() => ({}))
-      const parsed = updateDepartmentSchema.safeParse(body)
-      if (!parsed.success) {
-        throw new ValidationError(
-          "INVALID_DEPARTMENT_INPUT",
-          "Validation failed",
-          {
-            issues: parsed.error.issues,
-          }
+    )
+    .post(
+      "/:id/archive",
+      requireAdmin,
+      validate("param", departmentIdParamSchema),
+      validate("json", archiveDepartmentSchema),
+      async (c) => {
+        await services.departments.archiveDepartment(
+          c.req.valid("param").id,
+          c.req.valid("json").remark
         )
+        return c.json({ success: true as const })
       }
-
-      const dept = await services.departments.updateDepartment(id, parsed.data)
-      return c.json(dept)
-    })
-    .post("/:id/archive", async (c) => {
-      requireAdmin(c.var.userRole)
-
-      const id = c.req.param("id")
-      const body = await c.req.json().catch(() => ({}))
-      const parsed = archiveDepartmentSchema.safeParse(body)
-      if (!parsed.success) {
-        throw new ValidationError(
-          "INVALID_ARCHIVE_INPUT",
-          "Archive remark is required",
-          { issues: parsed.error.issues }
+    )
+    .get(
+      "/:identifier/members",
+      validate("param", departmentIdentifierParamSchema),
+      async (c) =>
+        c.json(
+          await services.departments.getDepartmentMembers(
+            c.req.valid("param").identifier
+          )
         )
-      }
-
-      await services.departments.archiveDepartment(id, parsed.data.remark)
-      return c.json({ success: true })
-    })
-    .get("/:identifier/members", async (c) => {
-      const identifier = c.req.param("identifier")
-      const members =
-        await services.departments.getDepartmentMembers(identifier)
-      return c.json(members)
-    })
+    )

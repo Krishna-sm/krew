@@ -293,17 +293,6 @@ describe("DepartmentService", () => {
       ).rejects.toThrow(ValidationError)
     })
 
-    it("requires a non-empty remark to archive", async () => {
-      const dept = await service.createDepartment({
-        name: "Mobile",
-        code: "MOB",
-      })
-
-      await expect(service.archiveDepartment(dept.id, "   ")).rejects.toThrow(
-        ValidationError
-      )
-    })
-
     it("archives successfully and stores remark when active member count is 0", async () => {
       const dept = await service.createDepartment({
         name: "Mobile",

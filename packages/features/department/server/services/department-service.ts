@@ -1,4 +1,9 @@
-import { toSlug } from "@krew/contracts-department"
+import {
+  toSlug,
+  type CreateDepartmentOutput,
+  type ListDepartmentsQuery,
+  type UpdateDepartmentOutput,
+} from "@krew/contracts-department"
 import {
   ConflictError,
   NotFoundError,
@@ -12,25 +17,11 @@ import type {
 } from "../dtos/department"
 import type { IDepartmentRepository } from "../repositories/department-repository"
 
-export interface CreateDepartmentParams {
-  name: string
-  code: string
-  description?: string | null
-  leadId?: string | null
-}
-
-export interface UpdateDepartmentParams {
-  name?: string
-  code?: string
-  description?: string | null
-  leadId?: string | null
-}
-
 export class DepartmentService {
   constructor(private readonly departments: IDepartmentRepository) {}
 
   async createDepartment(
-    params: CreateDepartmentParams
+    params: CreateDepartmentOutput
   ): Promise<DepartmentRecord> {
     const slug = toSlug(params.name)
 
@@ -62,17 +53,17 @@ export class DepartmentService {
     }
 
     return this.departments.create({
-      name: params.name.trim(),
-      code: params.code.trim().toUpperCase(),
+      name: params.name,
+      code: params.code,
       slug,
-      description: params.description?.trim() ?? null,
+      description: params.description ?? null,
       leadId: params.leadId ?? null,
     })
   }
 
   async updateDepartment(
     id: string,
-    params: UpdateDepartmentParams
+    params: UpdateDepartmentOutput
   ): Promise<DepartmentRecord> {
     const current = await this.departments.findById(id)
     if (!current) {
@@ -83,19 +74,15 @@ export class DepartmentService {
       )
     }
 
-    const nextName =
-      params.name !== undefined ? params.name.trim() : current.name
-    const nextCode =
-      params.code !== undefined
-        ? params.code.trim().toUpperCase()
-        : current.code
+    const nextName = params.name ?? current.name
+    const nextCode = params.code ?? current.code
     const nextSlug = params.name !== undefined ? toSlug(nextName) : current.slug
     const nextDescription =
       params.description !== undefined
-        ? (params.description?.trim() ?? null)
+        ? params.description
         : current.description
     const nextLeadId =
-      params.leadId !== undefined ? (params.leadId ?? null) : current.leadId
+      params.leadId !== undefined ? params.leadId : current.leadId
 
     if (nextName !== current.name) {
       const existingName = await this.departments.findActiveByName(nextName)
@@ -173,21 +160,13 @@ export class DepartmentService {
     return dept
   }
 
-  async listDepartments(filter?: {
-    search?: string
-    includeArchived?: boolean
-  }): Promise<DepartmentSummary[]> {
+  async listDepartments(
+    filter: ListDepartmentsQuery
+  ): Promise<DepartmentSummary[]> {
     return this.departments.list(filter)
   }
 
   async archiveDepartment(id: string, remark: string): Promise<void> {
-    if (!remark || !remark.trim()) {
-      throw new ValidationError(
-        "REMARK_REQUIRED",
-        "A remark is required when archiving a department"
-      )
-    }
-
     const current = await this.departments.findById(id)
     if (!current) {
       throw new NotFoundError(
@@ -206,7 +185,7 @@ export class DepartmentService {
       )
     }
 
-    await this.departments.archive(id, remark.trim())
+    await this.departments.archive(id, remark)
   }
 
   async getDepartmentMembers(identifier: string): Promise<DepartmentMember[]> {
