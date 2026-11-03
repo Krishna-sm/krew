@@ -243,6 +243,13 @@ What is built in code, on which platform, and how to use it: [components.md](./c
   - Zero hardcoded colors. Never uses `color/brand` on light badges to preserve 4.5:1 WCAG AA contrast.
   - Subcomponents: `<Badge>`, `<Badge.Dot>`, `<Badge.Label>`, `<Badge.Icon>`.
 
+- **Notice (Inline Status Message)**
+  - Non-blocking message that stays next to its content (a form, a section, a page). Not a confirmation (`Alert`) and not transient (`Toast`).
+  - Container: radius `12px` (`radius/button`), padding `16px`, `12px` gap between icon and text. No border, no shadow.
+  - Variants reuse the §1.4 status pairs, the tint as background and the foreground only on the 20px icon: `success` → `status-approved`, `warning` → `status-pending`, `danger` → `status-rejected`, `info` → `status-upcoming`. Icons match Toast: `CheckCircle`, `WarningCircle`, `XCircle`, `Info`.
+  - Title `type/body-14-medium` in `color/text`; description `type/body-14` in `color/text-muted` (or `color/text` when there is no title). `text` and `text-muted` pass 4.5:1 on every tint in both themes (lowest: 5.90).
+  - Optional action below the text and a 44×44 ghost dismiss button at the end.
+
 - **Skeleton (Animated Shimmer Loader)**
   - Continuous animated shimmer loading placeholder (`1500ms` cycle).
   - Colors: strictly `color/border` base with shimmer gradient transitioning towards `color/bg` (Light) or `color/surface` (Dark). Zero custom/hardcoded colors.
