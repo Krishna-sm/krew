@@ -9,7 +9,9 @@
     "back": "वापस",
     "retry": "पुन: प्रयास करें",
     "okay": "ठीक है",
-    "gotIt": "समझ गया"
+    "gotIt": "समझ गया",
+    "notifications": "सूचनाएं",
+    "profile": "प्रोफ़ाइल"
   },
   "status": {
     "loading": "लोड हो रहा है...",
@@ -26,6 +28,9 @@
   "tabs": {
     "home": "होम",
     "settings": "सेटिंग्स"
+  },
+  "quickActions": {
+    "title": "त्वरित क्रियाएँ"
   },
   "permissions": {
     "location": {

@@ -9,7 +9,9 @@
     "back": "Back",
     "retry": "Try again",
     "okay": "Okay",
-    "gotIt": "Got it"
+    "gotIt": "Got it",
+    "notifications": "Notifications",
+    "profile": "Profile"
   },
   "status": {
     "loading": "Loading...",
@@ -26,6 +28,9 @@
   "tabs": {
     "home": "Home",
     "settings": "Settings"
+  },
+  "quickActions": {
+    "title": "Quick Actions"
   },
   "permissions": {
     "location": {
