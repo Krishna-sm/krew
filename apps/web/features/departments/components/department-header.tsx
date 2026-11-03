@@ -1,5 +1,6 @@
 "use client"
 
+import { HasPermission } from "@/lib/access-control"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Icon } from "@krew/ui/components/icon"
@@ -61,15 +62,17 @@ export function DepartmentHeader({
           </InputGroup>
         </div>
 
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={onAddClick}
-          className="h-10 px-4 font-medium whitespace-nowrap"
-        >
-          <Icon name="Plus" size="sm" color="surface" />
-          {t("department.actions.add")}
-        </Button>
+        <HasPermission resource="departments" action="create" fallback={null}>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={onAddClick}
+            className="h-10 px-4 font-medium whitespace-nowrap"
+          >
+            <Icon name="Plus" size="sm" color="surface" />
+            {t("department.actions.add")}
+          </Button>
+        </HasPermission>
       </div>
     </div>
   )

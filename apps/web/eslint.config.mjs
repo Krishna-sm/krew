@@ -1,7 +1,10 @@
 import {
+  createRestrictedSyntaxRule,
+  noHardcodedStringsSelectors,
+  noRoleNameRule,
+  noRoleNameSelectors,
   restrictedImportsRule,
   restrictedSyntaxRule,
-  uiRestrictedSyntaxRule,
 } from "@krew/eslint-config/base"
 import nextVitals from "eslint-config-next/core-web-vitals"
 import nextTs from "eslint-config-next/typescript"
@@ -31,6 +34,13 @@ const webRestrictedImportsRule = {
   ],
 }
 
+const webUiRestrictedSyntaxRule = createRestrictedSyntaxRule(
+  noHardcodedStringsSelectors,
+  noRoleNameSelectors
+)
+
+const testFiles = ["**/*.test.ts", "**/*.test.tsx", "**/*.test-d.ts"]
+
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -53,9 +63,17 @@ export default defineConfig([
     },
   },
   {
-    files: ["**/*.tsx", "**/*.stories.ts"],
+    files: ["**/*.{ts,tsx}"],
+    ignores: testFiles,
     rules: {
-      ...uiRestrictedSyntaxRule,
+      ...noRoleNameRule,
+    },
+  },
+  {
+    files: ["**/*.tsx", "**/*.stories.ts"],
+    ignores: testFiles,
+    rules: {
+      ...webUiRestrictedSyntaxRule,
     },
   },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),

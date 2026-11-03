@@ -1,6 +1,6 @@
 # Access control
 
-**Status: partly built.** Items 1 and 2 of the [map](#the-map) (the roles, the engine and the API) are built. Items 3 and 4 (the client and the roles page) are planned. This page is the design and the map of the work. The work is tracked in #143, and each work item in the map is a sub-issue of it.
+**Status: partly built.** Items 1, 2 and 3 of the [map](#the-map) (the roles, the engine, the API and the client) are built. Item 4 (the roles page) is planned. This page is the design and the map of the work. The work is tracked in #143, and each work item in the map is a sub-issue of it.
 
 ---
 
@@ -241,14 +241,14 @@ Each row is a sub-issue of #143. A PR that finishes one ticks its checks here.
 
 ### 3 — Shared client
 
-- [ ] `@krew/feature-access-control/client` exports `createAccessControlClient({ fetchMe })`, which returns `usePermissions`, `HasPermission` and `meQuery`. It imports no `react-dom`, `react-native`, `@krew/ui` or `@krew/ui-native`, and lint enforces it.
-- [ ] A type test shows `hasPermission("departments", "claim")` and `<HasPermission resource="roles" action="archive">` fail to compile.
-- [ ] Tests cover:
+- [x] `@krew/feature-access-control/client` exports `createAccessControlClient({ fetchMe })`, which returns `usePermissions`, `HasPermission` and `meQuery`. It imports no `react-dom`, `react-native`, `@krew/ui` or `@krew/ui-native`, and lint enforces it.
+- [x] A type test shows `hasPermission("departments", "claim")` and `<HasPermission resource="roles" action="archive">` fail to compile.
+- [x] Tests cover:
   - `<HasPermission>` renders `loading` while `/me` is pending, `fallback` without the rule, `children` with it, and `children` for the locked role.
   - `fallback` is a required prop.
-- [ ] Web: `apps/web/lib/access-control.ts` creates the client from the Hono RPC client, and one real screen uses `<HasPermission>`.
-- [ ] Mobile: adds `@tanstack/react-query`, creates the client in `apps/mobile/lib/access-control.ts`, and has a test that renders `<HasPermission>`.
-- [ ] Neither app branches on a role name: the role-name comparison rule from item 2 also covers `apps/web` and `apps/mobile`.
+- [x] Web: `apps/web/lib/access-control.ts` creates the client from the Hono RPC client, and one real screen uses `<HasPermission>`.
+- [x] Mobile: adds `@tanstack/react-query`, creates the client in `apps/mobile/lib/access-control.ts`, and has a test that renders `<HasPermission>`.
+- [x] Neither app branches on a role name: the role-name comparison rule from item 2 also covers `apps/web` and `apps/mobile`.
 
 ### 4 — Roles page
 
