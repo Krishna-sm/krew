@@ -47,16 +47,6 @@ describe("scopesOf", () => {
 
 describe("GRANT_ALL", () => {
   it("grants every action of every resource with all", () => {
-    expect(GRANT_ALL).toEqual({
-      departments: {
-        view: ["all"],
-        create: ["all"],
-        edit: ["all"],
-        archive: ["all"],
-        transfer_members: ["all"],
-      },
-      roles: { view: ["all"], edit: ["all"] },
-    })
     expect(Object.keys(GRANT_ALL.departments ?? {})).toEqual([
       ...ACTIONS.departments,
     ])

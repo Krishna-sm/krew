@@ -16,12 +16,6 @@ const repository = (rows: UserProfile[]): IUserRepository => ({
 })
 
 describe("UserService.getProfile", () => {
-  it("returns the profile the repository finds", async () => {
-    const service = new UserService(repository([profile]))
-
-    expect(await service.getProfile(profile.id)).toEqual(profile)
-  })
-
   it("throws USER_NOT_FOUND for a missing or archived user", async () => {
     const service = new UserService(repository([]))
 

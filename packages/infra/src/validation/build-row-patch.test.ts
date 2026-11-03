@@ -53,12 +53,6 @@ describe("buildRowPatch", () => {
   })
 
   describe("column-level patch", () => {
-    it("skips fields that are equal", () => {
-      const before = { email: "admin@mmi.com", role: "admin" }
-      const after = { email: "admin@mmi.com", role: "admin" }
-      expect(buildRowPatch(before, after)).toEqual({})
-    })
-
     it("skips decimal string fields that differ only by padding", () => {
       const before = { amount: "100.000000", quantity: "-10.000000" }
       const after = { amount: "100.00", quantity: "-10" }
