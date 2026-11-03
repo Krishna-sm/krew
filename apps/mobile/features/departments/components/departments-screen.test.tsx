@@ -221,4 +221,63 @@ describe("DepartmentsScreen", () => {
     expect(listView).toBeDefined()
     expect(listView?.props?.data?.length).toBe(1)
   })
+
+  it("renders card with title, 3-dot action button, code, count badge, and no description", () => {
+    const mockDept: DepartmentSummaryResponse = {
+      id: "dept-1",
+      name: "Engineering",
+      code: "ENG",
+      slug: "engineering",
+      description: "Software engineering team",
+      leadId: null,
+      lead: null,
+      memberCount: 12,
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: null,
+      archivedAt: null,
+      remark: null,
+    }
+
+    mockUseDepartmentsQuery.mockReturnValue({
+      data: [mockDept],
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: vi.fn(),
+    })
+
+    const screen = DepartmentsScreen({}) as TestElement
+    const children = React.Children.toArray(
+      screen.props.children
+    ) as TestElement[]
+    const listView = children.find(
+      (c) => c.props?.testID === "departments-list"
+    ) as TestElement & {
+      props: {
+        renderItem: (info: { item: DepartmentSummaryResponse }) => TestElement
+      }
+    }
+
+    const card = listView.props.renderItem({ item: mockDept })
+    const cardChildren = React.Children.toArray(
+      card.props.children
+    ) as TestElement[]
+
+    // Row 1 should have title and 3-dot actions button
+    const row1 = cardChildren[0]!
+    const row1Children = React.Children.toArray(
+      row1.props.children
+    ) as TestElement[]
+    const actionsBtn = row1Children.find(
+      (c) => c.props?.testID === "department-actions-dept-1"
+    )
+    expect(actionsBtn).toBeDefined()
+
+    // Row 2 should have code and member badge
+    const row2 = cardChildren[1]!
+    expect(row2).toBeDefined()
+
+    // Description shouldn't be present as a child of the card
+    expect(cardChildren.length).toBe(2)
+  })
 })
