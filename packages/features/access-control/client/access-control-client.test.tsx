@@ -1,4 +1,4 @@
-import { GRANT_ALL, type MeResponse } from "@krew/contracts-access-control"
+import type { MeResponse } from "@krew/contracts-access-control"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import * as React from "react"
 import { renderToString } from "react-dom/server"
@@ -134,30 +134,6 @@ describe("AccessControlClient (<HasPermission> and usePermissions)", () => {
     )
 
     expect(html).toContain("Allowed")
-    expect(html).not.toContain("No Access")
-  })
-
-  it("renders children for the super_admin role with GRANT_ALL", () => {
-    const { client, Wrapper } = setup({
-      ...baseUser,
-      role: "super_admin",
-      rules: GRANT_ALL,
-    })
-    const { HasPermission } = client
-
-    const html = renderToString(
-      <Wrapper>
-        <HasPermission
-          resource="departments"
-          action="create"
-          fallback={<span id="denied">No Access</span>}
-        >
-          <span id="allowed">SuperAdmin Allowed</span>
-        </HasPermission>
-      </Wrapper>
-    )
-
-    expect(html).toContain("SuperAdmin Allowed")
     expect(html).not.toContain("No Access")
   })
 

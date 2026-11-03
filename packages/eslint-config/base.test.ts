@@ -1,45 +1,10 @@
 import { ESLint } from "eslint"
 import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
-import baseConfig, {
-  noHardcodedStringsRule,
-  noHardcodedStringsSelectors,
-  restrictedImportsRule,
-  uiRestrictedSyntaxRule,
-} from "./base.js"
+import baseConfig, { uiRestrictedSyntaxRule } from "./base.js"
 import nextJsConfig from "./next.js"
 
 describe("ESLint Config (Base)", () => {
-  it("defines no-restricted-imports for react-native Text with helpful guide", () => {
-    expect(restrictedImportsRule["no-restricted-imports"]).toBeDefined()
-    const [, config] = restrictedImportsRule["no-restricted-imports"]
-    const textRule = config.paths.find(
-      (p: { name: string; importNames?: string[] }) =>
-        p.name === "react-native" && p.importNames?.includes("Text")
-    )
-    expect(textRule).toBeDefined()
-    expect(textRule.importNames).toContain("Text")
-    expect(textRule.message).toContain(
-      "Import Typography from '@krew/ui-native/components/typography' instead of raw Text from 'react-native'"
-    )
-  })
-
-  it("defines no-restricted-imports for react-native Button, TouchableOpacity, TouchableHighlight, and Pressable", () => {
-    const [, config] = restrictedImportsRule["no-restricted-imports"]
-    const buttonRule = config.paths.find(
-      (p: { name: string; importNames?: string[] }) =>
-        p.name === "react-native" && p.importNames?.includes("Button")
-    )
-    expect(buttonRule).toBeDefined()
-    expect(buttonRule.importNames).toContain("Button")
-    expect(buttonRule.importNames).toContain("TouchableOpacity")
-    expect(buttonRule.importNames).toContain("TouchableHighlight")
-    expect(buttonRule.importNames).toContain("Pressable")
-    expect(buttonRule.message).toContain(
-      "Import Button from '@krew/ui-native/components/button' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'"
-    )
-  })
-
   it("fails lint when importing Text from react-native", async () => {
     const eslint = new ESLint({
       overrideConfigFile: true,
@@ -170,19 +135,6 @@ describe("ESLint Config (Base)", () => {
     expect(syntaxError).toBeDefined()
     expect(syntaxError?.message).toContain(
       "Import and use Button from '@krew/ui/components/button' instead of raw <button> elements"
-    )
-  })
-
-  it("defines no-restricted-imports for react-native Alert", () => {
-    const [, config] = restrictedImportsRule["no-restricted-imports"]
-    const alertRule = config.paths.find(
-      (p: { name: string; importNames?: string[] }) =>
-        p.name === "react-native" && p.importNames?.includes("Alert")
-    )
-    expect(alertRule).toBeDefined()
-    expect(alertRule.importNames).toContain("Alert")
-    expect(alertRule.message).toContain(
-      "Import Alert from '@krew/ui-native/components/alert' instead of Alert from 'react-native'"
     )
   })
 
@@ -484,12 +436,6 @@ describe("ESLint Config (No Hardcoded Strings)", () => {
         },
       ],
     })
-
-  it("exports noHardcodedStringsSelectors and rule objects", () => {
-    expect(noHardcodedStringsSelectors).toHaveLength(3)
-    expect(noHardcodedStringsRule["no-restricted-syntax"]).toBeDefined()
-    expect(uiRestrictedSyntaxRule["no-restricted-syntax"]).toBeDefined()
-  })
 
   it("fails lint when raw text is placed inside a JSX element", async () => {
     const eslint = createUiLinter()

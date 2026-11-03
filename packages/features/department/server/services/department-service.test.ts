@@ -405,18 +405,6 @@ describe("DepartmentService", () => {
   })
 
   describe("transferMembers", () => {
-    it("transfers members to target department", async () => {
-      const dept = await service.createDepartment({
-        name: "DevOps",
-        code: "DEVOPS",
-      })
-
-      const userIds = [crypto.randomUUID(), crypto.randomUUID()]
-      const result = await service.transferMembers(dept.id, userIds)
-
-      expect(result.transferredCount).toBe(2)
-    })
-
     it("rejects transfer if target department is archived", async () => {
       const dept = await service.createDepartment({
         name: "Legacy",

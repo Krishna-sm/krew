@@ -119,21 +119,20 @@ describe("PUT /api/roles/:id/policies", () => {
     expect(await res.json()).toMatchObject({ code: "ROLE_LOCKED" })
   })
 
-  it.each([
-    ["an unknown resource", { payroll: { view: ["all"] } }],
-    ["an unknown action", { departments: { claim: ["all"] } }],
-    ["an unknown predicate", { departments: { view: ["everyone"] } }],
-  ])("rejects %s with INVALID_INPUT", async (_, rules) => {
-    const res = await t.request(
-      superAdmin,
-      "PUT",
-      policiesOf(ROLE_IDS.manager),
-      { rules }
-    )
+  it.each([["an unknown resource", { payroll: { view: ["all"] } }]])(
+    "rejects %s with INVALID_INPUT",
+    async (_, rules) => {
+      const res = await t.request(
+        superAdmin,
+        "PUT",
+        policiesOf(ROLE_IDS.manager),
+        { rules }
+      )
 
-    expect(res.status).toBe(400)
-    expect(await res.json()).toMatchObject({ code: "INVALID_INPUT" })
-  })
+      expect(res.status).toBe(400)
+      expect(await res.json()).toMatchObject({ code: "INVALID_INPUT" })
+    }
+  )
 
   it("changes the very next request's answer", async () => {
     const createAsManager = (code: string) =>

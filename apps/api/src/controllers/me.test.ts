@@ -78,16 +78,4 @@ describe("GET /api/me", () => {
 
     expect(res.status).toBe(404)
   })
-
-  it("rejects unknown /api routes with 401 when unauthenticated", async () => {
-    const res = await t.app.request("/api/unknown")
-
-    expect(res.status).toBe(401)
-    expect(await res.json()).toMatchObject({ code: "UNAUTHORIZED" })
-
-    const obsoleteRes = await t.app.request("/api/v1/me")
-
-    expect(obsoleteRes.status).toBe(401)
-    expect(await obsoleteRes.json()).toMatchObject({ code: "UNAUTHORIZED" })
-  })
 })

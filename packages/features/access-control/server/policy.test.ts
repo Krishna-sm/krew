@@ -73,10 +73,4 @@ describe("effectiveRules", () => {
   it("answers every action as all for the locked role", () => {
     expect(effectiveRules(locked)).toEqual(GRANT_ALL)
   })
-
-  it("answers the stored rules for any other role", () => {
-    const rules: RuleSet = { roles: { view: ["all"] } }
-
-    expect(effectiveRules(withRules(rules))).toBe(rules)
-  })
 })

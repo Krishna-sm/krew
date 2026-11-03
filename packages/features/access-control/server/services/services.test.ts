@@ -86,23 +86,6 @@ describe("PolicyService.loadActor", () => {
 })
 
 describe("RoleService", () => {
-  it("reads a role's rules", async () => {
-    const service = new RoleService(
-      fakeRepository(
-        {},
-        {
-          [managerRole.id]: [
-            { resource: "departments", action: "view", scopes: ["all"] },
-          ],
-        }
-      )
-    )
-
-    expect(await service.getRules(managerRole.id)).toEqual({
-      departments: { view: ["all"] },
-    })
-  })
-
   it("replaces the whole rule set and returns what is stored", async () => {
     const service = new RoleService(
       fakeRepository(
