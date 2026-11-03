@@ -51,16 +51,16 @@ module.exports = {
       },
       "fontFamily": {
         "sans": [
-          "Outfit_400Regular"
+          "Geist_400Regular"
         ],
         "regular": [
-          "Outfit_400Regular"
+          "Geist_400Regular"
         ],
         "medium": [
-          "Outfit_500Medium"
+          "Geist_500Medium"
         ],
         "semibold": [
-          "Outfit_600SemiBold"
+          "Geist_600SemiBold"
         ]
       },
       "fontSize": {

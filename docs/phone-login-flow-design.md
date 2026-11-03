@@ -38,10 +38,10 @@ High-fidelity UI specification for the mobile-only (393 × 852 pt, iPhone 15) au
 - **Brand Header**: Small `krew.` wordmark at top-left (`padding-horizontal: 20px`).
 - **Illustration**: Line illustration of employee checking in with phone (80×80pt) directly above heading.
 - **Header Group**:
-  - Heading: "Welcome back" (24px, Outfit Semibold, `#111827`, line height 32px).
-  - Subtext: "Log in with your phone number" (15px, Outfit Regular, `#4B5563`).
+  - Heading: "Welcome back" (24px, Geist Semibold, `#111827`, line height 32px).
+  - Subtext: "Log in with your phone number" (15px, Geist Regular, `#4B5563`).
 - **Input Group**:
-  - Field label: "Phone number" (14px, Outfit Medium, `#374151`, `margin-bottom: 8px`).
+  - Field label: "Phone number" (14px, Geist Medium, `#374151`, `margin-bottom: 8px`).
   - Single row (`height: 52px`):
     - **Country Picker Trigger Button**: 84px wide, `radius: 12px`, soft grey background (`#F3F4F6`), containing Flag (🇮🇳), Dial Code (`+91`), and Chevron-Down icon (16×16pt). Minimum touch target: 52×84pt (> 44×44pt).
     - **Divider / Gap**: 8px spacing.
@@ -57,11 +57,11 @@ High-fidelity UI specification for the mobile-only (393 × 852 pt, iPhone 15) au
 
 - **Container**: Elevated bottom sheet with `radius-top: 24px`, background `#FFFFFF` (Light) / `#171C1A` (Dark).
 - **Handle**: 36×5px rounded grey pill centered at top (`margin-top: 8px`).
-- **Title**: "Select country" (18px, Outfit Semibold, centered).
+- **Title**: "Select country" (18px, Geist Semibold, centered).
 - **Search Field**: 44px tall, rounded 10px, search magnifying glass icon + placeholder "Search country or code".
 - **List Rows**:
   - `height: 54px`, `padding-horizontal: 20px`.
-  - Left: Flag emoji + Country Name (15px Outfit Regular).
+  - Left: Flag emoji + Country Name (15px Geist Regular).
   - Right: Dial Code (`+91`, `+1`, `+44`) in `#6B7280`.
   - Selected row state: Checkmark icon (20×20pt, `#0F5C43`) with soft tint container `#E7F6EF`.
 
@@ -73,11 +73,11 @@ High-fidelity UI specification for the mobile-only (393 × 852 pt, iPhone 15) au
 
 - **Top Navigation**: Left-aligned Back button (`<`) with 44×44pt hit target.
 - **Header Group**:
-  - Heading: "Verify phone" (24px, Outfit Semibold).
+  - Heading: "Verify phone" (24px, Geist Semibold).
   - Subtext: "Code sent to +91 98765 43210" with adjacent inline "Edit" link in `color/brand-text` (`#0F7A50`, AA compliant).
 - **4-Digit OTP Input Field Grid**:
   - 4 discrete boxes: 64×64pt each, `radius: 12px`, spaced by 12px (`gap: 12px`).
-  - **State 1 (Filled)**: Solid `#0F5C43` background, white number text (24px Outfit Bold, `#FFFFFF`).
+  - **State 1 (Filled)**: Solid `#0F5C43` background, white number text (24px Geist Bold, `#FFFFFF`).
   - **State 2 (Focused/Active)**: Surface `#FFFFFF`, 2px solid `#1E9E6A` border, glowing cursor/caret.
   - **State 3 (Empty)**: Soft grey fill `#F3F4F6`, 1px border `#E5E7EB`.
   - **State 4 (Error Variant)**: 1.5px solid `#B91C1C` border, soft red tinted background `#FEE2E2`.
@@ -116,7 +116,7 @@ export const loginTokens = {
     errorBg: colors["status-rejected-bg"].light, // #FEE2E2
   },
   typography: {
-    fontFamily: fonts.family, // "Outfit"
+    fontFamily: fonts.family, // "Geist"
     title: typography["heading-20"],
     body: typography["body-14"],
   },
