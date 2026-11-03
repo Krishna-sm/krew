@@ -18,6 +18,7 @@ export interface FieldProps extends FieldState, ViewProps {
 
 export interface FieldLabelProps {
   optional?: boolean
+  required?: boolean
   children?: string
   className?: string
   testID?: string
@@ -101,6 +102,7 @@ export function FieldRoot({
 
     if (child.type === FieldLabel || childType?.__fieldPart === "label") {
       return React.cloneElement(child as React.ReactElement<FieldLabelProps>, {
+        required: (child.props as FieldLabelProps).required,
         optional: (child.props as FieldLabelProps).optional ?? isOptional,
         testID: (child.props as FieldLabelProps).testID ?? "field-label",
       })
@@ -208,11 +210,13 @@ FieldRoot.__fieldPart = "root" as const
 
 export function FieldLabel({
   optional,
+  required,
   children,
   className,
   testID = "field-label",
 }: FieldLabelProps) {
   const isOptional = Boolean(optional)
+  const isRequired = Boolean(required)
 
   const combinedClassName = [
     "flex-row items-baseline gap-1 select-none",
@@ -226,6 +230,15 @@ export function FieldLabel({
       <Typography variant="body-14-medium" color="text">
         {children}
       </Typography>
+      {isRequired ? (
+        <Typography
+          variant="body-14-medium"
+          color="status-rejected"
+          testID="field-label-required"
+        >
+          *
+        </Typography>
+      ) : null}
       {isOptional ? (
         <Typography variant="body-14" color="text-muted">
           (optional)

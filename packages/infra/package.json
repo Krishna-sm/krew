@@ -4,6 +4,7 @@
   "type": "module",
   "private": true,
   "exports": {
+    "./api-error": "./src/api-error/index.ts",
     "./errors": "./src/errors/index.ts",
     "./forms": "./src/forms/index.ts",
     "./phoneNumber": "./src/lib/phoneNumber.ts",

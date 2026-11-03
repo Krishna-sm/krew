@@ -1,11 +1,11 @@
 "use client"
 
-import { applyApiFormError } from "@/lib/api"
 import {
   createDepartmentSchema,
   departmentFormMessages,
   type CreateDepartmentInput,
 } from "@krew/contracts-department"
+import { applyApiFormError } from "@krew/infra/api-error"
 import { createZodResolver } from "@krew/infra/forms"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"

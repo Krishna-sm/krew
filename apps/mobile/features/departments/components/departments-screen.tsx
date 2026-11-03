@@ -12,6 +12,7 @@ import { FlatList, RefreshControl, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useDepartmentsQuery } from "../api/department-queries"
 import type { DepartmentStatusTab, DepartmentSummaryResponse } from "../types"
+import { CreateDepartmentSheet } from "./create-department-sheet"
 import { FilterChip } from "./filter-chip"
 import { FloatingActionButton } from "./floating-action-button"
 
@@ -27,6 +28,7 @@ export function DepartmentsScreen({
   const { t } = useT()
   const insets = useSafeAreaInsets()
 
+  const [createOpen, setCreateOpen] = React.useState(false)
   const [statusTab, setStatusTab] =
     React.useState<DepartmentStatusTab>("active")
   const [search, setSearch] = React.useState("")
@@ -47,6 +49,14 @@ export function DepartmentsScreen({
   const handleCloseSearch = () => {
     setSearchOpen(false)
     setSearch("")
+  }
+
+  const handleCreatePress = () => {
+    if (onCreatePress) {
+      onCreatePress()
+    } else {
+      setCreateOpen(true)
+    }
   }
 
   const renderItem = ({ item }: { item: DepartmentSummaryResponse }) => {
@@ -253,7 +263,7 @@ export function DepartmentsScreen({
       {/* Floating Action Button (Create Department) */}
       <HasPermission resource="departments" action="create" fallback={null}>
         <FloatingActionButton
-          onPress={onCreatePress}
+          onPress={handleCreatePress}
           accessibilityLabel={t("department.create.title")}
           testID="departments-create-fab"
           style={{
@@ -263,6 +273,12 @@ export function DepartmentsScreen({
           }}
         />
       </HasPermission>
+
+      {/* Create Department BottomSheet */}
+      <CreateDepartmentSheet open={createOpen} onOpenChange={setCreateOpen} />
+
+      {/* Create Department BottomSheet */}
+      <CreateDepartmentSheet open={createOpen} onOpenChange={setCreateOpen} />
     </View>
   )
 }

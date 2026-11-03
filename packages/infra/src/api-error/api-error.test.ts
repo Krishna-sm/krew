@@ -7,9 +7,35 @@ import {
   isApiError,
   networkError,
   toApiError,
-} from "./api-error"
+} from "./index"
 
-describe("api-error utilities", () => {
+describe("api-error utilities (@krew/infra)", () => {
+  describe("ApiError constructor overloads", () => {
+    it("supports string message with options", () => {
+      const err = new ApiError("Failed operation", {
+        code: "SOME_CODE",
+        status: 409,
+      })
+      expect(err.message).toBe("Failed operation")
+      expect(err.code).toBe("SOME_CODE")
+      expect(err.status).toBe(409)
+      expect(err.kind).toBe("conflict")
+    })
+
+    it("supports object configuration parameter", () => {
+      const err = new ApiError({
+        kind: "not_found",
+        status: 404,
+        code: "NOT_FOUND",
+        message: "Resource missing",
+        action: "find resource",
+      })
+      expect(err.message).toBe("Resource missing")
+      expect(err.kind).toBe("not_found")
+      expect(err.status).toBe(404)
+    })
+  })
+
   describe("cleanAction", () => {
     it("cleans empty or whitespace-only action strings", () => {
       expect(cleanAction()).toBe("complete this action")
@@ -149,9 +175,10 @@ describe("api-error utilities", () => {
       expect(setServerError).toHaveBeenCalledWith(null)
     })
 
-    it("falls back to server error banner if code not in fieldMap", () => {
+    it("falls back to server error banner and calls onServerError if code not in fieldMap", () => {
       const setError = vi.fn()
       const setServerError = vi.fn()
+      const onServerError = vi.fn()
 
       const err = {
         status: 500,
@@ -161,6 +188,7 @@ describe("api-error utilities", () => {
       applyApiFormError(err, {
         setError,
         setServerError,
+        onServerError,
         fieldMap: {
           DEPARTMENT_NAME_EXISTS: "name",
         },
@@ -169,6 +197,7 @@ describe("api-error utilities", () => {
 
       expect(setError).not.toHaveBeenCalled()
       expect(setServerError).toHaveBeenCalledWith("Database connection failed")
+      expect(onServerError).toHaveBeenCalledWith("Database connection failed")
     })
   })
 })

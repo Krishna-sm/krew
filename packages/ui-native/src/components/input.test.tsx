@@ -188,4 +188,28 @@ describe("Input & InputGroup (Native)", () => {
     expect(counter).toBeDefined()
     expect(counter.props.testID).toBe("input-counter")
   })
+
+  it("renders multiline Input with vertical layout, min-height token, and top-aligned text", () => {
+    const inputElement = Input({
+      placeholder: "Description",
+      multiline: true,
+      numberOfLines: 4,
+      maxLength: 500,
+      showCount: true,
+      defaultValue: "Testing multiline",
+    })
+
+    expect(inputElement.props.className).toContain("flex-col")
+    expect(inputElement.props.className).toContain("min-h-[100px]")
+
+    const children = React.Children.toArray(inputElement.props.children)
+    const inputField = children[0] as TestElement
+    expect(inputField.props.testID).toBe("input-field")
+
+    const counter = children.find(
+      (c) => (c as TestElement).props?.testID === "input-counter"
+    ) as TestElement
+    expect(counter).toBeDefined()
+    expect(counter.props.className).toContain("self-end")
+  })
 })
