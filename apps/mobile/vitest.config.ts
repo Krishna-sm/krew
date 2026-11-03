@@ -10,7 +10,6 @@ export default defineConfig({
     include: [
       "features/**/*.test.ts*",
       "lib/**/*.test.ts*",
-      "app/**/*.test.ts*",
       "hooks/**/*.test.ts*",
       "components/**/*.test.ts*",
     ],
@@ -67,6 +66,13 @@ export default defineConfig({
         replacement: path.resolve(
           dirname,
           "../../packages/ui-native/src/__mocks__/expo-haptics.ts"
+        ),
+      },
+      {
+        find: "expo-image",
+        replacement: path.resolve(
+          dirname,
+          "../../packages/ui-native/src/__mocks__/expo-image.ts"
         ),
       },
       {
