@@ -16,11 +16,7 @@ const storybookMe: MeResponse = {
   name: "Storybook User",
   email: "storybook@example.com",
   phoneNumber: "+1234567890",
-  role: {
-    id: "00000000-0000-4000-8000-000000000002",
-    name: "admin",
-    locked: false,
-  },
+  role: "admin",
   rules: {
     departments: {
       view: ["all"],

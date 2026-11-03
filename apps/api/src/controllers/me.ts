@@ -9,7 +9,7 @@ export const createMeRoutes = (services: Services) =>
     const profile = await services.users.getProfile(actor.userId)
     return c.json({
       ...profile,
-      role: { ...actor.role, locked: actor.locked },
+      role: actor.role.name,
       rules: effectiveRules(actor),
     })
   })

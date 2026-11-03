@@ -1,4 +1,4 @@
-import type { MeResponse } from "@krew/contracts-access-control"
+import { GRANT_ALL, type MeResponse } from "@krew/contracts-access-control"
 import { ME_QUERY_KEY } from "@krew/feature-access-control/client"
 import { Typography } from "@krew/ui-native/components/typography"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
@@ -12,11 +12,7 @@ describe("mobile access-control (<HasPermission>)", () => {
     name: "Mobile User",
     email: "mobile@example.com",
     phoneNumber: "+1999999999",
-    role: {
-      id: "00000000-0000-4000-8000-000000000002",
-      name: "employee",
-      locked: false,
-    },
+    role: "employee",
     rules: {
       departments: {
         view: ["all"],
@@ -66,15 +62,11 @@ describe("mobile access-control (<HasPermission>)", () => {
     expect(html).not.toContain("Fallback No Permission")
   })
 
-  it("renders children for the locked super_admin role", () => {
+  it("renders children for the super_admin role with GRANT_ALL", () => {
     const html = renderComponent({
       ...baseMe,
-      role: {
-        id: "00000000-0000-4000-8000-000000000003",
-        name: "super_admin",
-        locked: true,
-      },
-      rules: {},
+      role: "super_admin",
+      rules: GRANT_ALL,
     })
     expect(html).toContain("Create Department")
     expect(html).not.toContain("Fallback No Permission")

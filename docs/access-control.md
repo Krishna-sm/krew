@@ -140,7 +140,7 @@ These come from the old architecture §4 and apply when their resources land:
 ## The API
 
 ```
-GET  /api/me                   { id, name, email, phoneNumber, role: { id, name, locked }, rules }
+GET  /api/me                   { id, name, email, phoneNumber, role, rules }
 GET  /api/roles                [{ id, name, locked, memberCount }]           roles.view
 GET  /api/roles/:id/policies   { rules }                                     roles.view
 PUT  /api/roles/:id/policies   { rules } → { rules }                         roles.edit

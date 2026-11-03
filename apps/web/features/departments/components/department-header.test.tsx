@@ -1,4 +1,4 @@
-import type { MeResponse } from "@krew/contracts-access-control"
+import { GRANT_ALL, type MeResponse } from "@krew/contracts-access-control"
 import { ME_QUERY_KEY } from "@krew/feature-access-control/client"
 import { LocalsProvider } from "@krew/locals/client"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
@@ -12,11 +12,7 @@ describe("DepartmentHeader with <HasPermission>", () => {
     name: "User",
     email: "user@example.com",
     phoneNumber: "+1000000000",
-    role: {
-      id: "00000000-0000-4000-8000-000000000002",
-      name: "employee",
-      locked: false,
-    },
+    role: "employee",
     rules: {},
   }
 
@@ -70,15 +66,11 @@ describe("DepartmentHeader with <HasPermission>", () => {
     expect(html).toContain("Add Department")
   })
 
-  it("shows Add button for locked role even without explicit rules", () => {
+  it("shows Add button for super_admin role with GRANT_ALL", () => {
     const html = renderHeader({
       ...baseMe,
-      role: {
-        id: "00000000-0000-4000-8000-000000000003",
-        name: "super_admin",
-        locked: true,
-      },
-      rules: {},
+      role: "super_admin",
+      rules: GRANT_ALL,
     })
 
     expect(html).toContain("Add Department")

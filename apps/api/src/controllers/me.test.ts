@@ -32,7 +32,7 @@ describe("GET /api/me", () => {
     expect(res.status).toBe(401)
   })
 
-  it("returns the super admin's profile, locked role and every action as all", async () => {
+  it("returns the super admin's profile, role name and every action as all", async () => {
     const res = await getMe(await t.signInSuperAdmin())
 
     expect(res.status).toBe(200)
@@ -41,7 +41,7 @@ describe("GET /api/me", () => {
       name: t.superAdmin.name,
       email: t.superAdmin.email,
       phoneNumber: DEFAULT_SUPER_ADMIN.phoneNumber,
-      role: { id: ROLE_IDS.superAdmin, name: "super_admin", locked: true },
+      role: "super_admin",
       rules: GRANT_ALL,
     })
   })
@@ -51,11 +51,7 @@ describe("GET /api/me", () => {
 
     const me = meResponseSchema.parse(await (await getMe(cookie)).json())
 
-    expect(me.role).toEqual({
-      id: ROLE_IDS.manager,
-      name: "manager",
-      locked: false,
-    })
+    expect(me.role).toBe("manager")
     expect(me.rules).toEqual({ departments: { view: ["all"] } })
   })
 
