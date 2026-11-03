@@ -7,11 +7,10 @@ import { Icon } from "@krew/ui-native/components/icon"
 import { Skeleton } from "@krew/ui-native/components/skeleton"
 import { Typography } from "@krew/ui-native/components/typography"
 import { router } from "expo-router"
-import * as React from "react"
 import { FlatList, RefreshControl, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { useDepartmentsQuery } from "../api/department-queries"
-import type { DepartmentStatusTab, DepartmentSummaryResponse } from "../types"
+import { useDepartmentsScreen } from "../hooks/use-departments-screen"
+import type { DepartmentSummaryResponse } from "../types"
 import { CreateDepartmentSheet } from "./create-department-sheet"
 import { FilterChip } from "./filter-chip"
 import { FloatingActionButton } from "./floating-action-button"
@@ -28,36 +27,26 @@ export function DepartmentsScreen({
   const { t } = useT()
   const insets = useSafeAreaInsets()
 
-  const [createOpen, setCreateOpen] = React.useState(false)
-  const [statusTab, setStatusTab] =
-    React.useState<DepartmentStatusTab>("active")
-  const [search, setSearch] = React.useState("")
-  const [searchOpen, setSearchOpen] = React.useState(false)
-
   const {
-    data: departments = [],
+    createOpen,
+    setCreateOpen,
+    statusTab,
+    toggleStatusTab,
+    search,
+    setSearch,
+    searchOpen,
+    setSearchOpen,
+    handleCloseSearch,
+    handleCreatePress,
+    departments,
     isLoading,
     isFetching,
     error,
     refetch,
-  } = useDepartmentsQuery({
-    status: statusTab,
-    search: search.trim() || undefined,
-    includeArchived: true,
+  } = useDepartmentsScreen({
+    onCreatePress,
+    onDepartmentPress,
   })
-
-  const handleCloseSearch = () => {
-    setSearchOpen(false)
-    setSearch("")
-  }
-
-  const handleCreatePress = () => {
-    if (onCreatePress) {
-      onCreatePress()
-    } else {
-      setCreateOpen(true)
-    }
-  }
 
   const renderItem = ({ item }: { item: DepartmentSummaryResponse }) => {
     const memberCount = item.memberCount ?? 0
@@ -159,11 +148,7 @@ export function DepartmentsScreen({
         <FilterChip
           label={t("department.status.archived")}
           selected={statusTab === "archived"}
-          onPress={() =>
-            setStatusTab((prev) =>
-              prev === "archived" ? "active" : "archived"
-            )
-          }
+          onPress={toggleStatusTab}
           testID="departments-filter-archived"
         />
       </View>
@@ -274,10 +259,7 @@ export function DepartmentsScreen({
         />
       </HasPermission>
 
-      {/* Create Department BottomSheet */}
-      <CreateDepartmentSheet open={createOpen} onOpenChange={setCreateOpen} />
-
-      {/* Create Department BottomSheet */}
+      {/* Create Department BottomSheet (rendered once) */}
       <CreateDepartmentSheet open={createOpen} onOpenChange={setCreateOpen} />
     </View>
   )
