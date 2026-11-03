@@ -11,8 +11,9 @@ import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Field } from "@krew/ui/components/field"
 import { Icon } from "@krew/ui/components/icon"
-import { InputGroup } from "@krew/ui/components/input"
+import { Input } from "@krew/ui/components/input"
 import { Modal } from "@krew/ui/components/modal"
+import { Textarea } from "@krew/ui/components/textarea"
 import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
 import { useForm } from "react-hook-form"
@@ -119,18 +120,16 @@ export function CreateDepartmentModal({
               <Field.Label htmlFor="dept-name" required>
                 {t("department.create.nameLabel")}
               </Field.Label>
-              <InputGroup>
-                <InputGroup.Input
-                  id="dept-name"
-                  placeholder={t("department.create.namePlaceholder")}
-                  {...register("name", {
-                    onChange: () => {
-                      clearErrors("name")
-                      setServerError(null)
-                    },
-                  })}
-                />
-              </InputGroup>
+              <Input
+                id="dept-name"
+                placeholder={t("department.create.namePlaceholder")}
+                {...register("name", {
+                  onChange: () => {
+                    clearErrors("name")
+                    setServerError(null)
+                  },
+                })}
+              />
               {errors.name && <Field.Error>{errors.name.message}</Field.Error>}
             </Field>
 
@@ -138,21 +137,20 @@ export function CreateDepartmentModal({
               <Field.Label htmlFor="dept-code" required>
                 {t("department.create.codeLabel")}
               </Field.Label>
-              <InputGroup>
-                <InputGroup.Input
-                  id="dept-code"
-                  placeholder={t("department.create.codePlaceholder")}
-                  maxLength={10}
-                  className="uppercase font-mono"
-                  {...register("code", {
-                    onChange: (e) => {
-                      clearErrors("code")
-                      setServerError(null)
-                      e.target.value = e.target.value.toUpperCase()
-                    },
-                  })}
-                />
-              </InputGroup>
+              <Input
+                id="dept-code"
+                placeholder={t("department.create.codePlaceholder")}
+                maxLength={10}
+                showCount
+                className="uppercase font-mono"
+                {...register("code", {
+                  onChange: (e) => {
+                    clearErrors("code")
+                    setServerError(null)
+                    e.target.value = e.target.value.toUpperCase()
+                  },
+                })}
+              />
               <Field.Description>
                 {t("department.create.codeDescription")}
               </Field.Description>
@@ -163,14 +161,13 @@ export function CreateDepartmentModal({
               <Field.Label htmlFor="dept-description" optional={false}>
                 {t("department.create.descriptionLabel")}
               </Field.Label>
-              <InputGroup className="h-20 items-start py-2">
-                <textarea
-                  id="dept-description"
-                  placeholder={t("department.create.descriptionPlaceholder")}
-                  className="w-full h-full bg-transparent border-0 outline-none resize-none text-body-14 placeholder:text-text-muted"
-                  {...register("description")}
-                />
-              </InputGroup>
+              <Textarea
+                id="dept-description"
+                placeholder={t("department.create.descriptionPlaceholder")}
+                maxLength={200}
+                showCount
+                {...register("description")}
+              />
               {errors.description && (
                 <Field.Error>{errors.description.message}</Field.Error>
               )}

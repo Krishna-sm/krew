@@ -40,6 +40,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Switch          |       ✓        |            ✓             |
 | Table           |       ✓        |                          |
 | Tabs            |       ✓        |                          |
+| Textarea        |       ✓        |                          |
 | TimePicker      |       ✓        |            ✓             |
 | Toast           |       ✓        |            ✓             |
 | Typography      |       ✓        |            ✓             |
@@ -158,8 +159,8 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 
 **Source:** [`packages/ui/src/components/input/input.tsx`](../packages/ui/src/components/input/input.tsx)
 
-- `Input` for a plain field. `InputGroup` with `InputGroup.Prefix`, `InputGroup.Input` and `InputGroup.Suffix` for adornments.
-- `invalid`. Outside a `Field`, give it an `aria-label`.
+- `Input` for a plain field wrapping `@base-ui/react/input`. `InputGroup` with `InputGroup.Prefix`, `InputGroup.Input`, `InputGroup.Suffix`, and `InputGroup.Counter` for adornments.
+- `maxLength` · `showCount` (accessible live counter `current/max`) · `preventOverflow` (clamps typed input and clipboard paste) · `onMaxLengthExceeded` callback · `invalid` · `disabled` · `readOnly`. Outside a `Field`, give it an `aria-label`.
 
 ### InputOTP
 
@@ -321,6 +322,15 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 - `orientation`: `horizontal` (default) | `vertical`
 - Powered by `@base-ui/react/tabs` headless primitives for accessibility (WAI-ARIA `tablist`, `tab`, `tabpanel`), keyboard arrows navigation, and focus management. Styled strictly with Krew Design System tokens.
 - `line` renders an underline indicator (`border-brand`). `section` provides segmented section header tabs. `switcher` renders an elevated pill inside a muted container. `pills` renders independent rounded chip badges.
+
+### Textarea
+
+**Source:** [`packages/ui/src/components/textarea/textarea.tsx`](../packages/ui/src/components/textarea/textarea.tsx)
+
+- Multi-line text field primitive wrapping `@base-ui/react/input` (`render={<textarea />}`).
+- Adheres to design system tokens: min-height `100px` (`min-h-[100px]`), radius `12px` (`rounded-button`), padding `12px 16px` (`px-4 py-3`), surface background, and zero-layout-shift focus rings.
+- `maxLength` · `showCount` (accessible live counter `current/max`) · `preventOverflow` (clamps typed input and clipboard paste) · `onMaxLengthExceeded` callback · `autoResize` · `resize` (`none` default | `vertical` | `horizontal` | `both`) · `invalid` · `disabled` · `readOnly` · `rows`.
+- Integrates with `Field` context (`useField`) for accessible IDs, label, description, and error states.
 
 ### Typography
 

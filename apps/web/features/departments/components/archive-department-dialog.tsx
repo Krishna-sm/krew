@@ -10,8 +10,8 @@ import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Field } from "@krew/ui/components/field"
 import { Icon } from "@krew/ui/components/icon"
-import { InputGroup } from "@krew/ui/components/input"
 import { Modal } from "@krew/ui/components/modal"
+import { Textarea } from "@krew/ui/components/textarea"
 import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
 import { useForm } from "react-hook-form"
@@ -179,19 +179,18 @@ export function ArchiveDepartmentDialog({
                 <Field.Label htmlFor="archive-remark">
                   {t("department.archive.remarkLabel")}
                 </Field.Label>
-                <InputGroup className="h-20 items-start py-2">
-                  <textarea
-                    id="archive-remark"
-                    placeholder={t("department.archive.remarkPlaceholder")}
-                    className="w-full h-full bg-transparent border-0 outline-none resize-none text-body-14 text-text placeholder:text-text-muted"
-                    {...register("remark", {
-                      onChange: () => {
-                        clearErrors("remark")
-                        setServerError(null)
-                      },
-                    })}
-                  />
-                </InputGroup>
+                <Textarea
+                  id="archive-remark"
+                  placeholder={t("department.archive.remarkPlaceholder")}
+                  maxLength={200}
+                  showCount
+                  {...register("remark", {
+                    onChange: () => {
+                      clearErrors("remark")
+                      setServerError(null)
+                    },
+                  })}
+                />
                 {errors.remark ? (
                   <Field.Error>{errors.remark.message}</Field.Error>
                 ) : (

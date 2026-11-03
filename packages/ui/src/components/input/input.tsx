@@ -1,3 +1,10 @@
+import { Input as BaseInput } from "@base-ui/react/input"
+import {
+  clampMaxLength,
+  formatCharacterCount,
+  getCharacterCount,
+  getCharacterLimitStatus,
+} from "@krew/ui-shared/input-limit"
 import * as React from "react"
 import { useField } from "../../hooks/use-field"
 import { cn } from "../../lib/utils"
@@ -7,6 +14,9 @@ interface InputGroupContextValue {
   invalid: boolean
   disabled: boolean
   readOnly: boolean
+  limitCount: number
+  limitMax?: number
+  setLimitState: (count: number, max?: number) => void
 }
 
 const InputGroupContext = React.createContext<InputGroupContextValue | null>(
@@ -41,14 +51,36 @@ export function InputGroupRoot({
   const isDisabled = disabled ?? field?.disabled ?? false
   const isReadOnly = readOnly ?? field?.readOnly ?? false
 
+  const [limitState, setLimitStateInternal] = React.useState<{
+    count: number
+    max?: number
+  }>({ count: 0 })
+
+  const setLimitState = React.useCallback((count: number, max?: number) => {
+    setLimitStateInternal((prev) => {
+      if (prev.count === count && prev.max === max) return prev
+      return { count, max }
+    })
+  }, [])
+
   const contextValue = React.useMemo<InputGroupContextValue>(
     () => ({
       inputRef,
       invalid: isInvalid,
       disabled: isDisabled,
       readOnly: isReadOnly,
+      limitCount: limitState.count,
+      limitMax: limitState.max,
+      setLimitState,
     }),
-    [isInvalid, isDisabled, isReadOnly]
+    [
+      isInvalid,
+      isDisabled,
+      isReadOnly,
+      limitState.count,
+      limitState.max,
+      setLimitState,
+    ]
   )
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -143,9 +175,51 @@ export function InputGroupSuffix({
   )
 }
 
-export interface InputProps extends React.ComponentProps<"input"> {
+export interface InputGroupCounterProps extends React.HTMLAttributes<HTMLSpanElement> {
+  current?: number
+  max?: number
+}
+
+export function InputGroupCounter({
+  className,
+  current: explicitCurrent,
+  max: explicitMax,
+  ...props
+}: InputGroupCounterProps) {
+  const group = useInputGroup()
+  const current = explicitCurrent ?? group?.limitCount ?? 0
+  const max = explicitMax ?? group?.limitMax
+
+  if (max === undefined) return null
+
+  const status = getCharacterLimitStatus(current, max)
+
+  return (
+    <span
+      aria-live="polite"
+      className={cn(
+        "select-none text-caption-12 font-medium tabular-nums transition-colors",
+        status === "default" && "text-text-muted",
+        status === "approaching" && "text-status-pending",
+        (status === "reached" || status === "exceeded") &&
+          "text-status-rejected",
+        className
+      )}
+      {...props}
+    >
+      {formatCharacterCount(current, max)}
+    </span>
+  )
+}
+
+export interface InputProps extends Omit<React.ComponentProps<"input">, "ref"> {
+  ref?: React.Ref<HTMLInputElement>
   invalid?: boolean
   wrapperClassName?: string
+  maxLength?: number
+  showCount?: boolean
+  preventOverflow?: boolean
+  onMaxLengthExceeded?: (currentLength: number, maxLength: number) => void
 }
 
 export function InputGroupInput({
@@ -157,6 +231,14 @@ export function InputGroupInput({
   invalid,
   className,
   "aria-describedby": ariaDescribedBy,
+  maxLength,
+  preventOverflow = true,
+  onMaxLengthExceeded,
+  onChange,
+  onKeyDown,
+  onPaste,
+  value,
+  defaultValue,
   ...props
 }: InputProps) {
   const field = useField()
@@ -168,6 +250,21 @@ export function InputGroupInput({
   const isRequired = required ?? field?.required ?? false
 
   const internalRef = React.useRef<HTMLInputElement | null>(null)
+
+  const [internalValue, setInternalValue] = React.useState<string>(() =>
+    value !== undefined
+      ? String(value)
+      : defaultValue !== undefined
+        ? String(defaultValue)
+        : ""
+  )
+
+  const actualValue = value !== undefined ? String(value) : internalValue
+  const currentLength = getCharacterCount(actualValue)
+
+  React.useEffect(() => {
+    group?.setLimitState(currentLength, maxLength)
+  }, [group, currentLength, maxLength])
 
   const setRefs = React.useCallback(
     (node: HTMLInputElement | null) => {
@@ -185,16 +282,74 @@ export function InputGroupInput({
     [forwardedRef, group]
   )
 
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let nextVal = e.target.value
+    if (maxLength !== undefined) {
+      if (preventOverflow && nextVal.length > maxLength) {
+        nextVal = clampMaxLength(nextVal, maxLength)
+        e.target.value = nextVal
+        onMaxLengthExceeded?.(nextVal.length, maxLength)
+      } else if (!preventOverflow && nextVal.length > maxLength) {
+        onMaxLengthExceeded?.(nextVal.length, maxLength)
+      }
+    }
+    setInternalValue(nextVal)
+    onChange?.(e)
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    onKeyDown?.(e)
+    if (
+      e.defaultPrevented ||
+      maxLength === undefined ||
+      !preventOverflow ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      e.key.length !== 1
+    ) {
+      return
+    }
+
+    const input = e.currentTarget
+    const selectionLength =
+      (input.selectionEnd ?? 0) - (input.selectionStart ?? 0)
+    if (selectionLength === 0 && input.value.length >= maxLength) {
+      onMaxLengthExceeded?.(input.value.length, maxLength)
+    }
+  }
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    onPaste?.(e)
+    if (maxLength === undefined) return
+
+    const pastedText = e.clipboardData.getData("text")
+    const input = e.currentTarget
+    const selectionLength =
+      (input.selectionEnd ?? 0) - (input.selectionStart ?? 0)
+    const projectedLength =
+      input.value.length - selectionLength + pastedText.length
+    if (projectedLength > maxLength) {
+      onMaxLengthExceeded?.(projectedLength, maxLength)
+    }
+  }
+
   const resolvedDescribedBy =
     ariaDescribedBy ?? field?.errorId ?? field?.descriptionId
 
   return (
-    <input
+    <BaseInput
       ref={setRefs}
       id={id ?? field?.controlId}
       disabled={isDisabled}
       readOnly={isReadOnly}
       required={isRequired}
+      maxLength={preventOverflow ? maxLength : undefined}
+      value={value}
+      defaultValue={defaultValue}
+      onChange={handleChange}
+      onKeyDown={handleKeyDown}
+      onPaste={handlePaste}
       aria-invalid={isInvalid ? "true" : undefined}
       aria-required={isRequired ? "true" : undefined}
       aria-readonly={isReadOnly ? "true" : undefined}
@@ -212,20 +367,45 @@ export type InputGroupComponent = typeof InputGroupRoot & {
   Prefix: typeof InputGroupPrefix
   Suffix: typeof InputGroupSuffix
   Input: typeof InputGroupInput
+  Counter: typeof InputGroupCounter
 }
 
 export const InputGroup: InputGroupComponent = Object.assign(InputGroupRoot, {
   Prefix: InputGroupPrefix,
   Suffix: InputGroupSuffix,
   Input: InputGroupInput,
+  Counter: InputGroupCounter,
 })
 
 export function Input({
   ref,
   wrapperClassName,
   className,
+  showCount,
+  maxLength,
+  value,
+  defaultValue,
+  onChange,
+  onMaxLengthExceeded,
+  preventOverflow = true,
   ...props
 }: InputProps) {
+  const [internalValue, setInternalValue] = React.useState<string>(() =>
+    value !== undefined
+      ? String(value)
+      : defaultValue !== undefined
+        ? String(defaultValue)
+        : ""
+  )
+
+  const actualValue = value !== undefined ? String(value) : internalValue
+  const currentLength = getCharacterCount(actualValue)
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInternalValue(e.target.value)
+    onChange?.(e)
+  }
+
   return (
     <InputGroup
       invalid={props.invalid}
@@ -233,7 +413,22 @@ export function Input({
       readOnly={props.readOnly}
       className={wrapperClassName}
     >
-      <InputGroup.Input ref={ref} className={className} {...props} />
+      <InputGroup.Input
+        ref={ref}
+        className={className}
+        maxLength={maxLength}
+        preventOverflow={preventOverflow}
+        onMaxLengthExceeded={onMaxLengthExceeded}
+        onChange={handleChange}
+        value={value}
+        defaultValue={defaultValue}
+        {...props}
+      />
+      {showCount && maxLength !== undefined ? (
+        <InputGroup.Suffix>
+          <InputGroup.Counter current={currentLength} max={maxLength} />
+        </InputGroup.Suffix>
+      ) : null}
     </InputGroup>
   )
 }

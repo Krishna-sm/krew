@@ -810,3 +810,29 @@ export const FormWorkflow: Story = {
     ).toHaveValue("")
   },
 }
+
+export const MaxLengthCounter: Story = {
+  render: () => (
+    <div className="max-w-md p-6 space-y-4">
+      <Field>
+        <Field.Label htmlFor="emp-code">Employee Code</Field.Label>
+        <Input
+          id="emp-code"
+          placeholder="e.g. EMP123"
+          maxLength={8}
+          showCount
+          defaultValue="EMP"
+        />
+        <Field.Description>Max 8 characters</Field.Description>
+      </Field>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("textbox", { name: "Employee Code" })
+    await expect(input).toHaveValue("EMP")
+    await expect(canvas.getByText("3/8")).toBeVisible()
+    await userEvent.type(input, "99999")
+    await expect(input).toHaveValue("EMP99999")
+    await expect(canvas.getByText("8/8")).toBeVisible()
+  },
+}
