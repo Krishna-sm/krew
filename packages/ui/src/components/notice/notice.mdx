@@ -1,0 +1,77 @@
+import { Canvas, Controls, Meta } from "@storybook/addon-docs/blocks"
+import * as NoticeStories from "./notice.stories"
+
+<Meta of={NoticeStories} />
+
+# Notice
+
+An inline, non-blocking status message that belongs to a page, section or form: "Leave request submitted", "Attendance not marked", "Payroll sync failed".
+
+| Need                                                        | Use      |
+| :---------------------------------------------------------- | :------- |
+| Ask the user to confirm before continuing                   | `Alert`  |
+| Tell the user something happened, then get out of the way   | `Toast`  |
+| Show a message that stays on the screen next to its content | `Notice` |
+| Label a row or a cell with a status                         | `Badge`  |
+
+```tsx
+import { Notice } from "@krew/ui/components/notice"
+```
+
+```tsx
+<Notice
+  variant="warning"
+  title="Probation review due"
+  description="Aarav Sharma's probation ends in 3 days."
+  action={
+    <Button size="sm" variant="secondary">
+      Start review
+    </Button>
+  }
+  dismissible
+  onDismiss={() => setOpen(false)}
+/>
+```
+
+<Canvas of={NoticeStories.Playground} />
+<Controls of={NoticeStories.Playground} />
+
+## Variants
+
+The four variants use the same status tokens and icons as `Badge` and `Toast`. The tint is the background, the status color is only on the icon, and the text stays `text` / `text-muted`, so long copy is easy to read. Every pair passes AA in both themes (`@krew/ui-shared/notice` tests).
+
+| Variant   | Background           | Icon                               |
+| :-------- | :------------------- | :--------------------------------- |
+| `success` | `status-approved-bg` | `CheckCircle` · `status-approved`  |
+| `warning` | `status-pending-bg`  | `WarningCircle` · `status-pending` |
+| `danger`  | `status-rejected-bg` | `XCircle` · `status-rejected`      |
+| `info`    | `status-upcoming-bg` | `Info` · `status-upcoming`         |
+
+<Canvas of={NoticeStories.Variants} />
+
+## Content
+
+`title` and `description` are both optional, but a notice needs at least one (a type error otherwise). With no title, the description is drawn in `text`, not `text-muted`.
+
+<Canvas of={NoticeStories.DescriptionOnly} />
+<Canvas of={NoticeStories.LongContent} />
+
+## Action and dismiss
+
+`action` takes any node, usually a small secondary `Button`, and sits under the text. `dismissible` needs `onDismiss` (a type error otherwise). The notice never hides itself: the parent stops rendering it, and decides whether that is remembered.
+
+<Canvas of={NoticeStories.WithAction} />
+<Canvas of={NoticeStories.Dismissible} />
+
+## Icon
+
+`icon` defaults to the variant icon. `false` hides it; a node replaces it as is, so give it its own `color` and `aria-hidden`.
+
+<Canvas of={NoticeStories.IconOptions} />
+<Canvas of={NoticeStories.InContext} />
+
+## Accessibility
+
+- `success` and `info` are `role="status"` (polite); `warning` and `danger` are `role="alert"`.
+- The variant is read before the text ("Warning: Probation review due…"), so the meaning never depends on color.
+- The icon is `aria-hidden`. Dismiss is a 44×44 target labelled "Dismiss". Showing a notice never moves focus.

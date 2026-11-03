@@ -32,6 +32,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Input           |       ✓        |            ✓             |
 | Modal           |       ✓        |                          |
 | NoInternetAlert |                |            ✓             |
+| Notice          |       ✓        |            ✓             |
 | Pagination      |       ✓        |                          |
 | Popover         |       ✓        |                          |
 | RadioGroup      |       ✓        |            ✓             |
@@ -183,6 +184,16 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 - Below `sm`, `Modal.Content` opens as a bottom sheet: full width, pinned to the bottom with top corners rounded, a drag handle, and a slide-up open (a fade with reduced motion). Its height caps at 85% of the screen so `Modal.Body` scrolls, and it pads the bottom safe area when the page sets `viewport-fit=cover`. Dragging the handle down more than 120px, or flicking it, closes it, unless `dismissible={false}`. At `sm` and wider it is a centered dialog.
 - Nest a `Modal` inside `Modal.Content` for a confirm step; its own `Modal.Backdrop` dims the parent. `Modal.Body` becomes focusable while its content overflows, so keyboard users can scroll it. Long unbroken text (emails, IDs) wraps inside the popup.
 - Stories under `Components/Modal/*` cover nested, large data, recipes (form, unsaved-changes guard) and resilience cases, each with a mobile variant.
+
+### Notice
+
+**Source:** [`packages/ui/src/components/notice/notice.tsx`](../packages/ui/src/components/notice/notice.tsx)
+
+- `variant`: `success` | `warning` | `danger` | `info` (required) · `title` · `description` (strings; at least one, a type error otherwise) · `icon` (default the variant icon, `false` hides it, a node replaces it) · `action` (any node, under the text) · `dismissible` + `onDismiss` (both or neither, a type error otherwise)
+- Inline, non-blocking message next to its content. Use `Alert` to confirm, `Toast` for a passing message, `Badge` for a row status.
+- Look: the variant's `status-*-bg` tint, `rounded-button`, 16px padding. The status color is only on the icon; title is `text`, description `text-muted` (`text` with no title). Same tokens and icons as `Badge` and `Toast`, from `@krew/ui-shared/notice`.
+- Controlled: ✕ calls `onDismiss` and never hides the notice itself. ✕ is a 44×44 ghost `Button` labelled "Dismiss".
+- Accessibility: `role="status"` for `success` / `info`, `role="alert"` for `warning` / `danger`, with the variant read as visually hidden text ("Warning: …"). The icon is `aria-hidden`. Never moves focus.
 
 ### Pagination
 
@@ -499,6 +510,13 @@ Styled with NativeWind `className`.
 
 - `open` · `onOpenChange` · `status` (`offline` | `reconnecting` | `online`, default `offline`) · `onRetry` · `title` (optional) · `description` (optional) · `retryLabel` (optional) · `dismissible` (default `true`)
 - Content-fitting bottom sheet alert (composing `Alert`) displaying `NoInternetIllustration` in the brand slot. Shows default copy for offline state, and displays a loading spinner on the retry button while `status="reconnecting"`.
+
+### Notice
+
+**Source:** [`packages/ui-native/src/components/notice.tsx`](../packages/ui-native/src/components/notice.tsx)
+
+- Same API and look as web, plus `style` and `testID` (default `notice`; the icon is `notice-icon`, ✕ is `notice-dismiss`).
+- Accessibility: the root has the `alert` role for `warning` / `danger` and `summary` otherwise. The text is one accessible element labelled "Warning: title. description". `warning` and `danger` are also announced with `AccessibilityInfo.announceForAccessibility` when they appear or their text changes.
 
 ### RadioGroup
 
