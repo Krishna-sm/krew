@@ -8,6 +8,7 @@ const meta = {
   args: {
     onCreatePress: createStorybookAction("onCreatePress"),
     onDepartmentPress: createStorybookAction("onDepartmentPress"),
+    onDepartmentActionsPress: createStorybookAction("onDepartmentActionsPress"),
   },
 } satisfies Meta<typeof DepartmentsScreen>
 

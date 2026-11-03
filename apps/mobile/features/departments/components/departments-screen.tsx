@@ -18,11 +18,13 @@ import { FloatingActionButton } from "./floating-action-button"
 export interface DepartmentsScreenProps {
   onCreatePress?: () => void
   onDepartmentPress?: (department: DepartmentSummaryResponse) => void
+  onDepartmentActionsPress?: (department: DepartmentSummaryResponse) => void
 }
 
 export function DepartmentsScreen({
   onCreatePress,
   onDepartmentPress,
+  onDepartmentActionsPress,
 }: DepartmentsScreenProps) {
   const { t } = useT()
   const insets = useSafeAreaInsets()
@@ -60,44 +62,53 @@ export function DepartmentsScreen({
         className="w-full flex-col items-stretch justify-start rounded-card p-4 shadow-none mb-3"
       >
         <View className="w-full flex-row items-center justify-between">
-          <View className="flex-1 pr-2">
-            <Typography variant="subhead-16" color="text" numberOfLines={1}>
-              {item.name}
+          <Typography
+            variant="subhead-16"
+            color="text"
+            numberOfLines={1}
+            className="flex-1 pr-2"
+          >
+            {item.name}
+          </Typography>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 min-h-0 p-0 -mr-2 -my-1 rounded-chip items-center justify-center"
+            accessibilityLabel={t("department.table.actions")}
+            testID={`department-actions-${item.id}`}
+            onPress={(e) => {
+              e?.stopPropagation?.()
+              onDepartmentActionsPress?.(item)
+            }}
+          >
+            <Icon name="DotsThreeVertical" size={20} color="text-muted" />
+          </Button>
+        </View>
+
+        <View className="w-full mt-2 flex-row items-center justify-between">
+          <View className="flex-1 flex-row items-center gap-2 pr-2">
+            <Typography variant="caption-12-medium" color="text-muted">
+              {item.code}
             </Typography>
-            <View className="mt-1 flex-row items-center gap-2">
-              <Typography variant="caption-12-medium" color="text-muted">
-                {item.code}
-              </Typography>
-              {item.lead?.name ? (
-                <>
-                  <View className="h-1 w-1 rounded-full bg-border" />
-                  <Typography
-                    variant="caption-12"
-                    color="text-muted"
-                    numberOfLines={1}
-                  >
-                    {item.lead.name}
-                  </Typography>
-                </>
-              ) : null}
-            </View>
+            {item.lead?.name ? (
+              <>
+                <View className="h-1 w-1 rounded-full bg-border" />
+                <Typography
+                  variant="caption-12"
+                  color="text-muted"
+                  numberOfLines={1}
+                >
+                  {item.lead.name}
+                </Typography>
+              </>
+            ) : null}
           </View>
 
           <Badge variant="neutral">
             <Badge.Label>{countText}</Badge.Label>
           </Badge>
         </View>
-
-        {item.description ? (
-          <Typography
-            variant="caption-12"
-            color="text-muted"
-            numberOfLines={2}
-            className="mt-2 text-left"
-          >
-            {item.description}
-          </Typography>
-        ) : null}
       </Button>
     )
   }
@@ -143,8 +154,8 @@ export function DepartmentsScreen({
         </Header.Actions>
       </Header>
 
-      {/* Filter chips (LinkedIn-style, transparent row) */}
-      <View className="flex-row items-center px-5 py-2">
+      {/* Filter chips (aligned with header px-4) */}
+      <View className="flex-row items-center px-4 py-2">
         <FilterChip
           label={t("department.status.archived")}
           selected={statusTab === "archived"}
@@ -155,7 +166,10 @@ export function DepartmentsScreen({
 
       {/* Body */}
       {isLoading ? (
-        <View className="p-5 gap-3" testID="departments-loading-skeletons">
+        <View
+          className="px-4 py-3 gap-3"
+          testID="departments-loading-skeletons"
+        >
           <Skeleton
             variant="rectangular"
             height={88}
@@ -174,7 +188,7 @@ export function DepartmentsScreen({
         </View>
       ) : error ? (
         <View
-          className="flex-1 items-center justify-center p-6"
+          className="flex-1 items-center justify-center px-4 py-6"
           testID="departments-error-state"
         >
           <Typography variant="heading-20" color="text">
@@ -201,7 +215,7 @@ export function DepartmentsScreen({
         </View>
       ) : departments.length === 0 ? (
         <View
-          className="flex-1 items-center justify-center p-6"
+          className="flex-1 items-center justify-center px-4 py-6"
           testID="departments-empty-state"
         >
           <View className="h-14 w-14 items-center justify-center rounded-full bg-surface mb-3">
@@ -228,7 +242,7 @@ export function DepartmentsScreen({
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
           contentContainerStyle={{
-            paddingHorizontal: 20,
+            paddingHorizontal: 16,
             paddingTop: 8,
             paddingBottom: insets.bottom + 96,
           }}
@@ -245,7 +259,7 @@ export function DepartmentsScreen({
         />
       )}
 
-      {/* Floating Action Button (Create Department) */}
+      {/* Floating Action Button (aligned with right 16) */}
       <HasPermission resource="departments" action="create" fallback={null}>
         <FloatingActionButton
           onPress={handleCreatePress}
@@ -253,13 +267,13 @@ export function DepartmentsScreen({
           testID="departments-create-fab"
           style={{
             position: "absolute",
-            right: 20,
+            right: 16,
             bottom: Math.max(insets.bottom, 16) + 16,
           }}
         />
       </HasPermission>
 
-      {/* Create Department BottomSheet (rendered once) */}
+      {/* Create Department BottomSheet */}
       <CreateDepartmentSheet open={createOpen} onOpenChange={setCreateOpen} />
     </View>
   )
