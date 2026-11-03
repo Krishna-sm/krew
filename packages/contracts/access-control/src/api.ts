@@ -3,7 +3,7 @@ import { ruleSetSchema } from "./vocabulary"
 
 export const roleIdParamSchema = z.object({ id: z.uuid() })
 
-const roleSchema = z.strictObject({
+export const roleSchema = z.strictObject({
   id: z.uuid(),
   name: z.string(),
   locked: z.boolean(),
@@ -14,7 +14,7 @@ export const meResponseSchema = z.strictObject({
   name: z.string(),
   email: z.string(),
   phoneNumber: z.string(),
-  role: roleSchema,
+  role: z.string(),
   rules: ruleSetSchema,
 })
 

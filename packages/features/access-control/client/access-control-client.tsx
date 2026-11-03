@@ -55,9 +55,6 @@ export function createAccessControlClient(
 
     const hasPermission = React.useCallback(
       <R extends Resource>(resource: R, action: Action<R>): boolean => {
-        if (data?.role?.locked) {
-          return true
-        }
         if (!data?.rules) {
           return false
         }

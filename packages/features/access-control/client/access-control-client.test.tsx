@@ -1,4 +1,4 @@
-import type { MeResponse } from "@krew/contracts-access-control"
+import { GRANT_ALL, type MeResponse } from "@krew/contracts-access-control"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import * as React from "react"
 import { renderToString } from "react-dom/server"
@@ -11,11 +11,7 @@ describe("AccessControlClient (<HasPermission> and usePermissions)", () => {
     name: "Test User",
     email: "test@example.com",
     phoneNumber: "+1234567890",
-    role: {
-      id: "00000000-0000-4000-8000-000000000002",
-      name: "manager",
-      locked: false,
-    },
+    role: "manager",
     rules: {
       departments: {
         view: ["all"],
@@ -141,15 +137,11 @@ describe("AccessControlClient (<HasPermission> and usePermissions)", () => {
     expect(html).not.toContain("No Access")
   })
 
-  it("renders children for the locked role even without explicit rules", () => {
+  it("renders children for the super_admin role with GRANT_ALL", () => {
     const { client, Wrapper } = setup({
       ...baseUser,
-      role: {
-        id: "00000000-0000-4000-8000-000000000003",
-        name: "super_admin",
-        locked: true,
-      },
-      rules: {}, // empty rules, but role is locked
+      role: "super_admin",
+      rules: GRANT_ALL,
     })
     const { HasPermission } = client
 
