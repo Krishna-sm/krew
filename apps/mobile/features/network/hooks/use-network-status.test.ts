@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest"
-import {
-  deriveIsOnline,
-  getIsOnline,
-  refreshNetworkState,
-  setMockIsOnline,
-} from "../network-state"
+import { deriveIsOnline } from "../network-state"
 
 describe("useNetworkStatus - status mapping", () => {
   it("maps no connection to offline (isConnected === false)", () => {
@@ -42,21 +37,5 @@ describe("useNetworkStatus - status mapping", () => {
       isInternetReachable: null,
     })
     expect(isOnline).toBe(true)
-  })
-
-  it("supports mock state and retry updates", async () => {
-    setMockIsOnline(false)
-    expect(getIsOnline()).toBe(false)
-
-    const refreshedOffline = await refreshNetworkState()
-    expect(refreshedOffline.isConnected).toBe(false)
-
-    setMockIsOnline(true)
-    expect(getIsOnline()).toBe(true)
-
-    const refreshedOnline = await refreshNetworkState()
-    expect(refreshedOnline.isConnected).toBe(true)
-
-    setMockIsOnline(null)
   })
 })

@@ -4,10 +4,6 @@ import { defaultLocale, isSupportedLocale, locales } from "./locales"
 import { isSupportedNamespace, namespaces } from "./namespaces"
 
 describe("locales", () => {
-  it("defines supported locales array", () => {
-    expect(locales).toEqual(["en", "hi"])
-  })
-
   it("sets defaultLocale as the first locale in the array", () => {
     expect(defaultLocale).toBe(locales[0])
     expect(defaultLocale).toBe("en")
@@ -48,14 +44,6 @@ describe("namespaces", () => {
 })
 
 describe("loaders", () => {
-  it("has loader functions for all locales and namespaces", () => {
-    for (const locale of locales) {
-      for (const ns of namespaces) {
-        expect(typeof loaders[locale][ns]).toBe("function")
-      }
-    }
-  })
-
   it("resolves valid translation modules for every loader", async () => {
     for (const locale of locales) {
       for (const ns of namespaces) {

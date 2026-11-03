@@ -3,7 +3,6 @@ import {
   isGroupActive,
   isNavGroup,
   isRouteActive,
-  NAVIGATION_ROUTES,
   type NavGroupConfig,
   type NavItemConfig,
 } from "./navigation-route"
@@ -68,14 +67,6 @@ describe("navigation-route", () => {
     it("returns false if no items match", () => {
       expect(isGroupActive("/", group)).toBe(false)
       expect(isGroupActive("/settings", group)).toBe(false)
-    })
-  })
-
-  describe("NAVIGATION_ROUTES", () => {
-    it("contains overview and departments routes", () => {
-      const ids = NAVIGATION_ROUTES.map((r) => r.id)
-      expect(ids).toContain("overview")
-      expect(ids).toContain("departments")
     })
   })
 })

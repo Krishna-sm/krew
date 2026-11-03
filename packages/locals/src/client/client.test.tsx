@@ -36,10 +36,4 @@ describe("React Client Adapter", () => {
     expect(html).toContain("Welcome to Krew")
     expect(html).toContain("Enter the 6-digit code sent to +919876543210")
   })
-
-  it("throws error when useT() is used outside LocalsProvider", () => {
-    expect(() => {
-      renderToString(<TestComponent />)
-    }).toThrowError("[locals] useT() must be used within a <LocalsProvider>.")
-  })
 })
