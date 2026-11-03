@@ -83,6 +83,7 @@
     "edit": "Edit",
     "archive": "Archive",
     "unarchive": "Restore",
+    "restoreConfirm": "Are you sure you want to restore {{name}}? It will be moved back to active departments.",
     "transfer": "Transfer",
     "clearSearch": "Clear search",
     "moreOptions": "More options for {{name}}"

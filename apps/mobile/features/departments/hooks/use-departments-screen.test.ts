@@ -1,5 +1,6 @@
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import type { DepartmentSummaryResponse } from "../types"
 import { useDepartmentsScreen } from "./use-departments-screen"
 
 const mockUseDepartmentsQuery = vi.fn()
@@ -32,6 +33,21 @@ function withHooks() {
   }
 }
 
+const mockDepartment: DepartmentSummaryResponse = {
+  id: "dept-123",
+  name: "Platform",
+  code: "PLAT",
+  slug: "platform",
+  description: "Platform engineering team",
+  lead: null,
+  leadId: null,
+  memberCount: 5,
+  createdAt: "2024-01-01T00:00:00Z",
+  updatedAt: "2024-01-02T00:00:00Z",
+  archivedAt: null,
+  remark: null,
+}
+
 describe("useDepartmentsScreen", () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -49,6 +65,11 @@ describe("useDepartmentsScreen", () => {
     const hook = useDepartmentsScreen()
 
     expect(hook.createOpen).toBe(false)
+    expect(hook.editOpen).toBe(false)
+    expect(hook.actionSheetOpen).toBe(false)
+    expect(hook.archiveOpen).toBe(false)
+    expect(hook.restoreAlertOpen).toBe(false)
+    expect(hook.selectedDepartment).toBeNull()
     expect(hook.statusTab).toBe("active")
     expect(hook.search).toBe("")
     expect(hook.searchOpen).toBe(false)
@@ -92,5 +113,36 @@ describe("useDepartmentsScreen", () => {
 
     hookWithCustom.handleCreatePress()
     expect(handleCustomCreate).toHaveBeenCalledTimes(1)
+  })
+
+  it("handleDepartmentActionsPress sets selected department and opens action sheet", () => {
+    const customActions = vi.fn()
+    const hook = useDepartmentsScreen({
+      onDepartmentActionsPress: customActions,
+    })
+
+    hook.handleDepartmentActionsPress(mockDepartment)
+    expect(customActions).toHaveBeenCalledWith(mockDepartment)
+  })
+
+  it("handleEditPress, handleArchivePress, handleRestorePress invoke callbacks when provided", () => {
+    const onEdit = vi.fn()
+    const onArchive = vi.fn()
+    const onRestore = vi.fn()
+
+    const hook = useDepartmentsScreen({
+      onEditPress: onEdit,
+      onArchivePress: onArchive,
+      onRestorePress: onRestore,
+    })
+
+    hook.handleEditPress(mockDepartment)
+    expect(onEdit).toHaveBeenCalledWith(mockDepartment)
+
+    hook.handleArchivePress(mockDepartment)
+    expect(onArchive).toHaveBeenCalledWith(mockDepartment)
+
+    hook.handleRestorePress(mockDepartment)
+    expect(onRestore).toHaveBeenCalledWith(mockDepartment)
   })
 })
