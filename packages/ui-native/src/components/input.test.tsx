@@ -171,4 +171,21 @@ describe("Input & InputGroup (Native)", () => {
     )
     expect(mockOnBlur).toHaveBeenCalledTimes(1)
   })
+
+  it("renders character counter with showCount and maxLength", () => {
+    const inputElement = Input({
+      placeholder: "Code",
+      maxLength: 10,
+      showCount: true,
+      defaultValue: "KREW",
+    })
+
+    const children = React.Children.toArray(inputElement.props.children)
+    const counter = children.find(
+      (c) => (c as TestElement).props?.testID === "input-counter"
+    ) as TestElement
+
+    expect(counter).toBeDefined()
+    expect(counter.props.testID).toBe("input-counter")
+  })
 })

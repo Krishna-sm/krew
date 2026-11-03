@@ -82,4 +82,22 @@ const { register, formState: { errors } } = useForm()
 </Field>
 ```
 
+---
+
+### Character Limit & Counter (D6)
+
+Pass `maxLength` to prevent the user from typing or pasting beyond the specified character limit. Pass `showCount` to render an accessible live character counter (`current/max`):
+
+```tsx
+<Field id="code">
+  <Field.Label>Code</Field.Label>
+  <Input
+    maxLength={10}
+    showCount
+    placeholder="e.g. KREW10"
+    {...register("code")}
+  />
+</Field>
+```
+
 <Story of={InputStories.Default} />

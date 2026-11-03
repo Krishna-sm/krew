@@ -139,4 +139,41 @@ describe("Input & InputGroup (Web)", () => {
     expect(html).toContain("+91")
     expect(html).toContain('type="tel"')
   })
+
+  it("renders character counter with showCount and maxLength", () => {
+    const html = renderToString(
+      <Input placeholder="Code" maxLength={10} showCount defaultValue="KREW" />
+    )
+
+    expect(html).toContain('maxLength="10"')
+    expect(html).toContain("4/10")
+    expect(html).toContain("text-text-muted")
+  })
+
+  it("applies status color when character limit is reached or approaching", () => {
+    const htmlApproaching = renderToString(
+      <Input maxLength={10} showCount defaultValue="123456789" />
+    )
+    expect(htmlApproaching).toContain("9/10")
+    expect(htmlApproaching).toContain("text-status-pending")
+
+    const htmlReached = renderToString(
+      <Input maxLength={10} showCount defaultValue="1234567890" />
+    )
+    expect(htmlReached).toContain("10/10")
+    expect(htmlReached).toContain("text-status-rejected")
+  })
+
+  it("supports InputGroup.Counter in composite groups", () => {
+    const html = renderToString(
+      <InputGroup>
+        <InputGroup.Input maxLength={20} defaultValue="hello" />
+        <InputGroup.Suffix>
+          <InputGroup.Counter current={5} max={20} />
+        </InputGroup.Suffix>
+      </InputGroup>
+    )
+
+    expect(html).toContain("5/20")
+  })
 })

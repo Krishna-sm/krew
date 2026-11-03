@@ -1,0 +1,81 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as TextareaStories from "./textarea.stories"
+
+<Meta of={TextareaStories} />
+
+# Textarea
+
+Adheres to `docs/design.md §6 Component 11: Form Inputs & Selectors`.
+
+The `Textarea` component provides a multi-line text input adhering to Krew design tokens:
+
+- **Min-height**: `100px` (`min-h-[100px]`)
+- **Border Radius**: `12px` (`rounded-button`)
+- **Padding**: `12px 16px` (`px-4 py-3`)
+- **Background**: `color/surface` (`bg-surface`)
+- **Border**: `1px solid color/border` (`border border-border`)
+- **Focus**: `focus-within:border-brand focus-within:ring-[0.5px] focus-within:ring-brand focus-within:ring-inset`
+- **Invalid**: `border-status-rejected ring-[0.5px] ring-status-rejected ring-inset`
+
+---
+
+### Basic Usage
+
+```tsx
+import { Textarea } from "@krew/ui/components/textarea"
+
+;<Textarea placeholder="Enter your notes..." />
+```
+
+---
+
+### Inside a Field
+
+When wrapped within a `Field`, `Textarea` automatically takes the label, description, and error state IDs:
+
+```tsx
+import { Field } from "@krew/ui/components/field"
+import { Textarea } from "@krew/ui/components/textarea"
+
+;<Field id="department-description">
+  <Field.Label>Description</Field.Label>
+  <Textarea placeholder="Explain the department scope..." />
+  <Field.Description>
+    Visible to all employees across the organization.
+  </Field.Description>
+</Field>
+```
+
+---
+
+### Character Limit & Counter
+
+Pass `maxLength` to prevent the user from typing or pasting beyond the specified limit. Pass `showCount` to display an accessible character counter (`current/max`):
+
+```tsx
+<Textarea placeholder="Audit log remark" maxLength={200} showCount rows={4} />
+```
+
+When approaching 90% of the limit, the counter turns to `status-pending`. When the limit is reached or exceeded, it turns to `status-rejected`.
+
+---
+
+### React Hook Form Integration
+
+`Textarea` accepts direct `ref`, `onChange`, `onBlur`, and `name` props, making it drop-in compatible with `react-hook-form`:
+
+```tsx
+const { register, formState: { errors } } = useForm()
+
+<Field invalid={Boolean(errors.remark)}>
+  <Field.Label>Remark</Field.Label>
+  <Textarea
+    maxLength={150}
+    showCount
+    {...register("remark", { required: "Remark is required" })}
+  />
+  {errors.remark && <Field.Error>{errors.remark.message}</Field.Error>}
+</Field>
+```
+
+<Story of={TextareaStories.Default} />

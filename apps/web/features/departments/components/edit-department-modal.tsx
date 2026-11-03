@@ -12,8 +12,9 @@ import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Field } from "@krew/ui/components/field"
 import { Icon } from "@krew/ui/components/icon"
-import { InputGroup } from "@krew/ui/components/input"
+import { Input } from "@krew/ui/components/input"
 import { Modal } from "@krew/ui/components/modal"
+import { Textarea } from "@krew/ui/components/textarea"
 import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
 import { useForm } from "react-hook-form"
@@ -119,18 +120,16 @@ export function EditDepartmentModal({
               <Field.Label htmlFor="edit-dept-name" required>
                 {t("department.edit.nameLabel")}
               </Field.Label>
-              <InputGroup>
-                <InputGroup.Input
-                  id="edit-dept-name"
-                  placeholder={t("department.edit.namePlaceholder")}
-                  {...register("name", {
-                    onChange: () => {
-                      clearErrors("name")
-                      setServerError(null)
-                    },
-                  })}
-                />
-              </InputGroup>
+              <Input
+                id="edit-dept-name"
+                placeholder={t("department.edit.namePlaceholder")}
+                {...register("name", {
+                  onChange: () => {
+                    clearErrors("name")
+                    setServerError(null)
+                  },
+                })}
+              />
               {errors.name && <Field.Error>{errors.name.message}</Field.Error>}
             </Field>
 
@@ -138,21 +137,20 @@ export function EditDepartmentModal({
               <Field.Label htmlFor="edit-dept-code" required>
                 {t("department.edit.codeLabel")}
               </Field.Label>
-              <InputGroup>
-                <InputGroup.Input
-                  id="edit-dept-code"
-                  placeholder={t("department.edit.codePlaceholder")}
-                  maxLength={10}
-                  className="uppercase font-mono"
-                  {...register("code", {
-                    onChange: (e) => {
-                      clearErrors("code")
-                      setServerError(null)
-                      e.target.value = e.target.value.toUpperCase()
-                    },
-                  })}
-                />
-              </InputGroup>
+              <Input
+                id="edit-dept-code"
+                placeholder={t("department.edit.codePlaceholder")}
+                maxLength={10}
+                showCount
+                className="uppercase font-mono"
+                {...register("code", {
+                  onChange: (e) => {
+                    clearErrors("code")
+                    setServerError(null)
+                    e.target.value = e.target.value.toUpperCase()
+                  },
+                })}
+              />
               {errors.code && <Field.Error>{errors.code.message}</Field.Error>}
             </Field>
 
@@ -160,14 +158,13 @@ export function EditDepartmentModal({
               <Field.Label htmlFor="edit-dept-description" optional={false}>
                 {t("department.edit.descriptionLabel")}
               </Field.Label>
-              <InputGroup className="h-20 items-start py-2">
-                <textarea
-                  id="edit-dept-description"
-                  placeholder={t("department.edit.descriptionPlaceholder")}
-                  className="w-full h-full bg-transparent border-0 outline-none resize-none text-body-14 text-text placeholder:text-text-muted"
-                  {...register("description")}
-                />
-              </InputGroup>
+              <Textarea
+                id="edit-dept-description"
+                placeholder={t("department.edit.descriptionPlaceholder")}
+                maxLength={200}
+                showCount
+                {...register("description")}
+              />
               {errors.description && (
                 <Field.Error>{errors.description.message}</Field.Error>
               )}

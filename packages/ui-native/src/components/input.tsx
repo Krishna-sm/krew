@@ -1,3 +1,9 @@
+import {
+  clampMaxLength,
+  formatCharacterCount,
+  getCharacterCount,
+  getCharacterLimitStatus,
+} from "@krew/ui-shared/input-limit"
 import { colors, typography } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import {
@@ -10,6 +16,7 @@ import {
   type ViewProps,
   type ViewStyle,
 } from "react-native"
+import { Typography } from "./typography"
 
 export interface InputGroupProps extends ViewProps {
   invalid?: boolean
@@ -207,6 +214,49 @@ export function InputGroupSuffix({
 }
 InputGroupSuffix.__inputPrimitive = "suffix" as const
 
+export interface InputGroupCounterProps extends ViewProps {
+  current?: number
+  max?: number
+  className?: string
+}
+
+export function InputGroupCounter({
+  current = 0,
+  max,
+  className,
+  testID = "input-counter",
+  ...props
+}: InputGroupCounterProps) {
+  if (max === undefined) return null
+
+  const status = getCharacterLimitStatus(current, max)
+
+  const colorClass =
+    status === "default"
+      ? "text-text-muted"
+      : status === "approaching"
+        ? "text-status-pending"
+        : "text-status-rejected"
+
+  return (
+    <View
+      className="h-full flex-row items-center justify-center shrink-0 select-none pr-1"
+      testID={testID}
+      {...props}
+    >
+      <Typography
+        variant="caption-12"
+        className={[colorClass, "font-medium tabular-nums", className]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        {formatCharacterCount(current, max)}
+      </Typography>
+    </View>
+  )
+}
+InputGroupCounter.__inputPrimitive = "counter" as const
+
 export type TextInputHandle = React.ComponentRef<typeof TextInput>
 
 export interface InputProps extends Omit<TextInputProps, "ref"> {
@@ -217,6 +267,10 @@ export interface InputProps extends Omit<TextInputProps, "ref"> {
   forceFocused?: boolean
   wrapperClassName?: string
   className?: string
+  maxLength?: number
+  showCount?: boolean
+  preventOverflow?: boolean
+  onMaxLengthExceeded?: (currentLength: number, maxLength: number) => void
 }
 
 export function InputGroupInput({
@@ -235,6 +289,12 @@ export function InputGroupInput({
   accessibilityLabel,
   accessibilityHint,
   testID = "input-field",
+  maxLength,
+  preventOverflow = true,
+  onMaxLengthExceeded,
+  onChangeText,
+  value,
+  defaultValue,
   ...props
 }: InputProps) {
   const isDark = useColorScheme() === "dark"
@@ -250,6 +310,19 @@ export function InputGroupInput({
     } else if (ref && "current" in ref) {
       ;(ref as React.RefObject<TextInputHandle | null>).current = node
     }
+  }
+
+  const handleChangeText = (text: string) => {
+    let nextText = text
+    if (maxLength !== undefined) {
+      if (preventOverflow && nextText.length > maxLength) {
+        nextText = clampMaxLength(nextText, maxLength)
+        onMaxLengthExceeded?.(nextText.length, maxLength)
+      } else if (!preventOverflow && nextText.length > maxLength) {
+        onMaxLengthExceeded?.(nextText.length, maxLength)
+      }
+    }
+    onChangeText?.(nextText)
   }
 
   const resolvedPlaceholderColor =
@@ -285,6 +358,10 @@ export function InputGroupInput({
     <TextInput
       ref={setRefs}
       editable={isEditable}
+      maxLength={preventOverflow ? maxLength : undefined}
+      onChangeText={handleChangeText}
+      value={value}
+      defaultValue={defaultValue}
       placeholderTextColor={resolvedPlaceholderColor}
       cursorColor={resolvedCursorColor}
       selectionColor={resolvedSelectionColor}
@@ -306,12 +383,14 @@ export type InputGroupComponent = typeof InputGroupRoot & {
   Prefix: typeof InputGroupPrefix
   Suffix: typeof InputGroupSuffix
   Input: typeof InputGroupInput
+  Counter: typeof InputGroupCounter
 }
 
 export const InputGroup: InputGroupComponent = Object.assign(InputGroupRoot, {
   Prefix: InputGroupPrefix,
   Suffix: InputGroupSuffix,
   Input: InputGroupInput,
+  Counter: InputGroupCounter,
 })
 
 export function Input({
@@ -325,8 +404,16 @@ export function Input({
   accessibilityLabel,
   accessibilityHint,
   testID,
+  showCount,
+  maxLength,
+  value,
+  defaultValue,
   ...props
 }: InputProps) {
+  const currentLength = getCharacterCount(
+    value !== undefined ? value : defaultValue !== undefined ? defaultValue : ""
+  )
+
   const inputChild = (
     <InputGroupInput
       key="input-field"
@@ -338,9 +425,25 @@ export function Input({
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
       testID="input-field"
+      maxLength={maxLength}
+      value={value}
+      defaultValue={defaultValue}
       {...props}
     />
   )
+
+  const children =
+    showCount && maxLength !== undefined
+      ? [
+          inputChild,
+          <InputGroupCounter
+            key="input-counter"
+            testID="input-counter"
+            current={currentLength}
+            max={maxLength}
+          />,
+        ]
+      : inputChild
 
   return InputGroupRoot({
     invalid,
@@ -351,7 +454,7 @@ export function Input({
     accessibilityHint,
     className: wrapperClassName,
     testID: testID ?? "input-group",
-    children: inputChild,
+    children,
   })
 }
 Input.__inputPrimitive = "input" as const
