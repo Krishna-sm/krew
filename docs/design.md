@@ -104,9 +104,9 @@ Status chip and module icon ratios are listed in their own tables above (§1.3, 
 
 ---
 
-## 3. Typography Hierarchy (Font: _Outfit_)
+## 3. Typography Hierarchy (Font: _Geist_)
 
-Google Font: **Outfit**  
+Google Font: **Geist**  
 Headings use `FontWeight: 500` or `600` (Medium/SemiBold).  
 Body copy uses `FontWeight: 400` (Regular).
 
@@ -122,18 +122,18 @@ Caption 12    AaBbCc (400)  Mon, Oct 26 • Approved
 
 React Native notes:
 
-- **Custom fonts ignore `fontWeight` on Android.** Each weight is its own family (loaded via `@expo-google-fonts/outfit`): `Outfit_400Regular`, `Outfit_500Medium`, `Outfit_600SemiBold`. Set `fontFamily`, never `fontWeight`.
+- **Custom fonts ignore `fontWeight` on Android.** Each weight is its own family (bundled in `apps/mobile/assets/fonts`, from `@expo-google-fonts/geist`): `Geist_400Regular`, `Geist_500Medium`, `Geist_600SemiBold`. Set `fontFamily`, never `fontWeight`.
 - **`letterSpacing` is in points, not `em`.** Values below are pre-converted (`em × fontSize`).
 
-| Token Name               | Size   | Line Height | Weight         | Letter Spacing (Figma) | React Native Equivalent                                                                    |
-| :----------------------- | :----- | :---------- | :------------- | :--------------------- | :----------------------------------------------------------------------------------------- |
-| `type/display-28`        | `28px` | `36px`      | 600 (SemiBold) | `-2%`                  | `{ fontFamily: 'Outfit_600SemiBold', fontSize: 28, lineHeight: 36, letterSpacing: -0.56 }` |
-| `type/heading-20`        | `20px` | `28px`      | 600 (SemiBold) | `-1%`                  | `{ fontFamily: 'Outfit_600SemiBold', fontSize: 20, lineHeight: 28, letterSpacing: -0.2 }`  |
-| `type/subhead-16`        | `16px` | `24px`      | 500 (Medium)   | `0%`                   | `{ fontFamily: 'Outfit_500Medium', fontSize: 16, lineHeight: 24 }`                         |
-| `type/body-14`           | `14px` | `20px`      | 400 (Regular)  | `0%`                   | `{ fontFamily: 'Outfit_400Regular', fontSize: 14, lineHeight: 20 }`                        |
-| `type/body-14-medium`    | `14px` | `20px`      | 500 (Medium)   | `0%`                   | `{ fontFamily: 'Outfit_500Medium', fontSize: 14, lineHeight: 20 }`                         |
-| `type/caption-12`        | `12px` | `16px`      | 400 (Regular)  | `+1%`                  | `{ fontFamily: 'Outfit_400Regular', fontSize: 12, lineHeight: 16, letterSpacing: 0.12 }`   |
-| `type/caption-12-medium` | `12px` | `16px`      | 500 (Medium)   | `+1%`                  | `{ fontFamily: 'Outfit_500Medium', fontSize: 12, lineHeight: 16, letterSpacing: 0.12 }`    |
+| Token Name               | Size   | Line Height | Weight         | Letter Spacing (Figma) | React Native Equivalent                                                                   |
+| :----------------------- | :----- | :---------- | :------------- | :--------------------- | :---------------------------------------------------------------------------------------- |
+| `type/display-28`        | `28px` | `36px`      | 600 (SemiBold) | `-2%`                  | `{ fontFamily: 'Geist_600SemiBold', fontSize: 28, lineHeight: 36, letterSpacing: -0.56 }` |
+| `type/heading-20`        | `20px` | `28px`      | 600 (SemiBold) | `-1%`                  | `{ fontFamily: 'Geist_600SemiBold', fontSize: 20, lineHeight: 28, letterSpacing: -0.2 }`  |
+| `type/subhead-16`        | `16px` | `24px`      | 500 (Medium)   | `0%`                   | `{ fontFamily: 'Geist_500Medium', fontSize: 16, lineHeight: 24 }`                         |
+| `type/body-14`           | `14px` | `20px`      | 400 (Regular)  | `0%`                   | `{ fontFamily: 'Geist_400Regular', fontSize: 14, lineHeight: 20 }`                        |
+| `type/body-14-medium`    | `14px` | `20px`      | 500 (Medium)   | `0%`                   | `{ fontFamily: 'Geist_500Medium', fontSize: 14, lineHeight: 20 }`                         |
+| `type/caption-12`        | `12px` | `16px`      | 400 (Regular)  | `+1%`                  | `{ fontFamily: 'Geist_400Regular', fontSize: 12, lineHeight: 16, letterSpacing: 0.12 }`   |
+| `type/caption-12-medium` | `12px` | `16px`      | 500 (Medium)   | `+1%`                  | `{ fontFamily: 'Geist_500Medium', fontSize: 12, lineHeight: 16, letterSpacing: 0.12 }`    |
 
 ---
 
@@ -431,7 +431,7 @@ What is built in code, on which platform, and how to use it: [components.md](./c
 - **States & Tokens:**
   - Idle/Default: `bg-surface`, `border border-border`.
   - Focused/Active: `border-brand`, `ring-4 ring-brand/12`, blinking brand cursor.
-  - Filled: `border-brand`, font `heading-20` Outfit Semibold, `tabular-nums`, `text-text`.
+  - Filled: `border-brand`, font `heading-20` Geist Semibold, `tabular-nums`, `text-text`.
   - Error: `border-status-rejected bg-status-rejected-bg text-status-rejected`.
   - Disabled: `opacity-50`, non-editable.
 - **Keyboard & Validation (`type` prop):**

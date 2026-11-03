@@ -17,7 +17,7 @@ const FOUNDATIONS = [
     title: "Typography Scale",
     storyId: "foundations-typography--default",
     description:
-      "Outfit typeface scale from Display 28 to Caption 12 with letter spacing.",
+      "Geist typeface scale from Display 28 to Caption 12 with letter spacing.",
     tag: "Scale",
   },
   {

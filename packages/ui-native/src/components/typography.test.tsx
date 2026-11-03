@@ -14,7 +14,7 @@ describe("Typography (Native)", () => {
     expect(style.fontSize).toBe(14)
     expect(style.lineHeight).toBe(20)
     expect(style.letterSpacing).toBe(0)
-    expect(style.fontFamily).toBe("Outfit_400Regular")
+    expect(style.fontFamily).toBe("Geist_400Regular")
   })
 
   it("supports all 7 typography scale variants matching tokens precisely", () => {
@@ -79,7 +79,7 @@ describe("Typography (Native)", () => {
 
     const [variantStyle, userStyle] = element.props.style!
     expect(variantStyle.fontSize).toBe(20)
-    expect(variantStyle.fontFamily).toBe("Outfit_600SemiBold")
+    expect(variantStyle.fontFamily).toBe("Geist_600SemiBold")
     expect(userStyle).toBe(customStyle)
   })
 

@@ -16,7 +16,7 @@ function TypographyScreen() {
           Typography
         </Typography>
         <Typography variant="body-14" color="text-muted" className="mt-1">
-          7 design tokens with pre-converted letter spacing and Outfit font
+          7 design tokens with pre-converted letter spacing and Geist font
           family
         </Typography>
       </View>

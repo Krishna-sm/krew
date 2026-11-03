@@ -91,14 +91,14 @@ export const springs = {
 } as const
 
 export const fonts = {
-  family: "Outfit",
+  family: "Geist",
   native: {
-    regular: "Outfit_400Regular",
-    medium: "Outfit_500Medium",
-    semibold: "Outfit_600SemiBold",
+    regular: "Geist_400Regular",
+    medium: "Geist_500Medium",
+    semibold: "Geist_600SemiBold",
   },
   web: {
-    sans: "'Outfit', sans-serif",
+    sans: "'Geist', sans-serif",
   },
 } as const
 
@@ -108,48 +108,48 @@ export const typography = {
     lineHeight: 36,
     fontWeight: "600",
     letterSpacing: -0.56,
-    nativeFontFamily: "Outfit_600SemiBold",
+    nativeFontFamily: "Geist_600SemiBold",
   },
   "heading-20": {
     fontSize: 20,
     lineHeight: 28,
     fontWeight: "600",
     letterSpacing: -0.2,
-    nativeFontFamily: "Outfit_600SemiBold",
+    nativeFontFamily: "Geist_600SemiBold",
   },
   "subhead-16": {
     fontSize: 16,
     lineHeight: 24,
     fontWeight: "500",
     letterSpacing: 0,
-    nativeFontFamily: "Outfit_500Medium",
+    nativeFontFamily: "Geist_500Medium",
   },
   "body-14": {
     fontSize: 14,
     lineHeight: 20,
     fontWeight: "400",
     letterSpacing: 0,
-    nativeFontFamily: "Outfit_400Regular",
+    nativeFontFamily: "Geist_400Regular",
   },
   "body-14-medium": {
     fontSize: 14,
     lineHeight: 20,
     fontWeight: "500",
     letterSpacing: 0,
-    nativeFontFamily: "Outfit_500Medium",
+    nativeFontFamily: "Geist_500Medium",
   },
   "caption-12": {
     fontSize: 12,
     lineHeight: 16,
     fontWeight: "400",
     letterSpacing: 0.12,
-    nativeFontFamily: "Outfit_400Regular",
+    nativeFontFamily: "Geist_400Regular",
   },
   "caption-12-medium": {
     fontSize: 12,
     lineHeight: 16,
     fontWeight: "500",
     letterSpacing: 0.12,
-    nativeFontFamily: "Outfit_500Medium",
+    nativeFontFamily: "Geist_500Medium",
   },
 } as const

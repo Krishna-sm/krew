@@ -65,7 +65,7 @@ function ButtonDocumentationScreen() {
             <Typography variant="caption-12" color="text-muted">
               Button.Label internally maps to the Typography primitive with
               automatic scale resolution (caption-12-medium for sm,
-              body-14-medium for md, subhead-16 for lg) and Outfit fonts.
+              body-14-medium for md, subhead-16 for lg) and Geist fonts.
             </Typography>
           </View>
 
