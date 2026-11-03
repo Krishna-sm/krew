@@ -13,10 +13,10 @@ Docker (`apps/web/Dockerfile`, `build.yml`) uses `output: "standalone"` and is u
 
 ## Deploying to Vercel
 
-`.github/workflows/deploy-web.yml` deploys the web app. Vercel never builds from Git, and the `krew-web` project has no Git connection and no environment variables. Everything comes from GitHub:
+`.github/workflows/deploy-web.yml` deploys the web app, called from `ci.yml` (see [docs/ci.md](../../docs/ci.md)). Vercel never builds from Git, and the `krew-web` project has no Git connection and no environment variables. Everything comes from GitHub:
 
 ```
-verify (ci.yml) → vercel build (NEXT_PUBLIC_* for this env) → check env and built API host
+verify → vercel build (NEXT_PUBLIC_* for this env) → check env and built API host
   → vercel deploy --prebuilt --env … → smoke /login → alias → smoke alias → pairing check → PR comment
 ```
 
@@ -39,7 +39,7 @@ verify (ci.yml) → vercel build (NEXT_PUBLIC_* for this env) → check env and 
 
 A web preview never talks to the production API. New pushes redeploy. Draft PRs never deploy, and marking one ready for review deploys it. Removing `Preview:web`, converting the PR to draft, or closing it deletes the PR's web deployments and alias. The API preview stays while `Preview:api` is still on the PR.
 
-A deploy is skipped when nothing the web app depends on changed: `apps/web`, `packages/{ui,ui-shared,env,infra,locals,deploy,typescript-config}`, `packages/contracts/auth`, `packages/features/auth`, the root `package.json`, `bun.lock`, `.github/actions/lfs-pull`, `deploy-web.yml` or `ci.yml`.
+A deploy is skipped when nothing the web app depends on changed. The list comes from its workspace dependencies: see [docs/ci.md](../../docs/ci.md#what-counts-as-a-change-to-an-app).
 
 ### Production
 

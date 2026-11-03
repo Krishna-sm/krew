@@ -16,10 +16,10 @@ bun run --cwd apps/storybook test   # every story's play function and a11y check
 
 ## Deploying to Vercel
 
-`.github/workflows/deploy-storybook.yml` deploys Storybook to the Vercel project `krew-storybook`. Vercel never builds the repo. The project has no Git connection, no environment variables and no Deployment Protection, and the deploy passes no `--env`.
+`.github/workflows/deploy-storybook.yml`, called from `ci.yml` (see [docs/ci.md](../../docs/ci.md)), deploys Storybook to the Vercel project `krew-storybook`. Vercel never builds the repo. The project has no Git connection, no environment variables and no Deployment Protection, and the deploy passes no `--env`.
 
 ```
-verify (ci.yml) + storybook (storybook.yml) → re-read the PR → download the tested build
+verify + storybook-tests (ci.yml) → re-read the PR → download the tested build
   → build:vercel → vercel deploy --prebuilt → smoke the unique URL → alias → smoke the alias
 ```
 
@@ -36,14 +36,7 @@ verify (ci.yml) + storybook (storybook.yml) → re-read the PR → download the 
 
 New pushes redeploy. Draft PRs never deploy, and marking one ready for review deploys it. Removing the label, converting the PR to draft, or closing it deletes the PR's deployments and its alias. Production is never touched.
 
-A deploy is skipped when nothing Storybook depends on changed:
-
-- `apps/storybook`, `packages/ui`, `packages/ui-shared`, `docs/brand`, `packages/deploy`
-- `apps/web/**/*.stories.tsx`, `apps/web/features/*/components/**`
-- the root `package.json`, `bun.lock`, `.github/actions/lfs-pull`
-- `deploy-storybook.yml`, `storybook.yml` and `ci.yml`
-
-`storybook.yml` still runs on its own for PRs that aren't deployed (drafts, PRs without `Preview:ui`, forks). It skips a ready PR labeled `Preview:ui`, because the deploy workflow runs the same suite on it. Keep its `paths:` a subset of the list above.
+A deploy is skipped when nothing Storybook depends on changed. The list comes from its workspace dependencies, plus `docs/brand/` and the web stories and feature components: see [docs/ci.md](../../docs/ci.md#what-counts-as-a-change-to-an-app). The Storybook tests run on every PR that changes one of those, labeled or not, and the deploy ships that tested build.
 
 ### Production
 
