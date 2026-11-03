@@ -14,6 +14,7 @@
 | **[components.md](./components.md)**                           | Every built component on web and native: source, parts and key props. Read first before building UI                            |
 | **[access-control.md](./access-control.md)**                   | Roles and role policy (RBAC with scope), `withPolicy`, `<HasPermission>`, super admin, and the map of the access-control work  |
 | **[infra.md](./infra.md)**                                     | Infrastructure primitives: domain errors & HTTP mapping, validation helpers, form resolvers, and observability (`@krew/infra`) |
+| **[ci.md](./ci.md)**                                           | The one CI workflow: what each job runs on, how changes are detected, shared setup, cancelling                                 |
 | **[git-labels.md](./git-labels.md)**                           | When a PR needs an issue, every label: when to apply it, who applies it, what it triggers                                      |
 | **[phone-login-flow-design.md](./phone-login-flow-design.md)** | Phone login + OTP design exploration: 5 visual variants, screen anatomy, states. Reference for the phone login epic            |
 | **[phone-login-demo.html](./phone-login-demo.html)**           | Clickable HTML demo of the phone login flow: country picker, OTP boxes, resend timer, errors                                   |

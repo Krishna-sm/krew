@@ -16,10 +16,10 @@ Open http://localhost:3001/health. To sign in, `POST /api/auth/phone-number/send
 
 ## Deploying to Vercel
 
-`.github/workflows/deploy-api.yml` deploys the API. Vercel never builds the repo, and its project has no Git connection and no environment variables. Everything comes from GitHub:
+`.github/workflows/deploy-api.yml` deploys the API, called from `ci.yml` (see [docs/ci.md](../../docs/ci.md)). Vercel never builds the repo, and its project has no Git connection and no environment variables. Everything comes from GitHub:
 
 ```
-verify (ci.yml) → migrate (Neon) → bundle → vercel deploy --prebuilt -e … → smoke /health
+verify → migrate (Neon) → bundle → vercel deploy --prebuilt -e … → smoke /health
 ```
 
 - `bun run build:vercel` bundles `src/vercel.ts` into `.vercel/output/functions/api.func/index.mjs` (Build Output API v3). The build fails if the bundle is not one file or imports anything other than a Node built-in.
@@ -37,7 +37,7 @@ New pushes redeploy. Draft PRs never deploy, and marking one ready for review de
 
 `scripts/neon-preview-branch.ts` connects as Neon's default database `neondb` and role `neondb_owner`, so `krew-preview` must keep both. The preview project is separate from `krew-prod`, which means prod data is never copied into a preview branch.
 
-Without `Preview:web`, a deploy is skipped when nothing the API depends on changed: `apps/api`, `packages/{db,env,infra,deploy,typescript-config}`, the root `package.json`, `bun.lock`, or the two workflows.
+Without `Preview:web`, a deploy is skipped when nothing the API depends on changed. The list comes from its workspace dependencies: see [docs/ci.md](../../docs/ci.md#what-counts-as-a-change-to-an-app).
 
 ### Production
 

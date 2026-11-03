@@ -1,79 +1,22 @@
 name: Deploy API
 
 on:
-  pull_request:
-    types:
-      [
-        opened,
-        labeled,
-        unlabeled,
-        synchronize,
-        reopened,
-        ready_for_review,
-        converted_to_draft,
-        closed,
-      ]
-  push:
-    branches: [main]
+  workflow_call:
+    inputs:
+      target:
+        description: "preview, production or cleanup, from ci.yml"
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 env:
-  BUN_VERSION: "1.4.3"
-  VERCEL_CLI_VERSION: "53.4.0"
   PRODUCTION_URL: "https://krew-api.vercel.app"
 
 jobs:
-  changes:
-    # `labeled` fires for any label, so a preview deploys only when Preview:api or
-    # Preview:web itself is added, or on a code event while one is present.
-    # Preview:web brings the API preview its web preview talks to (#44).
-    if: >-
-      github.event_name == 'push' || (
-        github.event.pull_request.state == 'open' &&
-        github.event.pull_request.draft == false &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        (contains(github.event.pull_request.labels.*.name, 'Preview:api') ||
-          contains(github.event.pull_request.labels.*.name, 'Preview:web')) &&
-        contains(fromJSON('["opened","synchronize","reopened","ready_for_review","labeled"]'), github.event.action) &&
-        (github.event.action != 'labeled' ||
-          github.event.label.name == 'Preview:api' ||
-          github.event.label.name == 'Preview:web')
-      )
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      target: ${{ steps.diff.outputs.target }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Detect changes the API depends on
-        id: diff
-        env:
-          BASE: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
-          TARGET: ${{ github.event_name == 'push' && 'production' || 'preview' }}
-          # A web preview needs its API preview even when no API file changed.
-          WEB_PREVIEW: ${{ contains(github.event.pull_request.labels.*.name, 'Preview:web') }}
-        run: |
-          if [ "$WEB_PREVIEW" != "true" ] && git diff --quiet "$BASE" HEAD -- \
-            apps/api packages/db packages/env packages/infra packages/deploy packages/typescript-config \
-            package.json bun.lock .github/workflows/deploy-api.yml .github/workflows/ci.yml; then
-            echo "No API changes since $BASE, skipping deploy"
-          else
-            echo "target=$TARGET" >> "$GITHUB_OUTPUT"
-          fi
-
-  verify:
-    needs: changes
-    if: needs.changes.outputs.target != ''
-    uses: ./.github/workflows/ci.yml
-
   preview:
-    needs: [changes, verify]
-    if: needs.changes.outputs.target == 'preview'
+    if: inputs.target == 'preview'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:
@@ -98,12 +41,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.github/actions/setup
         with:
-          bun-version: ${{ env.BUN_VERSION }}
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+          lfs: "false"
+          vercel: "true"
 
       # The event payload is from before verify ran. If the PR was closed,
       # drafted or unlabeled since, a cleanup may already have finished (or been
@@ -120,10 +61,6 @@ jobs:
         run: |
           bun packages/deploy/src/cli/remove-preview.ts --pr "$PR" --host "$PREVIEW_HOST"
           bun apps/api/scripts/neon-preview-branch.ts close "pr-$PR"
-
-      - name: Install Vercel CLI
-        if: steps.live.outputs.wanted == 'true'
-        run: npm install --global vercel@${{ env.VERCEL_CLI_VERSION }}
 
       - name: Open Neon branch for this PR
         if: steps.live.outputs.wanted == 'true'
@@ -180,14 +117,7 @@ jobs:
           fi
 
   cleanup:
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository && (
-        github.event.action == 'closed' ||
-        github.event.action == 'converted_to_draft' ||
-        (github.event.action == 'unlabeled' &&
-          (github.event.label.name == 'Preview:api' || github.event.label.name == 'Preview:web'))
-      )
+    if: inputs.target == 'cleanup'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: preview
@@ -206,12 +136,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.github/actions/setup
         with:
-          bun-version: ${{ env.BUN_VERSION }}
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+          lfs: "false"
 
       # Removing one of Preview:api and Preview:web keeps the API preview while
       # the other is still on the PR.
@@ -235,8 +162,7 @@ jobs:
         run: bun apps/api/scripts/neon-preview-branch.ts close pr-${{ github.event.number }}
 
   production:
-    needs: [changes, verify]
-    if: needs.changes.outputs.target == 'production'
+    if: inputs.target == 'production'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:
@@ -252,15 +178,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.github/actions/setup
         with:
-          bun-version: ${{ env.BUN_VERSION }}
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Install Vercel CLI
-        run: npm install --global vercel@${{ env.VERCEL_CLI_VERSION }}
+          lfs: "false"
+          vercel: "true"
 
       - name: Migrate production database
         env:
