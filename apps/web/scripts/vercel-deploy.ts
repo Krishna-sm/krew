@@ -4,21 +4,13 @@ import {
   assertProjectName,
   createVercelApi,
   deployPrebuilt,
+  parseDeployTarget,
   readVercelEnv,
-  type DeployTarget,
 } from "@krew/deploy"
 import { join } from "node:path"
-import { parseArgs } from "node:util"
 import { webDeployEnv } from "./deploy-env"
 
-const { values } = parseArgs({
-  options: { prod: { type: "boolean" }, pr: { type: "string" } },
-})
-if (values.prod === Boolean(values.pr))
-  throw new Error("vercel-deploy: pass exactly one of --prod or --pr <number>")
-const target: DeployTarget = values.prod
-  ? { prod: true }
-  : { pr: values.pr ?? "" }
+const target = parseDeployTarget()
 
 const vercel = readVercelEnv()
 await assertProjectName(createVercelApi(vercel), vercel, "krew-web")

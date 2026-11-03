@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process"
+import { parseArgs } from "node:util"
 import { z } from "zod"
 
 const vercelEnvSchema = z.object({
@@ -75,6 +76,24 @@ export function parseDeployOutput(stdout: string): string {
 }
 
 export type DeployTarget = { prod: true } | { pr: string }
+
+export function parseDeployTarget(
+  args: string[] = process.argv.slice(2)
+): DeployTarget {
+  const { values } = parseArgs({
+    args,
+    options: { prod: { type: "boolean" }, pr: { type: "string" } },
+  })
+  if (values.prod && values.pr === undefined) return { prod: true }
+  if (values.pr && !values.prod) return { pr: values.pr }
+  throw new Error("deploy target: pass exactly one of --prod or --pr <number>")
+}
+
+// `deploy --prebuilt` refuses output built for another target, so build and
+// deploy must both pass --prod for production (#152).
+export function buildArgs(target: DeployTarget): string[] {
+  return ["build", ...("prod" in target ? ["--prod"] : [])]
+}
 
 export function deployArgs(
   cwd: string,

@@ -1,9 +1,10 @@
-import { readVercelEnv } from "@krew/deploy"
+import { buildArgs, parseDeployTarget, readVercelEnv } from "@krew/deploy"
 import { createWebEnv } from "@krew/env/web"
 import { spawnSync } from "node:child_process"
 import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 
+const target = parseDeployTarget()
 const { VERCEL_ORG_ID, VERCEL_PROJECT_ID } = readVercelEnv()
 createWebEnv({
   API_INTERNAL_URL: process.env.API_INTERNAL_URL,
@@ -34,7 +35,7 @@ await writeFile(
   })
 )
 
-const build = spawnSync("vercel", ["build"], {
+const build = spawnSync("vercel", buildArgs(target), {
   cwd: root,
   stdio: ["ignore", "inherit", "inherit"],
   env: {
