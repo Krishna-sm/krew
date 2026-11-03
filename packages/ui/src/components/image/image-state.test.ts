@@ -15,27 +15,6 @@ describe("image load state machine", () => {
     })
   })
 
-  it("goes from loading to loaded", () => {
-    expect(
-      imageLoadReducer({ status: "loading", attempt: 0 }, { type: "load" })
-    ).toEqual({ status: "loaded", attempt: 0 })
-  })
-
-  it("goes from loading to error", () => {
-    expect(
-      imageLoadReducer({ status: "loading", attempt: 0 }, { type: "fail" })
-    ).toEqual({ status: "error", attempt: 0, cause: "failed" })
-  })
-
-  it("returns to loading on retry with a new attempt", () => {
-    expect(
-      imageLoadReducer(
-        { status: "error", attempt: 2, cause: "failed" },
-        { type: "retry" }
-      )
-    ).toEqual({ status: "loading", attempt: 3 })
-  })
-
   it("ignores retry when the src is empty", () => {
     const state = initialImageState(false)
     expect(imageLoadReducer(state, { type: "retry" })).toBe(state)

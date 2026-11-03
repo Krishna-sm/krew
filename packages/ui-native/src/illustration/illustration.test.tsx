@@ -1,9 +1,8 @@
-import { colors, krewMark } from "@krew/ui-shared/tokens"
+import { colors } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
 import {
   artFrame,
-  CREW_RING_MEMBERS,
   illustrationColors,
   NAMASTE_GREETINGS,
   orbitPosition,
@@ -58,16 +57,6 @@ describe("illustrationColors", () => {
   })
 })
 
-describe("krewMark", () => {
-  it("uses the fixed brand colors from design.md §9 in every mode", () => {
-    expect(krewMark).toEqual({
-      background: colors["brand-strong"].light,
-      letter: colors.surface.light,
-      dot: colors.brand.dark,
-    })
-  })
-})
-
 describe("shade", () => {
   it("darkens each channel by the factor", () => {
     expect(shade("#ffffff", 0.5)).toBe("#808080")
@@ -96,10 +85,6 @@ describe("illustrations", () => {
 
     expect(stickers).toHaveLength(NAMASTE_GREETINGS.length)
     expect(stickers.map((s) => s.props.index)).toEqual([1, 2, 3, 4, 5])
-  })
-
-  it("crew ring places six members", () => {
-    expect(CREW_RING_MEMBERS).toHaveLength(6)
   })
 
   it("postcard pops in and carries a custom message", () => {

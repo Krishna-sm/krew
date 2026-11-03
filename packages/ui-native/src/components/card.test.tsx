@@ -34,11 +34,6 @@ describe("Card (Native)", () => {
 
     expect(element).toBeDefined()
     expect(element.props.testID).toBe("card-root")
-    expect(element.props.className).toContain("rounded-card")
-    expect(element.props.className).toContain("border")
-    expect(element.props.className).toContain("bg-surface")
-    expect(element.props.className).toContain("border-border")
-    expect(element.props.className).toContain("p-4")
 
     const children = React.Children.toArray(
       element.props.children

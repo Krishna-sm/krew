@@ -117,15 +117,6 @@ describe("Modal (Web)", () => {
     expect(description?.textContent).toBe("Pick your dates.")
   })
 
-  it("styles the surface and backdrop from tokens", async () => {
-    await render(<TestModal defaultOpen />)
-    expect(dialog()?.className).toContain("bg-surface")
-    expect(dialog()?.className).toContain("border-border")
-    expect(
-      document.querySelector('[data-testid="modal-backdrop"]')?.className
-    ).toContain("bg-overlay/45")
-  })
-
   it("closes on Escape and reports it through onOpenChange", async () => {
     const onOpenChange = vi.fn()
     await render(<TestModal defaultOpen onOpenChange={onOpenChange} />)

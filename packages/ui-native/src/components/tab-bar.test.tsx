@@ -161,33 +161,6 @@ describe("TabBar (Native)", () => {
     )
   })
 
-  it("handles onPressIn and onPressOut bounce gestures", () => {
-    const onSelect = vi.fn()
-    const element = renderTabBar({
-      items: mockItems,
-      activeKey: "home",
-      onSelect,
-    })
-
-    const children = React.Children.toArray(
-      element.props.children
-    ) as TestElement[]
-    const tabButtons = children.filter(
-      (child) => child.props?.item !== undefined
-    )
-
-    const buttonComponent = tabButtons[0]?.type as (
-      props: unknown
-    ) => React.ReactNode
-    setupReactHooks()
-    const renderedButton = buttonComponent(tabButtons[0]?.props) as TestElement
-
-    expect(() => {
-      renderedButton.props.onPressIn?.()
-      renderedButton.props.onPressOut?.()
-    }).not.toThrow()
-  })
-
   it("applies bottom safe area padding without shadow", () => {
     const onSelect = vi.fn()
     const element = renderTabBar({

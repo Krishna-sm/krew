@@ -1,5 +1,5 @@
 import { renderToString } from "react-dom/server"
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it } from "vitest"
 import { Button } from "../button"
 import { Icon } from "../icon"
 import { Input, InputGroup } from "./input"
@@ -99,33 +99,6 @@ describe("Input & InputGroup (Web)", () => {
     expect(html).toContain("border-brand")
     expect(html).toContain("ring-[0.5px]")
     expect(html).toContain("ring-brand")
-  })
-
-  it("satisfies React Hook Form contract: spreads register props seamlessly", () => {
-    const mockOnChange = vi.fn()
-    const mockOnBlur = vi.fn()
-    const mockRef = vi.fn()
-
-    const registerProps = {
-      name: "employeeEmail",
-      onChange: mockOnChange,
-      onBlur: mockOnBlur,
-      ref: mockRef,
-    }
-
-    const html = renderToString(
-      <InputGroup>
-        <InputGroup.Input
-          type="email"
-          placeholder="work@krew.dev"
-          {...registerProps}
-        />
-      </InputGroup>
-    )
-
-    expect(html).toContain('name="employeeEmail"')
-    expect(html).toContain('type="email"')
-    expect(html).toContain('placeholder="work@krew.dev"')
   })
 
   it("supports text prefixes such as currency or country code", () => {

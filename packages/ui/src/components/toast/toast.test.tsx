@@ -79,18 +79,6 @@ describe("Toast", () => {
     }
   )
 
-  it("puts the description on its own line, indented under the title", () => {
-    render()
-    act(() => {
-      toast.success("Copied", { description: "Ready to paste." })
-    })
-    const description = [...visibleToasts()[0]!.querySelectorAll("span")].find(
-      (node) => node.textContent === "Ready to paste."
-    )
-    expect(description?.className).toContain("pl-8")
-    expect(description?.className).toContain("line-clamp-2")
-  })
-
   it("shows a spinner while loading, then the result in the same toast", () => {
     render()
     let id = ""

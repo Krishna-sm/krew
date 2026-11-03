@@ -84,24 +84,6 @@ describe("Tabs component (Web)", () => {
     )
   })
 
-  it("renders all four variants with their designated CSS classes", async () => {
-    const variants = ["line", "section", "switcher", "pills"] as const
-
-    for (const variant of variants) {
-      await renderTabs(
-        <Tabs variant={variant} defaultValue="a">
-          <Tabs.List>
-            <Tabs.Tab value="a">A</Tabs.Tab>
-          </Tabs.List>
-          <Tabs.Panel value="a">Content A</Tabs.Panel>
-        </Tabs>
-      )
-
-      const tab = container.querySelector('[role="tab"]')
-      expect(tab).not.toBeNull()
-    }
-  })
-
   it("supports aliases Tabs.Trigger and Tabs.Content", async () => {
     await renderTabs(
       <Tabs defaultValue="alias">

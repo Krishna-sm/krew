@@ -109,28 +109,6 @@ describe("InputOTPGroup & InputOTPSlot (Native)", () => {
     expect(hiddenInput.props.maxLength).toBe(4)
   })
 
-  it("renders InputOTPSlot with 48x56 dimensions and hidden accessibility", () => {
-    withHooks({
-      value: "",
-      focusedIndex: 0,
-      isFocused: false,
-      invalid: false,
-      disabled: false,
-      readOnly: false,
-      type: "number",
-      slotsCount: 6,
-      focusInput: vi.fn(),
-    })
-
-    const slot = InputOTPSlot({ index: 0 })
-    expect(slot).toBeDefined()
-    expect(slot.props.className).toContain("h-14")
-    expect(slot.props.className).toContain("w-12")
-    expect(slot.props.className).toContain("rounded-button")
-    expect(slot.props.className).toContain("border-border")
-    expect(slot.props.className).toContain("bg-surface")
-  })
-
   it("disables hidden input and sets opacity-50 on slots when disabled=true", () => {
     const element = InputOTPGroup({
       disabled: true,

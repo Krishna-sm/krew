@@ -1,9 +1,5 @@
 // @vitest-environment happy-dom
-import {
-  AVATAR_SIZES,
-  formatAvatarGroupLabel,
-  getInitials,
-} from "@krew/ui-shared/avatar"
+import { AVATAR_SIZES } from "@krew/ui-shared/avatar"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -33,38 +29,6 @@ afterEach(() => {
 function render(ui: React.ReactNode) {
   act(() => root.render(ui))
 }
-
-describe("getInitials", () => {
-  it.each([
-    ["Aarav Sharma", "AS"],
-    ["priya", "P"],
-    ["  Priya   Nair  ", "PN"],
-    ["Aarav Kumar Sharma", "AS"],
-    ["Émile Zola", "ÉZ"],
-    ["👩‍💻 Coder", "👩‍💻C"],
-    ["", ""],
-  ])("%j → %j", (name, initials) => {
-    expect(getInitials(name)).toBe(initials)
-  })
-})
-
-describe("formatAvatarGroupLabel", () => {
-  it("lists everyone when nothing overflows", () => {
-    expect(
-      formatAvatarGroupLabel("Approvers", ["Aarav", "Priya", "Rahul"], 0)
-    ).toBe("Approvers: Aarav, Priya and Rahul")
-  })
-
-  it("counts the people past max", () => {
-    expect(formatAvatarGroupLabel("Approvers", ["Aarav", "Priya"], 3)).toBe(
-      "Approvers: Aarav, Priya and 3 more"
-    )
-  })
-
-  it("works without a label", () => {
-    expect(formatAvatarGroupLabel(undefined, ["Aarav"], 0)).toBe("Aarav")
-  })
-})
 
 describe("Avatar (Web)", () => {
   it("shows initials straight away and fades the photo in over them", () => {

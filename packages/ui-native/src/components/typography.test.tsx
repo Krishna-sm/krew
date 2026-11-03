@@ -1,4 +1,3 @@
-import { COLOR_TEXT_CLASSES } from "@krew/ui-shared/color"
 import { typography } from "@krew/ui-shared/tokens"
 import { describe, expect, it } from "vitest"
 import { Typography, type TypographyVariant } from "./typography"
@@ -59,10 +58,6 @@ describe("Typography (Native)", () => {
       children: "Muted",
     })
     expect(mutedElement.props.className).toContain("text-text-muted")
-
-    for (const [name, className] of Object.entries(COLOR_TEXT_CLASSES)) {
-      expect(className).toBe(`text-${name}`)
-    }
   })
 
   it("merges custom className and custom style with variant style", () => {

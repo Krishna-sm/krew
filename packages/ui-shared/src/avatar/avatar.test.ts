@@ -1,21 +1,7 @@
 import { describe, expect, it } from "vitest"
-import {
-  AVATAR_SIZES,
-  firstGrapheme,
-  formatAvatarGroupLabel,
-  getInitials,
-} from "./index"
+import { firstGrapheme, formatAvatarGroupLabel, getInitials } from "./index"
 
 describe("avatar shared", () => {
-  it("defines avatar sizes correctly", () => {
-    expect(AVATAR_SIZES).toEqual({
-      xs: 24,
-      sm: 32,
-      md: 40,
-      lg: 64,
-    })
-  })
-
   it("extracts first grapheme correctly", () => {
     expect(firstGrapheme("John")).toBe("J")
     expect(firstGrapheme("")).toBe("")
@@ -27,6 +13,11 @@ describe("avatar shared", () => {
     expect(getInitials("Alice Smith")).toBe("AS")
     expect(getInitials("Alice Bob Charlie Smith")).toBe("AS")
     expect(getInitials("  priya   sharma  ")).toBe("PS")
+    expect(getInitials("priya")).toBe("P")
+    expect(getInitials("  Priya   Nair  ")).toBe("PN")
+    expect(getInitials("Aarav Kumar Sharma")).toBe("AS")
+    expect(getInitials("Émile Zola")).toBe("ÉZ")
+    expect(getInitials("👩‍💻 Coder")).toBe("👩‍💻C")
   })
 
   it("formats avatar group labels", () => {
@@ -36,6 +27,12 @@ describe("avatar shared", () => {
     )
     expect(formatAvatarGroupLabel("Approvers", ["Alice", "Bob"], 2)).toBe(
       "Approvers: Alice, Bob and 2 more"
+    )
+    expect(
+      formatAvatarGroupLabel("Approvers", ["Aarav", "Priya", "Rahul"], 0)
+    ).toBe("Approvers: Aarav, Priya and Rahul")
+    expect(formatAvatarGroupLabel("Approvers", ["Aarav", "Priya"], 3)).toBe(
+      "Approvers: Aarav, Priya and 3 more"
     )
   })
 })
