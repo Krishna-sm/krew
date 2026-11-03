@@ -3,13 +3,13 @@ import {
   assertProjectName,
   createVercelApi,
   deployPrebuilt,
+  parseDeployTarget,
   readVercelEnv,
 } from "@krew/deploy"
 import { createApiEnv } from "@krew/env/api"
 import { createDbEnv } from "@krew/env/db"
 import { createInfraEnv } from "@krew/env/infra"
 import { join } from "node:path"
-import { parseArgs } from "node:util"
 
 const RUNTIME_KEYS = [
   "DATABASE_URL",
@@ -22,11 +22,7 @@ const RUNTIME_KEYS = [
   "OTEL_SAMPLING_RATE",
 ] as const
 
-const { values } = parseArgs({
-  options: { prod: { type: "boolean" }, pr: { type: "string" } },
-})
-if (values.prod === Boolean(values.pr))
-  throw new Error("vercel-deploy: pass exactly one of --prod or --pr <number>")
+const target = parseDeployTarget()
 
 const vercel = readVercelEnv()
 await assertProjectName(createVercelApi(vercel), vercel, "krew-api")
@@ -45,7 +41,7 @@ createInfraEnv(runtimeEnv)
 
 const url = await deployPrebuilt({
   cwd: root,
-  target: values.prod ? { prod: true } : { pr: values.pr ?? "" },
+  target,
   env: Object.fromEntries(
     Object.entries(runtimeEnv).filter(
       (entry): entry is [string, string] => entry[1] !== undefined

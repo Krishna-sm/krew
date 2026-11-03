@@ -2,10 +2,12 @@ export { assertNoSecrets, assertOutputMentions } from "./output"
 export { smoke, type SmokeOptions } from "./smoke"
 export {
   assertProjectName,
+  buildArgs,
   createVercelApi,
   deployArgs,
   deployPrebuilt,
   parseDeployOutput,
+  parseDeployTarget,
   previewsOf,
   readVercelEnv,
   removePreview,

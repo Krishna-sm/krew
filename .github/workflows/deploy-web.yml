@@ -128,7 +128,7 @@ jobs:
           NEXT_PUBLIC_APP_URL: https://${{ env.PREVIEW_HOST }}
           NEXT_PUBLIC_API_URL: ${{ env.API_URL }}
           API_INTERNAL_URL: ${{ env.API_URL }}
-        run: bun apps/web/scripts/vercel-build.ts
+        run: bun apps/web/scripts/vercel-build.ts --pr "$PR"
 
       - name: Deploy
         id: deploy
@@ -259,7 +259,7 @@ jobs:
           NEXT_PUBLIC_APP_URL: ${{ env.PRODUCTION_URL }}
           NEXT_PUBLIC_API_URL: ${{ env.PRODUCTION_API_URL }}
           API_INTERNAL_URL: ${{ env.PRODUCTION_API_URL }}
-        run: bun apps/web/scripts/vercel-build.ts
+        run: bun apps/web/scripts/vercel-build.ts --prod
 
       - name: Deploy
         id: deploy

@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from "vitest"
 import {
   assertProjectName,
+  buildArgs,
   createVercelApi,
   deployArgs,
   deployPrebuilt,
   parseDeployOutput,
+  parseDeployTarget,
   readVercelEnv,
   removePreview,
   type VercelEnv,
@@ -66,6 +68,31 @@ describe("parseDeployOutput", () => {
   it("fails on output without a deployment url", () => {
     expect(() => parseDeployOutput(JSON.stringify({ id: "x" }))).toThrow()
     expect(() => parseDeployOutput("https://plain.vercel.app")).toThrow()
+  })
+})
+
+describe("parseDeployTarget", () => {
+  it("reads --prod or --pr", () => {
+    expect(parseDeployTarget(["--prod"])).toEqual({ prod: true })
+    expect(parseDeployTarget(["--pr", "7"])).toEqual({ pr: "7" })
+  })
+
+  it("refuses both, neither or an empty PR", () => {
+    for (const args of [[], ["--prod", "--pr", "7"], ["--pr", ""]])
+      expect(() => parseDeployTarget(args)).toThrow(
+        "pass exactly one of --prod or --pr <number>"
+      )
+  })
+})
+
+describe("buildArgs", () => {
+  it("builds for the target that deploy deploys to", () => {
+    for (const target of [{ prod: true as const }, { pr: "7" }])
+      expect(buildArgs(target).includes("--prod")).toBe(
+        deployArgs("/app", target).includes("--prod")
+      )
+    expect(buildArgs({ prod: true })).toEqual(["build", "--prod"])
+    expect(buildArgs({ pr: "7" })).toEqual(["build"])
   })
 })
 

@@ -20,7 +20,7 @@ verify (ci.yml) → vercel build (NEXT_PUBLIC_* for this env) → check env and 
   → vercel deploy --prebuilt --env … → smoke /login → alias → smoke alias → pairing check → PR comment
 ```
 
-- `scripts/vercel-build.ts` writes `.vercel/project.json` at the repo root, with the project settings in code (`framework: nextjs`, `rootDirectory: apps/web`). It runs `vercel build` without `VERCEL_TOKEN`, so the build never reads settings or env from the Vercel dashboard, and `vercel pull` is never used.
+- `scripts/vercel-build.ts` writes `.vercel/project.json` at the repo root, with the project settings in code (`framework: nextjs`, `rootDirectory: apps/web`). It takes `--prod` or `--pr <number>`, the same target as `vercel-deploy.ts`, because `vercel deploy --prebuilt --prod` rejects output not built with `vercel build --prod`. It runs `vercel build` without `VERCEL_TOKEN`, so the build never reads settings or env from the Vercel dashboard, and `vercel pull` is never used.
 - Next.js functions list the files they ship in `filePathMap`, as paths relative to the repo root, instead of copying them into `.vercel/output`. So the deploy runs from the repo root, in the same job as the build.
 - `scripts/vercel-deploy.ts` checks that the project is `krew-web`, and refuses to run without `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. It never passes `--yes`. Before deploying, it:
   - validates the env it builds and injects with `createWebEnv` and `createInfraEnv`;
