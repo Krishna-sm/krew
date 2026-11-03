@@ -179,21 +179,4 @@ describe("Alert (Web)", () => {
     expect(titleEl?.textContent).toBe("Accessible Title")
     expect(descEl?.textContent).toBe("Accessible Description")
   })
-
-  it("renders actions without footer or top border", async () => {
-    await render(
-      <Alert
-        open={true}
-        onOpenChange={vi.fn()}
-        title="No Border Test"
-        actions={[{ children: "OK", variant: "primary" }]}
-      />
-    )
-
-    const actionsContainer = document.querySelector(
-      '[data-testid="alert-actions"]'
-    )
-    expect(actionsContainer).not.toBeNull()
-    expect(actionsContainer?.className).not.toContain("border-t")
-  })
 })

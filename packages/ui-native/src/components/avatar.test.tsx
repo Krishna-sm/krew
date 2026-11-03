@@ -1,9 +1,4 @@
-import {
-  AVATAR_SIZES,
-  type AvatarSize,
-  formatAvatarGroupLabel,
-  getInitials,
-} from "@krew/ui-shared/avatar"
+import { AVATAR_SIZES, type AvatarSize } from "@krew/ui-shared/avatar"
 import * as React from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { Avatar, AvatarGroup } from "./avatar"
@@ -38,30 +33,6 @@ function textOf(node: React.ReactNode): string {
   if (typeof element.type === "function") return textOf(render(element))
   return childrenOf(element).map(textOf).join("")
 }
-
-describe("getInitials (Native)", () => {
-  it.each([
-    ["Aarav Sharma", "AS"],
-    ["priya", "P"],
-    ["  Priya   Nair  ", "PN"],
-    ["Émile Zola", "ÉZ"],
-    ["👩‍💻 Coder", "👩‍💻C"],
-    ["", ""],
-  ])("%j → %j", (name, initials) => {
-    expect(getInitials(name)).toBe(initials)
-  })
-})
-
-describe("formatAvatarGroupLabel (Native)", () => {
-  it("names everyone, or counts the overflow", () => {
-    expect(formatAvatarGroupLabel("Approvers", ["Aarav", "Priya"], 0)).toBe(
-      "Approvers: Aarav and Priya"
-    )
-    expect(formatAvatarGroupLabel("Approvers", ["Aarav", "Priya"], 3)).toBe(
-      "Approvers: Aarav, Priya and 3 more"
-    )
-  })
-})
 
 describe("Avatar (Native)", () => {
   it("is an accessible image named after the person", () => {

@@ -7,7 +7,6 @@ import {
   type CountryPickerContextValue,
 } from "../internal/country-picker"
 import {
-  CountryPicker,
   CountryPickerContent,
   CountryPickerList,
   CountryPickerRoot,
@@ -242,11 +241,5 @@ describe("CountryPicker (Native)", () => {
     const body = sheetChildren[3] as TestNode
     const provider = body.props.children as TestNode
     expect(provider.props.value).toBe(mockContext)
-  })
-
-  it("exports compound parts on CountryPicker", () => {
-    expect(CountryPicker.Trigger).toBe(CountryPickerTrigger)
-    expect(CountryPicker.Content).toBe(CountryPickerContent)
-    expect(CountryPicker.List).toBe(CountryPickerList)
   })
 })

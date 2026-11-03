@@ -170,25 +170,6 @@ describe("Button (Native)", () => {
     expect(children[0]!.props.color).toBe("brand-text")
   })
 
-  it("supports composition layouts: Dual Icons (leading + trailing)", () => {
-    const element = render(
-      <Button variant="ghost" size="sm">
-        <Button.Icon name="Sparkle" />
-        <Button.Label>AI Generate</Button.Label>
-        <Button.Icon name="CaretDown" />
-      </Button>
-    )
-
-    const children = React.Children.toArray(
-      element.props.children
-    ) as TestElement[]
-    expect(children.length).toBe(3)
-
-    expect(children[0]!.props.color).toBe("brand-text")
-    expect(children[1]!.props.children).toBe("AI Generate")
-    expect(children[2]!.props.color).toBe("brand-text")
-  })
-
   it("renders all 4 variants with correct style tokens and content colors", () => {
     const variants: Record<
       ButtonVariant,

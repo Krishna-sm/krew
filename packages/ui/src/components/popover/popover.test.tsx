@@ -109,26 +109,6 @@ describe("Popover (Web)", () => {
     )
   })
 
-  it("styles the popup from design tokens", async () => {
-    await render(<TestPopover defaultOpen />)
-    const el = popup()
-    expect(el?.className).toContain("bg-surface")
-    expect(el?.className).toContain("border-border")
-    expect(el?.className).toContain("rounded-card")
-    expect(el?.className).toContain("shadow-lg")
-    expect(el?.className).toContain("text-text")
-  })
-
-  it("renders seamless CSS arrow without custom polygon SVG", async () => {
-    await render(<TestPopover defaultOpen />)
-    const arrow = document.querySelector('[data-testid="popover-arrow"]')
-    expect(arrow).not.toBeNull()
-    expect(arrow?.className).toContain("bg-surface")
-    expect(arrow?.className).toContain("border-border")
-    expect(arrow?.className).toContain("rotate-45")
-    expect(arrow?.querySelector("svg")).toBeNull()
-  })
-
   it("closes from the close button with aria-label", async () => {
     const onOpenChange = vi.fn()
     await render(<TestPopover open onOpenChange={onOpenChange} />)

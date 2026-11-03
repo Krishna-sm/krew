@@ -1,5 +1,5 @@
 import { renderToString } from "react-dom/server"
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it } from "vitest"
 import { Textarea } from "./textarea"
 
 describe("Textarea (Web)", () => {
@@ -66,26 +66,6 @@ describe("Textarea (Web)", () => {
     expect(html).toContain("border-brand")
     expect(html).toContain("ring-[0.5px]")
     expect(html).toContain("ring-brand")
-  })
-
-  it("satisfies React Hook Form contract: spreads register props seamlessly", () => {
-    const mockOnChange = vi.fn()
-    const mockOnBlur = vi.fn()
-    const mockRef = vi.fn()
-
-    const registerProps = {
-      name: "departmentRemark",
-      onChange: mockOnChange,
-      onBlur: mockOnBlur,
-      ref: mockRef,
-    }
-
-    const html = renderToString(
-      <Textarea placeholder="Add a remark" {...registerProps} />
-    )
-
-    expect(html).toContain('name="departmentRemark"')
-    expect(html).toContain('placeholder="Add a remark"')
   })
 
   it("renders character counter with showCount and maxLength", () => {

@@ -19,26 +19,6 @@ type TestElement = React.ReactElement<{
 }>
 
 describe("Badge (Native)", () => {
-  it("renders with default neutral variant and children", () => {
-    const element = Badge({
-      children: [
-        <Badge.Dot key="dot" />,
-        <Badge.Label key="label">Neutral Tag</Badge.Label>,
-      ],
-    })
-
-    expect(element).toBeDefined()
-    expect(element.props.className).toContain("bg-status-holiday-bg")
-    const children = React.Children.toArray(element.props.children)
-    expect(children.length).toBe(2)
-    const dot = children[0] as TestElement
-    const label = children[1] as TestElement
-    expect(dot.props.testID).toBe("badge-dot")
-    expect(dot.props.className).toContain("bg-status-holiday")
-    expect(label.props.testID).toBe("badge-label")
-    expect(label.props.color).toBe("status-holiday")
-  })
-
   it("renders with convenience props (dot, icon, label)", () => {
     const element = Badge({
       variant: "success",
@@ -100,6 +80,16 @@ describe("Badge (Native)", () => {
       expect(dot.props.className).toContain(BADGE_DOT_CLASSES[variant])
       expect(label.props.color).toBe(BADGE_CONTENT_COLORS[variant])
     }
+
+    const fallback = Badge({ dot: true, label: "Default" })
+    const fallbackChildren = React.Children.toArray(fallback.props.children)
+    expect(fallback.props.className).toContain(BADGE_VARIANT_CLASSES.neutral)
+    expect((fallbackChildren[0] as TestElement).props.className).toContain(
+      BADGE_DOT_CLASSES.neutral
+    )
+    expect((fallbackChildren[1] as TestElement).props.color).toBe(
+      BADGE_CONTENT_COLORS.neutral
+    )
   })
 
   it("throws descriptive error when subcomponents are used outside <Badge>", () => {
