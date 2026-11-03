@@ -1,3 +1,4 @@
+import { colors } from "@krew/ui-shared/tokens"
 import { Tabs } from "expo-router"
 import { NativeTabs } from "expo-router/native-tabs"
 import * as React from "react"
@@ -136,10 +137,31 @@ describe("PlatformTabs Component", () => {
     expect(onTabChange).toHaveBeenCalledWith("settings")
   })
 
-  it("renders Expo Tabs on iOS by default when Lucide icons are used", () => {
+  it("renders NativeTabs on iOS by default with theme colors", () => {
     Platform.OS = "ios"
     const element = PlatformTabs({
       routes: TAB_ROUTES,
+    })
+
+    expect(element.type).toBe(NativeTabs)
+    expect(element.props).toMatchObject({
+      tintColor: colors["brand-text"].light,
+      iconColor: {
+        default: colors["text-muted"].light,
+        selected: colors["brand-text"].light,
+      },
+      labelStyle: {
+        default: { color: colors["text-muted"].light },
+        selected: { color: colors["brand-text"].light },
+      },
+    })
+  })
+
+  it("renders Expo Tabs on iOS when useNativeIOS is false", () => {
+    Platform.OS = "ios"
+    const element = PlatformTabs({
+      routes: TAB_ROUTES,
+      useNativeIOS: false,
     })
 
     expect(element.type).toBe(Tabs)

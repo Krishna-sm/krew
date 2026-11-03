@@ -1,24 +1,34 @@
 import { useT } from "@krew/locals/client"
 import { Icon } from "@krew/ui-native/components/icon"
 import { TabBar } from "@krew/ui-native/components/tab-bar"
-import type { ColorName } from "@krew/ui-shared/tokens"
+import { colors, type ColorName } from "@krew/ui-shared/tokens"
 import { Tabs } from "expo-router"
 import { NativeTabs } from "expo-router/native-tabs"
-import { Platform, View } from "react-native"
+import { Platform, useColorScheme, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import type { PlatformTabsProps } from "./tab-routes"
 
 export function PlatformTabs({
   routes,
   onTabChange,
-  useNativeIOS = false,
+  useNativeIOS = true,
 }: PlatformTabsProps) {
   const { t } = useT()
   const insets = useSafeAreaInsets()
+  const scheme = useColorScheme() === "dark" ? "dark" : "light"
 
   if (Platform.OS === "ios" && useNativeIOS) {
+    const selected = colors["brand-text"][scheme]
+    const muted = colors["text-muted"][scheme]
     return (
-      <NativeTabs>
+      <NativeTabs
+        tintColor={selected}
+        iconColor={{ default: muted, selected }}
+        labelStyle={{
+          default: { color: muted },
+          selected: { color: selected },
+        }}
+      >
         {routes.map((route) => (
           <NativeTabs.Trigger
             key={route.name}
