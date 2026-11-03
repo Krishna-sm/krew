@@ -447,6 +447,18 @@ Styled with NativeWind `className`.
 - The `Input` or `InputGroup` must be a direct child.
 - `invalid` · `disabled` · `readOnly` · `required`
 
+### Header
+
+**Source:** [`packages/ui-native/src/components/header.tsx`](../packages/ui-native/src/components/header.tsx)
+
+- Compound screen navigation bar: `Header`, `Header.BackButton`, `Header.Content`, `Header.Title`, `Header.Search`, `Header.Actions`, `Header.Action`.
+- Fixed 52px content height with `topInset` safe-area support, `background`: `"surface"` (default with 1px `border-border`) or `"none"` (transparent).
+- Composes design system primitives: `Button` for back/action buttons and search close, `InputGroup` for search input, and `Typography` for titles.
+- `Header.BackButton`: touch target $\ge 44 \times 44\text{ pt}$, defaults to `accessibilityLabel="Back"`. Automatically hides when search is active in the header.
+- `Header.Title`: Geist semibold (`heading-20`) with truncation; `alignment`: `"left"` (default) or `"center"`; optional `subtitle` in `caption-12`.
+- `Header.Search`: borderless integrated search input with leading `Search` icon and visible trailing `X` close button.
+- `Header.Action`: action button with required `accessibilityLabel`, supporting icon names, custom elements, and notification `badge` dots/counts.
+
 ### Icon
 
 **Source:** [`packages/ui-native/src/components/icon.tsx`](../packages/ui-native/src/components/icon.tsx)
