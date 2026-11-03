@@ -1,22 +1,14 @@
-import {
-  createDepartmentSchema,
-  departmentFormMessages,
-  type CreateDepartmentInput,
-} from "@krew/contracts-department"
-import { applyApiFormError } from "@krew/infra/api-error"
-import { createZodResolver } from "@krew/infra/forms"
+import { type CreateDepartmentInput } from "@krew/contracts-department"
 import { useT } from "@krew/locals/client"
 import { BottomSheet } from "@krew/ui-native/components/bottom-sheet"
 import { Button } from "@krew/ui-native/components/button"
 import { Field } from "@krew/ui-native/components/field"
 import { Icon } from "@krew/ui-native/components/icon"
-import { Input, type TextInputHandle } from "@krew/ui-native/components/input"
-import { toast } from "@krew/ui-native/components/toast"
+import { Input } from "@krew/ui-native/components/input"
 import { Typography } from "@krew/ui-native/components/typography"
-import * as React from "react"
-import { Controller, useForm } from "react-hook-form"
-import { Keyboard, View } from "react-native"
-import { useAddDepartmentMutation } from "../api/department-queries"
+import { Controller } from "react-hook-form"
+import { View } from "react-native"
+import { useCreateDepartmentForm } from "../hooks/use-create-department-form"
 
 export interface CreateDepartmentSheetProps {
   open: boolean
@@ -32,81 +24,24 @@ export function CreateDepartmentSheet({
   isSubmitting,
 }: CreateDepartmentSheetProps) {
   const { t } = useT()
-  const addMutation = useAddDepartmentMutation()
-  const isBusy = isSubmitting ?? addMutation.isPending
-
-  const [serverError, setServerError] = React.useState<string | null>(null)
-
-  const codeInputRef = React.useRef<TextInputHandle>(null)
-  const descInputRef = React.useRef<TextInputHandle>(null)
 
   const {
     control,
-    handleSubmit,
-    reset,
-    setError,
+    errors,
+    serverError,
+    setServerError,
     clearErrors,
-    formState: { errors },
-  } = useForm<CreateDepartmentInput>({
-    mode: "all",
-    resolver: createZodResolver(createDepartmentSchema, departmentFormMessages),
-    defaultValues: {
-      name: "",
-      code: "",
-      description: "",
-    },
+    isBusy,
+    handleClose,
+    handleFormSubmit,
+    codeInputRef,
+    descInputRef,
+  } = useCreateDepartmentForm({
+    open,
+    onOpenChange,
+    onSubmit,
+    isSubmitting,
   })
-
-  const handleClose = React.useCallback(
-    (nextOpen: boolean) => {
-      if (!nextOpen) {
-        Keyboard.dismiss()
-        setServerError(null)
-        reset({
-          name: "",
-          code: "",
-          description: "",
-        })
-      }
-      onOpenChange(nextOpen)
-    },
-    [onOpenChange, reset]
-  )
-
-  const handleFormSubmit = async (data: CreateDepartmentInput) => {
-    Keyboard.dismiss()
-    setServerError(null)
-    try {
-      if (onSubmit) {
-        await onSubmit(data)
-        handleClose(false)
-      } else {
-        await addMutation.mutateAsync(data)
-        toast.success(t("department.toast.created"))
-        handleClose(false)
-      }
-    } catch (err: unknown) {
-      applyApiFormError(err, {
-        setError,
-        setServerError,
-        fieldMap: {
-          DEPARTMENT_NAME_EXISTS: "name",
-          DEPARTMENT_SLUG_EXISTS: "name",
-          DEPARTMENT_CODE_EXISTS: "code",
-        },
-        messageMap: {
-          DEPARTMENT_NAME_EXISTS: t("department.errors.nameExists"),
-          DEPARTMENT_SLUG_EXISTS: t("department.errors.nameExists"),
-          DEPARTMENT_CODE_EXISTS: t("department.errors.codeExists"),
-        },
-        fallbackMessage: t("department.errors.resourceExists"),
-        action: "create department",
-        onServerError: (msg) => {
-          toast.error(msg, { position: "top" })
-        },
-      })
-    }
-  }
 
   return (
     <BottomSheet
@@ -257,7 +192,7 @@ export function CreateDepartmentSheet({
           variant="primary"
           className="flex-1"
           loading={isBusy}
-          onPress={() => void handleSubmit(handleFormSubmit)()}
+          onPress={handleFormSubmit}
           testID="create-department-submit-btn"
         >
           <Button.Label>
