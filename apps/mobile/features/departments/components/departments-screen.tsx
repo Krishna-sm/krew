@@ -11,20 +11,30 @@ import { FlatList, RefreshControl, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useDepartmentsScreen } from "../hooks/use-departments-screen"
 import type { DepartmentSummaryResponse } from "../types"
+import { ArchiveDepartmentSheet } from "./archive-department-sheet"
 import { CreateDepartmentSheet } from "./create-department-sheet"
+import { DepartmentActionSheet } from "./department-action-sheet"
+import { DepartmentFormSheet } from "./department-form-sheet"
 import { FilterChip } from "./filter-chip"
 import { FloatingActionButton } from "./floating-action-button"
+import { RestoreDepartmentAlert } from "./restore-department-alert"
 
 export interface DepartmentsScreenProps {
   onCreatePress?: () => void
   onDepartmentPress?: (department: DepartmentSummaryResponse) => void
   onDepartmentActionsPress?: (department: DepartmentSummaryResponse) => void
+  onEditPress?: (department: DepartmentSummaryResponse) => void
+  onArchivePress?: (department: DepartmentSummaryResponse) => void
+  onRestorePress?: (department: DepartmentSummaryResponse) => void
 }
 
 export function DepartmentsScreen({
   onCreatePress,
   onDepartmentPress,
   onDepartmentActionsPress,
+  onEditPress,
+  onArchivePress,
+  onRestorePress,
 }: DepartmentsScreenProps) {
   const { t } = useT()
   const insets = useSafeAreaInsets()
@@ -32,6 +42,15 @@ export function DepartmentsScreen({
   const {
     createOpen,
     setCreateOpen,
+    editOpen,
+    setEditOpen,
+    actionSheetOpen,
+    setActionSheetOpen,
+    archiveOpen,
+    setArchiveOpen,
+    restoreAlertOpen,
+    setRestoreAlertOpen,
+    selectedDepartment,
     statusTab,
     toggleStatusTab,
     search,
@@ -40,6 +59,10 @@ export function DepartmentsScreen({
     setSearchOpen,
     handleCloseSearch,
     handleCreatePress,
+    handleDepartmentActionsPress,
+    handleEditPress,
+    handleArchivePress,
+    handleRestorePress,
     departments,
     isLoading,
     isFetching,
@@ -48,11 +71,16 @@ export function DepartmentsScreen({
   } = useDepartmentsScreen({
     onCreatePress,
     onDepartmentPress,
+    onDepartmentActionsPress,
+    onEditPress,
+    onArchivePress,
+    onRestorePress,
   })
 
   const renderItem = ({ item }: { item: DepartmentSummaryResponse }) => {
     const memberCount = item.memberCount ?? 0
     const countText = `${memberCount} ${memberCount === 1 ? t("department.table.member") : t("department.table.membersPlural")}`
+    const isArchived = Boolean(item.archivedAt) || statusTab === "archived"
 
     return (
       <Button
@@ -71,19 +99,35 @@ export function DepartmentsScreen({
             {item.name}
           </Typography>
 
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-8 w-8 min-h-0 p-0 -mr-2 -my-1 rounded-chip items-center justify-center"
-            accessibilityLabel={t("department.table.actions")}
-            testID={`department-actions-${item.id}`}
-            onPress={(e) => {
-              e?.stopPropagation?.()
-              onDepartmentActionsPress?.(item)
-            }}
-          >
-            <Icon name="DotsThreeVertical" size={20} color="text-muted" />
-          </Button>
+          {isArchived ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 min-h-0 p-0 -mr-2 -my-1 rounded-chip items-center justify-center"
+              accessibilityLabel={t("department.actions.unarchive")}
+              testID={`department-restore-${item.id}`}
+              onPress={(e) => {
+                e?.stopPropagation?.()
+                handleRestorePress(item)
+              }}
+            >
+              <Icon name="ArrowsClockwise" size={20} color="text-muted" />
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 min-h-0 p-0 -mr-2 -my-1 rounded-chip items-center justify-center"
+              accessibilityLabel={t("department.table.actions")}
+              testID={`department-actions-${item.id}`}
+              onPress={(e) => {
+                e?.stopPropagation?.()
+                handleDepartmentActionsPress(item)
+              }}
+            >
+              <Icon name="DotsThreeVertical" size={20} color="text-muted" />
+            </Button>
+          )}
         </View>
 
         <View className="w-full mt-2 flex-row items-center justify-between">
@@ -275,6 +319,38 @@ export function DepartmentsScreen({
 
       {/* Create Department BottomSheet */}
       <CreateDepartmentSheet open={createOpen} onOpenChange={setCreateOpen} />
+
+      {/* Edit Department BottomSheet */}
+      <DepartmentFormSheet
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        department={selectedDepartment}
+      />
+
+      {/* Department ActionSheet (Edit & Archive) */}
+      <DepartmentActionSheet
+        open={actionSheetOpen}
+        onOpenChange={setActionSheetOpen}
+        department={selectedDepartment}
+        onEditPress={handleEditPress}
+        onArchivePress={handleArchivePress}
+      />
+
+      {/* Archive Confirmation Sheet */}
+      <ArchiveDepartmentSheet
+        open={archiveOpen}
+        onOpenChange={setArchiveOpen}
+        department={selectedDepartment}
+        onSuccess={() => void refetch()}
+      />
+
+      {/* Restore Department Confirmation Alert */}
+      <RestoreDepartmentAlert
+        open={restoreAlertOpen}
+        onOpenChange={setRestoreAlertOpen}
+        department={selectedDepartment}
+        onSuccess={() => void refetch()}
+      />
     </View>
   )
 }

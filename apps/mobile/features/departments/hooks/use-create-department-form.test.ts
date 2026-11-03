@@ -10,6 +10,10 @@ vi.mock("../api/department-queries", () => ({
     mutateAsync: mockMutateAsync,
     isPending: false,
   }),
+  useUpdateDepartmentMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
 }))
 
 vi.mock("@krew/locals/client", () => ({

@@ -57,6 +57,22 @@ vi.mock("@/lib/access-control", () => ({
 
 vi.mock("../api/department-queries", () => ({
   useDepartmentsQuery: (filters: unknown) => mockUseDepartmentsQuery(filters),
+  useAddDepartmentMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
+  useUpdateDepartmentMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
+  useArchiveDepartmentMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
+  useUnarchiveDepartmentMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
 }))
 
 interface TestProps {
@@ -279,5 +295,61 @@ describe("DepartmentsScreen", () => {
 
     // Description shouldn't be present as a child of the card
     expect(cardChildren.length).toBe(2)
+  })
+
+  it("renders restore button instead of 3-dot button when department is archived", () => {
+    const mockArchivedDept: DepartmentSummaryResponse = {
+      id: "dept-archived",
+      name: "Old Team",
+      code: "OLD",
+      slug: "old-team",
+      description: "Archived team",
+      leadId: null,
+      lead: null,
+      memberCount: 0,
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: null,
+      archivedAt: "2026-02-01T00:00:00.000Z",
+      remark: "Closed",
+    }
+
+    mockUseDepartmentsQuery.mockReturnValue({
+      data: [mockArchivedDept],
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: vi.fn(),
+    })
+
+    const screen = DepartmentsScreen({}) as TestElement
+    const children = React.Children.toArray(
+      screen.props.children
+    ) as TestElement[]
+    const listView = children.find(
+      (c) => c.props?.testID === "departments-list"
+    ) as TestElement & {
+      props: {
+        renderItem: (info: { item: DepartmentSummaryResponse }) => TestElement
+      }
+    }
+
+    const card = listView.props.renderItem({ item: mockArchivedDept })
+    const cardChildren = React.Children.toArray(
+      card.props.children
+    ) as TestElement[]
+
+    const row1 = cardChildren[0]!
+    const row1Children = React.Children.toArray(
+      row1.props.children
+    ) as TestElement[]
+    const restoreBtn = row1Children.find(
+      (c) => c.props?.testID === "department-restore-dept-archived"
+    )
+    const actionsBtn = row1Children.find(
+      (c) => c.props?.testID === "department-actions-dept-archived"
+    )
+
+    expect(restoreBtn).toBeDefined()
+    expect(actionsBtn).toBeUndefined()
   })
 })
