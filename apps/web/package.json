@@ -12,9 +12,11 @@
   },
   "dependencies": {
     "@krew/api": "*",
+    "@krew/contracts-access-control": "*",
     "@krew/contracts-auth": "*",
     "@krew/contracts-department": "*",
     "@krew/env": "*",
+    "@krew/feature-access-control": "*",
     "@krew/infra": "*",
     "@krew/locals": "*",
     "@krew/ui": "*",

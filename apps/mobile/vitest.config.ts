@@ -9,9 +9,9 @@ export default defineConfig({
     environment: "node",
     include: [
       "features/**/*.test.ts*",
-      "lib/**/*.test.ts",
-      "app/**/*.test.ts",
-      "hooks/**/*.test.ts",
+      "lib/**/*.test.ts*",
+      "app/**/*.test.ts*",
+      "hooks/**/*.test.ts*",
       "components/**/*.test.ts*",
     ],
     env: {

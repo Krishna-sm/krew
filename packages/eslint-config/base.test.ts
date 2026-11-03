@@ -660,6 +660,11 @@ describe("ESLint Config (no role-name branching)", () => {
       "src/middleware/sample.ts",
       "src/controllers/sample.ts",
       "server/services/sample.ts",
+      "client/sample.ts",
+      "apps/web/lib/sample.ts",
+      "apps/web/features/departments/sample.tsx",
+      "apps/mobile/lib/sample.ts",
+      "apps/mobile/features/sample.tsx",
     ]) {
       expect(await lint(declareRole + code, filePath)).not.toHaveLength(0)
     }
@@ -677,12 +682,59 @@ describe("ESLint Config (no role-name branching)", () => {
     const code = declareRole + 'export const x = role === "admin"\n'
 
     expect(await lint(code, "src/controllers/sample.test.ts")).toHaveLength(0)
+    expect(await lint(code, "client/sample.test.ts")).toHaveLength(0)
+    expect(await lint(code, "apps/web/lib/sample.test.ts")).toHaveLength(0)
+    expect(await lint(code, "apps/mobile/lib/sample.test.ts")).toHaveLength(0)
     expect(await lint(code, "src/seed/super-admin.ts")).toHaveLength(0)
     expect(
       await lint(
         declareRole + 'export const x = role === "owner"\n',
         "src/middleware/sample.ts"
       )
+    ).toHaveLength(0)
+  })
+})
+
+describe("ESLint Config (access-control client restricted imports)", () => {
+  const lint = async (code: string, filePath: string) => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: baseConfig,
+    })
+    const [result] = await eslint.lintText(code, { filePath })
+    return (result?.messages ?? []).filter(
+      (m) => m.ruleId === "no-restricted-imports"
+    )
+  }
+
+  it.each([
+    ["react-dom", 'import "react-dom"\n'],
+    ["react-native", 'import "react-native"\n'],
+    ["@krew/ui", 'import "@krew/ui"\n'],
+    ["@krew/ui component", 'import "@krew/ui/components/button"\n'],
+    ["@krew/ui-native", 'import "@krew/ui-native"\n'],
+    [
+      "@krew/ui-native component",
+      'import "@krew/ui-native/components/button"\n',
+    ],
+  ])("fails lint when access-control client imports %s", async (_, code) => {
+    for (const filePath of [
+      "packages/features/access-control/client/access-control-client.ts",
+      "client/access-control-client.ts",
+    ]) {
+      expect(await lint(code, filePath)).not.toHaveLength(0)
+    }
+  })
+
+  it("allows react-dom in tests and allows pure React in client", async () => {
+    const testCode = 'import "react-dom/server"\n'
+    expect(
+      await lint(testCode, "client/access-control-client.test.tsx")
+    ).toHaveLength(0)
+
+    const reactCode = 'import * as React from "react"\n'
+    expect(
+      await lint(reactCode, "client/access-control-client.ts")
     ).toHaveLength(0)
   })
 })

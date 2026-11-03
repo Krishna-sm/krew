@@ -152,6 +152,33 @@ export const uiRestrictedSyntaxRule = createRestrictedSyntaxRule(
   noHardcodedStringsSelectors
 )
 
+export const clientRestrictedImportsRule = {
+  "no-restricted-imports": [
+    "error",
+    {
+      paths: [
+        {
+          name: "react-dom",
+          message:
+            "@krew/feature-access-control/client is UI-agnostic and must not import react-dom.",
+        },
+        {
+          name: "react-native",
+          message:
+            "@krew/feature-access-control/client is UI-agnostic and must not import react-native.",
+        },
+      ],
+      patterns: [
+        {
+          regex: "^@krew/(ui|ui-native)(/.*)?$",
+          message:
+            "@krew/feature-access-control/client is UI-agnostic and must not import @krew/ui or @krew/ui-native.",
+        },
+      ],
+    },
+  ],
+}
+
 const noInlineParsingSelectors = [
   {
     selector:
@@ -166,7 +193,7 @@ const roleName = "/^(super_admin|admin|manager|employee)$/"
 const roleNameMessage =
   "Never branch on a role name. Guard a route with withPolicy(resource, action) and check access with can() from @krew/feature-access-control/server (docs/access-control.md)."
 
-const noRoleNameSelectors = [
+export const noRoleNameSelectors = [
   {
     selector: `BinaryExpression[operator=/^[!=]==?$/] > Literal[value=${roleName}]`,
     message: roleNameMessage,
@@ -181,7 +208,7 @@ const noRoleNameSelectors = [
   },
 ]
 
-const noRoleNameRule = createRestrictedSyntaxRule(noRoleNameSelectors)
+export const noRoleNameRule = createRestrictedSyntaxRule(noRoleNameSelectors)
 
 const controllerAndServiceRule = createRestrictedSyntaxRule(
   noInlineParsingSelectors,
@@ -212,9 +239,17 @@ export const baseConfig = [
     },
   },
   {
-    files: ["src/**/*.{ts,tsx}"],
-    ignores: [...testFiles, "src/seed/**"],
+    files: ["**/*.{ts,tsx}"],
+    ignores: [...testFiles, "**/seed/**", "src/seed/**"],
     rules: noRoleNameRule,
+  },
+  {
+    files: [
+      "packages/features/access-control/client/**/*.{ts,tsx}",
+      "client/**/*.{ts,tsx}",
+    ],
+    ignores: testFiles,
+    rules: clientRestrictedImportsRule,
   },
   {
     files: ["src/controllers/**/*.ts", "server/**/*.ts"],

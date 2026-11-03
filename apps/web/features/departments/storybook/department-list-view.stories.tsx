@@ -1,12 +1,36 @@
+import type { MeResponse } from "@krew/contracts-access-control"
+import { ME_QUERY_KEY } from "@krew/feature-access-control/client"
 import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
 import { locales } from "@krew/locals"
 import { LocalsProvider } from "@krew/locals/client"
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import * as React from "react"
 import { expect, within } from "storybook/test"
 import { DepartmentListView } from "../components/department-list-view"
 import type { DepartmentStatusTab } from "../components/department-status-tabs"
 import { mockDepartments, mockMembers } from "./fixtures"
+
+const storybookMe: MeResponse = {
+  id: "00000000-0000-4000-8000-000000000001",
+  name: "Storybook User",
+  email: "storybook@example.com",
+  phoneNumber: "+1234567890",
+  role: {
+    id: "00000000-0000-4000-8000-000000000002",
+    name: "admin",
+    locked: false,
+  },
+  rules: {
+    departments: {
+      view: ["all"],
+      create: ["all"],
+      edit: ["all"],
+      archive: ["all"],
+      transfer_members: ["all"],
+    },
+  },
+}
 
 const meta = {
   title: "Features/Departments/DepartmentListView",
@@ -28,11 +52,23 @@ const meta = {
     onArchiveDepartment: () => {},
   },
   decorators: [
-    (Story) => (
-      <LocalsProvider locale={locales[0]}>
-        <Story />
-      </LocalsProvider>
-    ),
+    (Story) => {
+      const [queryClient] = React.useState(
+        () =>
+          new QueryClient({
+            defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+          })
+      )
+      queryClient.setQueryData(ME_QUERY_KEY, storybookMe)
+
+      return (
+        <QueryClientProvider client={queryClient}>
+          <LocalsProvider locale={locales[0]}>
+            <Story />
+          </LocalsProvider>
+        </QueryClientProvider>
+      )
+    },
   ],
 } satisfies Meta<typeof DepartmentListView>
 

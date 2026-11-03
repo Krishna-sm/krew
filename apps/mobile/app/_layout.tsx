@@ -6,8 +6,10 @@ import { useRestoredThemePreference } from "@/features/theme/hooks/use-restored-
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet"
 import { LocalsProvider } from "@krew/locals/client"
 import { Toaster } from "@krew/ui-native/components/toast"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { useFonts } from "expo-font"
 import { Stack } from "expo-router"
+import * as React from "react"
 import { ActivityIndicator, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -15,16 +17,29 @@ import "../global.css"
 
 export default function RootLayout() {
   const insets = useSafeAreaInsets()
+  const [queryClient] = React.useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            retry: 1,
+            staleTime: 60 * 1000,
+          },
+        },
+      })
+  )
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <BottomSheetModalProvider>
-        <LocalsProvider>
-          <RootContent />
-          <NetworkAlertHost />
-        </LocalsProvider>
-      </BottomSheetModalProvider>
-      <Toaster insets={insets} />
+      <QueryClientProvider client={queryClient}>
+        <BottomSheetModalProvider>
+          <LocalsProvider>
+            <RootContent />
+            <NetworkAlertHost />
+          </LocalsProvider>
+        </BottomSheetModalProvider>
+        <Toaster insets={insets} />
+      </QueryClientProvider>
     </GestureHandlerRootView>
   )
 }

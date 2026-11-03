@@ -1,10 +1,20 @@
 const { defineConfig } = require("eslint/config")
 const expoConfig = require("eslint-config-expo/flat")
 const {
+  createRestrictedSyntaxRule,
+  noHardcodedStringsSelectors,
+  noRoleNameRule,
+  noRoleNameSelectors,
   restrictedImportsRule,
   restrictedSyntaxRule,
-  uiRestrictedSyntaxRule,
 } = require("@krew/eslint-config/base")
+
+const mobileUiRestrictedSyntaxRule = createRestrictedSyntaxRule(
+  noHardcodedStringsSelectors,
+  noRoleNameSelectors
+)
+
+const testFiles = ["**/*.test.ts", "**/*.test.tsx", "**/*.test-d.ts"]
 
 module.exports = defineConfig([
   expoConfig,
@@ -15,9 +25,17 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ["**/*.tsx", "**/*.stories.ts"],
+    files: ["**/*.{ts,tsx}"],
+    ignores: testFiles,
     rules: {
-      ...uiRestrictedSyntaxRule,
+      ...noRoleNameRule,
+    },
+  },
+  {
+    files: ["**/*.tsx", "**/*.stories.ts"],
+    ignores: testFiles,
+    rules: {
+      ...mobileUiRestrictedSyntaxRule,
     },
   },
   {
