@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import { ResourceCache, globalResourceCache } from "./cache"
+import { ResourceCache } from "./cache"
 
 describe("ResourceCache", () => {
   let cache: ResourceCache
@@ -71,9 +71,5 @@ describe("ResourceCache", () => {
 
     expect(cache.has("en", "common")).toBe(false)
     expect(cache.getInFlight("en", "auth")).toBeUndefined()
-  })
-
-  it("provides globalResourceCache instance", () => {
-    expect(globalResourceCache).toBeInstanceOf(ResourceCache)
   })
 })
