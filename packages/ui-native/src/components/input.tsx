@@ -47,8 +47,13 @@ export function InputGroupRoot({
   const isReadOnly = Boolean(readOnly)
   const isFocused = Boolean(forceFocused)
 
+  const hasHeight = className?.includes("h-")
+  const hasDirection = className?.includes("flex-col")
+
   const baseClassName = [
-    "relative min-h-[48px] h-12 w-full flex-row items-center gap-2 rounded-button border border-border bg-surface px-4",
+    "relative min-h-[48px] w-full gap-2 rounded-button border border-border bg-surface px-4",
+    !hasHeight && "h-12",
+    hasDirection ? "flex-col" : "flex-row items-center",
     isDisabled && "bg-bg opacity-50",
     isReadOnly && "bg-bg",
     className,
@@ -240,7 +245,13 @@ export function InputGroupCounter({
 
   return (
     <View
-      className="h-full flex-row items-center justify-center shrink-0 select-none pr-1"
+      className={[
+        "flex-row items-center justify-center shrink-0 select-none pr-1",
+        className?.includes("h-") ? null : "h-full",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
       testID={testID}
       {...props}
     >
@@ -336,16 +347,18 @@ export function InputGroupInput({
     selectionColor ??
     (isDark ? colors["brand-soft"].dark : colors["brand-soft"].light)
 
+  const isMultiline = Boolean(props.multiline)
+
   const inputStyles = [
     {
       flex: 1,
-      height: "100%",
+      height: isMultiline ? undefined : "100%",
       paddingTop: 0,
       paddingBottom: 0,
       paddingLeft: 0,
       paddingRight: 0,
       margin: 0,
-      textAlignVertical: "center" as const,
+      textAlignVertical: isMultiline ? ("top" as const) : ("center" as const),
       fontSize: typography["body-14"].fontSize,
       letterSpacing: typography["body-14"].letterSpacing,
       fontFamily: typography["body-14"].nativeFontFamily,
@@ -413,6 +426,7 @@ export function Input({
   const currentLength = getCharacterCount(
     value !== undefined ? value : defaultValue !== undefined ? defaultValue : ""
   )
+  const isMultiline = Boolean(props.multiline)
 
   const inputChild = (
     <InputGroupInput
@@ -432,18 +446,25 @@ export function Input({
     />
   )
 
-  const children =
-    showCount && maxLength !== undefined
-      ? [
-          inputChild,
-          <InputGroupCounter
-            key="input-counter"
-            testID="input-counter"
-            current={currentLength}
-            max={maxLength}
-          />,
-        ]
-      : inputChild
+  const counterChild =
+    showCount && maxLength !== undefined ? (
+      <InputGroupCounter
+        key="input-counter"
+        testID="input-counter"
+        current={currentLength}
+        max={maxLength}
+        className={isMultiline ? "h-auto self-end justify-end pt-1" : undefined}
+      />
+    ) : null
+
+  const children = counterChild ? [inputChild, counterChild] : inputChild
+
+  const resolvedWrapperClassName = [
+    isMultiline && "min-h-[100px] flex-col items-stretch py-3",
+    wrapperClassName,
+  ]
+    .filter(Boolean)
+    .join(" ")
 
   return InputGroupRoot({
     invalid,
@@ -452,7 +473,7 @@ export function Input({
     forceFocused,
     accessibilityLabel,
     accessibilityHint,
-    className: wrapperClassName,
+    className: resolvedWrapperClassName,
     testID: testID ?? "input-group",
     children,
   })

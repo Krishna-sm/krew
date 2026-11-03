@@ -90,6 +90,7 @@
         "lucide-react-native": "catalog:native",
         "nativewind": "catalog:native",
         "react": "catalog:",
+        "react-hook-form": "catalog:",
         "react-native": "catalog:native",
         "react-native-css-interop": "0.2.7",
         "react-native-gesture-handler": "catalog:native",

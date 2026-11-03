@@ -158,6 +158,7 @@ export const AccessibilityInfo = {
 
 export const Keyboard = {
   addListener: () => ({ remove: () => {} }),
+  dismiss: () => {},
 }
 
 export const Easing = {

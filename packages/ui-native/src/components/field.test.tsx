@@ -66,6 +66,17 @@ describe("Field (Native)", () => {
     const optionalTypography = labelChildren[1] as TestElement
     expect(optionalTypography.props.children).toContain("(optional)")
 
+    const renderedRequiredLabel = Field.Label({
+      required: true,
+      children: "Required Field",
+    })
+    const requiredChildren = React.Children.toArray(
+      renderedRequiredLabel.props.children
+    )
+    const asterisk = requiredChildren[1] as TestElement
+    expect(asterisk.props.testID).toBe("field-label-required")
+    expect(asterisk.props.children).toBe("*")
+
     const inputGroup = children[1] as TestElement
     const inputChildren = React.Children.toArray(inputGroup.props.children)
     const input = inputChildren[0] as TestElement

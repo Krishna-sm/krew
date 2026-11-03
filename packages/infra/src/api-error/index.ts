@@ -19,28 +19,54 @@ export class ApiError extends Error {
   readonly details?: unknown
   readonly customMessage?: string
 
-  constructor(params: {
-    kind: ApiErrorKind
-    status: number
-    code?: string
-    message: string
-    userMessage?: string
-    fieldErrors?: Record<string, string[]>
-    action: string
-    details?: unknown
-    customMessage?: string
-    cause?: unknown
-  }) {
-    super(params.message, { cause: params.cause })
-    this.name = params.kind === "aborted" ? "AbortError" : "ApiError"
-    this.kind = params.kind
-    this.status = params.status
-    this.code = params.code
-    this.fieldErrors = params.fieldErrors
-    this.action = params.action
-    this.userMessage = params.userMessage ?? params.message
-    this.details = params.details
-    this.customMessage = params.customMessage
+  constructor(
+    params:
+      | string
+      | {
+          kind?: ApiErrorKind
+          status?: number
+          code?: string
+          message: string
+          userMessage?: string
+          fieldErrors?: Record<string, string[]>
+          action?: string
+          details?: unknown
+          customMessage?: string
+          cause?: unknown
+        },
+    options?: {
+      code?: string
+      status?: number
+      fieldErrors?: Record<string, string[]>
+      customMessage?: string
+      action?: string
+      kind?: ApiErrorKind
+      cause?: unknown
+    }
+  ) {
+    if (typeof params === "string") {
+      super(params, { cause: options?.cause })
+      const status = options?.status ?? 500
+      this.kind = options?.kind ?? kindFor(status, options?.code)
+      this.status = status
+      this.code = options?.code
+      this.fieldErrors = options?.fieldErrors
+      this.action = options?.action ?? "complete this action"
+      this.userMessage = options?.customMessage ?? params
+      this.customMessage = options?.customMessage
+      this.name = this.kind === "aborted" ? "AbortError" : "ApiError"
+    } else {
+      super(params.message, { cause: params.cause })
+      this.status = params.status ?? 500
+      this.kind = params.kind ?? kindFor(this.status, params.code)
+      this.name = this.kind === "aborted" ? "AbortError" : "ApiError"
+      this.code = params.code
+      this.fieldErrors = params.fieldErrors
+      this.action = params.action ?? "complete this action"
+      this.userMessage = params.userMessage ?? params.message
+      this.details = params.details
+      this.customMessage = params.customMessage
+    }
   }
 }
 
@@ -133,7 +159,10 @@ function parseRawPayload(err: unknown): RawErrorPayload {
   return payload
 }
 
-function kindFor(status: number, code: string | undefined): ApiErrorKind {
+export function kindFor(
+  status: number,
+  code: string | undefined
+): ApiErrorKind {
   if (status === 401 || status === 403) return "refused"
   if (code === "UNAUTHORIZED" || code === "FORBIDDEN") return "refused"
   if (status === 404 || code === "NOT_FOUND") return "not_found"
@@ -257,11 +286,12 @@ export interface ApplyApiFormErrorOptions<TFieldValues extends FieldValues> {
   messageMap?: Record<string, string>
   fallbackMessage?: string
   action?: string
+  onServerError?: (msg: string) => void
 }
 
 /**
  * Handles an API error in a form by mapping domain/field errors to react-hook-form fields
- * or falling back to a general server error banner.
+ * or falling back to a general server error banner / toast callback.
  */
 export function applyApiFormError<TFieldValues extends FieldValues>(
   err: unknown,
@@ -286,9 +316,9 @@ export function applyApiFormError<TFieldValues extends FieldValues>(
   // 2. Check if the error returned fieldErrors
   if (apiError.fieldErrors) {
     let mappedAny = false
-    for (const [field, messages] of Object.entries(apiError.fieldErrors)) {
+    for (const [f, messages] of Object.entries(apiError.fieldErrors)) {
       if (messages.length > 0) {
-        options.setError(field as Path<TFieldValues>, {
+        options.setError(f as Path<TFieldValues>, {
           type: "server",
           message: messages[0]!,
         })
@@ -301,12 +331,13 @@ export function applyApiFormError<TFieldValues extends FieldValues>(
     }
   }
 
-  // 3. Fallback to server error banner
+  // 3. Fallback to server error banner and optional top toast callback
   const msg =
     apiError.customMessage ||
     options.fallbackMessage ||
     apiError.message ||
     "An error occurred"
   options.setServerError?.(msg)
+  options.onServerError?.(msg)
   return apiError
 }

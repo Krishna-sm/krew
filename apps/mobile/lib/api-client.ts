@@ -6,6 +6,8 @@ import {
 import { mobileEnv } from "../env"
 import { authClient } from "./auth-client"
 
+import { ApiError } from "@krew/infra/api-error"
+
 export type { ApiClient, AppType }
 
 export function createApiClient(
@@ -37,13 +39,17 @@ export async function apiResponse<T>(
   if (!res.ok) {
     const body: unknown = await res.json().catch(() => ({}))
     const parsed = typeof body === "object" && body !== null ? body : {}
+    const code =
+      "code" in parsed && typeof parsed.code === "string"
+        ? parsed.code
+        : undefined
     const message =
       "message" in parsed && typeof parsed.message === "string"
         ? parsed.message
         : "error" in parsed && typeof parsed.error === "string"
           ? parsed.error
           : `Failed to ${action ?? "perform request"}`
-    throw new Error(message)
+    throw new ApiError(message, { code, status: res.status })
   }
   if (res.status === 204) {
     return null as unknown as T

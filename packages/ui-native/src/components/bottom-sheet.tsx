@@ -359,10 +359,7 @@ function BottomSheetRoot({
               <View
                 testID="bottom-sheet-footer"
                 onLayout={(e) => footerHeight.set(e.nativeEvent.layout.height)}
-                className={[
-                  "flex-row gap-3 border-t border-border bg-surface px-5 pt-3 pb-6",
-                  footerClassName,
-                ]
+                className={["flex-row gap-3 px-5 pt-3 pb-6", footerClassName]
                   .filter(Boolean)
                   .join(" ")}
               >

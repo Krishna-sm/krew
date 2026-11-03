@@ -1,5 +1,6 @@
 export * from "./api/department-api"
 export * from "./api/department-queries"
+export * from "./components/create-department-sheet"
 export * from "./components/departments-screen"
 export * from "./components/filter-chip"
 export * from "./components/floating-action-button"

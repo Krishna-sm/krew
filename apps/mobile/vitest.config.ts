@@ -62,6 +62,27 @@ export default defineConfig({
         ),
       },
       {
+        find: "@gorhom/bottom-sheet",
+        replacement: path.resolve(
+          dirname,
+          "../../packages/ui-native/src/__mocks__/gorhom-bottom-sheet.ts"
+        ),
+      },
+      {
+        find: "react-native-worklets",
+        replacement: path.resolve(
+          dirname,
+          "../../packages/ui-native/src/__mocks__/react-native-worklets.ts"
+        ),
+      },
+      {
+        find: "react-native-gesture-handler",
+        replacement: path.resolve(
+          dirname,
+          "../../packages/ui-native/src/__mocks__/react-native-gesture-handler.ts"
+        ),
+      },
+      {
         find: "expo-haptics",
         replacement: path.resolve(
           dirname,
