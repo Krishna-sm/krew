@@ -8,6 +8,8 @@
   },
   "table": {
     "name": "पदनाम",
+    "description": "विवरण",
+    "noDescription": "कोई विवरण नहीं",
     "headcount": "कर्मचारी संख्या",
     "status": "स्थिति",
     "actions": "कार्रवाई",
@@ -62,6 +64,7 @@
     "description": "कर्मचारियों को नए पदनाम पर स्थानांतरित करें।",
     "targetLabel": "लक्ष्य पद",
     "targetPlaceholder": "लक्ष्य पद चुनें...",
+    "membersToTransfer": "स्थानांतरित किए जाने वाले कर्मचारी ({{count}})",
     "cancel": "रद्द करें",
     "submit": "{{count}} कर्मचारियों को स्थानांतरित करें",
     "submitting": "स्थानांतरित किया जा रहा है..."

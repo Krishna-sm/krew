@@ -47,6 +47,7 @@ const meta = {
     onCreateDepartment: () => {},
     onUpdateDepartment: () => {},
     onArchiveDepartment: () => {},
+    onRowClick: () => {},
   },
   decorators: [
     (Story) => {

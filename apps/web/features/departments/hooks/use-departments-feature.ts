@@ -243,6 +243,9 @@ export function useDepartmentsFeature(
     isLoadingMembers,
 
     // Actions
+    onRowClick: (dept: DepartmentSummaryResponse) => {
+      router.push(`/departments/${dept.slug}`)
+    },
     onCreateDepartment: handleCreate,
     onUpdateDepartment: handleUpdate,
     onArchiveDepartment: handleArchive,

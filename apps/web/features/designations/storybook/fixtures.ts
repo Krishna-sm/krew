@@ -1,0 +1,100 @@
+import type { DesignationSummaryResponse } from "@krew/contracts-designation"
+
+export const mockDesignations: DesignationSummaryResponse[] = [
+  {
+    id: "00000000-0000-4000-9000-000000000001",
+    name: "Intern",
+    description:
+      "Junior entry role undergoing training and structured learning.",
+    headcount: 4,
+    createdAt: "2024-01-15T09:00:00Z",
+    updatedAt: null,
+    archivedAt: null,
+    remark: null,
+  },
+  {
+    id: "00000000-0000-4000-9000-000000000002",
+    name: "Associate",
+    description: "Core contributor working on daily deliverables.",
+    headcount: 8,
+    createdAt: "2024-01-15T09:00:00Z",
+    updatedAt: null,
+    archivedAt: null,
+    remark: null,
+  },
+  {
+    id: "00000000-0000-4000-9000-000000000003",
+    name: "Engineer",
+    description: "Independent contributor owning software development modules.",
+    headcount: 15,
+    createdAt: "2024-01-15T09:00:00Z",
+    updatedAt: null,
+    archivedAt: null,
+    remark: null,
+  },
+  {
+    id: "00000000-0000-4000-9000-000000000004",
+    name: "Senior Engineer",
+    description:
+      "Technical mentor leading architecture decisions and execution.",
+    headcount: 9,
+    createdAt: "2024-01-15T09:00:00Z",
+    updatedAt: null,
+    archivedAt: null,
+    remark: null,
+  },
+  {
+    id: "00000000-0000-4000-9000-000000000005",
+    name: "Lead",
+    description:
+      "Direct engineering lead overseeing project delivery and team members.",
+    headcount: 5,
+    createdAt: "2024-01-15T09:00:00Z",
+    updatedAt: null,
+    archivedAt: null,
+    remark: null,
+  },
+  {
+    id: "00000000-0000-4000-9000-000000000006",
+    name: "Manager",
+    description:
+      "People manager driving team goals, hiring, and performance reviews.",
+    headcount: 3,
+    createdAt: "2024-01-15T09:00:00Z",
+    updatedAt: null,
+    archivedAt: null,
+    remark: null,
+  },
+  {
+    id: "00000000-0000-4000-9000-000000000007",
+    name: "Head",
+    description:
+      "Department executive directing org vision and multi-team strategy.",
+    headcount: 2,
+    createdAt: "2024-01-15T09:00:00Z",
+    updatedAt: null,
+    archivedAt: null,
+    remark: null,
+  },
+  {
+    id: "00000000-0000-4000-9000-000000000009",
+    name: "Staff Engineer",
+    description:
+      "Principal engineering contributor without active holders yet.",
+    headcount: 0,
+    createdAt: "2024-01-15T09:00:00Z",
+    updatedAt: null,
+    archivedAt: null,
+    remark: null,
+  },
+  {
+    id: "00000000-0000-4000-9000-000000000008",
+    name: "Junior ML Intern",
+    description: "Former trial role retired after consolidation.",
+    headcount: 0,
+    createdAt: "2024-01-15T09:00:00Z",
+    updatedAt: "2024-06-01T10:00:00Z",
+    archivedAt: "2024-06-01T10:00:00Z",
+    remark: "Consolidated into Intern.",
+  },
+]

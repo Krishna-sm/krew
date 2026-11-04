@@ -24,6 +24,7 @@ export interface DepartmentTableProps {
   onUnarchive?: (department: DepartmentSummaryResponse) => void
   onTransferMembers?: (department: DepartmentSummaryResponse) => void
   onViewMembers?: (department: DepartmentSummaryResponse) => void
+  onRowClick?: (department: DepartmentSummaryResponse) => void
   loadMore?: DataTableLoadMore
 }
 
@@ -50,6 +51,7 @@ function DepartmentRowActions({
           variant="ghost"
           size="sm"
           className="size-8 cursor-pointer"
+          onClick={(e) => e.stopPropagation()}
           aria-label={t("department.actions.moreOptions", {
             name: department.name,
           })}
@@ -119,9 +121,17 @@ export function DepartmentTable({
   onUnarchive,
   onTransferMembers,
   onViewMembers,
+  onRowClick,
   loadMore,
 }: DepartmentTableProps) {
   const { t } = useT()
+
+  const handleRowClick = React.useCallback(
+    (dept: DepartmentSummaryResponse) => {
+      onRowClick?.(dept)
+    },
+    [onRowClick]
+  )
 
   const columns: Column<DepartmentSummaryResponse>[] = React.useMemo(
     () => [
@@ -199,7 +209,10 @@ export function DepartmentTable({
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => onViewMembers(dept)}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onViewMembers(dept)
+                }}
                 className="h-auto px-1.5 py-0.5 text-body-14 text-text hover:text-brand-text font-medium"
               >
                 {dept.memberCount}
@@ -248,7 +261,10 @@ export function DepartmentTable({
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => onUnarchive(dept)}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onUnarchive(dept)
+                  }}
                   aria-label={`${t("department.actions.unarchive")} ${dept.name}`}
                   className="h-8 px-2.5 text-caption-12-medium text-brand-text hover:bg-brand-soft"
                 >
@@ -280,7 +296,10 @@ export function DepartmentTable({
       const isArchived = Boolean(dept.archivedAt)
 
       return (
-        <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-xs">
+        <div
+          onClick={() => handleRowClick(dept)}
+          className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-xs cursor-pointer hover:border-brand-border"
+        >
           {/* Top row: Name, code, status, and 3-dot (if active) */}
           <div className="flex items-start justify-between gap-2">
             <div className="flex flex-col gap-0.5">
@@ -363,7 +382,10 @@ export function DepartmentTable({
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => onUnarchive(dept)}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onUnarchive(dept)
+                }}
                 className="h-8 px-2.5 text-caption-12-medium text-brand-text hover:bg-brand-soft"
               >
                 <Icon name="ArrowsClockwise" size="sm" />
@@ -374,7 +396,7 @@ export function DepartmentTable({
         </div>
       )
     },
-    [t, onEdit, onArchive, onUnarchive, onTransferMembers]
+    [t, onEdit, onArchive, onUnarchive, onTransferMembers, handleRowClick]
   )
 
   const emptyState = (
@@ -403,6 +425,7 @@ export function DepartmentTable({
       empty={emptyState}
       mobile={renderMobileCard}
       loadMore={loadMore}
+      onRowClick={handleRowClick}
     />
   )
 }

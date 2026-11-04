@@ -8,6 +8,8 @@
   },
   "table": {
     "name": "Designation",
+    "description": "Description",
+    "noDescription": "No description",
     "headcount": "Headcount",
     "status": "Status",
     "actions": "Actions",
@@ -62,6 +64,7 @@
     "description": "Move employees to a new designation.",
     "targetLabel": "Target Designation",
     "targetPlaceholder": "Select target designation...",
+    "membersToTransfer": "Employees to transfer ({{count}})",
     "cancel": "Cancel",
     "submit": "Transfer {{count}} Employees",
     "submitting": "Transferring..."

@@ -18,6 +18,7 @@ const meta = {
     onArchive: () => {},
     onTransferMembers: () => {},
     onViewMembers: () => {},
+    onRowClick: () => {},
   },
   decorators: [
     (Story) => (

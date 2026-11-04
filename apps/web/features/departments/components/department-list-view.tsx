@@ -50,6 +50,7 @@ export interface DepartmentListViewProps {
   onSelectDepartmentForTransfer?: (
     department: DepartmentSummaryResponse
   ) => void
+  onRowClick?: (department: DepartmentSummaryResponse) => void
   isCreating?: boolean
   isUpdating?: boolean
   isArchiving?: boolean
@@ -77,6 +78,7 @@ export function DepartmentListView({
   onTransferMembers,
   membersForTransfer = [],
   onSelectDepartmentForTransfer,
+  onRowClick,
   isCreating = false,
   isUpdating = false,
   isArchiving = false,
@@ -122,6 +124,7 @@ export function DepartmentListView({
           onArchive={(dept) => setArchivingDepartment(dept)}
           onUnarchive={(dept) => onUnarchiveDepartment?.(dept.id)}
           onTransferMembers={handleOpenTransfer}
+          onRowClick={onRowClick}
           loadMore={loadMore}
         />
 
