@@ -55,6 +55,24 @@ vi.mock("@/lib/access-control", () => ({
   }),
 }))
 
+let mockDepartmentData: { id: string; name: string } | null = {
+  id: "dept-1",
+  name: "Engineering",
+}
+let mockDepartmentLoading = false
+let mockDepartmentError = false
+
+vi.mock("@/features/departments", () => ({
+  FilterChip: (props: TestProps) => React.createElement("FilterChip", props),
+  FloatingActionButton: (props: TestProps) =>
+    React.createElement("FloatingActionButton", props),
+  useDepartmentQuery: () => ({
+    data: mockDepartmentData,
+    isLoading: mockDepartmentLoading,
+    isError: mockDepartmentError,
+  }),
+}))
+
 vi.mock("../api/designation-queries", () => ({
   useDesignationsQuery: (filters: unknown) => mockUseDesignationsQuery(filters),
   useAddDesignationMutation: () => ({
@@ -218,5 +236,24 @@ describe("DesignationsScreen", () => {
     )
     expect(listView).toBeDefined()
     expect(listView?.props?.data?.length).toBe(1)
+  })
+
+  it("renders EmptyState and hides designations screen when department slug is not found", () => {
+    mockDepartmentData = null
+    mockDepartmentError = true
+
+    const screen = DesignationsScreen({
+      departmentSlug: "non-existent",
+    }) as TestElement
+    expect(screen.props.testID).toBe("department-not-found-state")
+  })
+
+  it("renders loading state when department is loading", () => {
+    mockDepartmentLoading = true
+
+    const screen = DesignationsScreen({
+      departmentSlug: "engineering",
+    }) as TestElement
+    expect(screen.props.testID).toBe("department-loading-state")
   })
 })

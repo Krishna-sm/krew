@@ -1,0 +1,36 @@
+import { Canvas, Controls, Meta } from "@storybook/addon-docs/blocks"
+import * as EmptyStateStories from "./empty-state.stories"
+
+<Meta of={EmptyStateStories} />
+
+# EmptyState
+
+A centralized container for empty states, missing resources, not-found views, and connection errors across web surfaces.
+
+```tsx
+import { EmptyState } from "@krew/ui/components/empty-state"
+```
+
+```tsx
+<EmptyState
+  media="not-found"
+  title="Department not found"
+  description="The department you are looking for does not exist or may have been removed."
+  action={{
+    children: "Back to Departments",
+    onClick: () => router.push("/departments"),
+  }}
+  variant="card"
+/>
+```
+
+<Canvas of={EmptyStateStories.Default} />
+<Controls of={EmptyStateStories.Default} />
+
+## Variants
+
+- `variant="card"`: Wraps in a subtle bordered `Card` primitive (`py-10 border border-border bg-surface`). Suitable for in-table or within-section empty states.
+- `variant="transparent"`: Centered, borderless container (`bg-transparent border-0`). Suitable for standalone full-page missing states.
+
+<Canvas of={EmptyStateStories.Transparent} />
+

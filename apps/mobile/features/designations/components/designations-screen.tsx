@@ -1,9 +1,14 @@
-import { FilterChip, FloatingActionButton } from "@/features/departments"
+import {
+  FilterChip,
+  FloatingActionButton,
+  useDepartmentQuery,
+} from "@/features/departments"
 import { HasPermission } from "@/lib/access-control"
 import type { DesignationSummaryResponse } from "@krew/contracts-designation"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui-native/components/badge"
 import { Button } from "@krew/ui-native/components/button"
+import { EmptyState } from "@krew/ui-native/components/empty-state"
 import { Header } from "@krew/ui-native/components/header"
 import { Icon } from "@krew/ui-native/components/icon"
 import { Skeleton } from "@krew/ui-native/components/skeleton"
@@ -29,6 +34,7 @@ export interface DesignationsScreenProps {
 }
 
 export function DesignationsScreen({
+  departmentSlug,
   onCreatePress,
   onDesignationPress,
   onDesignationActionsPress,
@@ -38,6 +44,12 @@ export function DesignationsScreen({
 }: DesignationsScreenProps) {
   const { t } = useT()
   const insets = useSafeAreaInsets()
+
+  const {
+    data: department,
+    isLoading: isDepartmentLoading,
+    isError: isDepartmentError,
+  } = useDepartmentQuery(departmentSlug ?? "", Boolean(departmentSlug))
 
   const {
     createOpen,
@@ -139,6 +151,56 @@ export function DesignationsScreen({
           <Badge variant="neutral">
             <Badge.Label>{countText}</Badge.Label>
           </Badge>
+        </View>
+      </View>
+    )
+  }
+
+  if (departmentSlug && isDepartmentLoading) {
+    return (
+      <View testID="department-loading-state" className="flex-1 bg-bg">
+        <Header topInset={insets.top} background="none">
+          <Header.BackButton
+            onPress={() => router.back()}
+            testID="designations-loading-back-btn"
+          />
+          <Header.Content>
+            <Header.Title>{t("department.title")}</Header.Title>
+          </Header.Content>
+        </Header>
+        <View className="flex-1 p-4 gap-3">
+          <Skeleton className="h-20 w-full rounded-card" />
+          <Skeleton className="h-20 w-full rounded-card" />
+          <Skeleton className="h-20 w-full rounded-card" />
+        </View>
+      </View>
+    )
+  }
+
+  if (departmentSlug && (isDepartmentError || !department)) {
+    return (
+      <View testID="department-not-found-state" className="flex-1 bg-bg">
+        <Header topInset={insets.top} background="none">
+          <Header.BackButton
+            onPress={() => router.back()}
+            testID="designations-not-found-back-btn"
+          />
+          <Header.Content>
+            <Header.Title>{t("department.title")}</Header.Title>
+          </Header.Content>
+        </Header>
+        <View className="flex-1 items-center justify-center p-4">
+          <EmptyState
+            variant="transparent"
+            media="not-found"
+            title={t("department.notFound.title")}
+            description={t("department.notFound.description")}
+            action={{
+              children: t("department.notFound.back"),
+              onPress: () => router.replace("/departments"),
+              testID: "back-to-departments-btn",
+            }}
+          />
         </View>
       </View>
     )
