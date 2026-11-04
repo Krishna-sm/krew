@@ -34,10 +34,8 @@ type Story = StoryObj<typeof meta>
 
 function ArchiveDialogStoryWrapper({
   designation,
-  onTransferClick,
 }: {
   designation: DesignationSummaryResponse | null
-  onTransferClick?: () => void
 }) {
   const [open, setOpen] = React.useState(false)
   const buttonLabel = "Open Archive Dialog"
@@ -55,7 +53,6 @@ function ArchiveDialogStoryWrapper({
         onConfirm={async () => {
           setOpen(false)
         }}
-        onTransferClick={onTransferClick ?? (() => {})}
       />
     </div>
   )

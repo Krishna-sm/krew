@@ -41,6 +41,7 @@ export function CreateDesignationModal({
     reset,
     setError,
     clearErrors,
+    setFocus,
     formState: { errors },
   } = useForm<CreateDesignationInput>({
     mode: "all",
@@ -53,6 +54,15 @@ export function CreateDesignationModal({
       description: "",
     },
   })
+
+  React.useEffect(() => {
+    if (open) {
+      const timer = setTimeout(() => {
+        setFocus("name")
+      }, 50)
+      return () => clearTimeout(timer)
+    }
+  }, [open, setFocus])
 
   const handleClose = (nextOpen: boolean) => {
     if (!nextOpen) {
@@ -121,6 +131,7 @@ export function CreateDesignationModal({
               </Field.Label>
               <Input
                 id="desig-name"
+                autoFocus
                 placeholder={t("designation.create.namePlaceholder")}
                 {...register("name", {
                   onChange: () => {

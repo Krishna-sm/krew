@@ -42,6 +42,7 @@ export function EditDesignationModal({
     handleSubmit,
     setError,
     clearErrors,
+    setFocus,
     formState: { errors },
   } = useForm<UpdateDesignationInput>({
     mode: "all",
@@ -56,6 +57,15 @@ export function EditDesignationModal({
         }
       : undefined,
   })
+
+  React.useEffect(() => {
+    if (open) {
+      const timer = setTimeout(() => {
+        setFocus("name")
+      }, 50)
+      return () => clearTimeout(timer)
+    }
+  }, [open, setFocus])
 
   if (!designation) return null
 
@@ -122,6 +132,7 @@ export function EditDesignationModal({
               </Field.Label>
               <Input
                 id="edit-desig-name"
+                autoFocus
                 placeholder={t("designation.edit.namePlaceholder")}
                 {...register("name", {
                   onChange: () => {

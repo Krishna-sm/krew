@@ -28,7 +28,6 @@ export interface ArchiveDesignationDialogProps {
     id: string,
     input: ArchiveDesignationInput
   ) => Promise<void> | void
-  onTransferClick?: (designation: DesignationSummaryResponse) => void
   isArchiving?: boolean
 }
 
@@ -43,7 +42,6 @@ export function ArchiveDesignationDialog({
   designation,
   availableDesignations = [],
   onConfirm,
-  onTransferClick,
   isArchiving = false,
 }: ArchiveDesignationDialogProps) {
   const { t } = useT()
@@ -187,19 +185,22 @@ export function ArchiveDesignationDialog({
                         })}
                       </Typography>
                     </div>
-                    {onTransferClick && (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => {
-                          onOpenChange(false)
-                          onTransferClick(designation)
-                        }}
-                      >
-                        {t("designation.actions.transfer")}
-                      </Button>
-                    )}
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      className="shrink-0 whitespace-nowrap self-start"
+                      onClick={() => {
+                        const el = document.getElementById("reassign-to")
+                        el?.focus()
+                        el?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "center",
+                        })
+                      }}
+                    >
+                      {t("designation.actions.transfer")}
+                    </Button>
                   </div>
                 </div>
 
@@ -217,9 +218,17 @@ export function ArchiveDesignationDialog({
                       setServerError(null)
                     }}
                     placeholder={t("designation.archive.reassignPlaceholder")}
+                    renderValue={(val) =>
+                      eligibleTargets.find((target) => target.id === val)
+                        ?.name ?? val
+                    }
                   >
                     {eligibleTargets.map((target) => (
-                      <SelectOption key={target.id} value={target.id}>
+                      <SelectOption
+                        key={target.id}
+                        value={target.id}
+                        label={target.name}
+                      >
                         {target.name}
                       </SelectOption>
                     ))}
@@ -251,12 +260,8 @@ export function ArchiveDesignationDialog({
                   },
                 })}
               />
-              {errors.remark ? (
+              {errors.remark && (
                 <Field.Error>{errors.remark.message}</Field.Error>
-              ) : (
-                <Field.Description>
-                  {t("designation.archive.remarkDescription")}
-                </Field.Description>
               )}
             </Field>
           </Modal.Body>

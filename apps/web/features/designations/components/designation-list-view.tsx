@@ -19,7 +19,6 @@ import {
 } from "./designation-status-tabs"
 import { DesignationTable } from "./designation-table"
 import { EditDesignationModal } from "./edit-designation-modal"
-import { TransferMembersModal } from "./transfer-members-modal"
 
 export interface DesignationListViewProps {
   designations: DesignationSummaryResponse[]
@@ -73,24 +72,20 @@ export function DesignationListView({
   onUpdateDesignation,
   onArchiveDesignation,
   onUnarchiveDesignation,
-  onTransferMembers,
   isCreating = false,
   isUpdating = false,
   isArchiving = false,
-  isTransferring = false,
 }: DesignationListViewProps) {
   const [isCreateOpen, setIsCreateOpen] = React.useState(false)
   const [editingDesignation, setEditingDesignation] =
     React.useState<DesignationSummaryResponse | null>(null)
   const [archivingDesignation, setArchivingDesignation] =
     React.useState<DesignationSummaryResponse | null>(null)
-  const [transferDesignation, setTransferDesignation] =
-    React.useState<DesignationSummaryResponse | null>(null)
 
   const effectiveTotal = totalCount ?? designations.length
 
   const handleOpenTransfer = (designation: DesignationSummaryResponse) => {
-    setTransferDesignation(designation)
+    setArchivingDesignation(designation)
   }
 
   return (
@@ -152,26 +147,8 @@ export function DesignationListView({
         designation={archivingDesignation}
         availableDesignations={allDesignations ?? designations}
         onConfirm={onArchiveDesignation}
-        onTransferClick={(desig) => {
-          setArchivingDesignation(null)
-          handleOpenTransfer(desig)
-        }}
         isArchiving={isArchiving}
       />
-
-      {onTransferMembers && (
-        <TransferMembersModal
-          open={Boolean(transferDesignation)}
-          onOpenChange={(open) => !open && setTransferDesignation(null)}
-          sourceDesignation={transferDesignation}
-          availableDesignations={allDesignations ?? designations}
-          onTransfer={async (targetId, userIds) => {
-            await onTransferMembers(targetId, userIds)
-            setTransferDesignation(null)
-          }}
-          isTransferring={isTransferring}
-        />
-      )}
     </div>
   )
 }
