@@ -136,7 +136,7 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 
 **Source:** [`packages/ui/src/components/empty-state/empty-state.tsx`](../packages/ui/src/components/empty-state/empty-state.tsx)
 
-- `media` (`"not-found"` | `"error"` | `"offline"` | `"empty"` | `ReactNode`) · `title` · `description` · `action` (`children`, `onClick`, `variant`, `loading`) · `variant` (`"card"` | `"transparent"`, default `"card"`)
+- `media` (`EmptyStateMedia`: `"not-found"` | `"error"` | `"offline"` | `"empty"`) · `title` · `description` · `action` (`children`, `onClick`, `variant`, `loading`) · `variant` (`"card"` | `"transparent"`, default `"card"`)
 - Renders animated SVG state illustrations (`NotFoundIllustration`, `ErrorIllustration`, `SignalHuntIllustration`, `KudosHeartIllustration`) mapped from the `media` preset.
 - `variant="card"` wraps in `Card` with `py-10 border border-border bg-surface rounded-card items-center text-center`.
 - `variant="transparent"` renders a borderless centered layout (`bg-transparent border-0 py-10`).

@@ -1,4 +1,5 @@
 import type { ButtonVariant } from "@krew/ui-shared/button"
+import type { EmptyStateMedia } from "@krew/ui-shared/empty-state"
 import * as React from "react"
 import { View, type ViewProps } from "react-native"
 import {
@@ -11,8 +12,6 @@ import { Button } from "./button"
 import { Card } from "./card"
 import { Typography } from "./typography"
 
-export type EmptyStateMedia = "not-found" | "error" | "offline" | "empty"
-
 export interface EmptyStateActionProps {
   children: React.ReactNode
   onPress?: () => void
@@ -23,7 +22,7 @@ export interface EmptyStateActionProps {
 }
 
 export interface EmptyStateProps extends ViewProps {
-  media?: EmptyStateMedia | React.ReactNode
+  media?: EmptyStateMedia
   title: string
   description?: string
   action?: EmptyStateActionProps | React.ReactNode
@@ -32,13 +31,23 @@ export interface EmptyStateProps extends ViewProps {
   className?: string
 }
 
-function renderMediaNode(media?: EmptyStateMedia | React.ReactNode) {
+function isActionProps(
+  action: EmptyStateProps["action"]
+): action is EmptyStateActionProps {
+  return (
+    typeof action === "object" &&
+    action !== null &&
+    !React.isValidElement(action)
+  )
+}
+
+function renderMediaNode(media?: EmptyStateMedia) {
   if (!media) return null
   if (media === "not-found") return <FourOhFourIllustration />
   if (media === "error") return <UnpluggedDotIllustration />
   if (media === "offline") return <SignalHuntIllustration />
   if (media === "empty") return <KudosHeartIllustration />
-  return media
+  return null
 }
 
 export function EmptyState({
@@ -81,18 +90,18 @@ export function EmptyState({
 
       {action ? (
         <View className="mt-6 w-full max-w-xs items-center justify-center">
-          {React.isValidElement(action) ? (
-            action
-          ) : (
+          {isActionProps(action) ? (
             <Button
-              variant={(action as EmptyStateActionProps).variant ?? "primary"}
-              onPress={(action as EmptyStateActionProps).onPress}
-              loading={(action as EmptyStateActionProps).loading}
-              className={(action as EmptyStateActionProps).className}
-              testID={(action as EmptyStateActionProps).testID}
+              variant={action.variant ?? "primary"}
+              onPress={action.onPress}
+              loading={action.loading}
+              className={action.className}
+              testID={action.testID}
             >
-              {(action as EmptyStateActionProps).children}
+              {action.children}
             </Button>
+          ) : (
+            action
           )}
         </View>
       ) : null}

@@ -1,6 +1,17 @@
 import * as React from "react"
 import { StateArt, type StateIllustrationProps } from "./kit"
 
+const GRID_DOTS: [number, number][] = [
+  [40, 24],
+  [80, 24],
+  [160, 24],
+  [200, 24],
+  [40, 156],
+  [80, 156],
+  [160, 156],
+  [200, 156],
+]
+
 export function ErrorIllustration({ className }: StateIllustrationProps) {
   const reactId = React.useId().replace(/:/g, "")
   const glowId = `krew-err-glow-${reactId}`
@@ -53,20 +64,9 @@ export function ErrorIllustration({ className }: StateIllustrationProps) {
         }
       `}</style>
 
-      {/* Ambient Radial Aura */}
       <circle cx="120" cy="90" r="76" fill={`url(#${glowId})`} />
 
-      {/* Subtle Matrix Tech Grid Dots */}
-      {[
-        [40, 24],
-        [80, 24],
-        [160, 24],
-        [200, 24],
-        [40, 156],
-        [80, 156],
-        [160, 156],
-        [200, 156],
-      ].map(([x, y]) => (
+      {GRID_DOTS.map(([x, y]) => (
         <circle
           key={`${x}-${y}`}
           cx={x}
@@ -77,9 +77,7 @@ export function ErrorIllustration({ className }: StateIllustrationProps) {
         />
       ))}
 
-      {/* Base Server / Console Card */}
       <g>
-        {/* Soft shadow layer */}
         <rect
           x="38"
           y="34"
@@ -89,7 +87,6 @@ export function ErrorIllustration({ className }: StateIllustrationProps) {
           fill="var(--overlay)"
           opacity="0.05"
         />
-        {/* Card Face */}
         <rect
           x="36"
           y="30"
@@ -100,8 +97,6 @@ export function ErrorIllustration({ className }: StateIllustrationProps) {
           stroke="var(--border)"
           strokeWidth="1.5"
         />
-
-        {/* Window / Console Header */}
         <line
           x1="36"
           y1="56"
@@ -110,13 +105,9 @@ export function ErrorIllustration({ className }: StateIllustrationProps) {
           stroke="var(--border)"
           strokeWidth="1"
         />
-
-        {/* Header Terminal Status Dots */}
         <circle cx="48" cy="43" r="3" fill="var(--status-rejected)" />
         <circle cx="58" cy="43" r="3" fill="var(--border)" />
         <circle cx="68" cy="43" r="3" fill="var(--border)" />
-
-        {/* Header Breadcrumb / Terminal prompt */}
         <rect
           x="82"
           y="38"
@@ -139,7 +130,6 @@ export function ErrorIllustration({ className }: StateIllustrationProps) {
         />
       </g>
 
-      {/* Left Circuit Path */}
       <line
         x1="50"
         y1="88"
@@ -159,7 +149,6 @@ export function ErrorIllustration({ className }: StateIllustrationProps) {
       />
       <circle cx="88" cy="88" r="1.5" fill="var(--text-muted)" />
 
-      {/* Right Circuit Path */}
       <line
         x1="152"
         y1="88"
@@ -179,7 +168,6 @@ export function ErrorIllustration({ className }: StateIllustrationProps) {
       />
       <circle cx="152" cy="88" r="1.5" fill="var(--text-muted)" />
 
-      {/* Severed Signal Sparks */}
       <g className="krew-err-anim-spark">
         <path
           d="M 94 80 L 98 85 L 95 88"
@@ -199,12 +187,10 @@ export function ErrorIllustration({ className }: StateIllustrationProps) {
         />
       </g>
 
-      {/* Elevated Warning Crest / Shield (Floating) */}
       <g
         className="krew-err-anim-float"
         style={{ transformOrigin: "120px 88px" }}
       >
-        {/* Soft aura pulse ring */}
         <circle
           cx="120"
           cy="88"
@@ -212,7 +198,6 @@ export function ErrorIllustration({ className }: StateIllustrationProps) {
           fill="var(--status-rejected-bg)"
           className="krew-err-anim-pulse"
         />
-        {/* Warning Badge Shield (rounded diamond / circle) */}
         <circle
           cx="120"
           cy="88"
@@ -228,8 +213,6 @@ export function ErrorIllustration({ className }: StateIllustrationProps) {
           fill="var(--status-rejected-bg)"
           fillOpacity="0.5"
         />
-
-        {/* Exclamation Symbol */}
         <line
           x1="120"
           y1="78"
@@ -242,7 +225,6 @@ export function ErrorIllustration({ className }: StateIllustrationProps) {
         <circle cx="120" cy="96" r="1.5" fill="var(--status-rejected)" />
       </g>
 
-      {/* Floating Status Pill (Top Right) */}
       <g
         className="krew-err-anim-float"
         style={{
@@ -281,7 +263,6 @@ export function ErrorIllustration({ className }: StateIllustrationProps) {
         </text>
       </g>
 
-      {/* Lower Telemetry Skeleton Readout Lines */}
       <rect
         x="50"
         y="120"
