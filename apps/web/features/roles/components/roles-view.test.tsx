@@ -167,8 +167,8 @@ describe("Roles Management View", () => {
 
     expect(html).toContain("Draft")
     expect(html).toContain("Review changes")
-    expect(html).toContain("Apply")
     expect(html).toContain("Discard")
+    expect(html).not.toContain("Apply")
   })
 
   it("disables every switch and hides controls when user lacks roles.edit", () => {
