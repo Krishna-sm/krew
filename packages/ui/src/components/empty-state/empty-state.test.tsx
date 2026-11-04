@@ -1,3 +1,4 @@
+import { EmptyStateMedia } from "@krew/ui-shared/empty-state"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { EmptyState } from "./empty-state"
@@ -34,6 +35,11 @@ describe("EmptyState (Web)", () => {
       <EmptyState media="not-found" title="Not found" />
     )
     expect(notFoundHtml).toContain("krew-illustration")
+
+    const enumHtml = renderToString(
+      <EmptyState media={EmptyStateMedia.NotFound} title="Not found" />
+    )
+    expect(enumHtml).toContain("krew-illustration")
 
     const errorHtml = renderToString(<EmptyState media="error" title="Error" />)
     expect(errorHtml).toContain("krew-illustration")

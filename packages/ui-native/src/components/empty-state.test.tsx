@@ -1,3 +1,4 @@
+import { EmptyStateMedia } from "@krew/ui-shared/empty-state"
 import * as React from "react"
 import { describe, expect, it } from "vitest"
 import { EmptyState, type EmptyStateProps } from "./empty-state"
@@ -43,6 +44,15 @@ describe("EmptyState (Native)", () => {
     })
     expect(tree.props.testID).toBe("empty-state-transparent")
     expect(tree.props.className).toContain("bg-transparent")
+  })
+
+  it("renders media with EmptyStateMedia enum", () => {
+    const tree = render({
+      media: EmptyStateMedia.NotFound,
+      title: "Not found",
+      testID: "empty-state-media",
+    })
+    expect(tree.props.testID).toBe("empty-state-media")
   })
 
   it("renders action button when action is provided", () => {

@@ -1,3 +1,4 @@
+import { EMPTY_STATE_MEDIA } from "@krew/ui-shared/empty-state"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, within } from "storybook/test"
 import { EmptyState } from "./empty-state"
@@ -16,6 +17,16 @@ const meta: Meta<typeof EmptyState> = {
       variant: "primary",
     },
     variant: "card",
+  },
+  argTypes: {
+    media: {
+      control: "select",
+      options: EMPTY_STATE_MEDIA,
+    },
+    variant: {
+      control: "inline-radio",
+      options: ["card", "transparent"],
+    },
   },
 }
 

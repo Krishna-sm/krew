@@ -16,6 +16,17 @@ import {
   Wordmark,
 } from "./kit"
 
+const GRID_DOTS: [number, number][] = [
+  [40, 24],
+  [80, 24],
+  [160, 24],
+  [200, 24],
+  [40, 156],
+  [80, 156],
+  [160, 156],
+  [200, 156],
+]
+
 export function NotFoundIllustration({ className }: StateIllustrationProps) {
   const reactId = React.useId().replace(/:/g, "")
   const glowId = `krew-404-glow-${reactId}`
@@ -60,20 +71,9 @@ export function NotFoundIllustration({ className }: StateIllustrationProps) {
         }
       `}</style>
 
-      {/* Ambient Radial Aura */}
       <circle cx="120" cy="90" r="76" fill={`url(#${glowId})`} />
 
-      {/* Subtle Matrix Tech Grid Dots */}
-      {[
-        [40, 24],
-        [80, 24],
-        [160, 24],
-        [200, 24],
-        [40, 156],
-        [80, 156],
-        [160, 156],
-        [200, 156],
-      ].map(([x, y]) => (
+      {GRID_DOTS.map(([x, y]) => (
         <circle
           key={`${x}-${y}`}
           cx={x}
@@ -84,9 +84,7 @@ export function NotFoundIllustration({ className }: StateIllustrationProps) {
         />
       ))}
 
-      {/* Base Browser / Document Card */}
       <g>
-        {/* Soft shadow layer */}
         <rect
           x="38"
           y="34"
@@ -96,7 +94,6 @@ export function NotFoundIllustration({ className }: StateIllustrationProps) {
           fill="var(--overlay)"
           opacity="0.05"
         />
-        {/* Card Face */}
         <rect
           x="36"
           y="30"
@@ -107,8 +104,6 @@ export function NotFoundIllustration({ className }: StateIllustrationProps) {
           stroke="var(--border)"
           strokeWidth="1.5"
         />
-
-        {/* Window Header Bar */}
         <line
           x1="36"
           y1="56"
@@ -117,13 +112,9 @@ export function NotFoundIllustration({ className }: StateIllustrationProps) {
           stroke="var(--border)"
           strokeWidth="1"
         />
-
-        {/* Window Control Dots */}
         <circle cx="48" cy="43" r="2.5" fill="var(--border)" />
         <circle cx="56" cy="43" r="2.5" fill="var(--border)" />
         <circle cx="64" cy="43" r="2.5" fill="var(--border)" />
-
-        {/* URL / Search slug pill */}
         <rect
           x="80"
           y="38"
@@ -146,7 +137,6 @@ export function NotFoundIllustration({ className }: StateIllustrationProps) {
         />
       </g>
 
-      {/* Left Content Skeleton Hierarchy */}
       <rect
         x="50"
         y="72"
@@ -185,7 +175,6 @@ export function NotFoundIllustration({ className }: StateIllustrationProps) {
         opacity="0.5"
       />
 
-      {/* Right: The Missing / 404 Slot */}
       <rect
         x="108"
         y="68"
@@ -199,7 +188,6 @@ export function NotFoundIllustration({ className }: StateIllustrationProps) {
         strokeDasharray="4 3"
       />
 
-      {/* Blueprint Corner Crosshairs */}
       <path
         d="M 113 74 H 117 M 113 74 V 78"
         stroke="var(--brand)"
@@ -225,7 +213,6 @@ export function NotFoundIllustration({ className }: StateIllustrationProps) {
         strokeLinecap="round"
       />
 
-      {/* Floating Magnifying Lens */}
       <g
         className="krew-404-anim-float"
         style={{ transformOrigin: "149px 99px" }}
@@ -256,7 +243,6 @@ export function NotFoundIllustration({ className }: StateIllustrationProps) {
           strokeWidth="2.5"
           strokeLinecap="round"
         />
-        {/* Reticle Target */}
         <line
           x1="145"
           y1="99"
@@ -284,7 +270,6 @@ export function NotFoundIllustration({ className }: StateIllustrationProps) {
         />
       </g>
 
-      {/* Floating 404 Status Pill (Top Right) */}
       <g
         className="krew-404-anim-float-rev"
         style={{ transformOrigin: "172px 25px" }}
@@ -320,7 +305,6 @@ export function NotFoundIllustration({ className }: StateIllustrationProps) {
         </text>
       </g>
 
-      {/* Decorative Minimal Sparkles */}
       <path
         d="M 28 64 Q 28 69 23 69 Q 28 69 28 74 Q 28 69 33 69 Q 28 69 28 64 Z"
         fill="var(--brand)"
