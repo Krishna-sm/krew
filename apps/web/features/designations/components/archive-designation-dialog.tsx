@@ -13,6 +13,7 @@ import { Button } from "@krew/ui/components/button"
 import { Field } from "@krew/ui/components/field"
 import { Icon } from "@krew/ui/components/icon"
 import { Modal } from "@krew/ui/components/modal"
+import { Notice } from "@krew/ui/components/notice"
 import { Select, SelectOption } from "@krew/ui/components/select"
 import { Textarea } from "@krew/ui/components/textarea"
 import { Typography } from "@krew/ui/components/typography"
@@ -163,46 +164,13 @@ export function ArchiveDesignationDialog({
 
             {hasActiveMembers ? (
               <div className="space-y-3">
-                <div className="rounded-card border border-status-pending-bg bg-status-pending-bg/30 p-3.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <Typography
-                        as="p"
-                        variant="body-14"
-                        color="text"
-                        className="font-medium"
-                      >
-                        {t("designation.archive.warningTitle")}
-                      </Typography>
-                      <Typography
-                        as="p"
-                        variant="caption-12"
-                        color="text-muted"
-                        className="mt-1"
-                      >
-                        {t("designation.archive.warningMessage", {
-                          count: designation.headcount,
-                        })}
-                      </Typography>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      className="shrink-0 whitespace-nowrap self-start"
-                      onClick={() => {
-                        const el = document.getElementById("reassign-to")
-                        el?.focus()
-                        el?.scrollIntoView({
-                          behavior: "smooth",
-                          block: "center",
-                        })
-                      }}
-                    >
-                      {t("designation.actions.transfer")}
-                    </Button>
-                  </div>
-                </div>
+                <Notice
+                  variant="warning"
+                  title={t("designation.archive.warningTitle")}
+                  description={t("designation.archive.warningMessage", {
+                    count: designation.headcount,
+                  })}
+                />
 
                 <Field invalid={Boolean(errors.reassignTo)}>
                   <Field.Label htmlFor="reassign-to" required>

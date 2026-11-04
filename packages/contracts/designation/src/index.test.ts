@@ -4,7 +4,6 @@ import {
   archiveDesignationSchema,
   bulkTransferMembersSchema,
   createDesignationSchema,
-  DESIGNATION_VALIDATION_KEYS,
   designationIdParamSchema,
   designationListResponseSchema,
   designationResponseSchema,
@@ -27,34 +26,19 @@ describe("createDesignationSchema", () => {
     })
   })
 
-  it("fails when name is missing or empty, returning translation key", () => {
+  it("fails when name is missing or empty", () => {
     const res = createDesignationSchema.safeParse({ name: "   " })
     expect(res.success).toBe(false)
-    if (!res.success) {
-      expect(res.error.issues[0]?.message).toBe(
-        DESIGNATION_VALIDATION_KEYS.nameRequired
-      )
-    }
   })
 
-  it("fails when name is shorter than 2 characters, returning translation key", () => {
+  it("fails when name is shorter than 2 characters", () => {
     const res = createDesignationSchema.safeParse({ name: " A " })
     expect(res.success).toBe(false)
-    if (!res.success) {
-      expect(res.error.issues[0]?.message).toBe(
-        DESIGNATION_VALIDATION_KEYS.nameTooShort
-      )
-    }
   })
 
   it("fails when name is longer than 100 characters", () => {
     const res = createDesignationSchema.safeParse({ name: "A".repeat(101) })
     expect(res.success).toBe(false)
-    if (!res.success) {
-      expect(res.error.issues[0]?.message).toBe(
-        DESIGNATION_VALIDATION_KEYS.nameTooLong
-      )
-    }
   })
 
   it("fails when description exceeds 500 characters", () => {
@@ -63,11 +47,6 @@ describe("createDesignationSchema", () => {
       description: "D".repeat(501),
     })
     expect(res.success).toBe(false)
-    if (!res.success) {
-      expect(res.error.issues[0]?.message).toBe(
-        DESIGNATION_VALIDATION_KEYS.descriptionTooLong
-      )
-    }
   })
 })
 

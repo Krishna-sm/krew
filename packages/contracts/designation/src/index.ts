@@ -1,15 +1,6 @@
 import { sanitizeString } from "@krew/infra/validation"
 import { z } from "zod"
 
-/** Translation key constants for designation validation messages */
-export const DESIGNATION_VALIDATION_KEYS = {
-  nameRequired: "designation.errors.nameRequired",
-  nameTooShort: "designation.errors.nameTooShort",
-  nameTooLong: "designation.errors.nameTooLong",
-  descriptionTooLong: "designation.errors.descriptionTooLong",
-  remarkTooLong: "designation.errors.remarkTooLong",
-} as const
-
 export const designationFormMessages = {
   name: {
     required: "Designation name is required.",
@@ -31,26 +22,14 @@ export const designationFormMessages = {
 } as const
 
 const sanitizedNameSchema = z
-  .string({
-    error: DESIGNATION_VALIDATION_KEYS.nameRequired,
-  })
+  .string()
   .transform(sanitizeString)
-  .pipe(
-    z
-      .string()
-      .min(1, { message: DESIGNATION_VALIDATION_KEYS.nameRequired })
-      .min(2, { message: DESIGNATION_VALIDATION_KEYS.nameTooShort })
-      .max(100, { message: DESIGNATION_VALIDATION_KEYS.nameTooLong })
-  )
+  .pipe(z.string().min(2).max(100))
 
 const sanitizedDescriptionSchema = z
   .string()
   .transform(sanitizeString)
-  .pipe(
-    z
-      .string()
-      .max(500, { message: DESIGNATION_VALIDATION_KEYS.descriptionTooLong })
-  )
+  .pipe(z.string().max(500))
 
 export const createDesignationSchema = z.object({
   name: sanitizedNameSchema,
@@ -90,15 +69,11 @@ export const bulkTransferMembersSchema = z.object({
 export type BulkTransferMembersInput = z.infer<typeof bulkTransferMembersSchema>
 
 export const archiveDesignationSchema = z.object({
-  reassignTo: z.uuid().nullable().optional(),
+  reassignTo: z.string().uuid().nullable().optional(),
   remark: z
     .string()
     .transform(sanitizeString)
-    .pipe(
-      z
-        .string()
-        .max(500, { message: DESIGNATION_VALIDATION_KEYS.remarkTooLong })
-    )
+    .pipe(z.string().max(500))
     .optional(),
 })
 
