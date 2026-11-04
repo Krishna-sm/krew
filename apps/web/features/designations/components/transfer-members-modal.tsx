@@ -1,5 +1,6 @@
 "use client"
 
+import { Avatar } from "@/components/avatar"
 import type { DesignationSummaryResponse } from "@krew/contracts-designation"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
@@ -8,7 +9,6 @@ import { Modal } from "@krew/ui/components/modal"
 import { Select, SelectOption } from "@krew/ui/components/select"
 import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
-import { Avatar } from "../../../components/avatar"
 
 export interface TransferMemberItem {
   id: string

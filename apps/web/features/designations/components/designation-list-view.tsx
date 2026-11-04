@@ -121,7 +121,6 @@ export function DesignationListView({
           loadMore={loadMore}
         />
 
-        {/* Hide pagination on mobile since cards use infinite scroll */}
         <div className="max-sm:hidden w-full">
           <DesignationPagination
             page={page}

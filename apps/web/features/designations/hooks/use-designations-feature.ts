@@ -36,7 +36,6 @@ export function useDesignationsFeature(
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  // 1. Search state with debounce for backend query
   const [searchQuery, setSearchQuery] = React.useState("")
   const [debouncedSearch, setDebouncedSearch] = React.useState("")
 
@@ -47,14 +46,11 @@ export function useDesignationsFeature(
     return () => clearTimeout(timer)
   }, [searchQuery, debounceMs])
 
-  // 2. Status tab filter
   const [statusTab, setStatusTabState] =
     React.useState<DesignationStatusTab>("active")
 
-  // 3. Mobile infinite scroll page
   const [mobilePage, setMobilePage] = React.useState(1)
 
-  // 4. URL-managed pagination (?page=$)
   const pageParam = Number(searchParams.get("page"))
   const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1
 
@@ -94,7 +90,6 @@ export function useDesignationsFeature(
     [page, updateUrlPage, setMobilePage]
   )
 
-  // 5. Backend data fetching with search & status filters
   const {
     data: designations = [],
     isLoading,
@@ -105,7 +100,6 @@ export function useDesignationsFeature(
     includeArchived: true,
   })
 
-  // 6. Mobile paginated slice
   const mobileDesignations = React.useMemo(() => {
     return designations.slice(0, mobilePage * pageSize)
   }, [designations, mobilePage, pageSize])
@@ -118,13 +112,11 @@ export function useDesignationsFeature(
     }
   }, [hasMoreMobile, isLoading, setMobilePage])
 
-  // 7. Desktop paginated slice
   const desktopDesignations = React.useMemo(() => {
     const startIndex = (page - 1) * pageSize
     return designations.slice(startIndex, startIndex + pageSize)
   }, [designations, page, pageSize])
 
-  // 8. Modals state
   const [isCreateOpen, setIsCreateOpen] = React.useState(false)
   const [editingDesignation, setEditingDesignation] =
     React.useState<DesignationSummaryResponse | null>(null)
@@ -133,7 +125,6 @@ export function useDesignationsFeature(
   const [transferDesignation, setTransferDesignation] =
     React.useState<DesignationSummaryResponse | null>(null)
 
-  // 9. Mutations
   const addMutation = useAddDesignationMutation()
   const updateMutation = useUpdateDesignationMutation()
   const archiveMutation = useArchiveDesignationMutation()
@@ -202,7 +193,6 @@ export function useDesignationsFeature(
   }
 
   return {
-    // Data & Filters
     designations,
     desktopDesignations,
     mobileDesignations,
@@ -214,16 +204,13 @@ export function useDesignationsFeature(
     statusTab,
     setStatusTab: handleStatusTabChange,
 
-    // Desktop Pagination
     page,
     pageSize,
     setPage: updateUrlPage,
 
-    // Mobile Pagination
     hasMoreMobile,
     handleLoadMoreMobile,
 
-    // Modal & Dialog states
     isCreateOpen,
     setIsCreateOpen,
     editingDesignation,
@@ -233,14 +220,12 @@ export function useDesignationsFeature(
     transferDesignation,
     setTransferDesignation,
 
-    // Actions
     onCreateDesignation: handleCreate,
     onUpdateDesignation: handleUpdate,
     onArchiveDesignation: handleArchive,
     onUnarchiveDesignation: handleUnarchive,
     onTransferMembers: handleTransfer,
 
-    // Pending states
     isCreating: addMutation.isPending,
     isUpdating: updateMutation.isPending,
     isArchiving: archiveMutation.isPending,
