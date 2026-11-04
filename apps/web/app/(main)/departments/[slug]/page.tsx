@@ -5,6 +5,6 @@ import {
 
 export const metadata = designationMetadata
 
-export default function DesignationsPage() {
+export default function DepartmentSlugDesignationsPage() {
   return <DesignationPageContent />
 }
