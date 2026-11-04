@@ -352,4 +352,46 @@ describe("DepartmentsScreen", () => {
     expect(restoreBtn).toBeDefined()
     expect(actionsBtn).toBeUndefined()
   })
+
+  it("navigates to /departments/[slug] when department card is pressed and user has designations.view", () => {
+    const mockDept: DepartmentSummaryResponse = {
+      id: "dept-1",
+      name: "Engineering",
+      code: "ENG",
+      slug: "engineering",
+      description: "Software engineering team",
+      leadId: null,
+      lead: null,
+      memberCount: 12,
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: null,
+      archivedAt: null,
+      remark: null,
+    }
+
+    mockUseDepartmentsQuery.mockReturnValue({
+      data: [mockDept],
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: vi.fn(),
+    })
+
+    const screen = DepartmentsScreen({}) as TestElement
+    const children = React.Children.toArray(
+      screen.props.children
+    ) as TestElement[]
+    const listView = children.find(
+      (c) => c.props?.testID === "departments-list"
+    ) as TestElement & {
+      props: {
+        renderItem: (info: { item: DepartmentSummaryResponse }) => TestElement
+      }
+    }
+
+    const card = listView.props.renderItem({ item: mockDept })
+    card.props.onPress?.()
+
+    expect(router.push).toHaveBeenCalledWith("/departments/engineering")
+  })
 })

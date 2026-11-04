@@ -1,4 +1,4 @@
-import { HasPermission } from "@/lib/access-control"
+import { HasPermission, usePermissions } from "@/lib/access-control"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui-native/components/badge"
 import { Button } from "@krew/ui-native/components/button"
@@ -38,6 +38,8 @@ export function DepartmentsScreen({
 }: DepartmentsScreenProps) {
   const { t } = useT()
   const insets = useSafeAreaInsets()
+  const { hasPermission } = usePermissions()
+  const canViewDesignations = hasPermission("designations", "view")
 
   const {
     createOpen,
@@ -82,10 +84,20 @@ export function DepartmentsScreen({
     const countText = `${memberCount} ${memberCount === 1 ? t("department.table.member") : t("department.table.membersPlural")}`
     const isArchived = Boolean(item.archivedAt) || statusTab === "archived"
 
+    const handleCardPress = () => {
+      if (onDepartmentPress) {
+        onDepartmentPress(item)
+        return
+      }
+      if (canViewDesignations) {
+        router.push(`/departments/${item.slug}`)
+      }
+    }
+
     return (
       <Button
         variant="secondary"
-        onPress={() => onDepartmentPress?.(item)}
+        onPress={handleCardPress}
         testID={`department-item-${item.id}`}
         className="w-full flex-col items-stretch justify-start rounded-card p-4 shadow-none mb-3"
       >

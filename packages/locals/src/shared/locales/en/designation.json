@@ -74,6 +74,7 @@
     "edit": "Edit",
     "archive": "Archive",
     "unarchive": "Restore",
+    "restoreConfirm": "Are you sure you want to restore {{name}}? It will be moved back to active designations.",
     "transfer": "Transfer",
     "clearSearch": "Clear search"
   },
