@@ -147,46 +147,31 @@ export function DesignationTable({
       {
         id: "name",
         header: t("designation.table.name"),
-        minWidth: 180,
+        minWidth: 200,
         grow: true,
         skeleton: "line",
         cell: (desig) => (
-          <Typography
-            as="span"
-            variant="body-14-medium"
-            color="text"
-            className="capitalize font-medium"
-          >
-            {desig.name}
-          </Typography>
+          <div className="flex flex-col min-w-0 max-w-full">
+            <Typography
+              as="span"
+              variant="body-14-medium"
+              color="text"
+              className="capitalize font-medium truncate"
+            >
+              {desig.name}
+            </Typography>
+            {desig.description && (
+              <Typography
+                as="span"
+                variant="caption-12"
+                color="text-muted"
+                className="truncate"
+              >
+                {desig.description}
+              </Typography>
+            )}
+          </div>
         ),
-      },
-      {
-        id: "description",
-        header: t("designation.table.description"),
-        minWidth: 220,
-        grow: 2,
-        skeleton: "line",
-        cell: (desig) =>
-          desig.description ? (
-            <Typography
-              as="span"
-              variant="body-14"
-              color="text-muted"
-              className="line-clamp-1"
-            >
-              {desig.description}
-            </Typography>
-          ) : (
-            <Typography
-              as="span"
-              variant="caption-12"
-              color="text-muted"
-              className="italic"
-            >
-              {t("designation.table.noDescription")}
-            </Typography>
-          ),
       },
       {
         id: "headcount",
@@ -281,17 +266,17 @@ export function DesignationTable({
       return (
         <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-xs">
           <div className="flex items-start justify-between gap-2">
-            <div className="flex flex-col gap-0.5">
+            <div className="flex flex-col gap-0.5 min-w-0 flex-1">
               <Typography
                 variant="body-14-medium"
-                className="text-text font-semibold capitalize"
+                className="text-text font-semibold capitalize truncate"
               >
                 {desig.name}
               </Typography>
               {desig.description && (
                 <Typography
                   variant="caption-12"
-                  className="text-text-muted line-clamp-2"
+                  className="text-text-muted truncate"
                 >
                   {desig.description}
                 </Typography>
