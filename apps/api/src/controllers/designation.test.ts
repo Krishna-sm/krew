@@ -199,7 +199,6 @@ describe("Designation API", () => {
       const me = await (await api.api.me.$get()).json()
       const created = await createDesignation("Active Role Hold")
 
-      // assign a user to this designation
       await testDb.db
         .update(user)
         .set({ designationId: created.id })
@@ -231,7 +230,6 @@ describe("Designation API", () => {
       const source = await createDesignation("Legacy Engineer")
       const target = await createDesignation("Modern Engineer")
 
-      // assign super admin to source
       await testDb.db
         .update(user)
         .set({ designationId: source.id })
@@ -250,7 +248,6 @@ describe("Designation API", () => {
       expect(body.success).toBe(true)
       expect(body.reassignedCount).toBe(1)
 
-      // verify user's designation changed
       const [u] = await testDb.db.select().from(user).where(eq(user.id, me.id))
       expect(u?.designationId).toBe(target.id)
     })

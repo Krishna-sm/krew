@@ -293,7 +293,6 @@ describe("DesignationService", () => {
       const d1 = await service.createDesignation({ name: "Analyst" })
       await service.archiveDesignation(d1.id, {})
 
-      // simulate active record with same name
       repo.designations.push({
         id: "d2",
         name: "analyst",
