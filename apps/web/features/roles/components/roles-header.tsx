@@ -12,7 +12,6 @@ export interface RolesHeaderProps {
   isApplying: boolean
   onDiscard: () => void
   onOpenReview: () => void
-  onApply: () => void
 }
 
 export function RolesHeader({
@@ -21,12 +20,11 @@ export function RolesHeader({
   isApplying,
   onDiscard,
   onOpenReview,
-  onApply,
 }: RolesHeaderProps) {
   const { t } = useT()
 
   return (
-    <div className="flex flex-col gap-4 border-b border-border bg-surface px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-4 border-b border-border bg-transparent px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-col gap-1">
         <Typography as="h1" variant="heading-20" color="text">
           {t("role.title")}
@@ -49,25 +47,16 @@ export function RolesHeader({
             </Button>
 
             <Button
-              variant="secondary"
+              variant="primary"
               size="sm"
               onClick={onOpenReview}
               disabled={isApplying}
               className="gap-2"
             >
               <Typography variant="body-14-medium">
-                {t("role.reviewChanges", { count: changedCount })}
+                {t("role.reviewChanges")}
               </Typography>
               <Badge variant="warning">{changedCount}</Badge>
-            </Button>
-
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={onApply}
-              loading={isApplying}
-            >
-              {isApplying ? t("role.applying") : t("role.apply")}
             </Button>
           </div>
         )}

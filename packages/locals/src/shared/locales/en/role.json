@@ -8,7 +8,7 @@
   "membersPlural": "{{count}} members",
   "draftBadge": "Draft",
   "discard": "Discard",
-  "reviewChanges": "Review changes ({{count}})",
+  "reviewChanges": "Review changes",
   "apply": "Apply",
   "applying": "Applying...",
   "resources": {

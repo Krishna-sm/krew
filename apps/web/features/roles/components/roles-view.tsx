@@ -70,14 +70,13 @@ export function RolesView({
   const currentRules = selectedRole ? getRoleRules(selectedRole.id) : {}
 
   return (
-    <div className="flex flex-1 flex-col min-h-0 bg-bg">
+    <div className="flex flex-1 flex-col min-h-0 bg-transparent">
       <RolesHeader
         isDirty={isDirty}
         changedCount={changedCells.length}
         isApplying={isApplying}
         onDiscard={onDiscard}
         onOpenReview={() => onOpenReviewModal(true)}
-        onApply={onApply}
       />
 
       <div className="flex flex-1 flex-col overflow-hidden md:flex-row">
