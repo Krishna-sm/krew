@@ -40,10 +40,11 @@ A **rule** is one row of `role_policy`: `(role_id, resource, action, scopes)`. `
 
 Only resources that exist in code get a vocabulary entry. A feature adds its own resource in the same PR that builds it.
 
-| Resource      | Actions                                                 | Predicates |
-| :------------ | :------------------------------------------------------ | :--------- |
-| `departments` | `view`, `create`, `edit`, `archive`, `transfer_members` | `all`      |
-| `roles`       | `view`, `edit`                                          | `all`      |
+| Resource       | Actions                                                 | Predicates |
+| :------------- | :------------------------------------------------------ | :--------- |
+| `departments`  | `view`, `create`, `edit`, `archive`, `transfer_members` | `all`      |
+| `designations` | `view`, `create`, `edit`, `archive`                     | `all`      |
+| `roles`        | `view`, `edit`                                          | `all`      |
 
 Planned, added by their own features: `employees`, `attendance` (`punch`, `view`, `review`), `leave` (`apply`, `view`, `review`), `policies` (leave types, holidays, office, work hours), `feedback` (`view_anonymous`), `audit` (`view`).
 
@@ -57,12 +58,12 @@ A `role_policy` row whose resource, action or scope is outside the vocabulary is
 
 ## Roles
 
-| Role          | `locked` | Seeded rules                                                 |
-| :------------ | :------: | :----------------------------------------------------------- |
-| `super_admin` |   yes    | none: every check allows it                                  |
-| `admin`       |    no    | every `departments` action `["all"]`, `roles.view` `["all"]` |
-| `manager`     |    no    | `departments.view` `["all"]`                                 |
-| `employee`    |    no    | `departments.view` `["all"]`                                 |
+| Role          | `locked` | Seeded rules                                                                                        |
+| :------------ | :------: | :-------------------------------------------------------------------------------------------------- |
+| `super_admin` |   yes    | none: every check allows it                                                                         |
+| `admin`       |    no    | every `departments` action `["all"]`, every `designations` action `["all"]`, `roles.view` `["all"]` |
+| `manager`     |    no    | `departments.view` `["all"]`, `designations.view` `["all"]`                                         |
+| `employee`    |    no    | `departments.view` `["all"]`, `designations.view` `["all"]`                                         |
 
 - **Exactly one locked role.** A partial unique index on `role(locked) WHERE locked` enforces it.
 - **Fixed ids.** The four seeded roles have fixed ids (`ROLE_IDS` in `@krew/db`), so code and tests never look a role up by name. A new user defaults to `employee`.

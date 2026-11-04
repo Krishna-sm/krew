@@ -1,0 +1,100 @@
+{
+  "title": "Designations",
+  "subtitle": "Manage org-wide job titles and employee designations.",
+  "searchPlaceholder": "Search designations...",
+  "status": {
+    "active": "Active",
+    "archived": "Archived"
+  },
+  "table": {
+    "name": "Designation",
+    "headcount": "Headcount",
+    "status": "Status",
+    "actions": "Actions",
+    "employee": "employee",
+    "employeesPlural": "employees"
+  },
+  "empty": {
+    "title": "No designations found",
+    "description": "No designation records match your search criteria or filter."
+  },
+  "pagination": {
+    "showing": "{{start}}–{{end}} of {{total}}"
+  },
+  "create": {
+    "title": "Add Designation",
+    "description": "Create a new job title for employees across the organization.",
+    "nameLabel": "Designation Name",
+    "namePlaceholder": "e.g. Senior Software Engineer",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Enter designation description (optional)",
+    "cancel": "Cancel",
+    "submit": "Create Designation",
+    "submitting": "Creating..."
+  },
+  "edit": {
+    "title": "Edit Designation",
+    "description": "Update details for {{name}}.",
+    "nameLabel": "Designation Name",
+    "namePlaceholder": "Enter designation name",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Enter designation description",
+    "cancel": "Cancel",
+    "submit": "Save Changes",
+    "submitting": "Saving..."
+  },
+  "archive": {
+    "title": "Archive Designation",
+    "warningTitle": "Active members detected",
+    "warningMessage": "This designation is currently held by {{count}} active employee(s). Before archiving, select a target designation to reassign them.",
+    "reassignLabel": "Reassign active employees to",
+    "reassignPlaceholder": "Select target designation...",
+    "explanation": "Archiving hides this title from active selection. Historical assignment is preserved.",
+    "remarkLabel": "Reason for archiving",
+    "remarkPlaceholder": "e.g. Role consolidated into Senior Engineer...",
+    "remarkDescription": "Optional note explaining the change.",
+    "cancel": "Cancel",
+    "submit": "Archive Designation",
+    "submitting": "Archiving..."
+  },
+  "transfer": {
+    "title": "Transfer Employees",
+    "description": "Move employees to a new designation.",
+    "targetLabel": "Target Designation",
+    "targetPlaceholder": "Select target designation...",
+    "cancel": "Cancel",
+    "submit": "Transfer {{count}} Employees",
+    "submitting": "Transferring..."
+  },
+  "actions": {
+    "add": "Add Designation",
+    "edit": "Edit",
+    "archive": "Archive",
+    "unarchive": "Restore",
+    "transfer": "Transfer Employees"
+  },
+  "errors": {
+    "nameRequired": "Designation name is required.",
+    "nameTooShort": "Designation name must be at least 2 characters.",
+    "nameTooLong": "Designation name cannot exceed 100 characters.",
+    "descriptionTooLong": "Description cannot exceed 500 characters.",
+    "remarkTooLong": "Remark cannot exceed 500 characters.",
+    "nameExists": "A designation with this name already exists.",
+    "notFound": "Designation not found.",
+    "cannotReassignToSelf": "Target designation cannot be the same as the archived designation.",
+    "cannotArchiveWithActiveMembers": "Cannot archive designation with active members. Please reassign them.",
+    "cannotReassignToArchived": "Cannot reassign employees to an archived designation."
+  },
+  "toast": {
+    "created": "Designation created successfully.",
+    "createFailed": "Failed to create designation.",
+    "updated": "Designation updated successfully.",
+    "updateFailed": "Failed to update designation.",
+    "archived": "Designation archived successfully.",
+    "archiveFailed": "Failed to archive designation.",
+    "unarchived": "Designation restored successfully.",
+    "unarchiveFailed": "Failed to restore designation.",
+    "transferred": "Employees transferred successfully.",
+    "transferFailed": "Failed to transfer employees."
+  }
+}

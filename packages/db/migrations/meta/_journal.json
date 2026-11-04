@@ -15,6 +15,13 @@
       "when": 1793625756002,
       "tag": "0001_seed_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793771306640,
+      "tag": "0002_silly_professor_monster",
+      "breakpoints": true
     }
   ]
 }

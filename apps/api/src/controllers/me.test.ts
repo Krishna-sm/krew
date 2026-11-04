@@ -41,6 +41,7 @@ describe("GET /api/me", () => {
       name: t.superAdmin.name,
       email: t.superAdmin.email,
       phoneNumber: DEFAULT_SUPER_ADMIN.phoneNumber,
+      designationId: null,
       role: "super_admin",
       rules: GRANT_ALL,
     })
@@ -52,7 +53,10 @@ describe("GET /api/me", () => {
     const me = meResponseSchema.parse(await (await getMe(cookie)).json())
 
     expect(me.role).toBe("manager")
-    expect(me.rules).toEqual({ departments: { view: ["all"] } })
+    expect(me.rules).toEqual({
+      departments: { view: ["all"] },
+      designations: { view: ["all"] },
+    })
   })
 
   it("rejects a session whose user was archived", async () => {

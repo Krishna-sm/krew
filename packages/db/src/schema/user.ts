@@ -10,6 +10,7 @@ import {
 } from "drizzle-orm/pg-core"
 import { commonColumns } from "../utils/common"
 import { department } from "./department"
+import { designation } from "./designation"
 import { role, ROLE_IDS } from "./role"
 
 export const user = pgTable(
@@ -28,6 +29,12 @@ export const user = pgTable(
       .references(() => role.id),
     departmentId: uuid("department_id").references(
       (): AnyPgColumn => department.id,
+      {
+        onDelete: "set null",
+      }
+    ),
+    designationId: uuid("designation_id").references(
+      (): AnyPgColumn => designation.id,
       {
         onDelete: "set null",
       }

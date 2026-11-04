@@ -5,6 +5,7 @@ import { Hono } from "hono"
 import { cors } from "hono/cors"
 import { requestId } from "hono/request-id"
 import { createDepartmentRoutes } from "./controllers/department"
+import { createDesignationRoutes } from "./controllers/designation"
 import { healthRoute } from "./controllers/health"
 import { createMeRoutes } from "./controllers/me"
 import { createRoleRoutes } from "./controllers/roles"
@@ -37,6 +38,7 @@ export const createApp = (options: {
     .use(createAuthMiddleware(options.auth, options.services.policy))
     .route("/me", createMeRoutes(options.services))
     .route("/departments", createDepartmentRoutes(options.services))
+    .route("/designations", createDesignationRoutes(options.services))
     .route("/roles", createRoleRoutes(options.services))
 
   return new Hono<PublicEnv>()
