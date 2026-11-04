@@ -11,6 +11,7 @@ import {
 } from "@krew/contracts-access-control"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
+import { Icon } from "@krew/ui/components/icon"
 import { Notice } from "@krew/ui/components/notice"
 import { Switch } from "@krew/ui/components/switch"
 import { Table } from "@krew/ui/components/table"
@@ -61,6 +62,14 @@ export function RoleResourceTable({
           >
             {roleTitle}
           </Typography>
+          {isLocked && (
+            <Icon
+              name="Lock"
+              size="sm"
+              color="text-muted"
+              aria-label={t("role.locked")}
+            />
+          )}
           <Badge variant="neutral">{memberCountText}</Badge>
         </div>
 
