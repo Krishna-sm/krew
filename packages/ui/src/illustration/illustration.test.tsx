@@ -3,6 +3,7 @@ import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { keyframesCss } from "../internal/keyframes"
 import { KudosHeartIllustration } from "./empty"
+import { ErrorIllustration } from "./error"
 import {
   RadarIllustration,
   SignalHuntIllustration,
@@ -11,6 +12,7 @@ import {
 import {
   FallenDotIllustration,
   FourOhFourIllustration,
+  NotFoundIllustration,
   WanderingPeriodIllustration,
 } from "./not-found"
 
@@ -20,6 +22,8 @@ const cases = [
   ["Radar", RadarIllustration],
   ["KudosHeart", KudosHeartIllustration],
   ["FourOhFour", FourOhFourIllustration],
+  ["NotFound", NotFoundIllustration],
+  ["Error", ErrorIllustration],
   ["FallenDot", FallenDotIllustration],
   ["WanderingPeriod", WanderingPeriodIllustration],
 ] as const
@@ -39,10 +43,28 @@ describe("state illustrations (web)", () => {
   )
 
   it("colors the mark from the fixed brand tokens", () => {
-    const html = renderToString(<FourOhFourIllustration />)
+    const html = renderToString(<SignalHuntIllustration />)
 
     expect(html).toContain(`fill="${krewMark.background}"`)
     expect(html).toContain(`fill="${krewMark.letter}"`)
+  })
+
+  it("renders NotFoundIllustration with design tokens and 404 badge", () => {
+    const html = renderToString(<NotFoundIllustration />)
+
+    expect(html).toContain("var(--surface)")
+    expect(html).toContain("var(--brand)")
+    expect(html).toContain("var(--border)")
+    expect(html).toContain("404")
+  })
+
+  it("renders ErrorIllustration with design tokens and error status", () => {
+    const html = renderToString(<ErrorIllustration />)
+
+    expect(html).toContain("var(--surface)")
+    expect(html).toContain("var(--status-rejected)")
+    expect(html).toContain("var(--border)")
+    expect(html).toContain("ERROR")
   })
 
   it("signal hunt stops searching and turns brand once online", () => {

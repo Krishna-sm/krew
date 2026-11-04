@@ -1,10 +1,10 @@
 import type { ButtonVariant } from "@krew/ui-shared/button"
 import * as React from "react"
 import {
-  FourOhFourIllustration,
+  ErrorIllustration,
   KudosHeartIllustration,
+  NotFoundIllustration,
   SignalHuntIllustration,
-  UnpluggedDotIllustration,
 } from "../../illustration"
 import { cn } from "../../lib/utils"
 import { Button } from "../button"
@@ -33,8 +33,8 @@ export interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
 
 function renderMediaNode(media?: EmptyStateMedia | React.ReactNode) {
   if (!media) return null
-  if (media === "not-found") return <FourOhFourIllustration />
-  if (media === "error") return <UnpluggedDotIllustration />
+  if (media === "not-found") return <NotFoundIllustration />
+  if (media === "error") return <ErrorIllustration />
   if (media === "offline") return <SignalHuntIllustration />
   if (media === "empty") return <KudosHeartIllustration />
   return media

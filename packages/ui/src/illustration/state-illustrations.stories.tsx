@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect } from "storybook/test"
 import {
+  ErrorIllustration,
   FallenDotIllustration,
-  FourOhFourIllustration,
   KudosHeartIllustration,
+  NotFoundIllustration,
   RadarIllustration,
   SignalHuntIllustration,
   UnpluggedDotIllustration,
@@ -72,8 +73,14 @@ export const KudosHeart: Story = {
 }
 
 export const FourOhFour: Story = {
-  name: "4 · mark · 4",
-  render: () => <FourOhFourIllustration />,
+  name: "Not Found (404)",
+  render: () => <NotFoundIllustration />,
+  play: expectDecorativeArt,
+}
+
+export const ErrorStateArt: Story = {
+  name: "Error state",
+  render: () => <ErrorIllustration />,
   play: expectDecorativeArt,
 }
 
