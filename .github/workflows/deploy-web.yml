@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 env:
-  PRODUCTION_URL: "https://krew-web.vercel.app"
+  PRODUCTION_URL: "https://krew-web-two.vercel.app"
   PRODUCTION_API_URL: "https://krew-api.vercel.app"
 
 jobs:

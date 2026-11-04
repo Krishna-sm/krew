@@ -43,7 +43,7 @@ A deploy is skipped when nothing the web app depends on changed. The list comes 
 
 ### Production
 
-On a push to `main`, the workflow runs CI, builds the app pointed at `https://krew-api.vercel.app`, deploys with `--prod`, and smoke-tests `/login` on both the new deployment and `https://krew-web.vercel.app`.
+On a push to `main`, the workflow runs CI, builds the app pointed at `https://krew-api.vercel.app`, deploys with `--prod`, and smoke-tests `/login` on both the new deployment and `https://krew-web-two.vercel.app`.
 
 The first deploy to a new Vercel project becomes production, even without `--prod`. So the first `krew-web` deploy must be the production deploy from `main`. Add `Preview:web` to a PR only after that.
 
@@ -61,16 +61,16 @@ Use `vercel rollback`, never `vercel promote` on a preview. Promoting rebuilds t
 
 ## Env
 
-| Name                          | When    | Preview                              | Production                    |
-| ----------------------------- | ------- | ------------------------------------ | ----------------------------- |
-| `NEXT_PUBLIC_APP_URL`         | build   | `https://krew-web-pr-<n>.vercel.app` | `https://krew-web.vercel.app` |
-| `NEXT_PUBLIC_API_URL`         | build   | `https://krew-api-pr-<n>.vercel.app` | `https://krew-api.vercel.app` |
-| `API_INTERNAL_URL`            | both    | same as `NEXT_PUBLIC_API_URL`        | same as `NEXT_PUBLIC_API_URL` |
-| `LOG_LEVEL`                   | runtime | var `debug`                          | var `info`                    |
-| `OTEL_SAMPLING_RATE`          | runtime | var `1`                              | var `0.1`                     |
-| `OTEL_SERVICE_VERSION`        | runtime | head SHA                             | `github.sha`                  |
-| `NODE_ENV`                    | runtime | `production`                         | `production`                  |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | —       | unset                                | unset                         |
+| Name                          | When    | Preview                              | Production                        |
+| ----------------------------- | ------- | ------------------------------------ | --------------------------------- |
+| `NEXT_PUBLIC_APP_URL`         | build   | `https://krew-web-pr-<n>.vercel.app` | `https://krew-web-two.vercel.app` |
+| `NEXT_PUBLIC_API_URL`         | build   | `https://krew-api-pr-<n>.vercel.app` | `https://krew-api.vercel.app`     |
+| `API_INTERNAL_URL`            | both    | same as `NEXT_PUBLIC_API_URL`        | same as `NEXT_PUBLIC_API_URL`     |
+| `LOG_LEVEL`                   | runtime | var `debug`                          | var `info`                        |
+| `OTEL_SAMPLING_RATE`          | runtime | var `1`                              | var `0.1`                         |
+| `OTEL_SERVICE_VERSION`        | runtime | head SHA                             | `github.sha`                      |
+| `NODE_ENV`                    | runtime | `production`                         | `production`                      |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | —       | unset                                | unset                             |
 
 `NEXT_PUBLIC_*` is inlined at build time, so every preview is its own build. `next.config.ts` validates `API_INTERNAL_URL` at build time, and `proxy.ts` reads it at runtime, so it is passed at both.
 
