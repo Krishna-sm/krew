@@ -150,7 +150,9 @@ export function AppShell({ children }: AppShellProps) {
             <Sidebar.Trigger />
           </Sidebar.Header>
 
-          <SidebarNavRoutes />
+          <React.Suspense fallback={<Sidebar.Nav />}>
+            <SidebarNavRoutes />
+          </React.Suspense>
 
           <Sidebar.Footer>
             <div className="flex w-full items-center justify-between">
