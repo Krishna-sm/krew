@@ -25,7 +25,7 @@ export function RolesRail({
   return (
     <nav
       aria-label={t("role.title")}
-      className="flex w-full flex-col gap-1.5 border-b border-border bg-transparent p-4 md:w-72 md:shrink-0 md:border-b-0 md:border-r"
+      className="flex w-full flex-col gap-1.5 overflow-y-auto border-b border-border bg-transparent p-4 md:w-72 md:shrink-0 md:border-b-0 md:border-r"
     >
       {roles.map((role) => {
         const isSelected = role.id === selectedRoleId

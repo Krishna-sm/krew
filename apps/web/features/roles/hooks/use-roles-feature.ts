@@ -41,14 +41,12 @@ export function useRolesFeature(api = createRoleApi()) {
   const { hasPermission, isLoading: isPermissionsLoading } = usePermissions()
   const canEditRoles = hasPermission("roles", "edit")
 
-  // 1. Fetch roles summary
   const {
     data: roles = [],
     isLoading: isRolesLoading,
     error: rolesError,
   } = useQuery(rolesQuery(api))
 
-  // 2. Active selected role ID (derived fallback without cascading setState in effect)
   const [userSelectedRoleId, setUserSelectedRoleId] = React.useState<
     string | null
   >(null)
@@ -65,14 +63,12 @@ export function useRolesFeature(api = createRoleApi()) {
     setUserSelectedRoleId(id)
   }, [])
 
-  // 3. Fetch policies for all roles
   const policyQueries = useQueries({
     queries: roles.map((role) => rolePoliciesQuery(role.id, api)),
   })
 
   const isPoliciesLoading = policyQueries.some((q) => q.isLoading)
 
-  // Map of server policies keyed by roleId
   const serverPolicies = React.useMemo<Record<string, RuleSet>>(() => {
     const map: Record<string, RuleSet> = {}
     roles.forEach((role, idx) => {
@@ -84,17 +80,14 @@ export function useRolesFeature(api = createRoleApi()) {
     return map
   }, [roles, policyQueries])
 
-  // 4. Draft state: Record<roleId, RuleSet>
   const [drafts, setDrafts] = React.useState<Record<string, RuleSet>>({})
   const [isReviewModalOpen, setReviewModalOpen] = React.useState(false)
   const [isApplying, setIsApplying] = React.useState(false)
 
-  // Selected role object
   const selectedRole = React.useMemo<RoleSummaryResponse | undefined>(() => {
     return roles.find((r) => r.id === selectedRoleId)
   }, [roles, selectedRoleId])
 
-  // Get current effective rules for a role
   const getRoleRules = React.useCallback(
     (roleId: string): RuleSet => {
       return drafts[roleId] ?? serverPolicies[roleId] ?? {}
@@ -102,7 +95,6 @@ export function useRolesFeature(api = createRoleApi()) {
     [drafts, serverPolicies]
   )
 
-  // 5. Diff calculation across all roles
   const changedCells = React.useMemo<ChangedCell[]>(() => {
     const diffs: ChangedCell[] = []
 
@@ -141,7 +133,6 @@ export function useRolesFeature(api = createRoleApi()) {
 
   const isDirty = changedCells.length > 0
 
-  // 6. Action toggling
   const toggleAction = React.useCallback(
     <R extends Resource>(
       roleId: string,
@@ -150,7 +141,6 @@ export function useRolesFeature(api = createRoleApi()) {
       enabled: boolean
     ) => {
       const targetRole = roles.find((r) => r.id === roleId)
-      // Locked roles cannot have their rules modified
       if (!targetRole || targetRole.locked || !canEditRoles) {
         return
       }
@@ -184,13 +174,11 @@ export function useRolesFeature(api = createRoleApi()) {
     [roles, canEditRoles, serverPolicies]
   )
 
-  // 7. Discard draft changes
   const discardChanges = React.useCallback(() => {
     setDrafts({})
     setReviewModalOpen(false)
   }, [])
 
-  // 8. Apply changes: sends 1 PUT per changed role
   const applyChanges = React.useCallback(async () => {
     if (!canEditRoles || dirtyRoleIds.size === 0 || isApplying) {
       return
@@ -205,7 +193,6 @@ export function useRolesFeature(api = createRoleApi()) {
 
       await Promise.all(promises)
 
-      // Invalidate relevant queries
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: rolesQueryKey }),
         ...Array.from(dirtyRoleIds).map((roleId) =>
