@@ -1,4 +1,5 @@
 export { KudosHeartIllustration } from "./empty"
+export { ErrorIllustration } from "./error"
 export type { StateIllustrationProps } from "./kit"
 export {
   RadarIllustration,
@@ -9,5 +10,6 @@ export {
 export {
   FallenDotIllustration,
   FourOhFourIllustration,
+  NotFoundIllustration,
   WanderingPeriodIllustration,
 } from "./not-found"
