@@ -8,7 +8,7 @@ import { webEnv } from "../env"
 export type { ApiClient, AppType }
 
 export function createApiClient(
-  baseUrl = webEnv.NEXT_PUBLIC_API_URL
+  baseUrl = webEnv.NEXT_PUBLIC_APP_URL
 ): ApiClient {
   return createRpcClient(baseUrl, {
     init: {

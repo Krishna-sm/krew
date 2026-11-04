@@ -10,6 +10,12 @@ const env = createWebEnv({
 })
 
 const nextConfig: NextConfig = {
+  rewrites: async () => [
+    {
+      source: "/api/:path*",
+      destination: `${env.API_INTERNAL_URL}/api/:path*`,
+    },
+  ],
   output: "standalone",
   outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
   cacheComponents: true,

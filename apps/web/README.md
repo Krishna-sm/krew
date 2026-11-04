@@ -6,7 +6,7 @@ Next.js admin panel. Locally and in Docker it runs with `next start` / the `stan
 
 ```sh
 bun install
-bun run dev    # http://localhost:3000, talks to the API at NEXT_PUBLIC_API_URL
+bun run dev    # http://localhost:3000, proxies /api/* to the API at API_INTERNAL_URL
 ```
 
 Docker (`apps/web/Dockerfile`, `build.yml`) uses `output: "standalone"` and is unchanged by the Vercel deploy.
