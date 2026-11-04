@@ -24,6 +24,7 @@ import {
   ImageOff,
   Info,
   LoaderCircle,
+  Lock,
   LogOut,
   Mail,
   Menu,
@@ -390,6 +391,12 @@ export const ICON_REGISTRY = {
     glyph: "log-out",
     action: "Sign out of active account session",
     description: "Door with outward arrow representing sign out",
+  },
+  Lock: {
+    Component: Lock,
+    glyph: "lock",
+    action: "Indicate a locked or protected item",
+    description: "Padlock silhouette representing locked or read-only items",
   },
   DotsThreeVertical: {
     Component: MoreVertical,

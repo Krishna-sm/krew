@@ -4,6 +4,7 @@ export const namespaces = [
   "department",
   "designation",
   "punch",
+  "role",
 ] as const
 
 export type Namespace = (typeof namespaces)[number]

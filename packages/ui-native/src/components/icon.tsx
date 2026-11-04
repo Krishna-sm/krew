@@ -23,6 +23,7 @@ import {
   House,
   ImageOff,
   Info,
+  Lock,
   Mail,
   MessageSquare,
   Minus,
@@ -352,6 +353,12 @@ export const ICON_REGISTRY = {
     glyph: "pencil-simple",
     action: "Edit a value already entered",
     description: "Pencil for editing a field or detail",
+  },
+  Lock: {
+    Component: Lock,
+    glyph: "lock",
+    action: "Indicate a locked or protected item",
+    description: "Padlock silhouette representing locked or read-only items",
   },
   DotsThreeVertical: {
     Component: MoreVertical,
