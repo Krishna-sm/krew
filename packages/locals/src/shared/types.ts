@@ -1,12 +1,14 @@
 import type authEn from "./locales/en/auth.json"
 import type commonEn from "./locales/en/common.json"
 import type departmentEn from "./locales/en/department.json"
+import type designationEn from "./locales/en/designation.json"
 import type punchEn from "./locales/en/punch.json"
 
 export interface MasterTranslations {
   common: typeof commonEn
   auth: typeof authEn
   department: typeof departmentEn
+  designation: typeof designationEn
   punch: typeof punchEn
 }
 

@@ -43,20 +43,25 @@ describe("seeded roles", () => {
     expect(await rulesOf(ROLE_IDS.superAdmin)).toEqual([])
   })
 
-  it("grants admin every departments action and roles.view", async () => {
+  it("grants admin every departments action, every designations action and roles.view", async () => {
     expect(await rulesOf(ROLE_IDS.admin)).toEqual([
       { resource: "departments", action: "archive", scopes: ["all"] },
       { resource: "departments", action: "create", scopes: ["all"] },
       { resource: "departments", action: "edit", scopes: ["all"] },
       { resource: "departments", action: "transfer_members", scopes: ["all"] },
       { resource: "departments", action: "view", scopes: ["all"] },
+      { resource: "designations", action: "archive", scopes: ["all"] },
+      { resource: "designations", action: "create", scopes: ["all"] },
+      { resource: "designations", action: "edit", scopes: ["all"] },
+      { resource: "designations", action: "view", scopes: ["all"] },
       { resource: "roles", action: "view", scopes: ["all"] },
     ])
   })
 
-  it("grants manager and employee departments.view only", async () => {
+  it("grants manager and employee departments.view and designations.view only", async () => {
     const viewOnly = [
       { resource: "departments", action: "view", scopes: ["all"] },
+      { resource: "designations", action: "view", scopes: ["all"] },
     ]
     expect(await rulesOf(ROLE_IDS.manager)).toEqual(viewOnly)
     expect(await rulesOf(ROLE_IDS.employee)).toEqual(viewOnly)

@@ -12,6 +12,7 @@ describe("DepartmentHeader with <HasPermission>", () => {
     name: "User",
     email: "user@example.com",
     phoneNumber: "+1000000000",
+    designationId: null,
     role: "employee",
     rules: {},
   }

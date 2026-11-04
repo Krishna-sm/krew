@@ -9,6 +9,7 @@ const profile: UserProfile = {
   name: "Asha Rao",
   email: "asha@krew.test",
   phoneNumber: "+919876543210",
+  designationId: null,
 }
 
 const repository = (rows: UserProfile[]): IUserRepository => ({

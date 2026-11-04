@@ -14,6 +14,7 @@ export const meResponseSchema = z.strictObject({
   name: z.string(),
   email: z.string(),
   phoneNumber: z.string(),
+  designationId: z.uuid().nullable(),
   role: z.string(),
   rules: ruleSetSchema,
 })

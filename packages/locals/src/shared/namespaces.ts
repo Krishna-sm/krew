@@ -1,4 +1,10 @@
-export const namespaces = ["common", "auth", "department", "punch"] as const
+export const namespaces = [
+  "common",
+  "auth",
+  "department",
+  "designation",
+  "punch",
+] as const
 
 export type Namespace = (typeof namespaces)[number]
 

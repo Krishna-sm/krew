@@ -68,7 +68,10 @@ describe("GET /api/roles/:id/policies", () => {
 
     expect(res.status).toBe(200)
     expect(rolePoliciesSchema.parse(await res.json())).toEqual({
-      rules: { departments: { view: ["all"] } },
+      rules: {
+        departments: { view: ["all"] },
+        designations: { view: ["all"] },
+      },
     })
   })
 

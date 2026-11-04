@@ -16,6 +16,13 @@ const departmentRulesSchema = z.strictObject({
   transfer_members: scopes,
 })
 
+const designationRulesSchema = z.strictObject({
+  view: scopes,
+  create: scopes,
+  edit: scopes,
+  archive: scopes,
+})
+
 const roleRulesSchema = z.strictObject({
   view: scopes,
   edit: scopes,
@@ -23,6 +30,7 @@ const roleRulesSchema = z.strictObject({
 
 export const ruleSetSchema = z.strictObject({
   departments: departmentRulesSchema.optional(),
+  designations: designationRulesSchema.optional(),
   roles: roleRulesSchema.optional(),
 })
 
@@ -44,5 +52,6 @@ export const RESOURCES = ruleSetSchema.keyof().options
 
 export const ACTIONS = {
   departments: departmentRulesSchema.keyof().options,
+  designations: designationRulesSchema.keyof().options,
   roles: roleRulesSchema.keyof().options,
 } as const satisfies { [R in Resource]: readonly Action<R>[] }
