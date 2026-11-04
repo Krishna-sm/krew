@@ -10,6 +10,26 @@ export const DESIGNATION_VALIDATION_KEYS = {
   remarkTooLong: "designation.errors.remarkTooLong",
 } as const
 
+export const designationFormMessages = {
+  name: {
+    required: "Designation name is required.",
+    tooShort: "Designation name must be at least 2 characters.",
+    tooLong: "Designation name cannot exceed 100 characters.",
+    invalid: "Designation name must be between 2 and 100 characters.",
+  },
+  description: {
+    tooLong: "Description cannot exceed 500 characters.",
+    invalid: "Description cannot exceed 500 characters.",
+  },
+  reassignTo: {
+    invalid: "Please select a valid target designation.",
+  },
+  remark: {
+    tooLong: "Remark cannot exceed 500 characters.",
+    invalid: "Remark cannot exceed 500 characters.",
+  },
+} as const
+
 const sanitizedNameSchema = z
   .string({
     error: DESIGNATION_VALIDATION_KEYS.nameRequired,

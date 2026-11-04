@@ -33,6 +33,7 @@ function DepartmentPageInner() {
         onArchiveDepartment={feature.onArchiveDepartment}
         onUnarchiveDepartment={feature.onUnarchiveDepartment}
         onTransferMembers={feature.onTransferMembers}
+        onRowClick={feature.onRowClick}
         membersForTransfer={feature.membersForTransfer}
         isCreating={feature.isCreating}
         isUpdating={feature.isUpdating}
