@@ -1,0 +1,52 @@
+{
+  "title": "Roles & Permissions",
+  "subtitle": "Manage organization roles and access control policies.",
+  "locked": "Locked",
+  "lockedNotice": "This role is locked. System-level role policies cannot be edited.",
+  "unlockedNotice": "Configure resource permissions for this role. Edits stay a draft until applied.",
+  "members": "{{count}} member",
+  "membersPlural": "{{count}} members",
+  "draftBadge": "Draft",
+  "discard": "Discard",
+  "reviewChanges": "Review changes ({{count}})",
+  "apply": "Apply",
+  "applying": "Applying...",
+  "resources": {
+    "departments": "Departments",
+    "designations": "Designations",
+    "roles": "Roles"
+  },
+  "table": {
+    "action": "Action",
+    "permission": "Permission",
+    "scope": "Scope",
+    "actions": {
+      "view": "View",
+      "create": "Create",
+      "edit": "Edit",
+      "archive": "Archive",
+      "transfer_members": "Transfer Members"
+    }
+  },
+  "reviewModal": {
+    "title": "Review Policy Changes",
+    "description": "Review the permission changes across roles before applying.",
+    "role": "Role",
+    "resource": "Resource",
+    "action": "Action",
+    "previous": "Previous",
+    "next": "New",
+    "granted": "Granted",
+    "denied": "Denied",
+    "cancel": "Cancel",
+    "confirmApply": "Apply Changes"
+  },
+  "notifications": {
+    "success": "Role policies updated successfully.",
+    "error": "Failed to update role policies."
+  },
+  "forbidden": {
+    "title": "Access Denied",
+    "description": "You do not have permission to view roles and policies."
+  }
+}

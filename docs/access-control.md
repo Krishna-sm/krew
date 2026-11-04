@@ -1,6 +1,6 @@
 # Access control
 
-**Status: partly built.** Items 1, 2 and 3 of the [map](#the-map) (the roles, the engine, the API and the client) are built. Item 4 (the roles page) is planned. This page is the design and the map of the work. The work is tracked in #143, and each work item in the map is a sub-issue of it.
+**Status: built.** Items 1, 2, 3 and 4 of the [map](#the-map) (the roles, the engine, the API, the client and the roles page) are built. This page is the design and the map of the work. The work is tracked in #143, and each work item in the map is a sub-issue of it.
 
 ---
 
@@ -253,8 +253,8 @@ Each row is a sub-issue of #143. A PR that finishes one ticks its checks here.
 
 ### 4 — Roles page
 
-- [ ] `/roles` lists roles from `GET /api/roles` with member counts. The locked role shows a lock and has no editable cell.
-- [ ] Each resource's actions show as rows, and each cell offers only that resource's predicates.
-- [ ] Edits stay a draft until **Apply**. **Review changes** lists every changed cell, and Apply sends one `PUT` per changed role.
-- [ ] The page is behind `<HasPermission resource="roles" action="view">`, and every control is behind `roles.edit`.
-- [ ] It is built from `@krew/ui` components only. Any new component ships with its test, story and `docs/components.md` section.
+- [x] `/roles` lists roles from `GET /api/roles` with member counts. The locked role shows a lock and has no editable cell.
+- [x] Each resource's actions show as rows, and each cell offers only that resource's predicates.
+- [x] Edits stay a draft until **Apply**. **Review changes** lists every changed cell, and Apply sends one `PUT` per changed role.
+- [x] The page is behind `<HasPermission resource="roles" action="view">`, and every control is behind `roles.edit`.
+- [x] It is built from `@krew/ui` components only. Any new component ships with its test, story and `docs/components.md` section.

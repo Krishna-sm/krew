@@ -4,11 +4,13 @@ import commonEn from "./locales/en/common.json"
 import departmentEn from "./locales/en/department.json"
 import designationEn from "./locales/en/designation.json"
 import punchEn from "./locales/en/punch.json"
+import roleEn from "./locales/en/role.json"
 import authHi from "./locales/hi/auth.json"
 import commonHi from "./locales/hi/common.json"
 import departmentHi from "./locales/hi/department.json"
 import designationHi from "./locales/hi/designation.json"
 import punchHi from "./locales/hi/punch.json"
+import roleHi from "./locales/hi/role.json"
 import type { Namespace } from "./namespaces"
 
 export type NamespaceResource = Record<string, unknown>
@@ -24,6 +26,7 @@ export const defaultResources: Record<
     department: departmentEn,
     designation: designationEn,
     punch: punchEn,
+    role: roleEn,
   },
   [locales[1]]: {
     common: commonHi,
@@ -31,6 +34,7 @@ export const defaultResources: Record<
     department: departmentHi,
     designation: designationHi,
     punch: punchHi,
+    role: roleHi,
   },
 } as Record<Locale, Record<Namespace, NamespaceResource>>
 
@@ -41,6 +45,7 @@ export const loaders: Record<Locale, Record<Namespace, ResourceLoader>> = {
     department: () => import("./locales/en/department.json"),
     designation: () => import("./locales/en/designation.json"),
     punch: () => import("./locales/en/punch.json"),
+    role: () => import("./locales/en/role.json"),
   },
   [locales[1]]: {
     common: () => import("./locales/hi/common.json"),
@@ -48,5 +53,6 @@ export const loaders: Record<Locale, Record<Namespace, ResourceLoader>> = {
     department: () => import("./locales/hi/department.json"),
     designation: () => import("./locales/hi/designation.json"),
     punch: () => import("./locales/hi/punch.json"),
+    role: () => import("./locales/hi/role.json"),
   },
 } as Record<Locale, Record<Namespace, ResourceLoader>>

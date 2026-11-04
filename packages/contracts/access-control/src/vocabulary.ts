@@ -55,3 +55,9 @@ export const ACTIONS = {
   designations: designationRulesSchema.keyof().options,
   roles: roleRulesSchema.keyof().options,
 } as const satisfies { [R in Resource]: readonly Action<R>[] }
+
+export const RESOURCE_PREDICATES = {
+  departments: ["all"],
+  designations: ["all"],
+  roles: ["all"],
+} as const satisfies { [R in Resource]: readonly Predicate<R>[] }
