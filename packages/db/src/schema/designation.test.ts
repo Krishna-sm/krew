@@ -56,7 +56,6 @@ describe("designation table constraints", () => {
     expect(inserted).toBeDefined()
     expect(inserted?.name).toBe("VP of Product")
 
-    // cleanup
     if (inserted?.id) {
       await testDb.db.delete(designation).where(eq(designation.id, inserted.id))
     }

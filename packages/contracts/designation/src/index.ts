@@ -64,13 +64,13 @@ export type DesignationIdParam = z.infer<typeof designationIdParamSchema>
 
 export const bulkTransferMembersSchema = z.object({
   userIds: z.array(z.uuid()).min(1),
-  targetDesignationId: z.string().uuid(),
+  targetDesignationId: z.uuid(),
 })
 
 export type BulkTransferMembersInput = z.infer<typeof bulkTransferMembersSchema>
 
 export const archiveDesignationSchema = z.object({
-  reassignTo: z.string().uuid().nullable().optional(),
+  reassignTo: z.uuid().nullable().optional(),
   remark: z
     .string()
     .transform(sanitizeString)

@@ -64,11 +64,16 @@ export class DesignationService {
       }
     }
 
-    const patch = buildRowPatch(current, {
-      ...current,
-      name: nextName,
-      description: nextDescription,
-    })
+    const patch = buildRowPatch(
+      {
+        name: current.name,
+        description: current.description,
+      },
+      {
+        name: nextName,
+        description: nextDescription,
+      }
+    )
 
     if (Object.keys(patch).length === 0) {
       return current
@@ -163,15 +168,15 @@ export class DesignationService {
       )
     }
 
-    if (params.reassignTo) {
-      if (params.reassignTo === id) {
-        throw new ValidationError(
-          "CANNOT_REASSIGN_TO_SELF",
-          "Target designation cannot be the same as the archived designation",
-          { id, reassignTo: params.reassignTo }
-        )
-      }
+    if (params.reassignTo === id) {
+      throw new ValidationError(
+        "CANNOT_REASSIGN_TO_SELF",
+        "Target designation cannot be the same as the archived designation",
+        { id, reassignTo: params.reassignTo }
+      )
+    }
 
+    if (params.reassignTo) {
       const target = await this.designations.findById(params.reassignTo)
       if (!target) {
         throw new NotFoundError(
