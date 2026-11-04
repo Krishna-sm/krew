@@ -303,6 +303,18 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 - Stacking: `z-60`, above `Modal` (`z-50`). Toasts stay across route changes inside the layout that renders the `Toaster`.
 - Store, timers, ids and the deck layout live in `@krew/ui-shared/toast`, shared with native. `createToastStore(position, { maxVisible })` sets how many toasts a position shows (3 on web, 1 on native). No `toast.promise()` yet; a loading → done flow is two calls with the same `id`.
 
+### Tooltip
+
+**Source:** [`packages/ui/src/components/tooltip/tooltip.tsx`](../packages/ui/src/components/tooltip/tooltip.tsx)
+
+- Parts: `Tooltip.Provider`, `Tooltip.Root`, `Tooltip.Trigger`, `Tooltip.Portal`, `Tooltip.Positioner`, `Tooltip.Popup` (or `Tooltip.Content`), `Tooltip.Arrow`, `Tooltip.Shortcut`
+- Look: Aligns border radius with `Button` using `rounded-button`. Defaults to the same `inverse` token scope as `Toast` (`.inverse border border-border bg-bg text-text`), cleanly inverting tokens between light and dark themes.
+- Props: `open` / `defaultOpen` / `onOpenChange` · `content` (shorthand text/node) · `shortcut` (e.g. `"⌘K"`) · `variant`: `"default"` (inverse theme, matching Toast) | `"surface"` (card-like) · `side`: `top` (default) | `bottom` | `left` | `right` · `align`: `start` | `center` (default) | `end` · `sideOffset` (default 6) · `alignOffset` (default 0) · `collisionPadding` (default 8) · `delay` (default 400ms) · `closeDelay` (default 100ms) · `showArrow` (default `true`)
+- Usage: Floating advisory label anchored to interactive triggers using `@base-ui/react/tooltip`. Supports both a convenient single-wrapper syntax (`<Tooltip content="Archive" shortcut="⌘D"><Button ... /></Tooltip>`) and full compound composition.
+- Delay Coordination: Wrap adjacent toolbar or rail items in `<Tooltip.Provider delay={400} timeout={300}>` to enable instant opening when jumping between adjacent triggers.
+- Accessibility & WCAG 2.1: Automatically renders `role="tooltip"` and connects `aria-describedby`. Triggers on hover and focus. Dismisses on `Escape` without losing focus. Hoverable content complies with WCAG 1.4.13.
+- Mobile: On native touch devices (`@krew/ui-native`), tooltips are avoided in favor of explicit visible labels or long-press contextual hints.
+
 ### DataTable
 
 **Source:** [`packages/ui/src/components/data-table/data-table.tsx`](../packages/ui/src/components/data-table/data-table.tsx)

@@ -1,0 +1,75 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as TooltipStories from "./tooltip.stories"
+
+<Meta of={TooltipStories} />
+
+# Tooltip Primitive
+
+The Web Tooltip (`@krew/ui/components/tooltip`) is an accessible, floating contextual aid primitive built on `@base-ui/react/tooltip`. It provides brief advisory text for icon buttons, truncated text, and controls, with collision detection, grouped delay coordination, keyboard accessibility, and design token styling.
+
+---
+
+### Basic Usage (Shorthand)
+
+```tsx
+import { Button } from "@krew/ui/components/button"
+import { Icon } from "@krew/ui/components/icon"
+import { Tooltip } from "@krew/ui/components/tooltip"
+
+export function ActionExample() {
+  return (
+    <Tooltip content="Edit profile" shortcut="⌘E" side="top">
+      <Button variant="secondary" size="sm" aria-label="Edit profile">
+        <Icon name="PencilSimple" size={16} />
+      </Button>
+    </Tooltip>
+  )
+}
+```
+
+---
+
+### Compound Composition
+
+For custom layout, rich content, or explicit control:
+
+```tsx
+import { Button } from "@krew/ui/components/button"
+import { Tooltip } from "@krew/ui/components/tooltip"
+
+export function CompoundExample() {
+  return (
+    <Tooltip.Provider delay={400} timeout={300}>
+      <Tooltip.Root>
+        <Tooltip.Trigger asChild>
+          <Button variant="outline">Settings</Button>
+        </Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Positioner side="bottom" sideOffset={6}>
+            <Tooltip.Popup variant="default">
+              <span>Manage your personal notification preferences</span>
+              <Tooltip.Arrow />
+            </Tooltip.Popup>
+          </Tooltip.Positioner>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    </Tooltip.Provider>
+  )
+}
+```
+
+---
+
+### Compound Components
+
+| Component            | Responsibility                                                                                           |
+| :------------------- | :------------------------------------------------------------------------------------------------------- |
+| `Tooltip.Provider`   | Group delay and timeout coordinator across adjacent tooltips.                                            |
+| `Tooltip.Root`       | State manager (controlled `open`/`onOpenChange` or uncontrolled `defaultOpen`).                          |
+| `Tooltip.Trigger`    | Interactive anchor element. Accepts `asChild` to wrap an existing interactive component like `<Button>`. |
+| `Tooltip.Portal`     | Portals positioner to document body for unclipped stacking.                                              |
+| `Tooltip.Positioner` | Anchors to trigger and computes coordinates, side offsets, and alignment.                                |
+| `Tooltip.Popup`      | Surface container (`inverse` token scope matching Toast, `rounded-button`, `shadow-md`).                 |
+| `Tooltip.Content`    | Alias for `Tooltip.Popup`.                                                                               |
+| `Tooltip.Arrow`      | Seamless rotated arrow indicator pointing to the trigger.                                                |
+| `Tooltip.Shortcut`   | Styled keyboard shortcut badge.                                                                          |
