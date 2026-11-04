@@ -16,25 +16,6 @@ import {
 import * as React from "react"
 import { cn } from "../../lib/utils"
 
-/* -------------------------------------------------------------------------------------------------
- * Context
- * -----------------------------------------------------------------------------------------------*/
-
-interface TooltipPositionerContextValue {
-  side: TooltipSide
-  align: TooltipAlign
-}
-
-const TooltipPositionerContext =
-  React.createContext<TooltipPositionerContextValue>({
-    side: TOOLTIP_CONFIG.side,
-    align: TOOLTIP_CONFIG.align,
-  })
-
-/* -------------------------------------------------------------------------------------------------
- * TooltipProvider
- * -----------------------------------------------------------------------------------------------*/
-
 export type TooltipProviderProps = React.ComponentProps<
   typeof BaseTooltip.Provider
 >
@@ -58,19 +39,11 @@ export function TooltipProvider({
   )
 }
 
-/* -------------------------------------------------------------------------------------------------
- * TooltipRoot
- * -----------------------------------------------------------------------------------------------*/
-
 export type TooltipRootProps = React.ComponentProps<typeof BaseTooltip.Root>
 
 export function TooltipRoot({ children, ...props }: TooltipRootProps) {
   return <BaseTooltip.Root {...props}>{children}</BaseTooltip.Root>
 }
-
-/* -------------------------------------------------------------------------------------------------
- * TooltipTrigger
- * -----------------------------------------------------------------------------------------------*/
 
 export interface TooltipTriggerProps extends React.ComponentProps<
   typeof BaseTooltip.Trigger
@@ -103,19 +76,11 @@ export function TooltipTrigger({
   )
 }
 
-/* -------------------------------------------------------------------------------------------------
- * TooltipPortal
- * -----------------------------------------------------------------------------------------------*/
-
 export type TooltipPortalProps = React.ComponentProps<typeof BaseTooltip.Portal>
 
 export function TooltipPortal(props: TooltipPortalProps) {
   return <BaseTooltip.Portal {...props} />
 }
-
-/* -------------------------------------------------------------------------------------------------
- * TooltipPositioner
- * -----------------------------------------------------------------------------------------------*/
 
 export interface TooltipPositionerProps extends React.ComponentProps<
   typeof BaseTooltip.Positioner
@@ -135,30 +100,21 @@ export function TooltipPositioner({
   className,
   ...props
 }: TooltipPositionerProps) {
-  const placement = toPlacement(side, align)
-  const contextValue = React.useMemo(() => ({ side, align }), [side, align])
-
   return (
-    <TooltipPositionerContext.Provider value={contextValue}>
-      <BaseTooltip.Positioner
-        ref={ref}
-        side={side}
-        align={align}
-        sideOffset={sideOffset}
-        alignOffset={alignOffset}
-        collisionPadding={collisionPadding}
-        arrowPadding={arrowPadding}
-        data-placement={placement}
-        className={cn("z-50", className)}
-        {...props}
-      />
-    </TooltipPositionerContext.Provider>
+    <BaseTooltip.Positioner
+      ref={ref}
+      side={side}
+      align={align}
+      sideOffset={sideOffset}
+      alignOffset={alignOffset}
+      collisionPadding={collisionPadding}
+      arrowPadding={arrowPadding}
+      data-placement={toPlacement(side, align)}
+      className={cn("z-50", className)}
+      {...props}
+    />
   )
 }
-
-/* -------------------------------------------------------------------------------------------------
- * TooltipPopup
- * -----------------------------------------------------------------------------------------------*/
 
 export interface TooltipPopupProps extends React.ComponentProps<
   typeof BaseTooltip.Popup
@@ -198,10 +154,6 @@ export function TooltipPopup({
   )
 }
 
-/* -------------------------------------------------------------------------------------------------
- * TooltipArrow
- * -----------------------------------------------------------------------------------------------*/
-
 export interface TooltipArrowProps extends React.ComponentProps<
   typeof BaseTooltip.Arrow
 > {
@@ -231,10 +183,6 @@ export function TooltipArrow({
   )
 }
 
-/* -------------------------------------------------------------------------------------------------
- * TooltipShortcut
- * -----------------------------------------------------------------------------------------------*/
-
 export interface TooltipShortcutProps extends React.HTMLAttributes<HTMLElement> {
   shortcut: string
 }
@@ -256,10 +204,6 @@ export function TooltipShortcut({
     </kbd>
   )
 }
-
-/* -------------------------------------------------------------------------------------------------
- * Shorthand & Compound Tooltip Component
- * -----------------------------------------------------------------------------------------------*/
 
 export interface TooltipProps extends Omit<TooltipRootProps, "children"> {
   content?: React.ReactNode
