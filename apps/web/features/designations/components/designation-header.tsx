@@ -53,10 +53,7 @@ export function DesignationHeader({
                   size="sm"
                   onClick={() => onSearchChange("")}
                   className="h-6 w-6 p-0 text-text-muted hover:text-text"
-                  aria-label={
-                    t("designation.actions.clearSearch" as never) ||
-                    "Clear search"
-                  }
+                  aria-label={t("designation.actions.clearSearch")}
                 >
                   <Icon name="X" size="sm" color="text-muted" />
                 </Button>

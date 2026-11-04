@@ -74,7 +74,8 @@
     "edit": "Edit",
     "archive": "Archive",
     "unarchive": "Restore",
-    "transfer": "Transfer Employees"
+    "transfer": "Transfer Employees",
+    "clearSearch": "Clear search"
   },
   "errors": {
     "nameRequired": "Designation name is required.",
