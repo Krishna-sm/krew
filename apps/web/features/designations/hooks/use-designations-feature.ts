@@ -122,8 +122,6 @@ export function useDesignationsFeature(
     React.useState<DesignationSummaryResponse | null>(null)
   const [archivingDesignation, setArchivingDesignation] =
     React.useState<DesignationSummaryResponse | null>(null)
-  const [transferDesignation, setTransferDesignation] =
-    React.useState<DesignationSummaryResponse | null>(null)
 
   const addMutation = useAddDesignationMutation()
   const updateMutation = useUpdateDesignationMutation()
@@ -183,7 +181,6 @@ export function useDesignationsFeature(
   ) => {
     try {
       await transferMutation.mutateAsync({ targetDesignationId, userIds })
-      setTransferDesignation(null)
       toast.success(t("designation.toast.transferred"))
     } catch (err: unknown) {
       const apiErr = err as { message?: string }
@@ -217,8 +214,6 @@ export function useDesignationsFeature(
     setEditingDesignation,
     archivingDesignation,
     setArchivingDesignation,
-    transferDesignation,
-    setTransferDesignation,
 
     onCreateDesignation: handleCreate,
     onUpdateDesignation: handleUpdate,
