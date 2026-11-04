@@ -104,5 +104,10 @@
     "unarchiveFailed": "Failed to restore department.",
     "transferred": "Department members transferred successfully.",
     "transferFailed": "Failed to transfer members."
+  },
+  "notFound": {
+    "title": "Department not found",
+    "description": "The department you are looking for does not exist or may have been removed.",
+    "back": "Back to Departments"
   }
 }

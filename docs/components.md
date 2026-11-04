@@ -26,6 +26,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Checkbox        |       ✓        |            ✓             |
 | CountryPicker   |       ✓        |            ✓             |
 | DatePicker      |       ✓        |            ✓             |
+| EmptyState      |       ✓        |            ✓             |
 | Field           |       ✓        |            ✓             |
 | Icon            |       ✓        |            ✓             |
 | Image           |       ✓        |            ✓             |
@@ -130,6 +131,16 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 - Header dropdown `Select` menus provide fast Month and Year navigation while keeping the day grid visible at all times. Arrow buttons cycle through adjacent months. Swipe on touch, or use the ARIA grid keys: arrows, `Home`/`End`, `PageUp`/`PageDown`, `Enter`/`Space`.
 - Inside a `Field` it takes the label, error and description. Outside one, pass `aria-label`.
 - Date logic lives in `@krew/ui-shared/calendar`, shared with native.
+
+### EmptyState
+
+**Source:** [`packages/ui/src/components/empty-state/empty-state.tsx`](../packages/ui/src/components/empty-state/empty-state.tsx)
+
+- `media` (`"not-found"` | `"error"` | `"offline"` | `"empty"` | `ReactNode`) · `title` · `description` · `action` (`children`, `onClick`, `variant`, `loading`) · `variant` (`"card"` | `"transparent"`, default `"card"`)
+- Renders animated SVG state illustrations (`FourOhFourIllustration`, `UnpluggedDotIllustration`, `SignalHuntIllustration`, `KudosHeartIllustration`) mapped from the `media` preset.
+- `variant="card"` wraps in `Card` with `py-10 border border-border bg-surface rounded-card items-center text-center`.
+- `variant="transparent"` renders a borderless centered layout (`bg-transparent border-0 py-10`).
+- Text renders with `Typography` and action button renders with `Button`.
 
 ### Field
 
@@ -449,6 +460,15 @@ Styled with NativeWind `className`.
 - Same API as web, with `accessibilityLabel` / `accessibilityHint` in place of `aria-label`. Opens a `BottomSheet`.
 - A direct child of `Field`, like `Input`: `Field` passes the label, hint, `invalid` and `disabled`.
 - Swipe the day grid left or right to change month; a vertical drag still moves the sheet. Each day is a button named with its full date ("Saturday, 7 December 2024, today, selected").
+
+### EmptyState
+
+**Source:** [`packages/ui-native/src/components/empty-state.tsx`](../packages/ui-native/src/components/empty-state.tsx)
+
+- `media` (`"not-found"` | `"error"` | `"offline"` | `"empty"` | `ReactNode`) · `title` · `description` · `action` (`children`, `onPress`, `variant`, `loading`) · `variant` (`"card"` | `"transparent"`, default `"card"`)
+- Renders native animated SVG state illustrations mapped from `media` presets with `@krew/ui-native` `Typography` and `Button`.
+- `variant="card"` wraps in `Card` with `py-10 border border-border bg-surface rounded-card items-center justify-center`.
+- `variant="transparent"` renders borderless centered layout (`bg-transparent py-10 items-center justify-center`).
 
 ### Field
 

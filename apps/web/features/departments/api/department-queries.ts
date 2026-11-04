@@ -5,6 +5,7 @@ import type {
   ListDepartmentsQuery,
   UpdateDepartmentInput,
 } from "@krew/contracts-department"
+import { toApiError } from "@krew/infra/api-error"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useDepartmentApi } from "./department-api"
 
@@ -34,6 +35,11 @@ export function useDepartmentQuery(identifier: string, enabled = true) {
     queryKey: departmentKeys.detail(identifier),
     queryFn: () => api.getDepartment(identifier),
     enabled: Boolean(identifier) && enabled,
+    retry: (failureCount, error) => {
+      const apiErr = toApiError(error)
+      if (apiErr.kind === "not_found" || apiErr.status === 404) return false
+      return failureCount < 1
+    },
   })
 }
 

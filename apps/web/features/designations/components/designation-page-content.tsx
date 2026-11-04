@@ -1,12 +1,61 @@
 "use client"
 
-import { LocalsProvider } from "@krew/locals/client"
+import { useDepartmentQuery } from "@/features/departments/api/department-queries"
+import { LocalsProvider, useT } from "@krew/locals/client"
+import { EmptyState } from "@krew/ui/components/empty-state"
+import { Skeleton } from "@krew/ui/components/skeleton"
+import { useParams, useRouter } from "next/navigation"
 import * as React from "react"
 import { useDesignationsFeature } from "../hooks"
 import { DesignationListView } from "./designation-list-view"
 
-function DesignationPageInner() {
+export interface DesignationPageContentProps {
+  departmentSlug?: string
+}
+
+function DesignationPageInner({ departmentSlug }: DesignationPageContentProps) {
+  const params = useParams<{ slug?: string }>()
+  const slug = departmentSlug ?? params?.slug
+  const { t } = useT()
+  const router = useRouter()
+
+  const {
+    data: department,
+    isLoading: isDepartmentLoading,
+    isError: isDepartmentError,
+  } = useDepartmentQuery(slug ?? "", Boolean(slug))
+
   const feature = useDesignationsFeature()
+
+  if (slug && isDepartmentLoading) {
+    return (
+      <div className="flex flex-col flex-1 min-h-0 p-6 items-center justify-center">
+        <Skeleton
+          variant="rectangular"
+          className="h-64 w-full max-w-2xl rounded-card"
+        />
+      </div>
+    )
+  }
+
+  if (slug && (isDepartmentError || !department)) {
+    return (
+      <div className="flex flex-col flex-1 min-h-0 items-center justify-center p-6">
+        <EmptyState
+          variant="transparent"
+          media="not-found"
+          title={t("department.notFound.title")}
+          description={t("department.notFound.description")}
+          action={{
+            children: t("department.notFound.back"),
+            onClick: () => router.push("/departments"),
+            testID: "back-to-departments-btn",
+          }}
+          testID="department-not-found-state"
+        />
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
@@ -42,11 +91,11 @@ function DesignationPageInner() {
   )
 }
 
-export function DesignationPageContent() {
+export function DesignationPageContent(props: DesignationPageContentProps) {
   return (
     <LocalsProvider>
       <React.Suspense fallback={null}>
-        <DesignationPageInner />
+        <DesignationPageInner {...props} />
       </React.Suspense>
     </LocalsProvider>
   )
