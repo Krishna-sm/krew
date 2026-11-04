@@ -86,29 +86,17 @@ export function DesignationsScreen({
     return (
       <View
         testID={`designation-item-${item.id}`}
-        className="w-full flex-col items-stretch justify-start rounded-card p-4 bg-surface border border-border shadow-xs mb-3"
+        className="w-full flex-col items-stretch justify-start rounded-card p-4 bg-surface shadow-none mb-3"
       >
-        <View className="w-full flex-row items-start justify-between">
-          <View className="flex-1 pr-2">
-            <Typography
-              variant="subhead-16"
-              color="text"
-              numberOfLines={1}
-              className="font-semibold capitalize"
-            >
-              {item.name}
-            </Typography>
-            {item.description ? (
-              <Typography
-                variant="caption-12"
-                color="text-muted"
-                numberOfLines={1}
-                className="mt-0.5"
-              >
-                {item.description}
-              </Typography>
-            ) : null}
-          </View>
+        <View className="w-full flex-row items-center justify-between">
+          <Typography
+            variant="subhead-16"
+            color="text"
+            numberOfLines={1}
+            className="flex-1 font-semibold capitalize pr-2"
+          >
+            {item.name}
+          </Typography>
 
           {isArchived ? (
             <Button
@@ -135,7 +123,19 @@ export function DesignationsScreen({
           )}
         </View>
 
-        <View className="w-full mt-3 flex-row items-center justify-between">
+        <View className="w-full mt-2 flex-row items-center justify-between">
+          <View className="flex-1 pr-2">
+            {item.description ? (
+              <Typography
+                variant="caption-12"
+                color="text-muted"
+                numberOfLines={1}
+              >
+                {item.description}
+              </Typography>
+            ) : null}
+          </View>
+
           <Badge variant="neutral">
             <Badge.Label>{countText}</Badge.Label>
           </Badge>
@@ -185,7 +185,7 @@ export function DesignationsScreen({
         </Header.Actions>
       </Header>
 
-      <View className="flex-row items-center justify-between px-4 py-2 border-b border-border">
+      <View className="flex-row items-center px-4 py-2">
         <FilterChip
           label={t("designation.status.archived")}
           selected={statusTab === "archived"}
