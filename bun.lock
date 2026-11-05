@@ -25,12 +25,14 @@
         "@hono/otel": "^1.2.0",
         "@hono/zod-validator": "^0.9.1",
         "@krew/contracts-access-control": "*",
+        "@krew/contracts-app-release": "*",
         "@krew/contracts-department": "*",
         "@krew/contracts-designation": "*",
         "@krew/db": "*",
         "@krew/email": "*",
         "@krew/env": "*",
         "@krew/feature-access-control": "*",
+        "@krew/feature-app-release": "*",
         "@krew/feature-auth": "*",
         "@krew/feature-department": "*",
         "@krew/feature-designation": "*",
@@ -59,6 +61,7 @@
         "@gorhom/bottom-sheet": "catalog:native",
         "@krew/api": "*",
         "@krew/contracts-access-control": "*",
+        "@krew/contracts-app-release": "*",
         "@krew/contracts-auth": "*",
         "@krew/contracts-department": "*",
         "@krew/contracts-designation": "*",
@@ -205,6 +208,21 @@
     },
     "packages/contracts/access-control": {
       "name": "@krew/contracts-access-control",
+      "version": "0.0.0",
+      "dependencies": {
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@krew/eslint-config": "*",
+        "@krew/typescript-config": "*",
+        "@types/node": "catalog:",
+        "eslint": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
+    "packages/contracts/app-release": {
+      "name": "@krew/contracts-app-release",
       "version": "0.0.0",
       "dependencies": {
         "zod": "catalog:",
@@ -393,6 +411,24 @@
         "@types/react-dom": "catalog:",
         "eslint": "catalog:",
         "react-dom": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
+    "packages/features/app-release": {
+      "name": "@krew/feature-app-release",
+      "version": "0.0.0",
+      "dependencies": {
+        "@krew/contracts-app-release": "*",
+        "@krew/infra": "*",
+        "jose": "^6.2.14",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@krew/eslint-config": "*",
+        "@krew/typescript-config": "*",
+        "@types/node": "catalog:",
+        "eslint": "catalog:",
         "typescript": "catalog:",
         "vitest": "catalog:",
       },
@@ -1128,6 +1164,8 @@
 
     "@krew/contracts-access-control": ["@krew/contracts-access-control@workspace:packages/contracts/access-control"],
 
+    "@krew/contracts-app-release": ["@krew/contracts-app-release@workspace:packages/contracts/app-release"],
+
     "@krew/contracts-auth": ["@krew/contracts-auth@workspace:packages/contracts/auth"],
 
     "@krew/contracts-department": ["@krew/contracts-department@workspace:packages/contracts/department"],
@@ -1147,6 +1185,8 @@
     "@krew/eslint-config": ["@krew/eslint-config@workspace:packages/eslint-config"],
 
     "@krew/feature-access-control": ["@krew/feature-access-control@workspace:packages/features/access-control"],
+
+    "@krew/feature-app-release": ["@krew/feature-app-release@workspace:packages/features/app-release"],
 
     "@krew/feature-auth": ["@krew/feature-auth@workspace:packages/features/auth"],
 
