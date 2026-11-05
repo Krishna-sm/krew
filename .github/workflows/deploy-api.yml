@@ -90,6 +90,8 @@ jobs:
           SMTP_USER: ${{ vars.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_API_SERVICE_ACCOUNT }}
+          FIREBASE_ANDROID_APP_ID: ${{ vars.FIREBASE_ANDROID_APP_ID }}
           OTEL_SERVICE_VERSION: ${{ github.event.pull_request.head.sha }}
         run: |
           url=$(bun apps/api/scripts/vercel-deploy.ts --pr "$PR")
@@ -213,6 +215,8 @@ jobs:
           SMTP_USER: ${{ vars.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_API_SERVICE_ACCOUNT }}
+          FIREBASE_ANDROID_APP_ID: ${{ vars.FIREBASE_ANDROID_APP_ID }}
           OTEL_SERVICE_VERSION: ${{ github.sha }}
         run: |
           url=$(bun apps/api/scripts/vercel-deploy.ts --prod)

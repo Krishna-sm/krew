@@ -26,6 +26,8 @@ const RUNTIME_KEYS = [
   "SMTP_USER",
   "SMTP_PASS",
   "EMAIL_FROM",
+  "FIREBASE_SERVICE_ACCOUNT",
+  "FIREBASE_ANDROID_APP_ID",
 ] as const
 
 const target = parseDeployTarget()
@@ -43,6 +45,9 @@ await assertNoSecrets(join(root, ".vercel/output"), {
   DATABASE_URL: createDbEnv(runtimeEnv).DATABASE_URL,
   BETTER_AUTH_SECRET: apiEnv.BETTER_AUTH_SECRET,
   SMTP_PASS: apiEnv.SMTP_PASS,
+  ...(apiEnv.FIREBASE_SERVICE_ACCOUNT && {
+    FIREBASE_PRIVATE_KEY: apiEnv.FIREBASE_SERVICE_ACCOUNT.privateKey,
+  }),
   ...vercel,
 })
 createInfraEnv(runtimeEnv)
@@ -51,8 +56,8 @@ const url = await deployPrebuilt({
   cwd: root,
   target,
   env: Object.fromEntries(
-    Object.entries(runtimeEnv).filter(
-      (entry): entry is [string, string] => entry[1] !== undefined
+    Object.entries(runtimeEnv).filter((entry): entry is [string, string] =>
+      Boolean(entry[1])
     )
   ),
 })
