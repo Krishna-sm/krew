@@ -11,6 +11,47 @@
   "reviewChanges": "Review changes",
   "apply": "Apply",
   "applying": "Applying...",
+  "createRole": "Create Role",
+  "editRole": "Rename Role",
+  "deleteRole": "Delete Role",
+  "createModal": {
+    "title": "Create New Role",
+    "description": "Add a custom organizational role and configure its access policies.",
+    "nameLabel": "Role Name",
+    "namePlaceholder": "e.g. HR Specialist, Finance Auditor",
+    "submit": "Create Role",
+    "submitting": "Creating...",
+    "cancel": "Cancel",
+    "errors": {
+      "nameRequired": "Please enter a role name.",
+      "nameMin": "Role name must be at least 2 characters.",
+      "nameMax": "Role name cannot exceed 80 characters.",
+      "nameExists": "A role with this name already exists."
+    }
+  },
+  "editModal": {
+    "title": "Rename Role",
+    "description": "Update the role name. Permissions and assigned members will remain unchanged.",
+    "nameLabel": "Role Name",
+    "namePlaceholder": "e.g. Senior Specialist",
+    "submit": "Save Changes",
+    "submitting": "Saving...",
+    "cancel": "Cancel",
+    "errors": {
+      "nameRequired": "Please enter a role name.",
+      "nameMin": "Role name must be at least 2 characters.",
+      "nameMax": "Role name cannot exceed 80 characters.",
+      "nameExists": "A role with this name already exists."
+    }
+  },
+  "deleteModal": {
+    "title": "Delete Role",
+    "description": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+    "confirm": "Delete Role",
+    "deleting": "Deleting...",
+    "cancel": "Cancel",
+    "hasMembersWarning": "This role currently has {{count}} assigned member(s). Reassign all members before deleting."
+  },
   "resources": {
     "departments": "Departments",
     "designations": "Designations",
@@ -43,7 +84,10 @@
   },
   "notifications": {
     "success": "Role policies updated successfully.",
-    "error": "Failed to update role policies."
+    "error": "Failed to update role policies.",
+    "created": "Role \"{{name}}\" created successfully.",
+    "updated": "Role renamed successfully.",
+    "deleted": "Role deleted successfully."
   },
   "forbidden": {
     "title": "Access Denied",

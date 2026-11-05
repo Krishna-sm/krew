@@ -1,3 +1,6 @@
+export * from "./create-role-modal"
+export * from "./delete-role-dialog"
+export * from "./edit-role-modal"
 export * from "./review-changes-modal"
 export * from "./role-resource-table"
 export * from "./roles-forbidden-notice"

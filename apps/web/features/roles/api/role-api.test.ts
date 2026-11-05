@@ -107,4 +107,96 @@ describe("Role API client", () => {
     })
     expect(updated.rules.departments?.create).toEqual(["all"])
   })
+
+  it("creates a role via POST /api/roles", async () => {
+    const mockPost = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        id: "33333333-3333-4333-8333-333333333333",
+        name: "Security Lead",
+        locked: false,
+      }),
+    })
+
+    const mockClient = {
+      api: {
+        roles: {
+          $post: mockPost,
+        },
+      },
+    } as unknown as ApiClient
+
+    const api = createRoleApi(mockClient)
+    const result = await api.createRole({ name: "Security Lead" })
+
+    expect(mockPost).toHaveBeenCalledWith({
+      json: { name: "Security Lead" },
+    })
+    expect(result.name).toBe("Security Lead")
+    expect(result.locked).toBe(false)
+  })
+
+  it("updates a role via PATCH /api/roles/:id", async () => {
+    const mockPatch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        id: "33333333-3333-4333-8333-333333333333",
+        name: "Head of Security",
+        locked: false,
+      }),
+    })
+
+    const mockClient = {
+      api: {
+        roles: {
+          ":id": {
+            $patch: mockPatch,
+          },
+        },
+      },
+    } as unknown as ApiClient
+
+    const api = createRoleApi(mockClient)
+    const result = await api.updateRole(
+      "33333333-3333-4333-8333-333333333333",
+      { name: "Head of Security" }
+    )
+
+    expect(mockPatch).toHaveBeenCalledWith({
+      param: { id: "33333333-3333-4333-8333-333333333333" },
+      json: { name: "Head of Security" },
+    })
+    expect(result.name).toBe("Head of Security")
+  })
+
+  it("deletes a role via DELETE /api/roles/:id", async () => {
+    const mockDelete = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        success: true,
+        roleId: "33333333-3333-4333-8333-333333333333",
+      }),
+    })
+
+    const mockClient = {
+      api: {
+        roles: {
+          ":id": {
+            $delete: mockDelete,
+          },
+        },
+      },
+    } as unknown as ApiClient
+
+    const api = createRoleApi(mockClient)
+    const result = await api.deleteRole("33333333-3333-4333-8333-333333333333")
+
+    expect(mockDelete).toHaveBeenCalledWith({
+      param: { id: "33333333-3333-4333-8333-333333333333" },
+    })
+    expect(result).toEqual({
+      success: true,
+      roleId: "33333333-3333-4333-8333-333333333333",
+    })
+  })
 })

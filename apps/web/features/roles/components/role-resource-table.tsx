@@ -11,6 +11,7 @@ import {
 } from "@krew/contracts-access-control"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
+import { Button } from "@krew/ui/components/button"
 import { Icon } from "@krew/ui/components/icon"
 import { Notice } from "@krew/ui/components/notice"
 import { Switch } from "@krew/ui/components/switch"
@@ -27,6 +28,8 @@ export interface RoleResourceTableProps {
     action: Action<R>,
     enabled: boolean
   ) => void
+  onRenameRole?: () => void
+  onDeleteRole?: () => void
 }
 
 export function RoleResourceTable({
@@ -34,6 +37,8 @@ export function RoleResourceTable({
   rules,
   canEditRoles,
   onToggleAction,
+  onRenameRole,
+  onDeleteRole,
 }: RoleResourceTableProps) {
   const { t } = useT()
 
@@ -53,24 +58,52 @@ export function RoleResourceTable({
   return (
     <div className="flex flex-1 flex-col gap-6 overflow-y-auto p-6">
       <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-3">
-          <Typography
-            as="h2"
-            variant="heading-20"
-            color="text"
-            className="capitalize"
-          >
-            {roleTitle}
-          </Typography>
-          {isLocked && (
-            <Icon
-              name="Lock"
-              size="sm"
-              color="text-muted"
-              aria-label={t("role.locked")}
-            />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Typography
+              as="h2"
+              variant="heading-20"
+              color="text"
+              className="capitalize"
+            >
+              {roleTitle}
+            </Typography>
+            {isLocked && (
+              <Icon
+                name="Lock"
+                size="sm"
+                color="text-muted"
+                aria-label={t("role.locked")}
+              />
+            )}
+            <Badge variant="neutral">{memberCountText}</Badge>
+          </div>
+
+          {!isLocked && canEditRoles && (
+            <div className="flex items-center gap-2">
+              {onRenameRole && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={onRenameRole}
+                  className="gap-1.5"
+                >
+                  <Icon name="PencilSimple" size="sm" />
+                  <span>{t("role.editRole")}</span>
+                </Button>
+              )}
+              {onDeleteRole && (
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={onDeleteRole}
+                  className="gap-1.5"
+                >
+                  <span>{t("role.deleteRole")}</span>
+                </Button>
+              )}
+            </div>
           )}
-          <Badge variant="neutral">{memberCountText}</Badge>
         </div>
 
         {isLocked ? (

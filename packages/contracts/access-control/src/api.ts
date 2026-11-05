@@ -9,6 +9,27 @@ export const roleSchema = z.strictObject({
   locked: z.boolean(),
 })
 
+export type RoleResponse = z.output<typeof roleSchema>
+
+export const createRoleSchema = z.strictObject({
+  name: z.string().trim().min(2).max(80),
+})
+
+export type CreateRoleInput = z.infer<typeof createRoleSchema>
+
+export const updateRoleSchema = z.strictObject({
+  name: z.string().trim().min(2).max(80),
+})
+
+export type UpdateRoleInput = z.infer<typeof updateRoleSchema>
+
+export const deleteRoleResponseSchema = z.strictObject({
+  success: z.literal(true),
+  roleId: z.uuid(),
+})
+
+export type DeleteRoleResponse = z.infer<typeof deleteRoleResponseSchema>
+
 export const meResponseSchema = z.strictObject({
   id: z.uuid(),
   name: z.string(),

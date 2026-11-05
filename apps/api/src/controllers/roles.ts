@@ -1,6 +1,8 @@
 import {
+  createRoleSchema,
   roleIdParamSchema,
   rolePoliciesSchema,
+  updateRoleSchema,
 } from "@krew/contracts-access-control"
 import { Hono } from "hono"
 import { withPolicy } from "../middleware/policy"
@@ -12,6 +14,15 @@ export const createRoleRoutes = (services: Services) =>
   new Hono<UserEnv>()
     .get("/", withPolicy("roles", "view"), async (c) =>
       c.json(await services.roles.listRoles())
+    )
+    .post(
+      "/",
+      withPolicy("roles", "edit"),
+      validate("json", createRoleSchema),
+      async (c) => {
+        const created = await services.roles.createRole(c.req.valid("json"))
+        return c.json(created, 201)
+      }
     )
     .get(
       "/:id/policies",
@@ -34,4 +45,27 @@ export const createRoleRoutes = (services: Services) =>
             c.req.valid("json").rules
           ),
         })
+    )
+    .patch(
+      "/:id",
+      withPolicy("roles", "edit"),
+      validate("param", roleIdParamSchema),
+      validate("json", updateRoleSchema),
+      async (c) =>
+        c.json(
+          await services.roles.editRole(
+            c.req.valid("param").id,
+            c.req.valid("json")
+          )
+        )
+    )
+    .delete(
+      "/:id",
+      withPolicy("roles", "edit"),
+      validate("param", roleIdParamSchema),
+      async (c) => {
+        const roleId = c.req.valid("param").id
+        await services.roles.deleteRole(roleId)
+        return c.json({ success: true as const, roleId })
+      }
     )

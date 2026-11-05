@@ -223,4 +223,103 @@ describe("Roles Management View", () => {
       "You do not have permission to view roles and policies."
     )
   })
+
+  it("renders Create Role, Rename Role, and Delete Role buttons for editable roles when canEditRoles is true", () => {
+    const editableRole = mockRoles[1]!
+    const html = renderWithProviders(
+      <RolesView
+        roles={mockRoles}
+        selectedRoleId={editableRole.id}
+        selectedRole={editableRole}
+        onSelectRole={() => {}}
+        getRoleRules={(id) => mockRoleRules[id] ?? {}}
+        onToggleAction={() => {}}
+        changedCells={[]}
+        dirtyRoleIds={new Set()}
+        isDirty={false}
+        isReviewModalOpen={false}
+        onOpenReviewModal={() => {}}
+        onDiscard={() => {}}
+        onApply={() => {}}
+        isApplying={false}
+        canEditRoles={true}
+        onOpenCreateModal={() => {}}
+        onOpenEditModal={() => {}}
+        onOpenDeleteModal={() => {}}
+        onCreateRole={() => {}}
+        onEditRole={() => {}}
+        onDeleteRole={() => {}}
+      />
+    )
+
+    expect(html).toContain("Create Role")
+    expect(html).toContain("Rename Role")
+    expect(html).toContain("Delete Role")
+  })
+
+  it("does not render Rename Role or Delete Role buttons on the locked role", () => {
+    const lockedRole = mockRoles[0]!
+    const html = renderWithProviders(
+      <RolesView
+        roles={mockRoles}
+        selectedRoleId={lockedRole.id}
+        selectedRole={lockedRole}
+        onSelectRole={() => {}}
+        getRoleRules={(id) => mockRoleRules[id] ?? {}}
+        onToggleAction={() => {}}
+        changedCells={[]}
+        dirtyRoleIds={new Set()}
+        isDirty={false}
+        isReviewModalOpen={false}
+        onOpenReviewModal={() => {}}
+        onDiscard={() => {}}
+        onApply={() => {}}
+        isApplying={false}
+        canEditRoles={true}
+        onOpenCreateModal={() => {}}
+        onOpenEditModal={() => {}}
+        onOpenDeleteModal={() => {}}
+        onCreateRole={() => {}}
+        onEditRole={() => {}}
+        onDeleteRole={() => {}}
+      />
+    )
+
+    expect(html).toContain("Create Role")
+    expect(html).not.toContain("Rename Role")
+    expect(html).not.toContain("Delete Role")
+  })
+
+  it("does not render Create Role, Rename Role, or Delete Role when canEditRoles is false", () => {
+    const editableRole = mockRoles[1]!
+    const html = renderWithProviders(
+      <RolesView
+        roles={mockRoles}
+        selectedRoleId={editableRole.id}
+        selectedRole={editableRole}
+        onSelectRole={() => {}}
+        getRoleRules={(id) => mockRoleRules[id] ?? {}}
+        onToggleAction={() => {}}
+        changedCells={[]}
+        dirtyRoleIds={new Set()}
+        isDirty={false}
+        isReviewModalOpen={false}
+        onOpenReviewModal={() => {}}
+        onDiscard={() => {}}
+        onApply={() => {}}
+        isApplying={false}
+        canEditRoles={false}
+        onOpenCreateModal={() => {}}
+        onOpenEditModal={() => {}}
+        onOpenDeleteModal={() => {}}
+        onCreateRole={() => {}}
+        onEditRole={() => {}}
+        onDeleteRole={() => {}}
+      />
+    )
+
+    expect(html).not.toContain("Create Role")
+    expect(html).not.toContain("Rename Role")
+    expect(html).not.toContain("Delete Role")
+  })
 })
