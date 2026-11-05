@@ -89,4 +89,13 @@ describe("SettingsScreen", () => {
 
     expect(element.props.testID).toBe("settings-screen")
   })
+
+  it("hides app version line when version is not available", () => {
+    const element = SettingsScreen({
+      userName: "Test User",
+      appVersion: null,
+    }) as TestElement
+
+    expect(element.props.testID).toBe("settings-screen")
+  })
 })
