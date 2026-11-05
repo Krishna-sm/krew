@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest"
 import {
   ACTIONS,
   GRANT_ALL,
+  createRoleSchema,
+  deleteRoleResponseSchema,
   rolePoliciesSchema,
   ruleSetSchema,
   rulesFromRows,
   scopesOf,
+  updateRoleSchema,
 } from "./index"
 
 describe("ruleSetSchema", () => {
@@ -27,6 +30,49 @@ describe("ruleSetSchema", () => {
 
   it("rejects a policies body without rules", () => {
     expect(rolePoliciesSchema.safeParse({}).success).toBe(false)
+  })
+})
+
+describe("createRoleSchema & updateRoleSchema", () => {
+  it.each([
+    ["valid name", { name: "Finance Auditor" }],
+    ["trims surrounding whitespace", { name: "  HR Specialist  " }],
+    ["min boundary (2 chars)", { name: "QA" }],
+    ["max boundary (80 chars)", { name: "A".repeat(80) }],
+  ])("accepts %s", (_, payload) => {
+    expect(createRoleSchema.safeParse(payload).success).toBe(true)
+    expect(updateRoleSchema.safeParse(payload).success).toBe(true)
+  })
+
+  it.each([
+    ["empty name", { name: "" }],
+    ["whitespace only", { name: "   " }],
+    ["too short (1 char)", { name: "A" }],
+    ["too long (>80 chars)", { name: "A".repeat(81) }],
+    ["extra property", { name: "Role", locked: true }],
+  ])("rejects %s", (_, payload) => {
+    expect(createRoleSchema.safeParse(payload).success).toBe(false)
+    expect(updateRoleSchema.safeParse(payload).success).toBe(false)
+  })
+})
+
+describe("deleteRoleResponseSchema", () => {
+  it("validates successful deletion response", () => {
+    expect(
+      deleteRoleResponseSchema.safeParse({
+        success: true,
+        roleId: "00000000-0000-4000-8000-000000000001",
+      }).success
+    ).toBe(true)
+  })
+
+  it("rejects invalid roleId or missing success", () => {
+    expect(
+      deleteRoleResponseSchema.safeParse({
+        success: false,
+        roleId: "not-a-uuid",
+      }).success
+    ).toBe(false)
   })
 })
 

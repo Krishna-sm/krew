@@ -33,6 +33,16 @@ function RolesPageInner() {
         isApplying={feature.isApplying}
         isLoading={feature.isLoading}
         canEditRoles={feature.canEditRoles}
+        isCreateModalOpen={feature.isCreateModalOpen}
+        onOpenCreateModal={feature.setCreateModalOpen}
+        onCreateRole={feature.createRole}
+        isEditModalOpen={feature.isEditModalOpen}
+        onOpenEditModal={feature.setEditModalOpen}
+        onEditRole={feature.editRole}
+        isDeleteModalOpen={feature.isDeleteModalOpen}
+        onOpenDeleteModal={feature.setDeleteModalOpen}
+        onDeleteRole={feature.deleteRole}
+        isSubmittingRole={feature.isSubmittingRole}
       />
     </HasPermission>
   )

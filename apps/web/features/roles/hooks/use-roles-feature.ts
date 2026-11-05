@@ -6,10 +6,12 @@ import {
   RESOURCES,
   scopesOf,
   type Action,
+  type CreateRoleInput,
   type Resource,
   type RoleSummaryResponse,
   type RuleSet,
   type Scope,
+  type UpdateRoleInput,
 } from "@krew/contracts-access-control"
 import { ME_QUERY_KEY } from "@krew/feature-access-control/client"
 import { useT } from "@krew/locals/client"
@@ -82,6 +84,10 @@ export function useRolesFeature(api = createRoleApi()) {
 
   const [drafts, setDrafts] = React.useState<Record<string, RuleSet>>({})
   const [isReviewModalOpen, setReviewModalOpen] = React.useState(false)
+  const [isCreateModalOpen, setCreateModalOpen] = React.useState(false)
+  const [isEditModalOpen, setEditModalOpen] = React.useState(false)
+  const [isDeleteModalOpen, setDeleteModalOpen] = React.useState(false)
+  const [isSubmittingRole, setIsSubmittingRole] = React.useState(false)
   const [isApplying, setIsApplying] = React.useState(false)
 
   const selectedRole = React.useMemo<RoleSummaryResponse | undefined>(() => {
@@ -213,6 +219,59 @@ export function useRolesFeature(api = createRoleApi()) {
     }
   }, [canEditRoles, dirtyRoleIds, isApplying, drafts, api, queryClient, t])
 
+  const createRole = React.useCallback(
+    async (data: CreateRoleInput) => {
+      setIsSubmittingRole(true)
+      try {
+        const created = await api.createRole(data)
+        await queryClient.invalidateQueries({ queryKey: rolesQueryKey })
+        setUserSelectedRoleId(created.id)
+        toast.success(t("role.notifications.created", { name: created.name }))
+        setCreateModalOpen(false)
+      } finally {
+        setIsSubmittingRole(false)
+      }
+    },
+    [api, queryClient, t]
+  )
+
+  const editRole = React.useCallback(
+    async (id: string, data: UpdateRoleInput) => {
+      setIsSubmittingRole(true)
+      try {
+        await api.updateRole(id, data)
+        await queryClient.invalidateQueries({ queryKey: rolesQueryKey })
+        toast.success(t("role.notifications.updated"))
+        setEditModalOpen(false)
+      } finally {
+        setIsSubmittingRole(false)
+      }
+    },
+    [api, queryClient, t]
+  )
+
+  const deleteRole = React.useCallback(
+    async (id: string) => {
+      setIsSubmittingRole(true)
+      try {
+        await api.deleteRole(id)
+        await queryClient.invalidateQueries({ queryKey: rolesQueryKey })
+        setDrafts((prev) => {
+          if (!prev[id]) return prev
+          const next = { ...prev }
+          delete next[id]
+          return next
+        })
+        setUserSelectedRoleId((prev) => (prev === id ? null : prev))
+        toast.success(t("role.notifications.deleted"))
+        setDeleteModalOpen(false)
+      } finally {
+        setIsSubmittingRole(false)
+      }
+    },
+    [api, queryClient, t]
+  )
+
   return {
     roles,
     selectedRoleId,
@@ -225,6 +284,16 @@ export function useRolesFeature(api = createRoleApi()) {
     isDirty,
     isReviewModalOpen,
     setReviewModalOpen,
+    isCreateModalOpen,
+    setCreateModalOpen,
+    isEditModalOpen,
+    setEditModalOpen,
+    isDeleteModalOpen,
+    setDeleteModalOpen,
+    createRole,
+    editRole,
+    deleteRole,
+    isSubmittingRole,
     discardChanges,
     applyChanges,
     isApplying,

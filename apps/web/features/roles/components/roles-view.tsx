@@ -2,12 +2,17 @@
 
 import type {
   Action,
+  CreateRoleInput,
   Resource,
   RoleSummaryResponse,
   RuleSet,
+  UpdateRoleInput,
 } from "@krew/contracts-access-control"
 import { Skeleton } from "@krew/ui/components/skeleton"
 import type { ChangedCell } from "../hooks"
+import { CreateRoleModal } from "./create-role-modal"
+import { DeleteRoleDialog } from "./delete-role-dialog"
+import { EditRoleModal } from "./edit-role-modal"
 import { ReviewChangesModal } from "./review-changes-modal"
 import { RoleResourceTable } from "./role-resource-table"
 import { RolesHeader } from "./roles-header"
@@ -35,6 +40,16 @@ export interface RolesViewProps {
   isApplying: boolean
   isLoading?: boolean
   canEditRoles: boolean
+  isCreateModalOpen?: boolean
+  onOpenCreateModal?: (open: boolean) => void
+  onCreateRole?: (data: CreateRoleInput) => Promise<void> | void
+  isEditModalOpen?: boolean
+  onOpenEditModal?: (open: boolean) => void
+  onEditRole?: (id: string, data: UpdateRoleInput) => Promise<void> | void
+  isDeleteModalOpen?: boolean
+  onOpenDeleteModal?: (open: boolean) => void
+  onDeleteRole?: (id: string) => Promise<void> | void
+  isSubmittingRole?: boolean
 }
 
 export function RolesView({
@@ -54,6 +69,16 @@ export function RolesView({
   isApplying,
   isLoading = false,
   canEditRoles,
+  isCreateModalOpen = false,
+  onOpenCreateModal,
+  onCreateRole,
+  isEditModalOpen = false,
+  onOpenEditModal,
+  onEditRole,
+  isDeleteModalOpen = false,
+  onOpenDeleteModal,
+  onDeleteRole,
+  isSubmittingRole = false,
 }: RolesViewProps) {
   if (isLoading && roles.length === 0) {
     return (
@@ -85,6 +110,10 @@ export function RolesView({
           selectedRoleId={selectedRoleId}
           dirtyRoleIds={dirtyRoleIds}
           onSelectRole={onSelectRole}
+          canCreateRole={canEditRoles}
+          onCreateRole={
+            onOpenCreateModal ? () => onOpenCreateModal(true) : undefined
+          }
         />
 
         <RoleResourceTable
@@ -92,6 +121,12 @@ export function RolesView({
           rules={currentRules}
           canEditRoles={canEditRoles}
           onToggleAction={onToggleAction}
+          onRenameRole={
+            onOpenEditModal ? () => onOpenEditModal(true) : undefined
+          }
+          onDeleteRole={
+            onOpenDeleteModal ? () => onOpenDeleteModal(true) : undefined
+          }
         />
       </div>
 
@@ -102,6 +137,35 @@ export function RolesView({
         isApplying={isApplying}
         onApply={onApply}
       />
+
+      {onOpenCreateModal && onCreateRole && (
+        <CreateRoleModal
+          open={isCreateModalOpen}
+          onOpenChange={onOpenCreateModal}
+          onSubmit={onCreateRole}
+          isSubmitting={isSubmittingRole}
+        />
+      )}
+
+      {onOpenEditModal && onEditRole && (
+        <EditRoleModal
+          open={isEditModalOpen}
+          onOpenChange={onOpenEditModal}
+          role={selectedRole}
+          onSubmit={onEditRole}
+          isSubmitting={isSubmittingRole}
+        />
+      )}
+
+      {onOpenDeleteModal && onDeleteRole && (
+        <DeleteRoleDialog
+          open={isDeleteModalOpen}
+          onOpenChange={onOpenDeleteModal}
+          role={selectedRole}
+          onConfirm={onDeleteRole}
+          isDeleting={isSubmittingRole}
+        />
+      )}
     </div>
   )
 }

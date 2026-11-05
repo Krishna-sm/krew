@@ -114,3 +114,27 @@ export const ReadOnlyPermissions: Story = {
     canEditRoles: false,
   },
 }
+
+export const CreateModalOpen: Story = {
+  args: {
+    isCreateModalOpen: true,
+    onOpenCreateModal: () => {},
+    onCreateRole: () => {},
+  },
+}
+
+export const EditModalOpen: Story = {
+  args: {
+    isEditModalOpen: true,
+    onOpenEditModal: () => {},
+    onEditRole: () => {},
+  },
+}
+
+export const DeleteModalOpen: Story = {
+  args: {
+    isDeleteModalOpen: true,
+    onOpenDeleteModal: () => {},
+    onDeleteRole: () => {},
+  },
+}

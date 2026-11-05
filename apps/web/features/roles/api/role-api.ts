@@ -1,8 +1,12 @@
 import { apiClient, apiResponse, type ApiClient } from "@/lib/api"
 import type {
+  CreateRoleInput,
+  DeleteRoleResponse,
   RolePolicies,
+  RoleResponse,
   RoleSummaryResponse,
   RuleSet,
+  UpdateRoleInput,
 } from "@krew/contracts-access-control"
 
 export function createRoleApi(client: ApiClient = apiClient) {
@@ -11,6 +15,37 @@ export function createRoleApi(client: ApiClient = apiClient) {
       return apiResponse<RoleSummaryResponse[]>(
         client.api.roles.$get(),
         "fetch roles"
+      )
+    },
+
+    async createRole(input: CreateRoleInput): Promise<RoleResponse> {
+      return apiResponse<RoleResponse>(
+        client.api.roles.$post({
+          json: input,
+        }),
+        "create role"
+      )
+    },
+
+    async updateRole(
+      id: string,
+      input: UpdateRoleInput
+    ): Promise<RoleResponse> {
+      return apiResponse<RoleResponse>(
+        client.api.roles[":id"].$patch({
+          param: { id },
+          json: input,
+        }),
+        "update role"
+      )
+    },
+
+    async deleteRole(id: string): Promise<DeleteRoleResponse> {
+      return apiResponse<DeleteRoleResponse>(
+        client.api.roles[":id"].$delete({
+          param: { id },
+        }),
+        "delete role"
       )
     },
 
