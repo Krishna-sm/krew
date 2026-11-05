@@ -109,6 +109,10 @@ export default defineConfig({
         replacement: path.resolve(dirname, "src/__mocks__/expo-constants.ts"),
       },
       {
+        find: "expo-application",
+        replacement: path.resolve(dirname, "src/__mocks__/expo-application.ts"),
+      },
+      {
         find: "expo-linking",
         replacement: path.resolve(dirname, "src/__mocks__/expo-linking.ts"),
       },
