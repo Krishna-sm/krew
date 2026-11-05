@@ -19,7 +19,6 @@ import {
   Eye,
   EyeOff,
   Filter,
-  Globe,
   Heart,
   House,
   ImageOff,
@@ -375,12 +374,6 @@ export const ICON_REGISTRY = {
     glyph: "log-out",
     action: "Sign out of active account session",
     description: "Door with outward arrow representing sign out",
-  },
-  Globe: {
-    Component: Globe,
-    glyph: "globe",
-    action: "Select language or view regional settings",
-    description: "Globe for language and international preferences",
   },
   Palette: {
     Component: Palette,

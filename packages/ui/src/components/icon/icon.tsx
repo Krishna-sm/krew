@@ -19,7 +19,6 @@ import {
   Eye,
   EyeOff,
   Filter,
-  Globe,
   Heart,
   House,
   ImageOff,
@@ -406,12 +405,6 @@ export const ICON_REGISTRY = {
     glyph: "dots-three-vertical",
     action: "More options menu",
     description: "Three vertical dots indicating contextual actions menu",
-  },
-  Globe: {
-    Component: Globe,
-    glyph: "globe",
-    action: "Select language or view regional settings",
-    description: "Globe for language and international preferences",
   },
   Palette: {
     Component: Palette,

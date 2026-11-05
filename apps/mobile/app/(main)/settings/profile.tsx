@@ -1,6 +1,7 @@
 import { authClient } from "@/lib/auth-client"
 import { useT } from "@krew/locals/client"
 import { Avatar } from "@krew/ui-native/components/avatar"
+import { Button } from "@krew/ui-native/components/button"
 import { Card } from "@krew/ui-native/components/card"
 import { Header } from "@krew/ui-native/components/header"
 import { Icon } from "@krew/ui-native/components/icon"
@@ -14,7 +15,9 @@ export default function ProfileViewRoute() {
   const { t } = useT()
   const insets = useSafeAreaInsets()
   const { data: session } = authClient.useSession()
-  const [activeTab] = React.useState<"overview" | "activity">("overview")
+  const [activeTab, setActiveTab] = React.useState<"overview" | "activity">(
+    "overview"
+  )
 
   const user = session?.user
   const stats = {
@@ -113,10 +116,15 @@ export default function ProfileViewRoute() {
         </View>
 
         <View className="mt-6 flex-row border-b border-border">
-          <View
-            className={`flex-1 items-center pb-3 ${
+          <Button
+            variant="ghost"
+            onPress={() => setActiveTab("overview")}
+            accessibilityLabel={t("common.profile.overview")}
+            testID="profile-tab-overview"
+            className={`flex-1 items-center pb-3 rounded-none ${
               activeTab === "overview" ? "border-b-2 border-brand" : ""
             }`}
+            style={{ transform: [{ scale: 1 }] }}
           >
             <Typography
               variant="body-14-medium"
@@ -124,11 +132,16 @@ export default function ProfileViewRoute() {
             >
               {t("common.profile.overview")}
             </Typography>
-          </View>
-          <View
-            className={`flex-1 items-center pb-3 ${
+          </Button>
+          <Button
+            variant="ghost"
+            onPress={() => setActiveTab("activity")}
+            accessibilityLabel={t("common.profile.activity")}
+            testID="profile-tab-activity"
+            className={`flex-1 items-center pb-3 rounded-none ${
               activeTab === "activity" ? "border-b-2 border-brand" : ""
             }`}
+            style={{ transform: [{ scale: 1 }] }}
           >
             <Typography
               variant="body-14-medium"
@@ -136,42 +149,50 @@ export default function ProfileViewRoute() {
             >
               {t("common.profile.activity")}
             </Typography>
+          </Button>
+        </View>
+
+        {activeTab === "overview" ? (
+          <View className="mt-6 gap-3">
+            <Card padding="md">
+              <View className="flex-row items-center gap-3">
+                <View className="h-10 w-10 items-center justify-center rounded-chip border border-border bg-surface">
+                  <Icon name="CalendarCheck" size={20} color="brand-text" />
+                </View>
+                <View className="flex-1">
+                  <Typography variant="body-14-medium" color="text">
+                    {t("common.profile.workSchedule")}
+                  </Typography>
+                  <Typography variant="caption-12" color="text-muted">
+                    {t("common.profile.standardShift")}
+                  </Typography>
+                </View>
+              </View>
+            </Card>
+
+            <Card padding="md">
+              <View className="flex-row items-center gap-3">
+                <View className="h-10 w-10 items-center justify-center rounded-chip border border-border bg-surface">
+                  <Icon name="House" size={20} color="brand-text" />
+                </View>
+                <View className="flex-1">
+                  <Typography variant="body-14-medium" color="text">
+                    {t("common.profile.department")}
+                  </Typography>
+                  <Typography variant="caption-12" color="text-muted">
+                    {t("common.profile.assignedTeam")}
+                  </Typography>
+                </View>
+              </View>
+            </Card>
           </View>
-        </View>
-
-        <View className="mt-6 gap-3">
-          <Card padding="md">
-            <View className="flex-row items-center gap-3">
-              <View className="h-10 w-10 items-center justify-center rounded-chip border border-border bg-surface">
-                <Icon name="CalendarCheck" size={20} color="brand-text" />
-              </View>
-              <View className="flex-1">
-                <Typography variant="body-14-medium" color="text">
-                  {t("common.profile.workSchedule")}
-                </Typography>
-                <Typography variant="caption-12" color="text-muted">
-                  {t("common.profile.standardShift")}
-                </Typography>
-              </View>
-            </View>
-          </Card>
-
-          <Card padding="md">
-            <View className="flex-row items-center gap-3">
-              <View className="h-10 w-10 items-center justify-center rounded-chip border border-border bg-surface">
-                <Icon name="House" size={20} color="brand-text" />
-              </View>
-              <View className="flex-1">
-                <Typography variant="body-14-medium" color="text">
-                  {t("common.profile.department")}
-                </Typography>
-                <Typography variant="caption-12" color="text-muted">
-                  {t("common.profile.assignedTeam")}
-                </Typography>
-              </View>
-            </View>
-          </Card>
-        </View>
+        ) : (
+          <View className="mt-8 items-center justify-center py-8">
+            <Typography variant="body-14" color="text-muted">
+              {t("common.status.notFound")}
+            </Typography>
+          </View>
+        )}
       </ScrollView>
     </View>
   )

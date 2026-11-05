@@ -19,7 +19,9 @@
     "error": "An error occurred",
     "notFound": "Not found",
     "offline": "No internet connection",
-    "offlineDescription": "Check your connection and try again."
+    "offlineDescription": "Check your connection and try again.",
+    "enabled": "Enabled",
+    "disabled": "Disabled"
   },
   "language": {
     "english": "English",
@@ -31,6 +33,7 @@
   },
   "home": {
     "greeting": "Hi, {{name}}",
+    "greetingFallback": "Hi there",
     "employeeId": "Employee ID: {{id}}"
   },
   "quickActions": {

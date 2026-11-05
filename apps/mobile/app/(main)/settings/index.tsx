@@ -59,6 +59,7 @@ export default function SettingsRoute() {
         isDarkTheme={isDark}
         onThemeToggle={handleThemeToggle}
         languageLabel={languageLabel}
+        notificationsLabel={t("common.status.enabled")}
         onLanguagePress={() => setLanguageSheetOpen(true)}
         signingOut={signingOut}
         onSignOut={handleSignOut}
