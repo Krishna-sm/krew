@@ -3,6 +3,7 @@ import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
 import { Header } from "@krew/ui-native/components/header"
 import { Typography } from "@krew/ui-native/components/typography"
+import Constants from "expo-constants"
 import { ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import type { SettingsScreenProps } from "../types"
@@ -10,7 +11,11 @@ import { ProfileHero } from "./profile-hero"
 import { SettingRow } from "./setting-row"
 import { SettingSection } from "./setting-section"
 
-const DEFAULT_APP_VERSION = "v1.0.0"
+const rawAppVersion =
+  Constants.expoConfig?.version ?? Constants.nativeAppVersion ?? "1.0.0"
+const DEFAULT_APP_VERSION = rawAppVersion.startsWith("v")
+  ? rawAppVersion
+  : `v${rawAppVersion}`
 
 export function SettingsScreen({
   userName,
