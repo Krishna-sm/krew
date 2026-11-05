@@ -4,13 +4,10 @@ import { Typography } from "@krew/ui-native/components/typography"
 import { useReducedMotion } from "@krew/ui-native/hooks/use-reduced-motion"
 import * as React from "react"
 import { Animated, Platform, View } from "react-native"
-import { useSplashTimer } from "../hooks/use-splash-timer"
-import type { SplashScreenProps } from "../types"
 
 const ICON_SIZE = 96
 
-export function SplashScreen({ onFinish, durationMs }: SplashScreenProps) {
-  useSplashTimer({ onFinish, durationMs })
+export function SplashScreen() {
   const reducedMotion = useReducedMotion()
   const entrance = React.useState(() => new Animated.Value(0))[0]
 
