@@ -2,6 +2,7 @@ import { BRAND } from "@/lib/brand"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
 import { Header } from "@krew/ui-native/components/header"
+import { Image } from "@krew/ui-native/components/image"
 import { Typography } from "@krew/ui-native/components/typography"
 import Constants from "expo-constants"
 import { ScrollView, View } from "react-native"
@@ -11,11 +12,8 @@ import { ProfileHero } from "./profile-hero"
 import { SettingRow } from "./setting-row"
 import { SettingSection } from "./setting-section"
 
-const rawAppVersion =
-  Constants.expoConfig?.version ?? Constants.nativeAppVersion ?? "1.0.0"
-const DEFAULT_APP_VERSION = rawAppVersion.startsWith("v")
-  ? rawAppVersion
-  : `v${rawAppVersion}`
+const rawAppVersion = Constants.expoConfig?.version ?? ""
+const DEFAULT_APP_VERSION = rawAppVersion || undefined
 
 export function SettingsScreen({
   userName,
@@ -40,6 +38,12 @@ export function SettingsScreen({
   const resolvedLanguageLabel = languageLabel ?? t("common.language.english")
   const resolvedNotificationsLabel =
     notificationsLabel ?? t("common.status.enabled")
+  const resolvedVersion = appVersion ?? DEFAULT_APP_VERSION
+  const displayVersion = resolvedVersion
+    ? resolvedVersion.startsWith("v")
+      ? resolvedVersion
+      : `v${resolvedVersion}`
+    : undefined
 
   return (
     <View testID={testID} className="flex-1 bg-bg">
@@ -117,15 +121,25 @@ export function SettingsScreen({
             </Button>
           )}
 
-          <View className="mt-2 items-center justify-center">
-            <Typography
-              variant="caption-12"
-              color="text-muted"
-              testID="settings-app-version"
-            >
-              {BRAND.name} {appVersion}
-            </Typography>
-          </View>
+          {displayVersion ? (
+            <View className="mt-4 items-center justify-center gap-1.5">
+              <Image
+                src={BRAND.splashIcon}
+                alt={BRAND.name}
+                width={36}
+                height={36}
+                fit="contain"
+                testID="settings-brand-image"
+              />
+              <Typography
+                variant="caption-12"
+                color="text-muted"
+                testID="settings-app-version"
+              >
+                {displayVersion}
+              </Typography>
+            </View>
+          ) : null}
         </View>
       </ScrollView>
     </View>

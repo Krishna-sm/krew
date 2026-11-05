@@ -60,7 +60,7 @@ export interface SettingsScreenProps {
   readonly onLanguagePress?: () => void
   readonly notificationsLabel?: string
   readonly onNotificationsPress?: () => void
-  readonly appVersion?: string
+  readonly appVersion?: string | null
   readonly signingOut?: boolean
   readonly onSignOut?: () => void
   readonly onBack?: () => void
