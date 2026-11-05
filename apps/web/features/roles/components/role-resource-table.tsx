@@ -95,12 +95,7 @@ export function RoleResourceTable({
                 </Button>
               )}
               {onDeleteRole && (
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={onDeleteRole}
-                  className="gap-1.5"
-                >
+                <Button variant="destructive" size="sm" onClick={onDeleteRole}>
                   <Typography as="span" variant="caption-12-medium">
                     {t("role.deleteRole")}
                   </Typography>

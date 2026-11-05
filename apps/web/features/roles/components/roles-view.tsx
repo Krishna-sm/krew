@@ -102,6 +102,10 @@ export function RolesView({
         isApplying={isApplying}
         onDiscard={onDiscard}
         onOpenReview={() => onOpenReviewModal(true)}
+        canEditRoles={canEditRoles}
+        onCreateRole={
+          onOpenCreateModal ? () => onOpenCreateModal(true) : undefined
+        }
       />
 
       <div className="flex flex-1 flex-col overflow-hidden md:flex-row">
@@ -110,10 +114,6 @@ export function RolesView({
           selectedRoleId={selectedRoleId}
           dirtyRoleIds={dirtyRoleIds}
           onSelectRole={onSelectRole}
-          canCreateRole={canEditRoles}
-          onCreateRole={
-            onOpenCreateModal ? () => onOpenCreateModal(true) : undefined
-          }
         />
 
         <RoleResourceTable
