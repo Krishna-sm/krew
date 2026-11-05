@@ -153,12 +153,16 @@ export function CreateRoleModal({
               onClick={() => handleClose(false)}
               disabled={isSubmitting}
             >
-              {t("role.createModal.cancel")}
+              <Typography variant="body-14-medium">
+                {t("role.createModal.cancel")}
+              </Typography>
             </Button>
             <Button type="submit" variant="primary" disabled={isSubmitting}>
-              {isSubmitting
-                ? t("role.createModal.submitting")
-                : t("role.createModal.submit")}
+              <Typography variant="body-14-medium">
+                {isSubmitting
+                  ? t("role.createModal.submitting")
+                  : t("role.createModal.submit")}
+              </Typography>
             </Button>
           </Modal.Footer>
         </form>

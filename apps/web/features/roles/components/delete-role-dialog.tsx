@@ -96,7 +96,9 @@ export function DeleteRoleDialog({
             onClick={() => handleClose(false)}
             disabled={isDeleting}
           >
-            {t("role.deleteModal.cancel")}
+            <Typography variant="body-14-medium">
+              {t("role.deleteModal.cancel")}
+            </Typography>
           </Button>
           <Button
             type="button"
@@ -104,9 +106,11 @@ export function DeleteRoleDialog({
             onClick={handleConfirm}
             disabled={hasMembers || isDeleting}
           >
-            {isDeleting
-              ? t("role.deleteModal.deleting")
-              : t("role.deleteModal.confirm")}
+            <Typography variant="body-14-medium">
+              {isDeleting
+                ? t("role.deleteModal.deleting")
+                : t("role.deleteModal.confirm")}
+            </Typography>
           </Button>
         </Modal.Footer>
       </Modal.Content>

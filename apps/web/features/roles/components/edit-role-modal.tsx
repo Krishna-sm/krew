@@ -153,12 +153,16 @@ export function EditRoleModal({
               onClick={() => handleClose(false)}
               disabled={isSubmitting}
             >
-              {t("role.editModal.cancel")}
+              <Typography variant="body-14-medium">
+                {t("role.editModal.cancel")}
+              </Typography>
             </Button>
             <Button type="submit" variant="primary" disabled={isSubmitting}>
-              {isSubmitting
-                ? t("role.editModal.submitting")
-                : t("role.editModal.submit")}
+              <Typography variant="body-14-medium">
+                {isSubmitting
+                  ? t("role.editModal.submitting")
+                  : t("role.editModal.submit")}
+              </Typography>
             </Button>
           </Modal.Footer>
         </form>

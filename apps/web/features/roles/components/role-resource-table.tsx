@@ -89,7 +89,9 @@ export function RoleResourceTable({
                   className="gap-1.5"
                 >
                   <Icon name="PencilSimple" size="sm" />
-                  <span>{t("role.editRole")}</span>
+                  <Typography as="span" variant="caption-12-medium">
+                    {t("role.editRole")}
+                  </Typography>
                 </Button>
               )}
               {onDeleteRole && (
@@ -99,7 +101,9 @@ export function RoleResourceTable({
                   onClick={onDeleteRole}
                   className="gap-1.5"
                 >
-                  <span>{t("role.deleteRole")}</span>
+                  <Typography as="span" variant="caption-12-medium">
+                    {t("role.deleteRole")}
+                  </Typography>
                 </Button>
               )}
             </div>

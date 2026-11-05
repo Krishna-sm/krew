@@ -43,7 +43,9 @@ export function RolesHeader({
               onClick={onDiscard}
               disabled={isApplying}
             >
-              {t("role.discard")}
+              <Typography variant="body-14-medium">
+                {t("role.discard")}
+              </Typography>
             </Button>
 
             <Button
