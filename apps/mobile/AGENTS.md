@@ -36,7 +36,7 @@ Android test builds go to Firebase App Distribution. EAS is not used.
 - **CI**: push a tag like `v1.2.0-app`. `.github/workflows/distribute-android.yml` builds the release APK as version `1.2.0`, build number `github.run_number`, and sends it to the tester group. It needs the `FIREBASE_SERVICE_ACCOUNT` secret (role: Firebase App Distribution Admin) and the `RELEASE_API_URL`, `FIREBASE_ANDROID_APP_ID` and `FIREBASE_TESTER_GROUPS` variables.
 - **Local**: `bun run distribute:android` runs the same `scripts/distribute-android.sh` with the values from the root `.env`, as `1.0.0 (1)` unless `APP_VERSION_NAME` and `APP_VERSION_CODE` are set. Sign in once with `bunx firebase-tools@15.34.1 login`.
 
-The APK is signed with the committed debug keystore, which is fine for testers but not for the Play Store. `EXPO_PUBLIC_*` values are bundled at build time, and a release build blocks cleartext HTTP, so `RELEASE_API_URL` must be the deployed `https` API. The version comes from `-PappVersionName` / `-PappVersionCode` in `android/app/build.gradle`, and the settings footer reads it back through `expo-application`.
+The APK is built for phones only (`arm64-v8a`, `armeabi-v7a`), not emulators, which roughly halves the native build. It is signed with the committed debug keystore, which is fine for testers but not for the Play Store. `EXPO_PUBLIC_*` values are bundled at build time, and a release build blocks cleartext HTTP, so `RELEASE_API_URL` must be the deployed `https` API. The version comes from `-PappVersionName` / `-PappVersionCode` in `android/app/build.gradle`, and the settings footer reads it back through `expo-application`.
 
 ## Rules
 

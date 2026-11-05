@@ -14,7 +14,7 @@ fi
 mobile_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 apk="$mobile_dir/android/app/build/outputs/apk/release/app-release.apk"
 
-gradle_args=(assembleRelease)
+gradle_args=(assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a)
 [[ -n "${APP_VERSION_NAME:-}" ]] && gradle_args+=("-PappVersionName=$APP_VERSION_NAME")
 [[ -n "${APP_VERSION_CODE:-}" ]] && gradle_args+=("-PappVersionCode=$APP_VERSION_CODE")
 
