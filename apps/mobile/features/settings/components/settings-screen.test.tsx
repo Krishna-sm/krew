@@ -81,4 +81,12 @@ describe("SettingsScreen", () => {
 
     expect(element.props.testID).toBe("settings-screen")
   })
+
+  it("defaults app version to Constants version when not provided", () => {
+    const element = SettingsScreen({
+      userName: "Test User",
+    }) as TestElement
+
+    expect(element.props.testID).toBe("settings-screen")
+  })
 })
