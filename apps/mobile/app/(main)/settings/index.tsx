@@ -1,10 +1,7 @@
 import { authGateway } from "@/features/auth/lib/auth-gateway"
 import { SettingsScreen } from "@/features/settings"
 import { LanguageSheet } from "@/features/settings/components/language-sheet"
-import {
-  restoreThemePreference,
-  setThemePreference,
-} from "@/features/theme/theme-preference"
+import { useDarkThemeSwitch } from "@/features/theme/hooks/use-dark-theme-switch"
 import { authClient } from "@/lib/auth-client"
 import type { Locale } from "@krew/locals"
 import { useT } from "@krew/locals/client"
@@ -15,19 +12,8 @@ export default function SettingsRoute() {
   const { t, locale, setLocale } = useT()
   const { data: session } = authClient.useSession()
   const [signingOut, setSigningOut] = React.useState(false)
-  const [isDark, setIsDark] = React.useState(false)
+  const { isDark, setDark } = useDarkThemeSwitch()
   const [languageSheetOpen, setLanguageSheetOpen] = React.useState(false)
-
-  React.useEffect(() => {
-    restoreThemePreference()
-      .then((preference) => setIsDark(preference === "dark"))
-      .catch(() => {})
-  }, [])
-
-  const handleThemeToggle = async (checked: boolean) => {
-    setIsDark(checked)
-    await setThemePreference(checked ? "dark" : "light")
-  }
 
   const handleSignOut = async () => {
     setSigningOut(true)
@@ -57,7 +43,7 @@ export default function SettingsRoute() {
         userPhone={session?.user?.phoneNumber}
         userImage={session?.user?.image}
         isDarkTheme={isDark}
-        onThemeToggle={handleThemeToggle}
+        onThemeToggle={(checked) => void setDark(checked)}
         languageLabel={languageLabel}
         notificationsLabel={t("common.status.enabled")}
         onLanguagePress={() => setLanguageSheetOpen(true)}
