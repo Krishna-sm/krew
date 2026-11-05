@@ -8,7 +8,11 @@ import type {
   RuleSet,
   UpdateRoleInput,
 } from "@krew/contracts-access-control"
+import { useT } from "@krew/locals/client"
+import { Badge } from "@krew/ui/components/badge"
+import { Button } from "@krew/ui/components/button"
 import { Skeleton } from "@krew/ui/components/skeleton"
+import { Typography } from "@krew/ui/components/typography"
 import type { ChangedCell } from "../hooks"
 import { CreateRoleModal } from "./create-role-modal"
 import { DeleteRoleDialog } from "./delete-role-dialog"
@@ -80,6 +84,8 @@ export function RolesView({
   onDeleteRole,
   isSubmittingRole = false,
 }: RolesViewProps) {
+  const { t } = useT()
+
   if (isLoading && roles.length === 0) {
     return (
       <div className="flex flex-1 flex-col p-6 gap-6">
@@ -95,20 +101,19 @@ export function RolesView({
   const currentRules = selectedRole ? getRoleRules(selectedRole.id) : {}
 
   return (
-    <div className="flex flex-1 flex-col min-h-0 bg-transparent">
+    <div className="relative flex flex-1 flex-col min-h-0 bg-transparent">
       <RolesHeader
-        isDirty={isDirty}
-        changedCount={changedCells.length}
-        isApplying={isApplying}
-        onDiscard={onDiscard}
-        onOpenReview={() => onOpenReviewModal(true)}
         canEditRoles={canEditRoles}
         onCreateRole={
           onOpenCreateModal ? () => onOpenCreateModal(true) : undefined
         }
       />
 
-      <div className="flex flex-1 flex-col overflow-hidden md:flex-row">
+      <div
+        className={`flex flex-1 flex-col overflow-hidden md:flex-row ${
+          canEditRoles && isDirty ? "pb-16" : ""
+        }`}
+      >
         <RolesRail
           roles={roles}
           selectedRoleId={selectedRoleId}
@@ -129,6 +134,34 @@ export function RolesView({
           }
         />
       </div>
+
+      {canEditRoles && isDirty && (
+        <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-end gap-3 border-t border-border bg-surface px-6 py-3.5 shadow-lg">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onDiscard}
+            disabled={isApplying}
+          >
+            <Typography variant="body-14-medium">
+              {t("role.discard")}
+            </Typography>
+          </Button>
+
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => onOpenReviewModal(true)}
+            disabled={isApplying}
+            className="gap-2"
+          >
+            <Typography variant="body-14-medium">
+              {t("role.reviewChanges")}
+            </Typography>
+            <Badge variant="warning">{changedCells.length}</Badge>
+          </Button>
+        </div>
+      )}
 
       <ReviewChangesModal
         open={isReviewModalOpen}
