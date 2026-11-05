@@ -11,4 +11,14 @@ export const QUICK_ACTIONS: readonly QuickActionConfig[] = [
       action: "view",
     },
   },
+  {
+    id: "roles",
+    icon: "Lock",
+    label: "role.title",
+    href: "/roles",
+    permission: {
+      resource: "roles",
+      action: "view",
+    },
+  },
 ] as const

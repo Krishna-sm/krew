@@ -62,6 +62,18 @@ describe("Quick Actions", () => {
       expect(deptAction?.icon).toBe("Users")
       expect(deptAction?.label).toBe("department.title")
     })
+
+    it("defines the roles quick action with the correct permission", () => {
+      const rolesAction = QUICK_ACTIONS.find((a) => a.id === "roles")
+      expect(rolesAction).toBeDefined()
+      expect(rolesAction?.href).toBe("/roles")
+      expect(rolesAction?.permission).toEqual({
+        resource: "roles",
+        action: "view",
+      })
+      expect(rolesAction?.icon).toBe("Lock")
+      expect(rolesAction?.label).toBe("role.title")
+    })
   })
 
   describe("QuickActionsSection", () => {
