@@ -8,7 +8,9 @@ import {
   isRouteActive,
   NAVIGATION_ROUTES,
 } from "@/components/navigation-route"
+import { useTheme } from "@/lib/theme"
 import { authClient, authSession } from "@/lib/use-auth"
+import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
 import { Button } from "@krew/ui/components/button"
 import { Icon } from "@krew/ui/components/icon"
@@ -19,6 +21,7 @@ import {
   SidebarProvider,
   useSidebar,
 } from "@krew/ui/components/sidebar"
+import { Switch } from "@krew/ui/components/switch"
 import { Topbar } from "@krew/ui/components/topbar"
 import { Typography } from "@krew/ui/components/typography"
 import { usePathname, useRouter } from "next/navigation"
@@ -108,11 +111,17 @@ function SidebarNavRoutes() {
 
 export interface AppShellProps {
   children?: React.ReactNode
+  defaultProfileMenuOpen?: boolean
 }
 
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({
+  children,
+  defaultProfileMenuOpen = false,
+}: AppShellProps) {
   const router = useRouter()
   const { user } = authSession()
+  const { t } = useT()
+  const { isDark, setTheme, toggleTheme } = useTheme()
 
   const userName = user?.name || USER_PROFILE.name
   const userEmail = user?.email || USER_PROFILE.email
@@ -189,7 +198,7 @@ export function AppShell({ children }: AppShellProps) {
                 <Icon name="Bell" size="sm" />
               </Button>
 
-              <Popover.Root>
+              <Popover.Root defaultOpen={defaultProfileMenuOpen}>
                 <Popover.Trigger
                   aria-label={USER_PROFILE.ariaLabel}
                   className="relative inline-flex items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand/40 transition-transform active:scale-95 cursor-pointer"
@@ -240,6 +249,26 @@ export function AppShell({ children }: AppShellProps) {
                             {USER_PROFILE.settings}
                           </Typography>
                         </Button>
+
+                        <div className="flex w-full items-center justify-between h-8 px-2 rounded-lg text-text-muted hover:text-text hover:bg-bg transition-colors select-none">
+                          <div
+                            onClick={toggleTheme}
+                            className="flex flex-1 items-center gap-2.5 text-left outline-none cursor-pointer"
+                          >
+                            <Icon name={isDark ? "Moon" : "Sun"} size="sm" />
+                            <Typography as="span" variant="body-14">
+                              {t("common.theme.dark")}
+                            </Typography>
+                          </div>
+                          <Switch
+                            id="theme-toggle-switch"
+                            checked={isDark}
+                            onCheckedChange={(checked) =>
+                              setTheme(checked ? "dark" : "light")
+                            }
+                            accessibilityLabel={t("common.theme.dark")}
+                          />
+                        </div>
                       </div>
 
                       <div className="my-1 border-t border-border" />
