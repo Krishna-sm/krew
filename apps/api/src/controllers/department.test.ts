@@ -8,6 +8,7 @@ import {
 } from "@krew/contracts-department"
 import { DEFAULT_SUPER_ADMIN, seedSuperAdmin } from "@krew/db/seed/super-admin"
 import { createTestDatabase, type TestDatabase } from "@krew/db/testing"
+import { noReleaseProvider } from "@krew/feature-app-release/server"
 import { createAuth } from "@krew/feature-auth/server"
 import { createLogger } from "@krew/infra/o11y"
 import { testClient } from "hono/testing"
@@ -48,7 +49,10 @@ beforeAll(async () => {
     corsOrigins: [ORIGIN],
     serviceVersion: "0.0.0-test",
     auth,
-    services: createServices({ db: testDb.db }),
+    services: createServices({
+      db: testDb.db,
+      releaseProvider: noReleaseProvider,
+    }),
     logger: createLogger("krew-api-test", "fatal"),
   })
 

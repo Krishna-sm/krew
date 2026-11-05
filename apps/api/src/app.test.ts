@@ -1,4 +1,5 @@
 import { createDb } from "@krew/db"
+import { noReleaseProvider } from "@krew/feature-app-release/server"
 import { consoleOtpSender, createAuth } from "@krew/feature-auth/server"
 import { createLogger } from "@krew/infra/o11y"
 import { describe, expect, it } from "vitest"
@@ -15,7 +16,7 @@ const app = createApp({
     trustedOrigins: ["http://localhost:3000"],
     otpSender: consoleOtpSender,
   }),
-  services: createServices({ db }),
+  services: createServices({ db, releaseProvider: noReleaseProvider }),
   logger: createLogger("krew-api-test", "fatal"),
 })
 

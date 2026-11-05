@@ -1,6 +1,10 @@
 import { ROLE_IDS, user } from "@krew/db/schema"
 import { DEFAULT_SUPER_ADMIN, seedSuperAdmin } from "@krew/db/seed/super-admin"
 import { createTestDatabase } from "@krew/db/testing"
+import {
+  noReleaseProvider,
+  type ReleaseProvider,
+} from "@krew/feature-app-release/server"
 import { createAuth } from "@krew/feature-auth/server"
 import { createLogger } from "@krew/infra/o11y"
 import { createApp } from "./app"
@@ -8,7 +12,9 @@ import { createServices } from "./services"
 
 const ORIGIN = "http://localhost:3000"
 
-export async function createTestApp() {
+export async function createTestApp({
+  releaseProvider = noReleaseProvider,
+}: { releaseProvider?: ReleaseProvider } = {}) {
   const testDb = await createTestDatabase()
   await seedSuperAdmin(testDb.db, DEFAULT_SUPER_ADMIN)
   const codes: string[] = []
@@ -21,7 +27,7 @@ export async function createTestApp() {
       trustedOrigins: [ORIGIN],
       otpSender: { send: async ({ code }) => void codes.push(code) },
     }),
-    services: createServices({ db: testDb.db }),
+    services: createServices({ db: testDb.db, releaseProvider }),
     logger: createLogger("krew-api-test", "fatal"),
   })
 

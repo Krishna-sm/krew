@@ -4,6 +4,7 @@ import type { Logger } from "@krew/infra/o11y"
 import { Hono } from "hono"
 import { cors } from "hono/cors"
 import { requestId } from "hono/request-id"
+import { createAppReleaseRoutes } from "./controllers/app-release"
 import { createDepartmentRoutes } from "./controllers/department"
 import { createDesignationRoutes } from "./controllers/designation"
 import { healthRoute } from "./controllers/health"
@@ -26,6 +27,7 @@ import type { PublicEnv, UserEnv } from "./types"
  * - `/me`: the signed-in user's profile
  * - `/departments`: department management
  * - `/roles`: roles and their policies
+ * - `/app-releases`: the newest mobile build testers can install
  */
 export const createApp = (options: {
   corsOrigins: string[]
@@ -40,6 +42,7 @@ export const createApp = (options: {
     .route("/departments", createDepartmentRoutes(options.services))
     .route("/designations", createDesignationRoutes(options.services))
     .route("/roles", createRoleRoutes(options.services))
+    .route("/app-releases", createAppReleaseRoutes(options.services))
 
   return new Hono<PublicEnv>()
     .use(
