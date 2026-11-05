@@ -257,6 +257,11 @@ export const baseConfig = [
     rules: controllerAndServiceRule,
   },
   {
+    files: ["server/providers/**/*.ts"],
+    ignores: testFiles,
+    rules: noRoleNameRule,
+  },
+  {
     ignores: [
       "dist/**",
       "build/**",

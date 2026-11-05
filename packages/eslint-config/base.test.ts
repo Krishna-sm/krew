@@ -572,6 +572,18 @@ describe("ESLint Config (no inline parsing)", () => {
     ).toHaveLength(0)
   })
 
+  it("lets a provider parse the vendor response it receives, but not branch on a role name", async () => {
+    expect(
+      await lint(parsing, "server/providers/sample-provider.ts")
+    ).toHaveLength(0)
+    expect(
+      await lint(
+        'declare const role: string\nexport const x = role === "admin"\n',
+        "server/providers/sample-provider.ts"
+      )
+    ).toHaveLength(1)
+  })
+
   it("keeps the base restricted-syntax selectors in controllers", async () => {
     expect(
       await lint(
