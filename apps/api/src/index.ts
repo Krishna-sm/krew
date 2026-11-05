@@ -5,6 +5,7 @@ import { createInfraEnv } from "@krew/env/infra"
 import { startO11y } from "@krew/infra"
 import { createApp } from "./app"
 import { createApiAuth } from "./auth"
+import { createReleaseProvider } from "./release-provider"
 import { createServices } from "./services"
 
 const apiEnv = createApiEnv(process.env)
@@ -27,7 +28,10 @@ const server = Bun.serve({
     corsOrigins: apiEnv.CORS_ORIGINS,
     serviceVersion: infraEnv.OTEL_SERVICE_VERSION,
     auth: createApiAuth(db, apiEnv),
-    services: createServices({ db }),
+    services: createServices({
+      db,
+      releaseProvider: createReleaseProvider(apiEnv),
+    }),
     logger: o11y.logger,
   }).fetch,
 })

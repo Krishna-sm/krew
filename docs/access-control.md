@@ -152,6 +152,7 @@ PUT  /api/roles/:id/policies   { rules } → { rules }                         r
   - A locked role returns **403**.
   - A resource, action or predicate outside the vocabulary returns **400** `INVALID_INPUT` (via `validate`).
 - `/me` needs a session only. Its response schema lives in contracts, which closes the `/me` gap #140 left open.
+- `GET /api/app-releases/latest` needs a session only, like `/me`: every signed-in tester gets the newest build, so it has no resource in the rule set.
 
 ---
 
