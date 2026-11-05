@@ -1,3 +1,4 @@
+import { ThemeScript } from "@/lib/theme"
 import { locales } from "@krew/locals"
 import { LocalsProvider } from "@krew/locals/client"
 import type { Metadata } from "next"
@@ -17,7 +18,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang={locales[0]} suppressHydrationWarning>
-      <body className="antialiased bg-bg" suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
+      <body className="antialiased bg-bg text-text" suppressHydrationWarning>
         <Providers>
           <LocalsProvider>{children}</LocalsProvider>
         </Providers>

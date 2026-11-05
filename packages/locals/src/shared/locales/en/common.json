@@ -43,5 +43,12 @@
       "turnOn": "Turn on location",
       "notNow": "Not now"
     }
+  },
+  "theme": {
+    "title": "Appearance",
+    "light": "Light Mode",
+    "dark": "Dark Mode",
+    "system": "System",
+    "toggle": "Toggle theme"
   }
 }
