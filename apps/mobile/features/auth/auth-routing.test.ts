@@ -1,4 +1,5 @@
 import MainLayout from "@/app/(main)/_layout"
+import { AppUpdateHost } from "@/features/app-update"
 import { Redirect, Stack } from "expo-router"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
@@ -71,7 +72,7 @@ describe("Session Gate ((main)/_layout)", () => {
     expect(element.props.href).toBe("/login")
   })
 
-  it("renders Stack navigator when user has a valid session", () => {
+  it("renders Stack navigator and the app update host when user has a valid session", () => {
     mockSession = {
       data: {
         user: { id: "u1", name: "Alice" },
@@ -79,10 +80,13 @@ describe("Session Gate ((main)/_layout)", () => {
       },
       isPending: false,
     }
-    const element = MainLayout()
-    expect(element.type).toBe(Stack)
+    const [stack, updateHost] = React.Children.toArray(
+      MainLayout().props.children
+    ) as React.ReactElement<{ children?: React.ReactNode }>[]
+    expect(stack?.type).toBe(Stack)
+    expect(updateHost?.type).toBe(AppUpdateHost)
     const children = React.Children.toArray(
-      element.props.children
+      stack?.props.children
     ) as React.ReactElement<{ name?: string }>[]
     expect(children.length).toBe(1)
     expect(children[0]?.props.name).toBe("(tabs)")

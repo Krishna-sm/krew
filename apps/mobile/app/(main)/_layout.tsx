@@ -1,3 +1,4 @@
+import { AppUpdateHost } from "@/features/app-update"
 import { authClient } from "@/lib/auth-client"
 import { Redirect, Stack } from "expo-router"
 import { ActivityIndicator, View } from "react-native"
@@ -21,8 +22,11 @@ export default function MainLayout() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-    </Stack>
+    <>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      </Stack>
+      <AppUpdateHost />
+    </>
   )
 }

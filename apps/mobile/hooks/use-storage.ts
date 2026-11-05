@@ -5,12 +5,14 @@ export enum StorageKey {
   ONBOARDING_COMPLETED = "krew.onboarding-completed",
   THEME_PREFERENCE = "krew.theme-preference",
   LOCALE_PREFERENCE = "krew.locale-preference",
+  DISMISSED_UPDATE_BUILD = "krew.dismissed-update-build",
 }
 
 export interface StorageValueMap {
   [StorageKey.ONBOARDING_COMPLETED]: boolean
   [StorageKey.THEME_PREFERENCE]: "system" | "light" | "dark"
   [StorageKey.LOCALE_PREFERENCE]: Locale
+  [StorageKey.DISMISSED_UPDATE_BUILD]: number
 }
 
 export type StorageValue<K extends StorageKey> = K extends keyof StorageValueMap

@@ -77,5 +77,11 @@
     "department": "विभाग",
     "assignedTeam": "आवंटित कार्यक्षेत्र टीम",
     "teamMember": "टीम सदस्य"
+  },
+  "appUpdate": {
+    "title": "अपडेट उपलब्ध है",
+    "description": "वर्ज़न {{version}} इंस्टॉल के लिए तैयार है।",
+    "update": "अपडेट करें",
+    "later": "बाद में"
   }
 }

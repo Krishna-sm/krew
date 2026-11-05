@@ -77,5 +77,11 @@
     "department": "Department",
     "assignedTeam": "Assigned workspace team",
     "teamMember": "Team Member"
+  },
+  "appUpdate": {
+    "title": "Update available",
+    "description": "Version {{version}} is ready to install.",
+    "update": "Update",
+    "later": "Later"
   }
 }

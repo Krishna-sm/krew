@@ -18,6 +18,7 @@
     "@gorhom/bottom-sheet": "catalog:native",
     "@krew/api": "*",
     "@krew/contracts-access-control": "*",
+    "@krew/contracts-app-release": "*",
     "@krew/contracts-auth": "*",
     "@krew/contracts-department": "*",
     "@krew/contracts-designation": "*",
