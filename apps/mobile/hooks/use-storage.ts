@@ -1,13 +1,16 @@
+import type { Locale } from "@krew/locals"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 
 export enum StorageKey {
   ONBOARDING_COMPLETED = "krew.onboarding-completed",
   THEME_PREFERENCE = "krew.theme-preference",
+  LOCALE_PREFERENCE = "krew.locale-preference",
 }
 
 export interface StorageValueMap {
   [StorageKey.ONBOARDING_COMPLETED]: boolean
   [StorageKey.THEME_PREFERENCE]: "system" | "light" | "dark"
+  [StorageKey.LOCALE_PREFERENCE]: Locale
 }
 
 export type StorageValue<K extends StorageKey> = K extends keyof StorageValueMap

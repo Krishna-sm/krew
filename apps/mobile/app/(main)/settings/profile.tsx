@@ -1,0 +1,178 @@
+import { authClient } from "@/lib/auth-client"
+import { useT } from "@krew/locals/client"
+import { Avatar } from "@krew/ui-native/components/avatar"
+import { Card } from "@krew/ui-native/components/card"
+import { Header } from "@krew/ui-native/components/header"
+import { Icon } from "@krew/ui-native/components/icon"
+import { Typography } from "@krew/ui-native/components/typography"
+import { router } from "expo-router"
+import * as React from "react"
+import { ScrollView, View } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+
+export default function ProfileViewRoute() {
+  const { t } = useT()
+  const insets = useSafeAreaInsets()
+  const { data: session } = authClient.useSession()
+  const [activeTab] = React.useState<"overview" | "activity">("overview")
+
+  const user = session?.user
+  const stats = {
+    attendance: "98%",
+    leavesLeft: 12,
+    kudos: 8,
+  }
+
+  return (
+    <View testID="profile-view-screen" className="flex-1 bg-bg">
+      <Header topInset={insets.top} background="none" className="bg-bg">
+        <Header.BackButton
+          onPress={() => router.back()}
+          accessibilityLabel={t("common.actions.back")}
+          testID="profile-back-button"
+        />
+        <Header.Content>
+          <Header.Title alignment="center">
+            {t("common.profile.title")}
+          </Header.Title>
+        </Header.Content>
+        <View className="h-10 w-10" />
+      </Header>
+
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{
+          paddingHorizontal: 20,
+          paddingTop: 16,
+          paddingBottom: insets.bottom + 40,
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="flex-row items-center justify-between">
+          <Avatar
+            size="lg"
+            name={user?.name ?? undefined}
+            src={user?.image ?? undefined}
+            decorative
+          />
+
+          <View className="ml-4 flex-1 flex-row items-center justify-around">
+            <View className="items-center">
+              <Typography
+                variant="heading-20"
+                color="text"
+                className="font-semibold"
+              >
+                {stats.attendance}
+              </Typography>
+              <Typography variant="caption-12" color="text-muted">
+                {t("common.profile.attendance")}
+              </Typography>
+            </View>
+            <View className="items-center">
+              <Typography
+                variant="heading-20"
+                color="text"
+                className="font-semibold"
+              >
+                {stats.leavesLeft}
+              </Typography>
+              <Typography variant="caption-12" color="text-muted">
+                {t("common.profile.leavesLeft")}
+              </Typography>
+            </View>
+            <View className="items-center">
+              <Typography
+                variant="heading-20"
+                color="text"
+                className="font-semibold"
+              >
+                {stats.kudos}
+              </Typography>
+              <Typography variant="caption-12" color="text-muted">
+                {t("common.profile.kudos")}
+              </Typography>
+            </View>
+          </View>
+        </View>
+
+        <View className="mt-4 gap-1">
+          <Typography variant="body-14-medium" color="text">
+            {user?.name ?? t("common.profile.teamMember")}
+          </Typography>
+          {user?.email ? (
+            <Typography variant="caption-12" color="text-muted">
+              {user.email}
+            </Typography>
+          ) : null}
+          {user?.phoneNumber ? (
+            <Typography variant="caption-12" color="text-muted">
+              {user.phoneNumber}
+            </Typography>
+          ) : null}
+        </View>
+
+        <View className="mt-6 flex-row border-b border-border">
+          <View
+            className={`flex-1 items-center pb-3 ${
+              activeTab === "overview" ? "border-b-2 border-brand" : ""
+            }`}
+          >
+            <Typography
+              variant="body-14-medium"
+              color={activeTab === "overview" ? "text" : "text-muted"}
+            >
+              {t("common.profile.overview")}
+            </Typography>
+          </View>
+          <View
+            className={`flex-1 items-center pb-3 ${
+              activeTab === "activity" ? "border-b-2 border-brand" : ""
+            }`}
+          >
+            <Typography
+              variant="body-14-medium"
+              color={activeTab === "activity" ? "text" : "text-muted"}
+            >
+              {t("common.profile.activity")}
+            </Typography>
+          </View>
+        </View>
+
+        <View className="mt-6 gap-3">
+          <Card padding="md">
+            <View className="flex-row items-center gap-3">
+              <View className="h-10 w-10 items-center justify-center rounded-chip border border-border bg-surface">
+                <Icon name="CalendarCheck" size={20} color="brand-text" />
+              </View>
+              <View className="flex-1">
+                <Typography variant="body-14-medium" color="text">
+                  {t("common.profile.workSchedule")}
+                </Typography>
+                <Typography variant="caption-12" color="text-muted">
+                  {t("common.profile.standardShift")}
+                </Typography>
+              </View>
+            </View>
+          </Card>
+
+          <Card padding="md">
+            <View className="flex-row items-center gap-3">
+              <View className="h-10 w-10 items-center justify-center rounded-chip border border-border bg-surface">
+                <Icon name="House" size={20} color="brand-text" />
+              </View>
+              <View className="flex-1">
+                <Typography variant="body-14-medium" color="text">
+                  {t("common.profile.department")}
+                </Typography>
+                <Typography variant="caption-12" color="text-muted">
+                  {t("common.profile.assignedTeam")}
+                </Typography>
+              </View>
+            </View>
+          </Card>
+        </View>
+      </ScrollView>
+    </View>
+  )
+}

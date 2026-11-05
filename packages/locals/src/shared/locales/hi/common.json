@@ -29,6 +29,10 @@
     "home": "होम",
     "settings": "सेटिंग्स"
   },
+  "home": {
+    "greeting": "नमस्ते, {{name}}",
+    "employeeId": "कर्मचारी आईडी: {{id}}"
+  },
   "quickActions": {
     "title": "त्वरित क्रियाएँ"
   },
@@ -50,5 +54,25 @@
     "dark": "डार्क मोड",
     "system": "सिस्टम",
     "toggle": "थीम बदलें"
+  },
+  "settings": {
+    "preferences": "प्राथमिकताएं",
+    "theme": "थीम",
+    "language": "भाषा",
+    "notifications": "सूचनाएं"
+  },
+  "profile": {
+    "title": "प्रोफ़ाइल",
+    "viewProfile": "प्रोफ़ाइल देखें",
+    "attendance": "उपस्थिति",
+    "leavesLeft": "शेष अवकाश",
+    "kudos": "प्रशंसा",
+    "overview": "अवलोकन",
+    "activity": "गतिविधि",
+    "workSchedule": "कार्य अनुसूची",
+    "standardShift": "मानक शिफ्ट (सुबह 09:00 - शाम 06:00)",
+    "department": "विभाग",
+    "assignedTeam": "आवंटित कार्यक्षेत्र टीम",
+    "teamMember": "टीम सदस्य"
   }
 }

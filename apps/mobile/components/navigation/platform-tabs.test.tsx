@@ -33,7 +33,6 @@ vi.mock("@krew/locals/client", () => ({
   useT: () => ({
     t: (key: string) => {
       if (key === "common.tabs.home") return "Home"
-      if (key === "common.tabs.settings") return "Settings"
       return key
     },
   }),
@@ -59,9 +58,8 @@ describe("PlatformTabs Component", () => {
       element.props.children
     ) as TestElement[]
 
-    expect(children.length).toBe(2)
+    expect(children.length).toBe(1)
     expect(children[0]?.props.name).toBe("home")
-    expect(children[1]?.props.name).toBe("settings")
 
     children[0]?.props.listeners?.tabPress()
     expect(onTabChange).toHaveBeenCalledWith("home")
@@ -93,11 +91,8 @@ describe("PlatformTabs Component", () => {
 
     const mockTabBarProps = {
       state: {
-        routes: [
-          { key: "k-home", name: "home" },
-          { key: "k-settings", name: "settings" },
-        ],
-        index: 0,
+        routes: [{ key: "k-home", name: "home" }],
+        index: -1,
       },
       emitter: {
         emit: vi.fn(() => ({ defaultPrevented: false })),
@@ -123,18 +118,17 @@ describe("PlatformTabs Component", () => {
     const tabBarElement = container.props.children
     expect(tabBarElement.props.activeKey).toBe("home")
     expect(tabBarElement.props.bottomInset).toBe(34)
-    expect(tabBarElement.props.items.length).toBe(2)
+    expect(tabBarElement.props.items.length).toBe(1)
     expect(tabBarElement.props.items[0].label).toBe("Home")
-    expect(tabBarElement.props.items[1].label).toBe("Settings")
 
-    tabBarElement.props.onSelect("settings")
+    tabBarElement.props.onSelect("home")
     expect(mockTabBarProps.emitter.emit).toHaveBeenCalledWith({
       type: "tabPress",
-      target: "k-settings",
+      target: "k-home",
       canPreventDefault: true,
     })
-    expect(mockTabBarProps.navigateToTab).toHaveBeenCalledWith("k-settings")
-    expect(onTabChange).toHaveBeenCalledWith("settings")
+    expect(mockTabBarProps.navigateToTab).toHaveBeenCalledWith("k-home")
+    expect(onTabChange).toHaveBeenCalledWith("home")
   })
 
   it("renders NativeTabs on iOS by default with theme colors", () => {
