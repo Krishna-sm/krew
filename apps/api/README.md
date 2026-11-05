@@ -63,38 +63,42 @@ Repository secrets, used only by the workflow:
 
 Environment `preview`:
 
-| Name                 | Kind   | Value                                                                                  |
-| -------------------- | ------ | -------------------------------------------------------------------------------------- |
-| `NEON_API_KEY`       | secret | Neon API key scoped to the `krew-preview` project only                                 |
-| `NEON_PROJECT_ID`    | var    | `krew-preview` project id. Its default branch holds schema and seed data, no real data |
-| `BETTER_AUTH_SECRET` | secret | `openssl rand -base64 48`                                                              |
-| `CORS_ORIGINS`       | var    | Comma-separated origins. The workflow appends the PR's web preview origin              |
-| `LOG_LEVEL`          | var    | `debug`                                                                                |
-| `OTEL_SAMPLING_RATE` | var    | `1`                                                                                    |
-| `OTP_CHANNEL`        | var    | `console` (the code goes to the function log) or `email`                               |
-| `SMTP_HOST`          | var    | `smtp.gmail.com`                                                                       |
-| `SMTP_PORT`          | var    | `465`                                                                                  |
-| `SMTP_USER`          | var    | The Gmail address that sends the codes                                                 |
-| `SMTP_PASS`          | secret | That account's Gmail App Password                                                      |
-| `EMAIL_FROM`         | var    | `Krew <that Gmail address>`                                                            |
+| Name                           | Kind   | Value                                                                                                                                                       |
+| ------------------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEON_API_KEY`                 | secret | Neon API key scoped to the `krew-preview` project only                                                                                                      |
+| `NEON_PROJECT_ID`              | var    | `krew-preview` project id. Its default branch holds schema and seed data, no real data                                                                      |
+| `BETTER_AUTH_SECRET`           | secret | `openssl rand -base64 48`                                                                                                                                   |
+| `CORS_ORIGINS`                 | var    | Comma-separated origins. The workflow appends the PR's web preview origin                                                                                   |
+| `LOG_LEVEL`                    | var    | `debug`                                                                                                                                                     |
+| `OTEL_SAMPLING_RATE`           | var    | `1`                                                                                                                                                         |
+| `OTP_CHANNEL`                  | var    | `console` (the code goes to the function log) or `email`                                                                                                    |
+| `SMTP_HOST`                    | var    | `smtp.gmail.com`                                                                                                                                            |
+| `SMTP_PORT`                    | var    | `465`                                                                                                                                                       |
+| `SMTP_USER`                    | var    | The Gmail address that sends the codes                                                                                                                      |
+| `SMTP_PASS`                    | secret | That account's Gmail App Password                                                                                                                           |
+| `EMAIL_FROM`                   | var    | `Krew <that Gmail address>`                                                                                                                                 |
+| `FIREBASE_API_SERVICE_ACCOUNT` | secret | Optional. Service account JSON that reads Firebase App Distribution releases (`GET /api/app-releases/latest`). Unset: the route returns `{ release: null }` |
+| `FIREBASE_ANDROID_APP_ID`      | var    | Firebase Android app ID, `1:<project number>:android:<hex>`. Required when the service account is set                                                       |
 
 Environment `production` (deployment branches: `main` only):
 
-| Name                     | Kind   | Value                                               |
-| ------------------------ | ------ | --------------------------------------------------- |
-| `DATABASE_URL`           | secret | `krew-prod` **pooled** URL (`-pooler` host)         |
-| `DATABASE_MIGRATION_URL` | secret | `krew-prod` **direct** URL, used only by migrations |
-| `BETTER_AUTH_SECRET`     | secret | `openssl rand -base64 48`, different from preview   |
-| `WEB_APP_URL`            | var    | Production web origin                               |
-| `CORS_ORIGINS`           | var    | Comma-separated origins                             |
-| `LOG_LEVEL`              | var    | `info`                                              |
-| `OTEL_SAMPLING_RATE`     | var    | `0.1`                                               |
-| `OTP_CHANNEL`            | var    | `email`                                             |
-| `SMTP_HOST`              | var    | `smtp.gmail.com`                                    |
-| `SMTP_PORT`              | var    | `465`                                               |
-| `SMTP_USER`              | var    | The Gmail address that sends the codes              |
-| `SMTP_PASS`              | secret | That account's Gmail App Password                   |
-| `EMAIL_FROM`             | var    | `Krew <that Gmail address>`                         |
+| Name                           | Kind   | Value                                               |
+| ------------------------------ | ------ | --------------------------------------------------- |
+| `DATABASE_URL`                 | secret | `krew-prod` **pooled** URL (`-pooler` host)         |
+| `DATABASE_MIGRATION_URL`       | secret | `krew-prod` **direct** URL, used only by migrations |
+| `BETTER_AUTH_SECRET`           | secret | `openssl rand -base64 48`, different from preview   |
+| `WEB_APP_URL`                  | var    | Production web origin                               |
+| `CORS_ORIGINS`                 | var    | Comma-separated origins                             |
+| `LOG_LEVEL`                    | var    | `info`                                              |
+| `OTEL_SAMPLING_RATE`           | var    | `0.1`                                               |
+| `OTP_CHANNEL`                  | var    | `email`                                             |
+| `SMTP_HOST`                    | var    | `smtp.gmail.com`                                    |
+| `SMTP_PORT`                    | var    | `465`                                               |
+| `SMTP_USER`                    | var    | The Gmail address that sends the codes              |
+| `SMTP_PASS`                    | secret | That account's Gmail App Password                   |
+| `EMAIL_FROM`                   | var    | `Krew <that Gmail address>`                         |
+| `FIREBASE_API_SERVICE_ACCOUNT` | secret | Same as preview                                     |
+| `FIREBASE_ANDROID_APP_ID`      | var    | Same as preview                                     |
 
 The workflow computes these, so they are not stored: `BETTER_AUTH_URL` (the preview alias, or `https://krew-api.vercel.app`), the preview's `WEB_APP_URL` (`https://krew-web-pr-<n>.vercel.app`) and the web origin added to its `CORS_ORIGINS`, `OTEL_SERVICE_VERSION` (the commit SHA) and `NODE_ENV=production`. Previews get `DATABASE_URL` from their Neon branch. `PORT` is unset on Vercel and defaults to 3001.
 
