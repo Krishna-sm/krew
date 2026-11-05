@@ -1,18 +1,18 @@
 /* Generated from packages/ui-shared/src/tokens/tokens.ts by `bun run --cwd packages/ui-shared generate:tokens`. Do not edit. */
 module.exports = {
-  theme: {
-    extend: {
-      colors: {
-        brand: "rgb(var(--brand) / <alpha-value>)",
+  "theme": {
+    "extend": {
+      "colors": {
+        "brand": "rgb(var(--brand) / <alpha-value>)",
         "brand-text": "rgb(var(--brand-text) / <alpha-value>)",
         "brand-strong": "rgb(var(--brand-strong) / <alpha-value>)",
         "brand-soft": "rgb(var(--brand-soft) / <alpha-value>)",
-        bg: "rgb(var(--bg) / <alpha-value>)",
-        surface: "rgb(var(--surface) / <alpha-value>)",
-        text: "rgb(var(--text) / <alpha-value>)",
+        "bg": "rgb(var(--bg) / <alpha-value>)",
+        "surface": "rgb(var(--surface) / <alpha-value>)",
+        "text": "rgb(var(--text) / <alpha-value>)",
         "text-muted": "rgb(var(--text-muted) / <alpha-value>)",
-        border: "rgb(var(--border) / <alpha-value>)",
-        overlay: "rgb(var(--overlay) / <alpha-value>)",
+        "border": "rgb(var(--border) / <alpha-value>)",
+        "overlay": "rgb(var(--overlay) / <alpha-value>)",
         "accent-blue": "rgb(var(--accent-blue) / <alpha-value>)",
         "accent-blue-text": "rgb(var(--accent-blue-text) / <alpha-value>)",
         "accent-blue-soft": "rgb(var(--accent-blue-soft) / <alpha-value>)",
@@ -40,72 +40,80 @@ module.exports = {
         "status-absent": "rgb(var(--status-absent) / <alpha-value>)",
         "status-absent-bg": "rgb(var(--status-absent-bg) / <alpha-value>)",
         "status-holiday": "rgb(var(--status-holiday) / <alpha-value>)",
-        "status-holiday-bg": "rgb(var(--status-holiday-bg) / <alpha-value>)",
+        "status-holiday-bg": "rgb(var(--status-holiday-bg) / <alpha-value>)"
       },
-      borderRadius: {
-        toast: "4px",
-        chip: "9999px",
-        button: "12px",
-        card: "16px",
-        sheet: "24px",
+      "borderRadius": {
+        "toast": "4px",
+        "chip": "9999px",
+        "button": "12px",
+        "card": "16px",
+        "sheet": "24px"
       },
-      fontFamily: {
-        sans: ["Geist_400Regular"],
-        regular: ["Geist_400Regular"],
-        medium: ["Geist_500Medium"],
-        semibold: ["Geist_600SemiBold"],
+      "fontFamily": {
+        "sans": [
+          "Geist_400Regular"
+        ],
+        "regular": [
+          "Geist_400Regular"
+        ],
+        "medium": [
+          "Geist_500Medium"
+        ],
+        "semibold": [
+          "Geist_600SemiBold"
+        ]
       },
-      fontSize: {
+      "fontSize": {
         "display-28": [
           "28px",
           {
-            lineHeight: "36px",
-            letterSpacing: "-0.56px",
-          },
+            "lineHeight": "36px",
+            "letterSpacing": "-0.56px"
+          }
         ],
         "heading-20": [
           "20px",
           {
-            lineHeight: "28px",
-            letterSpacing: "-0.2px",
-          },
+            "lineHeight": "28px",
+            "letterSpacing": "-0.2px"
+          }
         ],
         "subhead-16": [
           "16px",
           {
-            lineHeight: "24px",
-            letterSpacing: "0px",
-          },
+            "lineHeight": "24px",
+            "letterSpacing": "0px"
+          }
         ],
         "body-14": [
           "14px",
           {
-            lineHeight: "20px",
-            letterSpacing: "0px",
-          },
+            "lineHeight": "20px",
+            "letterSpacing": "0px"
+          }
         ],
         "body-14-medium": [
           "14px",
           {
-            lineHeight: "20px",
-            letterSpacing: "0px",
-          },
+            "lineHeight": "20px",
+            "letterSpacing": "0px"
+          }
         ],
         "caption-12": [
           "12px",
           {
-            lineHeight: "16px",
-            letterSpacing: "0.12px",
-          },
+            "lineHeight": "16px",
+            "letterSpacing": "0.12px"
+          }
         ],
         "caption-12-medium": [
           "12px",
           {
-            lineHeight: "16px",
-            letterSpacing: "0.12px",
-          },
-        ],
-      },
-    },
-  },
+            "lineHeight": "16px",
+            "letterSpacing": "0.12px"
+          }
+        ]
+      }
+    }
+  }
 }
