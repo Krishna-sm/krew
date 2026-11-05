@@ -78,4 +78,52 @@ describe("createApiEnv", () => {
   it("throws when SMTP_USER is not an email address", () => {
     expect(() => createApiEnv({ ...valid, SMTP_USER: "krew" })).toThrow()
   })
+
+  describe("Firebase App Distribution", () => {
+    const serviceAccount = JSON.stringify({
+      type: "service_account",
+      client_email: "releases@krew-dev.iam.gserviceaccount.com",
+      private_key:
+        "-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n",
+    })
+    const androidAppId = "1:568847499876:android:cc50fcd19377211e5ed571"
+
+    it("leaves both unset when they are missing or empty", () => {
+      const env = createApiEnv({ ...valid, FIREBASE_SERVICE_ACCOUNT: "" })
+      expect(env.FIREBASE_SERVICE_ACCOUNT).toBeUndefined()
+      expect(env.FIREBASE_ANDROID_APP_ID).toBeUndefined()
+    })
+
+    it("parses the service account and the project number from the app ID", () => {
+      const env = createApiEnv({
+        ...valid,
+        FIREBASE_SERVICE_ACCOUNT: serviceAccount,
+        FIREBASE_ANDROID_APP_ID: androidAppId,
+      })
+      expect(env.FIREBASE_SERVICE_ACCOUNT).toEqual({
+        clientEmail: "releases@krew-dev.iam.gserviceaccount.com",
+        privateKey:
+          "-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n",
+      })
+      expect(env.FIREBASE_ANDROID_APP_ID).toEqual({
+        appId: androidAppId,
+        projectNumber: "568847499876",
+      })
+    })
+
+    it.each([
+      ["a service account that is not JSON", { FIREBASE_SERVICE_ACCOUNT: "{" }],
+      [
+        "a service account with no private key",
+        {
+          FIREBASE_SERVICE_ACCOUNT: JSON.stringify({
+            client_email: "releases@krew-dev.iam.gserviceaccount.com",
+          }),
+        },
+      ],
+      ["a malformed app ID", { FIREBASE_ANDROID_APP_ID: "com.krew.app" }],
+    ])("throws on %s", (_, overrides) => {
+      expect(() => createApiEnv({ ...valid, ...overrides })).toThrow()
+    })
+  })
 })
