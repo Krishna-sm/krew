@@ -4,11 +4,11 @@ import {
 } from "@/features/permissions"
 import { QuickActionsSection } from "@/features/quick-actions"
 import { authClient } from "@/lib/auth-client"
-import { BRAND } from "@/lib/brand"
 import { useT } from "@krew/locals/client"
+import { Avatar } from "@krew/ui-native/components/avatar"
 import { Button } from "@krew/ui-native/components/button"
 import { Header } from "@krew/ui-native/components/header"
-import { Image } from "@krew/ui-native/components/image"
+import { Icon } from "@krew/ui-native/components/icon"
 import { Typography } from "@krew/ui-native/components/typography"
 import { router } from "expo-router"
 import { ScrollView, View } from "react-native"
@@ -20,39 +20,55 @@ export default function MainHomeRoute() {
   const { data: session } = authClient.useSession()
   const locationGate = useLocationGate()
 
+  const userName = session?.user?.name ?? "Krishna Agrawal"
+  const employeeId =
+    (session?.user as { employeeId?: string })?.employeeId ?? "xxx"
+
   return (
     <View testID="main-home-screen" className="flex-1 bg-bg">
-      <Header topInset={insets.top} background="none" className="bg-bg">
+      <Header
+        topInset={insets.top}
+        background="none"
+        className="bg-bg"
+        style={{ paddingHorizontal: 20 }}
+      >
         <Header.Content>
-          <View className="flex-row items-center gap-2.5">
-            <Image
-              src={BRAND.splashIcon}
-              alt={BRAND.name}
-              width={32}
-              height={32}
-              fit="contain"
-            />
-            <View className="flex-row items-end">
-              <Typography variant="heading-20" color="text">
-                {BRAND.name.toLowerCase()}
-              </Typography>
-              <View className="mb-1.5 ml-0.5 h-1.5 w-1.5 rounded-full bg-brand" />
-            </View>
+          <View className="flex-col justify-center">
+            <Typography
+              variant="heading-20"
+              color="text"
+              numberOfLines={1}
+              className="font-semibold"
+            >
+              {t("common.home.greeting", { name: userName })}
+            </Typography>
+            <Typography
+              variant="caption-12"
+              color="text-muted"
+              className="mt-0.5"
+            >
+              {t("common.home.employeeId", { id: employeeId })}
+            </Typography>
           </View>
         </Header.Content>
 
-        <Header.Actions>
+        <Header.Actions style={{ marginRight: 0 }}>
           <Header.Action
-            icon="Bell"
+            icon={<Icon name="Bell" size={26} color="text" />}
             accessibilityLabel={t("common.actions.notifications")}
             testID="home-notifications-action"
           />
           <Header.Action
-            icon="User"
             accessibilityLabel={t("common.actions.profile")}
-            onPress={() => router.push("/(main)/(tabs)/settings")}
+            onPress={() => router.push("/settings")}
             testID="home-profile-action"
-          />
+          >
+            <Avatar
+              size="md"
+              src={session?.user?.image}
+              name={session?.user?.name ?? undefined}
+            />
+          </Header.Action>
         </Header.Actions>
       </Header>
 
@@ -65,26 +81,13 @@ export default function MainHomeRoute() {
         }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="mt-4 gap-2">
-          <Typography variant="display-28" color="text">
-            {session?.user?.name
-              ? `Welcome, ${session.user.name}`
-              : t("auth.title")}
-          </Typography>
-          {session?.user?.phoneNumber ? (
-            <Typography variant="body-14" color="text-muted">
-              {session.user.phoneNumber}
-            </Typography>
-          ) : null}
-        </View>
-
         <Button
           variant="primary"
           size="lg"
           loading={locationGate.busy}
           disabled={locationGate.busy}
           onPress={() => locationGate.ensure(() => router.push("/punch"))}
-          className="mt-8 w-full"
+          className="mt-2 w-full"
           testID="punch-entry-button"
         >
           {t("punch.actions.punch")}

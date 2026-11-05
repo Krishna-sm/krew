@@ -1,0 +1,84 @@
+import * as React from "react"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { SettingsScreen } from "./settings-screen"
+
+interface TestProps {
+  testID?: string
+  children?: React.ReactNode
+  onPress?: () => void
+  disabled?: boolean
+  loading?: boolean
+}
+
+type TestElement = React.ReactElement<TestProps>
+
+vi.mock("@krew/locals/client", () => ({
+  useT: () => ({
+    t: (key: string) => key,
+  }),
+}))
+
+vi.mock("@/lib/brand", () => ({
+  BRAND: {
+    name: "Krew",
+    icon: "icon.png",
+    splashIcon: "splash-icon.png",
+    favicon: "favicon.png",
+  },
+}))
+
+vi.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 44, bottom: 34, left: 0, right: 0 }),
+}))
+
+describe("SettingsScreen", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it("renders screen composition with header, profile hero, preferences, and footer", () => {
+    const onBack = vi.fn()
+    const onSignOut = vi.fn()
+    const onViewProfile = vi.fn()
+    const onThemeToggle = vi.fn()
+
+    const element = SettingsScreen({
+      userName: "Ryan Schnetzer",
+      userEmail: "ryansc@acme.co",
+      isDarkTheme: true,
+      appVersion: "v1.2.3",
+      onBack,
+      onSignOut,
+      onViewProfile,
+      onThemeToggle,
+    }) as TestElement
+
+    expect(element.props.testID).toBe("settings-screen")
+
+    const rootChildren = React.Children.toArray(element.props.children)
+    expect(rootChildren.length).toBe(2) // Header + ScrollView
+
+    const header = rootChildren[0] as TestElement
+    const scrollView = rootChildren[1] as TestElement
+
+    const headerChildren = React.Children.toArray(header.props.children)
+    const backButton = headerChildren[0] as TestElement
+    expect(backButton.props.testID).toBe("settings-back-button")
+    backButton.props.onPress?.()
+    expect(onBack).toHaveBeenCalledTimes(1)
+
+    const scrollChildren = React.Children.toArray(scrollView.props.children)
+    expect(scrollChildren.length).toBe(2) // ProfileHero + Section container
+  })
+
+  it("handles sign out loading state", () => {
+    const onSignOut = vi.fn()
+    const element = SettingsScreen({
+      userName: "Test User",
+      signingOut: true,
+      onSignOut,
+    }) as TestElement
+
+    expect(element.props.testID).toBe("settings-screen")
+  })
+})

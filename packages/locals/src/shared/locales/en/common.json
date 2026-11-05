@@ -29,6 +29,10 @@
     "home": "Home",
     "settings": "Settings"
   },
+  "home": {
+    "greeting": "Hi, {{name}}",
+    "employeeId": "Employee ID: {{id}}"
+  },
   "quickActions": {
     "title": "Quick Actions"
   },
@@ -50,5 +54,25 @@
     "dark": "Dark Mode",
     "system": "System",
     "toggle": "Toggle theme"
+  },
+  "settings": {
+    "preferences": "Preferences",
+    "theme": "Theme",
+    "language": "Language",
+    "notifications": "Notifications"
+  },
+  "profile": {
+    "title": "Profile",
+    "viewProfile": "View profile",
+    "attendance": "Attendance",
+    "leavesLeft": "Leaves Left",
+    "kudos": "Kudos",
+    "overview": "Overview",
+    "activity": "Activity",
+    "workSchedule": "Work Schedule",
+    "standardShift": "Standard shift (09:00 AM – 06:00 PM)",
+    "department": "Department",
+    "assignedTeam": "Assigned workspace team",
+    "teamMember": "Team Member"
   }
 }
