@@ -272,7 +272,7 @@
         "@krew/env": "*",
         "@krew/infra": "*",
         "drizzle-orm": "catalog:",
-        "postgres": "^3.4.5",
+        "postgres": "catalog:",
       },
       "devDependencies": {
         "@krew/eslint-config": "*",
@@ -288,6 +288,22 @@
       "name": "@krew/deploy",
       "version": "0.0.0",
       "dependencies": {
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@krew/eslint-config": "*",
+        "@krew/typescript-config": "*",
+        "@types/node": "catalog:",
+        "eslint": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
+    "packages/devtools": {
+      "name": "@krew/devtools",
+      "version": "0.0.0",
+      "dependencies": {
+        "postgres": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -625,6 +641,7 @@
     "hono": "^4.13.13",
     "lucide-react": "^1.61.0",
     "playwright": "^1.64.1",
+    "postgres": "^3.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.91.0",
@@ -1119,6 +1136,8 @@
     "@krew/db": ["@krew/db@workspace:packages/db"],
 
     "@krew/deploy": ["@krew/deploy@workspace:packages/deploy"],
+
+    "@krew/devtools": ["@krew/devtools@workspace:packages/devtools"],
 
     "@krew/email": ["@krew/email@workspace:packages/email"],
 

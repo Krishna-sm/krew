@@ -22,10 +22,15 @@ export interface O11yOptions {
   otlpEndpoint: string | undefined
   samplingRate: number
   logLevel: pino.Level
+  logDir?: string
 }
 
 export function startO11y(options: O11yOptions) {
-  const logger = createLogger(options.serviceName, options.logLevel)
+  const logger = createLogger(
+    options.serviceName,
+    options.logLevel,
+    options.logDir
+  )
   if (!options.otlpEndpoint) {
     return { logger, shutdown: () => Promise.resolve() }
   }

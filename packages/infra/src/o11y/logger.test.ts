@@ -4,6 +4,9 @@ import {
   LoggerProvider,
   SimpleLogRecordProcessor,
 } from "@opentelemetry/sdk-logs"
+import { mkdtempSync, readFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
 import { createLogger } from "./logger"
 
@@ -42,5 +45,22 @@ describe("createLogger", () => {
     createLogger("krew-test", "warn").info("ignored")
 
     expect(exporter.getFinishedLogRecords()).toHaveLength(0)
+  })
+
+  it("appends each record as a JSON line to <logDir>/<service>.ndjson", () => {
+    const logDir = join(mkdtempSync(join(tmpdir(), "krew-logs-")), "nested")
+
+    const logger = createLogger("krew-test", "info", logDir)
+    logger.info({ userId: "u1" }, "first")
+    logger.error("second")
+
+    const lines = readFileSync(join(logDir, "krew-test.ndjson"), "utf8")
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line))
+    expect(lines).toMatchObject([
+      { level: 30, msg: "first", userId: "u1", service: "krew-test" },
+      { level: 50, msg: "second" },
+    ])
   })
 })

@@ -1,4 +1,5 @@
 import { logs, SeverityNumber } from "@opentelemetry/api"
+import { join } from "node:path"
 import pino from "pino"
 import { z } from "zod"
 
@@ -41,12 +42,29 @@ const otelDestination = (serviceName: string): pino.DestinationStream => ({
   },
 })
 
-export const createLogger = (serviceName: string, level: pino.Level) =>
+export const createLogger = (
+  serviceName: string,
+  level: pino.Level,
+  logDir?: string
+) =>
   pino(
     { level, base: { service: serviceName } },
     pino.multistream([
       { level, stream: pino.destination(1) },
       { level, stream: otelDestination(serviceName) },
+      ...(logDir
+        ? [
+            {
+              level,
+              stream: pino.destination({
+                dest: join(logDir, `${serviceName}.ndjson`),
+                mkdir: true,
+                append: true,
+                sync: true,
+              }),
+            },
+          ]
+        : []),
     ])
   )
 
