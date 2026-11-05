@@ -1,6 +1,7 @@
 import StorybookUI from "@/.rnstorybook"
 import { mobileEnv } from "@/env"
 import { NetworkAlertHost } from "@/features/network"
+import { NavigationThemeProvider } from "@/features/theme/components/navigation-theme-provider"
 import { ThemeSystemUI } from "@/features/theme/components/theme-system-ui"
 import { useRestoredThemePreference } from "@/features/theme/hooks/use-restored-theme-preference"
 import { StorageKey, storage } from "@/hooks/use-storage"
@@ -84,7 +85,9 @@ function RootContent() {
       {mobileEnv.EXPO_PUBLIC_STORYBOOK ? (
         <StorybookUI />
       ) : (
-        <Stack screenOptions={{ headerShown: false }} />
+        <NavigationThemeProvider>
+          <Stack screenOptions={{ headerShown: false }} />
+        </NavigationThemeProvider>
       )}
     </>
   )
