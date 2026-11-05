@@ -425,6 +425,7 @@ Styled with NativeWind `className`.
 - Without `snapPoints` the sheet opens at its content height and has no other snap point, so it never rests partly open; dragging it down closes it. For a content-fit sheet, put everything except `Header` and `Footer` inside `Body`, or it isn't counted in the height.
 - A sheet opened while another is open stacks on top, and its backdrop dims the one below.
 - `Backdrop`, `Handle`, `Header` and `Footer` must be direct children. Needs `GestureHandlerRootView` and `BottomSheetModalProvider` at the app root, which `apps/mobile/app/_layout.tsx` already provides.
+- Keyboard: focusing an `Input` inside the sheet lifts the sheet and its `Footer` above the keyboard. Hiding the keyboard returns the sheet to its snap point, and dragging the sheet dismisses the keyboard first. The `ApplyLeaveForm` recipe story shows it.
 
 ### Button
 
@@ -524,6 +525,7 @@ Styled with NativeWind `className`.
 - `Input`, or `InputGroup` with `InputGroup.Prefix`, `InputGroup.Input` and `InputGroup.Suffix`.
 - `invalid` · `disabled` · `readOnly`. Outside a `Field`, pass `accessibilityLabel`.
 - The focus border shows only with `forceFocused`.
+- Inside a `BottomSheet` it renders gorhom's `BottomSheetTextInput`, so focusing it moves the sheet above the keyboard. Outside a sheet it is a plain `TextInput`. Use `Input` in sheets, never a raw `TextInput`.
 
 ### InputOTP
 

@@ -9,6 +9,7 @@ export const BottomSheetModal = host("GorhomBottomSheetModal")
 export const BottomSheetBackdrop = host("GorhomBackdrop")
 export const BottomSheetFooter = host("GorhomFooter")
 export const BottomSheetScrollView = host("GorhomScrollView")
+export const BottomSheetTextInput = host("GorhomTextInput")
 
 export const useBottomSheetSpringConfigs = (config: object) => ({
   type: "spring",
@@ -31,6 +32,9 @@ export const internal = {
   animatedDetentsState: { get: () => internal.detents },
   animateToPosition: (() => {}) as (...args: unknown[]) => void,
   defaultOnEnd: (() => {}) as (...args: unknown[]) => void,
+  insideSheet: false,
 }
 
-export const useBottomSheetInternal = () => internal
+export function useBottomSheetInternal(unsafe?: boolean) {
+  return unsafe && !internal.insideSheet ? null : internal
+}

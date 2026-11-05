@@ -402,6 +402,10 @@ function BottomSheetRoot({
       snapPoints={stableSnapPoints}
       enableDynamicSizing={sizesToContent}
       enablePanDownToClose={dismissible}
+      keyboardBehavior="interactive"
+      keyboardBlurBehavior="restore"
+      android_keyboardInputMode="adjustResize"
+      enableBlurKeyboardOnGesture
       stackBehavior="push"
       gestureEventsHandlersHook={useDismissThresholdHandlers}
       animationConfigs={reduceMotion ? fade : spring}

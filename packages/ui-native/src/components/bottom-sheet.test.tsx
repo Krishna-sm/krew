@@ -172,6 +172,14 @@ describe("BottomSheet (Native)", () => {
     })
   })
 
+  it("moves above the keyboard, restores on keyboard hide, and dismisses the keyboard on drag", () => {
+    const sheet = renderSheet()
+    expect(sheet.props.keyboardBehavior).toBe("interactive")
+    expect(sheet.props.keyboardBlurBehavior).toBe("restore")
+    expect(sheet.props.android_keyboardInputMode).toBe("adjustResize")
+    expect(sheet.props.enableBlurKeyboardOnGesture).toBe(true)
+  })
+
   it("stacks a nested sheet over its parent instead of hiding the parent", () => {
     expect(renderSheet().props.stackBehavior).toBe("push")
   })
