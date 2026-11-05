@@ -32,7 +32,7 @@ export function NetworkErrorView({
     <View
       testID={testID}
       style={style}
-      className={["flex-1 items-center justify-center p-6", className]
+      className={["flex-1 items-center justify-center bg-bg p-6", className]
         .filter(Boolean)
         .join(" ")}
     >
