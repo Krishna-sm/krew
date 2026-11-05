@@ -1,4 +1,8 @@
 import {
+  BottomSheetTextInput,
+  useBottomSheetInternal,
+} from "@gorhom/bottom-sheet"
+import {
   clampMaxLength,
   formatCharacterCount,
   getCharacterCount,
@@ -270,6 +274,12 @@ InputGroupCounter.__inputPrimitive = "counter" as const
 
 export type TextInputHandle = React.ComponentRef<typeof TextInput>
 
+// BottomSheetTextInput forwards the native TextInput, but @gorhom/bottom-sheet 5.2
+// types its ref as gesture-handler's TextInput component
+// (lib/typescript/components/bottomSheetTextInput/BottomSheetTextInput.d.ts).
+const isTextInputHandle = (node: unknown): node is TextInputHandle =>
+  typeof node === "object" && node !== null && "focus" in node && "blur" in node
+
 export interface InputProps extends Omit<TextInputProps, "ref"> {
   ref?: React.Ref<TextInputHandle>
   invalid?: boolean
@@ -309,6 +319,7 @@ export function InputGroupInput({
   ...props
 }: InputProps) {
   const isDark = useColorScheme() === "dark"
+  const insideSheet = useBottomSheetInternal(true) !== null
   const isDisabled = Boolean(disabled)
   const isReadOnly = Boolean(readOnly)
 
@@ -367,27 +378,33 @@ export function InputGroupInput({
     style,
   ]
 
-  return (
-    <TextInput
-      ref={setRefs}
-      editable={isEditable}
-      maxLength={preventOverflow ? maxLength : undefined}
-      onChangeText={handleChangeText}
-      value={value}
-      defaultValue={defaultValue}
-      placeholderTextColor={resolvedPlaceholderColor}
-      cursorColor={resolvedCursorColor}
-      selectionColor={resolvedSelectionColor}
-      onFocus={onFocus}
-      onBlur={onBlur}
-      accessibilityLabel={accessibilityLabel}
-      accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled: isDisabled }}
-      testID={testID}
-      style={inputStyles}
-      className={className}
-      {...props}
+  const fieldProps = {
+    editable: isEditable,
+    maxLength: preventOverflow ? maxLength : undefined,
+    onChangeText: handleChangeText,
+    value,
+    defaultValue,
+    placeholderTextColor: resolvedPlaceholderColor,
+    cursorColor: resolvedCursorColor,
+    selectionColor: resolvedSelectionColor,
+    onFocus,
+    onBlur,
+    accessibilityLabel,
+    accessibilityHint,
+    accessibilityState: { disabled: isDisabled },
+    testID,
+    style: inputStyles,
+    className,
+    ...props,
+  } satisfies TextInputProps
+
+  return insideSheet ? (
+    <BottomSheetTextInput
+      ref={(node) => setRefs(isTextInputHandle(node) ? node : null)}
+      {...fieldProps}
     />
+  ) : (
+    <TextInput ref={setRefs} {...fieldProps} />
   )
 }
 InputGroupInput.__inputPrimitive = "input" as const

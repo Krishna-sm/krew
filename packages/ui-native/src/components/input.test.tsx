@@ -1,5 +1,7 @@
 import * as React from "react"
-import { describe, expect, it, vi } from "vitest"
+import { TextInput } from "react-native"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { internal } from "../__mocks__/gorhom-bottom-sheet"
 import { Button } from "./button"
 import { Icon } from "./icon"
 import { Input, InputGroup, type TextInputHandle } from "./input"
@@ -211,5 +213,38 @@ describe("Input & InputGroup (Native)", () => {
     ) as TestElement
     expect(counter).toBeDefined()
     expect(counter.props.className).toContain("self-end")
+  })
+
+  describe("inside a BottomSheet", () => {
+    afterEach(() => {
+      internal.insideSheet = false
+    })
+
+    it("renders the sheet's keyboard-aware text input so the sheet moves above the keyboard", () => {
+      internal.insideSheet = true
+      const field = InputGroup.Input({ placeholder: "Role name" })
+
+      expect(field.type).not.toBe(TextInput)
+      expect(field.props.placeholder).toBe("Role name")
+      expect(field.props.testID).toBe("input-field")
+    })
+
+    it("renders a plain TextInput outside a sheet", () => {
+      expect(InputGroup.Input({ placeholder: "Email" }).type).toBe(TextInput)
+    })
+
+    it("forwards the native input from the sheet's text input to the caller's ref", () => {
+      internal.insideSheet = true
+      const ref = vi.fn()
+      const field = InputGroup.Input({ ref }) as React.ReactElement<{
+        ref: (node: unknown) => void
+      }>
+      const native = { focus: vi.fn(), blur: vi.fn() }
+
+      field.props.ref(native)
+      expect(ref).toHaveBeenCalledWith(native)
+      field.props.ref(undefined)
+      expect(ref).toHaveBeenLastCalledWith(null)
+    })
   })
 })
