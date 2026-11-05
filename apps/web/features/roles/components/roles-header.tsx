@@ -56,7 +56,7 @@ export function RolesHeader({
                 </Button>
 
                 <Button
-                  variant="primary"
+                  variant="secondary"
                   size="sm"
                   onClick={onOpenReview}
                   disabled={isApplying}
