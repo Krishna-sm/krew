@@ -12,8 +12,6 @@ export interface RolesRailProps {
   selectedRoleId: string
   dirtyRoleIds: ReadonlySet<string>
   onSelectRole: (roleId: string) => void
-  canCreateRole?: boolean
-  onCreateRole?: () => void
 }
 
 export function RolesRail({
@@ -21,8 +19,6 @@ export function RolesRail({
   selectedRoleId,
   dirtyRoleIds,
   onSelectRole,
-  canCreateRole = false,
-  onCreateRole,
 }: RolesRailProps) {
   const { t } = useT()
 
@@ -31,19 +27,6 @@ export function RolesRail({
       aria-label={t("role.title")}
       className="flex w-full flex-col gap-1.5 overflow-y-auto border-b border-border bg-transparent p-4 md:w-72 md:shrink-0 md:border-b-0 md:border-r"
     >
-      {canCreateRole && onCreateRole && (
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={onCreateRole}
-          className="mb-2 w-full justify-center gap-2"
-        >
-          <Icon name="Plus" size="sm" />
-          <Typography as="span" variant="caption-12-medium">
-            {t("role.createRole")}
-          </Typography>
-        </Button>
-      )}
       {roles.map((role) => {
         const isSelected = role.id === selectedRoleId
         const isDraft = dirtyRoleIds.has(role.id)

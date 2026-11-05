@@ -62,7 +62,7 @@ export class RoleService {
     }
 
     const existing = await this.repository.findRoleByName(name)
-    if (existing && existing.id !== roleId) {
+    if (existing) {
       throw new ConflictError(
         "ROLE_NAME_EXISTS",
         `A role with the name "${name}" already exists`,

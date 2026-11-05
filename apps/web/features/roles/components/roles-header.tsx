@@ -4,6 +4,7 @@ import { HasPermission } from "@/lib/access-control"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
 import { Button } from "@krew/ui/components/button"
+import { Icon } from "@krew/ui/components/icon"
 import { Typography } from "@krew/ui/components/typography"
 
 export interface RolesHeaderProps {
@@ -12,6 +13,8 @@ export interface RolesHeaderProps {
   isApplying: boolean
   onDiscard: () => void
   onOpenReview: () => void
+  canEditRoles?: boolean
+  onCreateRole?: () => void
 }
 
 export function RolesHeader({
@@ -20,6 +23,8 @@ export function RolesHeader({
   isApplying,
   onDiscard,
   onOpenReview,
+  canEditRoles = true,
+  onCreateRole,
 }: RolesHeaderProps) {
   const { t } = useT()
 
@@ -35,31 +40,49 @@ export function RolesHeader({
       </div>
 
       <HasPermission resource="roles" action="edit" fallback={null}>
-        {isDirty && (
+        {canEditRoles && (
           <div className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onDiscard}
-              disabled={isApplying}
-            >
-              <Typography variant="body-14-medium">
-                {t("role.discard")}
-              </Typography>
-            </Button>
+            {isDirty && (
+              <>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onDiscard}
+                  disabled={isApplying}
+                >
+                  <Typography variant="body-14-medium">
+                    {t("role.discard")}
+                  </Typography>
+                </Button>
 
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={onOpenReview}
-              disabled={isApplying}
-              className="gap-2"
-            >
-              <Typography variant="body-14-medium">
-                {t("role.reviewChanges")}
-              </Typography>
-              <Badge variant="warning">{changedCount}</Badge>
-            </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={onOpenReview}
+                  disabled={isApplying}
+                  className="gap-2"
+                >
+                  <Typography variant="body-14-medium">
+                    {t("role.reviewChanges")}
+                  </Typography>
+                  <Badge variant="warning">{changedCount}</Badge>
+                </Button>
+              </>
+            )}
+
+            {onCreateRole && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={onCreateRole}
+                className="gap-1.5"
+              >
+                <Icon name="Plus" size="sm" color="surface" />
+                <Typography variant="body-14-medium">
+                  {t("role.createRole")}
+                </Typography>
+              </Button>
+            )}
           </div>
         )}
       </HasPermission>

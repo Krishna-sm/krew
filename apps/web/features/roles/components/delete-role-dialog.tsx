@@ -1,6 +1,7 @@
 "use client"
 
 import type { RoleSummaryResponse } from "@krew/contracts-access-control"
+import { getErrorMessage } from "@krew/infra/api-error"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Icon } from "@krew/ui/components/icon"
@@ -43,9 +44,7 @@ export function DeleteRoleDialog({
       await onConfirm(role.id)
       handleClose(false)
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : t("role.notifications.error")
-      setServerError(message)
+      setServerError(getErrorMessage(err, t("role.notifications.error")))
     }
   }
 
