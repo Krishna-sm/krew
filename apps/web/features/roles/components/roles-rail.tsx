@@ -39,7 +39,9 @@ export function RolesRail({
           className="mb-2 w-full justify-center gap-2"
         >
           <Icon name="Plus" size="sm" />
-          <span>{t("role.createRole")}</span>
+          <Typography as="span" variant="caption-12-medium">
+            {t("role.createRole")}
+          </Typography>
         </Button>
       )}
       {roles.map((role) => {

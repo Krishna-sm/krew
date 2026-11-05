@@ -108,10 +108,14 @@ export function ReviewChangesModal({
             onClick={() => onOpenChange(false)}
             disabled={isApplying}
           >
-            {t("role.reviewModal.cancel")}
+            <Typography variant="body-14-medium">
+              {t("role.reviewModal.cancel")}
+            </Typography>
           </Button>
           <Button variant="primary" loading={isApplying} onClick={onApply}>
-            {t("role.reviewModal.confirmApply")}
+            <Typography variant="body-14-medium">
+              {t("role.reviewModal.confirmApply")}
+            </Typography>
           </Button>
         </Modal.Footer>
       </Modal.Content>
