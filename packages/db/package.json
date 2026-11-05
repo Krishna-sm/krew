@@ -22,7 +22,7 @@
     "@krew/env": "*",
     "@krew/infra": "*",
     "drizzle-orm": "catalog:",
-    "postgres": "^3.4.5"
+    "postgres": "catalog:"
   },
   "devDependencies": {
     "@krew/eslint-config": "*",

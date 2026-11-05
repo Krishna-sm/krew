@@ -19,6 +19,7 @@ Bun + Turborepo monorepo for an internal HR and attendance app. Product, archite
 | `packages/db`                | `@krew/db`: Drizzle schema and client                                                            |
 | `packages/infra`             | `@krew/infra`: domain errors, validation, forms, and o11y (read `docs/infra.md` first)           |
 | `packages/deploy`            | `@krew/deploy`: Vercel deploy, preview cleanup and smoke tests                                   |
+| `packages/devtools`          | `@krew/devtools`: local debugging CLIs for logs and the database (see Debugging below)           |
 | `packages/eslint-config`     | Shared lint rules, including the restricted UI imports                                           |
 | `packages/typescript-config` | Shared tsconfig bases                                                                            |
 
@@ -38,6 +39,19 @@ bun run build
 ```
 
 Run lint, typecheck and test before you say a change is done.
+
+## Debugging
+
+Read these before guessing at a runtime bug.
+
+```sh
+bun run logs -- --level warn -n 50     # api/web logs from .logs/ (needs LOG_DIR in .env); --service api|web, --grep, --follow, --json
+bun run logs:prod -- --level error --since 1h   # production API logs through the Vercel CLI
+bun run db:status                       # applied vs pending migrations, edited migration files, row counts
+bun run db:query "select * from role"   # one statement in a read-only transaction; --json
+```
+
+`db:status` and `db:query` take `--target prod`, which reads `PROD_DATABASE_URL` from `.env` and asks before it connects. Run them against prod only when the developer says so.
 
 ## Rules
 

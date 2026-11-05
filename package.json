@@ -24,7 +24,11 @@
     "db:reset": "docker compose down -v && docker compose up -d --wait",
     "db:generate": "bun --env-file=../../.env run --cwd packages/db db:generate",
     "db:migrate": "bun --env-file=../../.env run --cwd packages/db db:migrate",
-    "db:seed:super-admin": "bun --env-file=../../.env run --cwd packages/db db:seed:super-admin"
+    "db:seed:super-admin": "bun --env-file=../../.env run --cwd packages/db db:seed:super-admin",
+    "db:status": "bun --env-file=.env packages/devtools/src/cli/db-status.ts",
+    "db:query": "bun --env-file=.env packages/devtools/src/cli/db-query.ts",
+    "logs": "bun --env-file=.env packages/devtools/src/cli/logs.ts",
+    "logs:prod": "vercel logs --project krew-api --environment production --no-branch --expand"
   },
   "devDependencies": {
     "husky": "^9.1.7",
@@ -73,6 +77,7 @@
       "hono": "^4.13.13",
       "lucide-react": "^1.61.0",
       "playwright": "^1.64.1",
+      "postgres": "^3.4.5",
       "react": "19.3.0",
       "react-dom": "19.3.0",
       "react-hook-form": "^7.91.0",

@@ -28,6 +28,16 @@ describe("createInfraEnv", () => {
     ).toBeUndefined()
   })
 
+  it("accepts an absolute LOG_DIR", () => {
+    expect(createInfraEnv({ ...valid, LOG_DIR: "/repo/.logs" }).LOG_DIR).toBe(
+      "/repo/.logs"
+    )
+  })
+
+  it("throws when LOG_DIR is relative", () => {
+    expect(() => createInfraEnv({ ...valid, LOG_DIR: ".logs" })).toThrow()
+  })
+
   it("throws when OTEL_EXPORTER_OTLP_ENDPOINT is set but not a url", () => {
     expect(() =>
       createInfraEnv({ ...valid, OTEL_EXPORTER_OTLP_ENDPOINT: "collector" })

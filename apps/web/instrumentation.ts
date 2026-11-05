@@ -10,5 +10,6 @@ export async function register() {
     otlpEndpoint: infraEnv.OTEL_EXPORTER_OTLP_ENDPOINT,
     samplingRate: infraEnv.OTEL_SAMPLING_RATE,
     logLevel: infraEnv.LOG_LEVEL,
+    logDir: infraEnv.LOG_DIR,
   })
 }
