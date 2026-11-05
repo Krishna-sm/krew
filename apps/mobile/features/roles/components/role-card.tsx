@@ -26,7 +26,7 @@ export function RoleCard({
       testID={`role-card-${role.id}`}
       onPress={onPress}
       accessibilityLabel={role.name}
-      className="w-full flex-col items-stretch justify-start rounded-card border border-border bg-surface p-4 shadow-none"
+      className="w-full flex-col items-stretch justify-start rounded-card p-4 shadow-none"
     >
       <View className="w-full flex-row items-center justify-between">
         <View className="flex-1 flex-row items-center gap-2 pr-2">

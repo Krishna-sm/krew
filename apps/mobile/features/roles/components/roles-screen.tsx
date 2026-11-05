@@ -151,16 +151,16 @@ export function RolesScreen({
       )}
 
       <HasPermission resource="roles" action="edit" fallback={null}>
-        <View
-          className="absolute right-5"
-          style={{ bottom: insets.bottom + 20 }}
-        >
-          <FloatingActionButton
-            onPress={handleCreatePress}
-            accessibilityLabel={t("role.createRole")}
-            testID="roles-fab-create-role"
-          />
-        </View>
+        <FloatingActionButton
+          onPress={handleCreatePress}
+          accessibilityLabel={t("role.createRole")}
+          testID="roles-fab-create-role"
+          style={{
+            position: "absolute",
+            right: 16,
+            bottom: Math.max(insets.bottom, 16) + 16,
+          }}
+        />
       </HasPermission>
 
       <CreateRoleSheet
