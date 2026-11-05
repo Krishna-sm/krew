@@ -4,16 +4,19 @@ import { Button } from "@krew/ui-native/components/button"
 import { Header } from "@krew/ui-native/components/header"
 import { Image } from "@krew/ui-native/components/image"
 import { Typography } from "@krew/ui-native/components/typography"
-import Constants from "expo-constants"
+import { nativeApplicationVersion, nativeBuildVersion } from "expo-application"
 import { ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { formatAppVersion } from "../lib/app-version"
 import type { SettingsScreenProps } from "../types"
 import { ProfileHero } from "./profile-hero"
 import { SettingRow } from "./setting-row"
 import { SettingSection } from "./setting-section"
 
-const rawAppVersion = Constants.expoConfig?.version ?? ""
-const DEFAULT_APP_VERSION = rawAppVersion || undefined
+const DEFAULT_APP_VERSION = formatAppVersion(
+  nativeApplicationVersion,
+  nativeBuildVersion
+)
 
 export function SettingsScreen({
   userName,
@@ -38,12 +41,6 @@ export function SettingsScreen({
   const resolvedLanguageLabel = languageLabel ?? t("common.language.english")
   const resolvedNotificationsLabel =
     notificationsLabel ?? t("common.status.enabled")
-  const resolvedVersion = appVersion ?? DEFAULT_APP_VERSION
-  const displayVersion = resolvedVersion
-    ? resolvedVersion.startsWith("v")
-      ? resolvedVersion
-      : `v${resolvedVersion}`
-    : undefined
 
   return (
     <View testID={testID} className="flex-1 bg-bg">
@@ -121,7 +118,7 @@ export function SettingsScreen({
             </Button>
           )}
 
-          {displayVersion ? (
+          {appVersion ? (
             <View className="mt-4 items-center justify-center gap-1.5">
               <Image
                 src={BRAND.splashIcon}
@@ -136,7 +133,7 @@ export function SettingsScreen({
                 color="text-muted"
                 testID="settings-app-version"
               >
-                {displayVersion}
+                {appVersion}
               </Typography>
             </View>
           ) : null}

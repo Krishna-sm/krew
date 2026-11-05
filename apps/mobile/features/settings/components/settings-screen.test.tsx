@@ -12,6 +12,19 @@ interface TestProps {
 
 type TestElement = React.ReactElement<TestProps>
 
+function findByTestID(
+  node: React.ReactNode,
+  testID: string
+): TestElement | undefined {
+  if (!React.isValidElement<TestProps>(node)) return undefined
+  if (node.props.testID === testID) return node
+  for (const child of React.Children.toArray(node.props.children)) {
+    const found = findByTestID(child, testID)
+    if (found) return found
+  }
+  return undefined
+}
+
 vi.mock("@krew/locals/client", () => ({
   useT: () => ({
     t: (key: string) => key,
@@ -82,12 +95,14 @@ describe("SettingsScreen", () => {
     expect(element.props.testID).toBe("settings-screen")
   })
 
-  it("defaults app version to Constants version when not provided", () => {
+  it("defaults app version to the native version and build number", () => {
     const element = SettingsScreen({
       userName: "Test User",
     }) as TestElement
 
-    expect(element.props.testID).toBe("settings-screen")
+    expect(findByTestID(element, "settings-app-version")?.props.children).toBe(
+      "v1.0.0 (1)"
+    )
   })
 
   it("hides app version line when version is not available", () => {
@@ -96,6 +111,6 @@ describe("SettingsScreen", () => {
       appVersion: null,
     }) as TestElement
 
-    expect(element.props.testID).toBe("settings-screen")
+    expect(findByTestID(element, "settings-app-version")).toBeUndefined()
   })
 })
