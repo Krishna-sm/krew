@@ -8,6 +8,7 @@
     "dev:ios": "bun --env-file=.env turbo run @krew/mobile#dev:ios @krew/api#dev --env-mode=loose",
     "dev:android:storybook": "EXPO_PUBLIC_STORYBOOK=true bun --env-file=.env turbo run @krew/mobile#dev:android --env-mode=loose",
     "dev:ios:storybook": "EXPO_PUBLIC_STORYBOOK=true bun --env-file=.env turbo run @krew/mobile#dev:ios --env-mode=loose",
+    "distribute:android": "bun --env-file=.env exec 'bash apps/mobile/scripts/distribute-android.sh'",
     "build": "NODE_ENV=production bun --env-file=.env turbo run build",
     "lint": "turbo run lint",
     "typecheck": "bun --env-file=.env turbo run typecheck",

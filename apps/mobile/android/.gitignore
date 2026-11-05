@@ -18,3 +18,6 @@ app/src/main/java/inline/
 
 # Bundle artifacts
 *.jsbundle
+
+# Firebase SDK config: not used, App Distribution only needs the app ID
+google-services.json
