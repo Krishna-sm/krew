@@ -29,10 +29,14 @@ Run lint and typecheck before declaring any task done.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
-## Building with EAS
+## Distributing test builds
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+Android test builds go to Firebase App Distribution. EAS is not used.
+
+- **CI**: push a tag like `v1.2.0-app`. `.github/workflows/distribute-android.yml` builds the release APK as version `1.2.0`, build number `github.run_number`, and sends it to the tester group. It needs the `FIREBASE_SERVICE_ACCOUNT` secret (role: Firebase App Distribution Admin) and the `RELEASE_API_URL`, `FIREBASE_ANDROID_APP_ID` and `FIREBASE_TESTER_GROUPS` variables.
+- **Local**: `bun run distribute:android` runs the same `scripts/distribute-android.sh` with the values from the root `.env`, as `1.0.0 (1)` unless `APP_VERSION_NAME` and `APP_VERSION_CODE` are set. Sign in once with `bunx firebase-tools@15.34.1 login`.
+
+The APK is signed with the committed debug keystore, which is fine for testers but not for the Play Store. `EXPO_PUBLIC_*` values are bundled at build time, and a release build blocks cleartext HTTP, so `RELEASE_API_URL` must be the deployed `https` API. The version comes from `-PappVersionName` / `-PappVersionCode` in `android/app/build.gradle`, and the settings footer reads it back through `expo-application`.
 
 ## Rules
 
