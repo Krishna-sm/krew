@@ -7,8 +7,6 @@ import { Typography } from "@krew/ui-native/components/typography"
 import { useColorScheme, View } from "react-native"
 import type { LanguageSheetProps } from "../types"
 
-export { type LanguageSheetProps }
-
 const LANGUAGE_LABELS: Record<Locale, TranslationKey> = {
   en: "common.language.english",
   hi: "common.language.hindi",

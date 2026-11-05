@@ -19,8 +19,8 @@ export function SettingsScreen({
   userImage,
   isDarkTheme = false,
   onThemeToggle,
-  languageLabel = "English",
-  notificationsLabel = "Enabled",
+  languageLabel,
+  notificationsLabel,
   appVersion = DEFAULT_APP_VERSION,
   signingOut = false,
   onSignOut,
@@ -32,6 +32,9 @@ export function SettingsScreen({
 }: SettingsScreenProps) {
   const { t } = useT()
   const insets = useSafeAreaInsets()
+  const resolvedLanguageLabel = languageLabel ?? t("common.language.english")
+  const resolvedNotificationsLabel =
+    notificationsLabel ?? t("common.status.enabled")
 
   return (
     <View testID={testID} className="flex-1 bg-bg">
@@ -83,14 +86,14 @@ export function SettingsScreen({
             <SettingRow
               icon="Languages"
               title={t("common.settings.language")}
-              value={languageLabel}
+              value={resolvedLanguageLabel}
               onPress={onLanguagePress}
               testID="settings-language-row"
             />
             <SettingRow
               icon="Bell"
               title={t("common.settings.notifications")}
-              value={notificationsLabel}
+              value={resolvedNotificationsLabel}
               onPress={onNotificationsPress}
               testID="settings-notifications-row"
             />

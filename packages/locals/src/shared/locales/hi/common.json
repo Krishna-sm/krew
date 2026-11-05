@@ -19,7 +19,9 @@
     "error": "एक त्रुटि हुई",
     "notFound": "नहीं मिला",
     "offline": "कोई इंटरनेट कनेक्शन नहीं",
-    "offlineDescription": "अपना कनेक्शन जांचें और पुन: प्रयास करें।"
+    "offlineDescription": "अपना कनेक्शन जांचें और पुन: प्रयास करें।",
+    "enabled": "सक्रिय",
+    "disabled": "निष्क्रिय"
   },
   "language": {
     "english": "अंग्रेज़ी",
@@ -31,6 +33,7 @@
   },
   "home": {
     "greeting": "नमस्ते, {{name}}",
+    "greetingFallback": "नमस्ते",
     "employeeId": "कर्मचारी आईडी: {{id}}"
   },
   "quickActions": {

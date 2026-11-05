@@ -20,9 +20,10 @@ export default function MainHomeRoute() {
   const { data: session } = authClient.useSession()
   const locationGate = useLocationGate()
 
-  const userName = session?.user?.name ?? "Krishna Agrawal"
-  const employeeId =
-    (session?.user as { employeeId?: string })?.employeeId ?? "xxx"
+  const userName = session?.user?.name
+  const employeeId = session?.user?.id
+    ? session.user.id.slice(0, 8).toUpperCase()
+    : "—"
 
   return (
     <View testID="main-home-screen" className="flex-1 bg-bg">
@@ -40,7 +41,9 @@ export default function MainHomeRoute() {
               numberOfLines={1}
               className="font-semibold"
             >
-              {t("common.home.greeting", { name: userName })}
+              {userName
+                ? t("common.home.greeting", { name: userName })
+                : t("common.home.greetingFallback")}
             </Typography>
             <Typography
               variant="caption-12"
