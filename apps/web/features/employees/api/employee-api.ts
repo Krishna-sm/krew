@@ -3,13 +3,37 @@ import type {
   CheckEmployeeAvailabilityQuery,
   CreateEmployeeInput,
   EmployeeAvailabilityResponse,
+  EmployeeListResponse,
   EmployeeResponse,
+  GetEmployeesQuery,
   UpdateEmployeeInput,
 } from "@krew/contracts-employee"
 import * as React from "react"
 
 export function createEmployeeApi(client: ApiClient = apiClient) {
   return {
+    async getEmployees(
+      query: GetEmployeesQuery = {}
+    ): Promise<EmployeeListResponse> {
+      return apiResponse<EmployeeListResponse>(
+        client.api.employees.$get({
+          query: {
+            search: query.search || undefined,
+            departmentId: query.departmentId || undefined,
+            designationId: query.designationId || undefined,
+            roleId: query.roleId || undefined,
+            status: query.status || undefined,
+            page: query.page !== undefined ? String(query.page) : undefined,
+            pageSize:
+              query.pageSize !== undefined ? String(query.pageSize) : undefined,
+            sortBy: query.sortBy || undefined,
+            sortOrder: query.sortOrder || undefined,
+          },
+        }),
+        "get employees"
+      )
+    },
+
     async createEmployee(
       input: CreateEmployeeInput
     ): Promise<EmployeeResponse> {

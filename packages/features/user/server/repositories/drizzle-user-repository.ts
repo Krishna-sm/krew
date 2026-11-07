@@ -1,12 +1,25 @@
 import type {
   CreateEmployeeOutput,
+  EmployeeSummaryResponse,
+  GetEmployeesQueryOutput,
   UpdateEmployeeOutput,
 } from "@krew/contracts-employee"
 import type { Database } from "@krew/db"
 import { department, designation, role, user } from "@krew/db/schema"
 import { ConflictError, NotFoundError } from "@krew/infra/errors"
 import { buildRowPatch } from "@krew/infra/validation"
-import { and, eq, isNull, ne } from "drizzle-orm"
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  isNotNull,
+  isNull,
+  ne,
+  or,
+} from "drizzle-orm"
 import type { EmployeeRecord, UserProfile } from "../dtos/user"
 import type {
   DepartmentCheckRecord,
@@ -263,5 +276,120 @@ export class DrizzleUserRepository implements IUserRepository {
     }
 
     return { emailAvailable, phoneAvailable }
+  }
+
+  async findEmployees(query: GetEmployeesQueryOutput): Promise<{
+    items: EmployeeSummaryResponse[]
+    totalCount: number
+  }> {
+    const conditions = []
+
+    if (query.status === "archived") {
+      conditions.push(isNotNull(user.archivedAt))
+    } else {
+      conditions.push(isNull(user.archivedAt))
+    }
+
+    if (query.search) {
+      const pattern = `%${query.search}%`
+      conditions.push(
+        or(
+          ilike(user.name, pattern),
+          ilike(user.email, pattern),
+          ilike(user.phoneNumber, pattern)
+        )
+      )
+    }
+
+    if (query.departmentId) {
+      conditions.push(eq(user.departmentId, query.departmentId))
+    }
+
+    if (query.designationId) {
+      conditions.push(eq(user.designationId, query.designationId))
+    }
+
+    if (query.roleId) {
+      conditions.push(eq(user.roleId, query.roleId))
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined
+
+    const [countResult] = await this.db
+      .select({ total: count() })
+      .from(user)
+      .where(whereClause)
+
+    const totalCount = Number(countResult?.total ?? 0)
+
+    let sortColumn
+    switch (query.sortBy) {
+      case "name":
+        sortColumn = user.name
+        break
+      case "department":
+        sortColumn = department.name
+        break
+      case "designation":
+        sortColumn = designation.name
+        break
+      case "role":
+        sortColumn = role.name
+        break
+      case "createdAt":
+      default:
+        sortColumn = user.createdAt
+        break
+    }
+
+    const orderExpr =
+      query.sortOrder === "asc" ? asc(sortColumn) : desc(sortColumn)
+    const offset = (query.page - 1) * query.pageSize
+
+    const rows = await this.db
+      .select({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phoneNumber: user.phoneNumber,
+        image: user.image,
+        department: department.name,
+        designation: designation.name,
+        role: role.name,
+        createdAt: user.createdAt,
+        archivedAt: user.archivedAt,
+      })
+      .from(user)
+      .leftJoin(department, eq(user.departmentId, department.id))
+      .leftJoin(designation, eq(user.designationId, designation.id))
+      .innerJoin(role, eq(user.roleId, role.id))
+      .where(whereClause)
+      .orderBy(orderExpr)
+      .limit(query.pageSize)
+      .offset(offset)
+
+    const items: EmployeeSummaryResponse[] = rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      email: row.email,
+      phoneNumber: row.phoneNumber,
+      image: row.image,
+      department: row.department ?? null,
+      designation: row.designation ?? null,
+      role: row.role,
+      status: row.archivedAt ? "archived" : "active",
+      createdAt:
+        row.createdAt instanceof Date
+          ? row.createdAt.toISOString()
+          : String(row.createdAt),
+      archivedAt:
+        row.archivedAt instanceof Date
+          ? row.archivedAt.toISOString()
+          : row.archivedAt
+            ? String(row.archivedAt)
+            : null,
+    }))
+
+    return { items, totalCount }
   }
 }

@@ -1,6 +1,9 @@
 import { departmentResponseSchema } from "@krew/contracts-department"
 import { designationResponseSchema } from "@krew/contracts-designation"
-import { employeeResponseSchema } from "@krew/contracts-employee"
+import {
+  employeeListResponseSchema,
+  employeeResponseSchema,
+} from "@krew/contracts-employee"
 import { ROLE_IDS } from "@krew/db/schema"
 import { DEFAULT_SUPER_ADMIN, seedSuperAdmin } from "@krew/db/seed/super-admin"
 import { createTestDatabase, type TestDatabase } from "@krew/db/testing"
@@ -426,5 +429,37 @@ describe("POST /api/employees", () => {
     expect(patchRes.status).toBe(200)
     const updated = (await patchRes.json()) as { name: string }
     expect(updated.name).toBe("Test Patch Updated")
+  })
+
+  it("GET /api/employees lists employees with pagination and filters", async () => {
+    const listRes = await api.api.employees.$get({
+      query: {
+        page: "1",
+        pageSize: "10",
+        status: "active",
+      },
+    })
+    expect(listRes.status).toBe(200)
+    const parsed = employeeListResponseSchema.parse(await listRes.json())
+    expect(parsed.totalCount).toBeGreaterThanOrEqual(1)
+    expect(parsed.items.length).toBeGreaterThanOrEqual(1)
+    expect(parsed.page).toBe(1)
+    expect(parsed.pageSize).toBe(10)
+
+    const first = parsed.items[0]
+    expect(first).toBeDefined()
+    expect(typeof first?.name).toBe("string")
+    expect(typeof first?.role).toBe("string")
+  })
+
+  it("GET /api/employees filters by search query", async () => {
+    const listRes = await api.api.employees.$get({
+      query: {
+        search: "Test Patch",
+      },
+    })
+    expect(listRes.status).toBe(200)
+    const parsed = employeeListResponseSchema.parse(await listRes.json())
+    expect(parsed.items.some((e) => e.name.includes("Test Patch"))).toBe(true)
   })
 })

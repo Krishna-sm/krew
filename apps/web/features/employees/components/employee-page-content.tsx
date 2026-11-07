@@ -1,54 +1,144 @@
 "use client"
 
+import { useDepartmentsQuery } from "@/features/departments/api"
+import { useDesignationsQuery } from "@/features/designations/api"
+import { rolesQuery } from "@/features/roles/api"
 import { HasPermission } from "@/lib/access-control"
+import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
 import { useT } from "@krew/locals/client"
-import { Button } from "@krew/ui/components/button"
-import { EmptyState } from "@krew/ui/components/empty-state"
-import { Icon } from "@krew/ui/components/icon"
 import { Typography } from "@krew/ui/components/typography"
-import { useRouter } from "next/navigation"
+import { useQuery } from "@tanstack/react-query"
+import * as React from "react"
+import { useEmployeesQuery } from "../api"
+import type { EmployeeStatusTab } from "./employee-filters"
+import { EmployeeListView } from "./employee-list-view"
 
 export function EmployeePageContent() {
   const { t } = useT()
-  const router = useRouter()
+  const [search, setSearch] = React.useState("")
+  const [debouncedSearch, setDebouncedSearch] = React.useState("")
+  const [status, setStatus] = React.useState<EmployeeStatusTab>("active")
+  const [departmentId, setDepartmentId] = React.useState<string | undefined>()
+  const [designationId, setDesignationId] = React.useState<string | undefined>()
+  const [roleId, setRoleId] = React.useState<string | undefined>()
+  const [page, setPage] = React.useState(1)
+  const pageSize = DEFAULT_PAGE_SIZE
+
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [search])
+
+  const employeesQuery = useEmployeesQuery({
+    search: debouncedSearch.trim() || undefined,
+    status,
+    departmentId,
+    designationId,
+    roleId,
+    page,
+    pageSize,
+  })
+
+  const departmentsQuery = useDepartmentsQuery({ includeArchived: true })
+  const designationsQuery = useDesignationsQuery({ includeArchived: true })
+  const roles = useQuery(rolesQuery())
+
+  const departmentOptions = React.useMemo(
+    () =>
+      (departmentsQuery.data ?? []).map((d) => ({
+        id: d.id,
+        name: d.name,
+      })),
+    [departmentsQuery.data]
+  )
+
+  const designationOptions = React.useMemo(
+    () =>
+      (designationsQuery.data ?? []).map((d) => ({
+        id: d.id,
+        name: d.name,
+      })),
+    [designationsQuery.data]
+  )
+
+  const roleOptions = React.useMemo(
+    () => (roles.data ?? []).map((r) => ({ id: r.id, name: r.name })),
+    [roles.data]
+  )
+
+  const handleSearchChange = (val: string) => {
+    setSearch(val)
+    setPage(1)
+  }
+
+  const handleDepartmentChange = (val?: string) => {
+    setDepartmentId(val)
+    setPage(1)
+  }
+
+  const handleDesignationChange = (val?: string) => {
+    setDesignationId(val)
+    setPage(1)
+  }
+
+  const handleRoleChange = (val?: string) => {
+    setRoleId(val)
+    setPage(1)
+  }
+
+  const handleStatusChange = (val: EmployeeStatusTab) => {
+    setStatus(val)
+    setPage(1)
+  }
+
+  const handleClearFilters = () => {
+    setSearch("")
+    setDepartmentId(undefined)
+    setDesignationId(undefined)
+    setRoleId(undefined)
+    setStatus("active")
+    setPage(1)
+  }
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 gap-6 p-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-1">
+    <HasPermission
+      resource="employees"
+      action="view"
+      fallback={
+        <div className="p-6">
           <Typography as="h1" variant="heading-20" color="text">
-            {t("employee.title")}
+            {t("employee.forbidden.title")}
           </Typography>
           <Typography as="p" variant="body-14" color="text-muted">
-            {t("employee.subtitle")}
+            {t("employee.forbidden.description")}
           </Typography>
         </div>
-
-        <HasPermission resource="employees" action="create" fallback={null}>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => router.push("/employees/add")}
-            className="h-10 px-4 font-medium whitespace-nowrap"
-            data-testid="create-employee-btn"
-          >
-            <Icon name="Plus" size="sm" color="surface" />
-            {t("common.actions.create")}
-          </Button>
-        </HasPermission>
-      </div>
-
-      {/* Empty state: employee directory listing arrives in future v2 */}
-      <div className="flex flex-col flex-1 min-h-0 items-center justify-center p-6">
-        <EmptyState
-          variant="transparent"
-          media="empty"
-          title={t("employee.empty.title")}
-          description={t("employee.empty.description")}
-          testID="employee-empty-state"
-        />
-      </div>
-    </div>
+      }
+    >
+      <EmployeeListView
+        employees={employeesQuery.data?.items ?? []}
+        isLoading={employeesQuery.isLoading}
+        search={search}
+        onSearchChange={handleSearchChange}
+        status={status}
+        onStatusChange={handleStatusChange}
+        departmentId={departmentId}
+        onDepartmentChange={handleDepartmentChange}
+        designationId={designationId}
+        onDesignationChange={handleDesignationChange}
+        roleId={roleId}
+        onRoleChange={handleRoleChange}
+        onClearFilters={handleClearFilters}
+        page={page}
+        pageSize={pageSize}
+        totalCount={employeesQuery.data?.totalCount ?? 0}
+        onPageChange={setPage}
+        departments={departmentOptions}
+        designations={designationOptions}
+        roles={roleOptions}
+      />
+    </HasPermission>
   )
 }

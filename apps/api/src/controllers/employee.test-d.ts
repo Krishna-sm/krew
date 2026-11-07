@@ -2,6 +2,7 @@ import type {
   CheckEmployeeAvailabilityQuery,
   CreateEmployeeInput,
   EmployeeAvailabilityResponse,
+  EmployeeListResponse,
   EmployeeResponse,
   UpdateEmployeeInput,
 } from "@krew/contracts-employee"
@@ -10,6 +11,10 @@ import { expectTypeOf } from "vitest"
 import type { createEmployeeRoutes } from "./employee"
 
 type Client = ReturnType<typeof hc<ReturnType<typeof createEmployeeRoutes>>>
+
+expectTypeOf<
+  InferResponseType<Client["index"]["$get"], 200>
+>().toEqualTypeOf<EmployeeListResponse>()
 
 expectTypeOf<
   InferRequestType<Client["index"]["$post"]>["json"]

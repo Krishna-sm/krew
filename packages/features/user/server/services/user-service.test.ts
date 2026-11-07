@@ -92,6 +92,26 @@ const createMockRepo = (options?: {
       phoneAvailable: params.phoneNumber !== "+919999999999",
     }
   },
+  findEmployees: async () => {
+    return {
+      items: [
+        {
+          id: mockEmployeeRecord.id,
+          name: mockEmployeeRecord.name,
+          email: mockEmployeeRecord.email,
+          phoneNumber: mockEmployeeRecord.phoneNumber,
+          image: mockEmployeeRecord.image,
+          department: "Engineering",
+          designation: "Software Engineer",
+          role: "employee",
+          status: "active",
+          createdAt: mockEmployeeRecord.createdAt.toISOString(),
+          archivedAt: null,
+        },
+      ],
+      totalCount: 1,
+    }
+  },
 })
 
 describe("UserService.getProfile", () => {
@@ -269,5 +289,26 @@ describe("UserService.checkAvailability", () => {
     })
     expect(takenRes.emailAvailable).toBe(false)
     expect(takenRes.phoneAvailable).toBe(false)
+  })
+})
+
+describe("UserService.getEmployees", () => {
+  it("returns paginated employee list with totalCount and totalPages", async () => {
+    const service = new UserService(createMockRepo())
+    const res = await service.getEmployees({
+      status: "active",
+      page: 1,
+      pageSize: 20,
+      sortBy: "createdAt",
+      sortOrder: "desc",
+    })
+    expect(res.items).toHaveLength(1)
+    expect(res.items[0]?.name).toBe(mockInput.name)
+    expect(res.items[0]?.department).toBe("Engineering")
+    expect(res.items[0]?.role).toBe("employee")
+    expect(res.totalCount).toBe(1)
+    expect(res.totalPages).toBe(1)
+    expect(res.page).toBe(1)
+    expect(res.pageSize).toBe(20)
   })
 })

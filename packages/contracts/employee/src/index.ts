@@ -1,3 +1,4 @@
+import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
 import { isValidE164 } from "@krew/infra/phoneNumber"
 import { sanitizeString } from "@krew/infra/validation"
 import { z } from "zod"
@@ -138,3 +139,55 @@ export const employeeAvailabilityResponseSchema = z.strictObject({
 export type EmployeeAvailabilityResponse = z.output<
   typeof employeeAvailabilityResponseSchema
 >
+
+export const getEmployeesQuerySchema = z.object({
+  search: emptyToUndefined.or(z.string().trim().optional()),
+  departmentId: emptyToUndefined.or(z.uuid().optional()),
+  designationId: emptyToUndefined.or(z.uuid().optional()),
+  roleId: emptyToUndefined.or(z.uuid().optional()),
+  status: emptyToUndefined
+    .or(z.enum(["active", "archived"]).optional())
+    .default("active"),
+  page: z.coerce.number().int().positive().default(1),
+  pageSize: z.coerce
+    .number()
+    .int()
+    .positive()
+    .max(100)
+    .default(DEFAULT_PAGE_SIZE),
+  sortBy: z
+    .enum(["name", "createdAt", "department", "designation", "role"])
+    .default("createdAt"),
+  sortOrder: z.enum(["asc", "desc"]).default("desc"),
+})
+
+export type GetEmployeesQuery = z.input<typeof getEmployeesQuerySchema>
+export type GetEmployeesQueryOutput = z.output<typeof getEmployeesQuerySchema>
+
+export const employeeSummaryResponseSchema = z.strictObject({
+  id: z.uuid(),
+  name: z.string(),
+  email: z.string().email(),
+  phoneNumber: z.string(),
+  image: z.string().nullable(),
+  department: z.string().nullable(),
+  designation: z.string().nullable(),
+  role: z.string(),
+  status: z.enum(["active", "archived"]),
+  createdAt: z.iso.datetime(),
+  archivedAt: z.iso.datetime().nullable(),
+})
+
+export type EmployeeSummaryResponse = z.output<
+  typeof employeeSummaryResponseSchema
+>
+
+export const employeeListResponseSchema = z.strictObject({
+  items: z.array(employeeSummaryResponseSchema),
+  totalCount: z.number().int().nonnegative(),
+  page: z.number().int().positive(),
+  pageSize: z.number().int().positive(),
+  totalPages: z.number().int().nonnegative(),
+})
+
+export type EmployeeListResponse = z.output<typeof employeeListResponseSchema>
