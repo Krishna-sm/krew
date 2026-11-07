@@ -31,6 +31,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Icon            |       ✓        |            ✓             |
 | Image           |       ✓        |            ✓             |
 | Input           |       ✓        |            ✓             |
+| Menu            |                |            ✓             |
 | Modal           |       ✓        |                          |
 | NoInternetAlert |                |            ✓             |
 | Notice          |       ✓        |            ✓             |
@@ -540,6 +541,16 @@ Styled with NativeWind `className`.
 - Hidden own `Input` receives SMS 1-tap autofill (`textContentType="oneTimeCode"`, `autoComplete="sms-otp"`). Tapping any `InputOTPSlot` focuses the input.
 - Digits rendered in `Typography` (`heading-20`, `tabular-nums`).
 - Error state triggers haptic feedback (`Haptics.notificationAsync`) and spring shake animation (respects `useReducedMotion()`).
+
+### Menu
+
+**Source:** [`packages/ui-native/src/components/menu.tsx`](../packages/ui-native/src/components/menu.tsx)
+
+- Parts: `Menu.Trigger`, `Menu.Content`, `Menu.Item` (and `Menu.ItemLabel` / `Menu.Item.Label`), `Menu.Separator`, `Menu.Group`, `Menu.Label`.
+- Anchors to a trigger element via `measureInWindow`, automatically calculating collision bounds and flipping between top/bottom placements.
+- Smooth spring entrance transition (`springs.quick`) with opacity fade and anchored vertical translation; supports `useReducedMotion()`.
+- `Menu.Item`: accepts `children: React.ReactNode` directly without conditional type sniffing, `icon`, `variant` (`default` | `destructive`), `trailing`, `disabled`, `closeOnPress` (default `true`), `onPress`. Text labels can be styled cleanly with `Menu.ItemLabel`. Destructive items trigger medium haptic feedback (`impactAsync`).
+- Dismissible via full-screen backdrop tap or Android hardware back button.
 
 ### NoInternetAlert
 
