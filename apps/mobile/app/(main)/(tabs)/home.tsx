@@ -1,3 +1,4 @@
+import { useNetworkStatus } from "@/features/network"
 import {
   LocationPermissionSheet,
   useLocationGate,
@@ -19,6 +20,7 @@ export default function MainHomeRoute() {
   const insets = useSafeAreaInsets()
   const { data: session } = authClient.useSession()
   const locationGate = useLocationGate()
+  const { isOnline } = useNetworkStatus()
 
   const userName = session?.user?.name
   const employeeId = session?.user?.id
@@ -88,7 +90,7 @@ export default function MainHomeRoute() {
           variant="primary"
           size="lg"
           loading={locationGate.busy}
-          disabled={locationGate.busy}
+          disabled={!isOnline || locationGate.busy}
           onPress={() => locationGate.ensure(() => router.push("/punch"))}
           className="mt-2 w-full"
           testID="punch-entry-button"

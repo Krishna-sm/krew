@@ -1,3 +1,4 @@
+import { useNetworkStatus } from "@/features/network"
 import {
   LocationPermissionSheet,
   LocationRequiredView,
@@ -122,6 +123,7 @@ export function PunchScreen() {
   const { t } = useT()
   const insets = useSafeAreaInsets()
   const gate = useLocationGate()
+  const { isOnline } = useNetworkStatus()
   const [punching, setPunching] = React.useState(false)
 
   const punch = async () => {
@@ -172,7 +174,7 @@ export function PunchScreen() {
           variant="primary"
           size="lg"
           loading={punching || gate.busy}
-          disabled={punching || gate.busy}
+          disabled={!isOnline || punching || gate.busy}
           onPress={() => gate.ensure(punch)}
           className="w-full"
           testID="punch-button"

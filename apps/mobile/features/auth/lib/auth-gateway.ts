@@ -1,5 +1,6 @@
 import { isNetworkError } from "@/features/network/utils/is-network-error"
 import { authClient } from "@/lib/auth-client"
+import { clearQueryCache } from "@/lib/query-client"
 import type { SendCodeResult, VerifyCodeResult } from "../types"
 
 export interface AuthGateway {
@@ -45,7 +46,9 @@ async function errorOf(
 }
 
 export function createAuthGateway(
-  api: PhoneOtpApi = authClient.phoneNumber
+  api: PhoneOtpApi = authClient.phoneNumber,
+  client: { signOut: () => Promise<unknown> } = authClient,
+  clearCache: () => Promise<void> = clearQueryCache
 ): AuthGateway {
   return {
     async sendCode(phoneNumber) {
@@ -66,9 +69,14 @@ export function createAuthGateway(
     },
     async signOut() {
       try {
-        await authClient.signOut()
+        await client.signOut()
       } catch {
         // clear local session even if network fails
+      }
+      try {
+        await clearCache()
+      } catch {
+        // clear local query cache even if storage errors
       }
     },
   }

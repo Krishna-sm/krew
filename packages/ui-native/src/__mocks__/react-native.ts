@@ -161,6 +161,27 @@ export const Keyboard = {
   dismiss: () => {},
 }
 
+const appStateListeners = new Set<(status: string) => void>()
+export const AppState = {
+  currentState: "active",
+  addEventListener: (_type: string, listener: (status: string) => void) => {
+    appStateListeners.add(listener)
+    return {
+      remove: () => {
+        appStateListeners.delete(listener)
+      },
+    }
+  },
+  _emitChange: (status: string) => {
+    AppState.currentState = status
+    appStateListeners.forEach((listener) => listener(status))
+  },
+  _reset: () => {
+    AppState.currentState = "active"
+    appStateListeners.clear()
+  },
+}
+
 export const Easing = {
   linear: (t: number) => t,
   ease: (t: number) => t,

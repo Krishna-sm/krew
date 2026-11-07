@@ -100,6 +100,10 @@ export default defineConfig({
         ),
       },
       {
+        find: "@react-native-async-storage/async-storage",
+        replacement: path.resolve(dirname, "src/__mocks__/async-storage.ts"),
+      },
+      {
         find: "@react-native-community/netinfo",
         replacement: path.resolve(dirname, "src/__mocks__/netinfo.ts"),
       },
