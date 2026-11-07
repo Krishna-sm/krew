@@ -1,13 +1,17 @@
 import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
 import { describe, expect, it } from "vitest"
 import {
+  archiveEmployeeResponseSchema,
+  archiveEmployeeSchema,
   checkEmployeeAvailabilityQuerySchema,
   createEmployeeSchema,
   employeeAvailabilityResponseSchema,
+  employeeIdParamSchema,
   employeeListResponseSchema,
   employeeResponseSchema,
   employeeSummaryResponseSchema,
   getEmployeesQuerySchema,
+  unarchiveEmployeeResponseSchema,
   updateEmployeeSchema,
   type CreateEmployeeInput,
 } from "./index"
@@ -275,5 +279,56 @@ describe("employeeListResponseSchema", () => {
       totalPages: 1,
     })
     expect(parsed.success).toBe(true)
+  })
+})
+
+describe("archiveEmployeeSchema", () => {
+  it("accepts empty object or undefined remark", () => {
+    const parsed = archiveEmployeeSchema.safeParse({})
+    expect(parsed.success).toBe(true)
+  })
+
+  it("accepts a valid remark", () => {
+    const parsed = archiveEmployeeSchema.safeParse({
+      remark: "Resigned to pursue other opportunities",
+    })
+    expect(parsed.success).toBe(true)
+    if (parsed.success) {
+      expect(parsed.data.remark).toBe("Resigned to pursue other opportunities")
+    }
+  })
+
+  it("rejects remark exceeding 500 characters", () => {
+    const parsed = archiveEmployeeSchema.safeParse({
+      remark: "a".repeat(501),
+    })
+    expect(parsed.success).toBe(false)
+  })
+})
+
+describe("employeeIdParamSchema", () => {
+  it("accepts a valid uuid", () => {
+    expect(
+      employeeIdParamSchema.safeParse({
+        id: "00000000-0000-4000-8000-000000000001",
+      }).success
+    ).toBe(true)
+  })
+
+  it("rejects an invalid uuid", () => {
+    expect(
+      employeeIdParamSchema.safeParse({ id: "invalid-uuid" }).success
+    ).toBe(false)
+  })
+})
+
+describe("archiveEmployeeResponseSchema & unarchiveEmployeeResponseSchema", () => {
+  it("validates archive and unarchive success responses", () => {
+    expect(
+      archiveEmployeeResponseSchema.safeParse({ success: true }).success
+    ).toBe(true)
+    expect(
+      unarchiveEmployeeResponseSchema.safeParse({ success: true }).success
+    ).toBe(true)
   })
 })

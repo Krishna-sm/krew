@@ -38,6 +38,8 @@ export interface EmployeeListViewProps {
   designations: Array<{ id: string; name: string }>
   roles: Array<{ id: string; name: string }>
   onEditEmployee?: (employee: EmployeeSummaryResponse) => void
+  onArchive?: (employee: EmployeeSummaryResponse) => void
+  onUnarchive?: (employee: EmployeeSummaryResponse) => void
   loadMore?: DataTableLoadMore
 }
 
@@ -64,6 +66,8 @@ export function EmployeeListView({
   designations,
   roles,
   onEditEmployee,
+  onArchive,
+  onUnarchive,
   loadMore,
 }: EmployeeListViewProps) {
   const { t } = useT()
@@ -132,6 +136,8 @@ export function EmployeeListView({
           isLoading={isLoading}
           onEdit={handleEdit}
           onViewDetails={(emp) => setViewingEmployee(emp)}
+          onArchive={onArchive}
+          onUnarchive={onUnarchive}
           loadMore={loadMore}
         />
 
@@ -152,6 +158,8 @@ export function EmployeeListView({
         open={Boolean(viewingEmployee)}
         onOpenChange={(open) => !open && setViewingEmployee(null)}
         onEdit={handleEdit}
+        onArchive={onArchive}
+        onUnarchive={onUnarchive}
       />
     </div>
   )

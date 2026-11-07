@@ -5,7 +5,7 @@ import type {
   UpdateEmployeeOutput,
 } from "@krew/contracts-employee"
 import type { Database } from "@krew/db"
-import { department, designation, role, user } from "@krew/db/schema"
+import { department, designation, role, session, user } from "@krew/db/schema"
 import { ConflictError, NotFoundError } from "@krew/infra/errors"
 import { buildRowPatch } from "@krew/infra/validation"
 import {
@@ -391,5 +391,31 @@ export class DrizzleUserRepository implements IUserRepository {
     }))
 
     return { items, totalCount }
+  }
+
+  async archive(id: string, remark?: string): Promise<void> {
+    await this.db
+      .update(user)
+      .set({
+        archivedAt: new Date(),
+        remark: remark ?? null,
+        updatedAt: new Date(),
+      })
+      .where(eq(user.id, id))
+  }
+
+  async unarchive(id: string): Promise<void> {
+    await this.db
+      .update(user)
+      .set({
+        archivedAt: null,
+        remark: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(user.id, id))
+  }
+
+  async deleteUserSessions(userId: string): Promise<void> {
+    await this.db.delete(session).where(eq(session.userId, userId))
   }
 }

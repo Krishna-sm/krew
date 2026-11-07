@@ -1,7 +1,10 @@
 import type {
+  ArchiveEmployeeInput,
+  ArchiveEmployeeResponse,
   CreateEmployeeInput,
   EmployeeResponse,
   GetEmployeesQuery,
+  UnarchiveEmployeeResponse,
   UpdateEmployeeInput,
 } from "@krew/contracts-employee"
 import {
@@ -64,6 +67,34 @@ export function useUpdateEmployeeMutation(id: string) {
     onSuccess: (data) => {
       queryClient.setQueryData(employeeKeys.detail(id), data)
       queryClient.invalidateQueries({ queryKey: employeeKeys.all })
+    },
+  })
+}
+
+export function useArchiveEmployeeMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation<
+    ArchiveEmployeeResponse,
+    Error,
+    { id: string; input?: ArchiveEmployeeInput }
+  >({
+    mutationFn: ({ id, input }) => employeeApi.archiveEmployee(id, input),
+    onSuccess: (_, { id }) => {
+      queryClient.invalidateQueries({ queryKey: employeeKeys.detail(id) })
+      queryClient.invalidateQueries({ queryKey: employeeKeys.lists() })
+    },
+  })
+}
+
+export function useUnarchiveEmployeeMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation<UnarchiveEmployeeResponse, Error, string>({
+    mutationFn: (id: string) => employeeApi.unarchiveEmployee(id),
+    onSuccess: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: employeeKeys.detail(id) })
+      queryClient.invalidateQueries({ queryKey: employeeKeys.lists() })
     },
   })
 }

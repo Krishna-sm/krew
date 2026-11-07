@@ -1,8 +1,10 @@
 import { departmentResponseSchema } from "@krew/contracts-department"
 import { designationResponseSchema } from "@krew/contracts-designation"
 import {
+  archiveEmployeeResponseSchema,
   employeeListResponseSchema,
   employeeResponseSchema,
+  unarchiveEmployeeResponseSchema,
 } from "@krew/contracts-employee"
 import { ROLE_IDS } from "@krew/db/schema"
 import { DEFAULT_SUPER_ADMIN, seedSuperAdmin } from "@krew/db/seed/super-admin"
@@ -461,5 +463,109 @@ describe("POST /api/employees", () => {
     expect(listRes.status).toBe(200)
     const parsed = employeeListResponseSchema.parse(await listRes.json())
     expect(parsed.items.some((e) => e.name.includes("Test Patch"))).toBe(true)
+  })
+
+  it("POST /api/employees/:id/archive rejects anonymous request (401)", async () => {
+    const res = await anonymous.api.employees[":id"].archive.$post({
+      param: { id: "00000000-0000-4000-8000-000000000001" },
+      json: {},
+    })
+    expect(res.status).toBe(401)
+  })
+
+  it("POST /api/employees/:id/unarchive rejects anonymous request (401)", async () => {
+    const res = await anonymous.api.employees[":id"].unarchive.$post({
+      param: { id: "00000000-0000-4000-8000-000000000001" },
+    })
+    expect(res.status).toBe(401)
+  })
+
+  it("POST /api/employees/:id/archive returns 404 for non-existent employee", async () => {
+    const res = await api.api.employees[":id"].archive.$post({
+      param: { id: "00000000-0000-4000-8000-000000000999" },
+      json: {},
+    })
+    expect(res.status).toBe(404)
+    const body = errorBody.parse(await res.json())
+    expect(body.code).toBe("EMPLOYEE_NOT_FOUND")
+  })
+
+  it("POST /api/employees/:id/archive and /unarchive successfully toggles employee status", async () => {
+    const createRes = await api.api.employees.$post({
+      json: {
+        name: "Archive Target",
+        phoneNumber: "+919876543777",
+        email: "archive.flow@krew.test",
+        departmentId: validDepartmentId,
+        designationId: validDesignationId,
+        roleId: ROLE_IDS.employee,
+      },
+    })
+    expect(createRes.status).toBe(201)
+    const created = (await createRes.json()) as { id: string }
+
+    // Archive
+    const archiveRes = await api.api.employees[":id"].archive.$post({
+      param: { id: created.id },
+      json: { remark: "Left company" },
+    })
+    expect(archiveRes.status).toBe(200)
+    expect(
+      archiveEmployeeResponseSchema.parse(await archiveRes.json())
+    ).toEqual({
+      success: true,
+    })
+
+    // Verify employee detail shows archivedAt and remark
+    const getArchivedRes = await api.api.employees[":id"].$get({
+      param: { id: created.id },
+    })
+    expect(getArchivedRes.status).toBe(200)
+    const archivedEmp = (await getArchivedRes.json()) as {
+      archivedAt: string | null
+      remark: string | null
+    }
+    expect(archivedEmp.archivedAt).not.toBeNull()
+    expect(archivedEmp.remark).toBe("Left company")
+
+    // Archiving again returns 409
+    const secondArchiveRes = await api.api.employees[":id"].archive.$post({
+      param: { id: created.id },
+      json: {},
+    })
+    expect(secondArchiveRes.status).toBe(409)
+    const conflictBody = errorBody.parse(await secondArchiveRes.json())
+    expect(conflictBody.code).toBe("EMPLOYEE_ALREADY_ARCHIVED")
+
+    // Unarchive
+    const unarchiveRes = await api.api.employees[":id"].unarchive.$post({
+      param: { id: created.id },
+    })
+    expect(unarchiveRes.status).toBe(200)
+    expect(
+      unarchiveEmployeeResponseSchema.parse(await unarchiveRes.json())
+    ).toEqual({
+      success: true,
+    })
+
+    // Verify employee is active again
+    const getRestoredRes = await api.api.employees[":id"].$get({
+      param: { id: created.id },
+    })
+    expect(getRestoredRes.status).toBe(200)
+    const restoredEmp = (await getRestoredRes.json()) as {
+      archivedAt: string | null
+      remark: string | null
+    }
+    expect(restoredEmp.archivedAt).toBeNull()
+    expect(restoredEmp.remark).toBeNull()
+
+    // Unarchiving again returns 400
+    const secondUnarchiveRes = await api.api.employees[":id"].unarchive.$post({
+      param: { id: created.id },
+    })
+    expect(secondUnarchiveRes.status).toBe(400)
+    const unarchiveError = errorBody.parse(await secondUnarchiveRes.json())
+    expect(unarchiveError.code).toBe("EMPLOYEE_NOT_ARCHIVED")
   })
 })

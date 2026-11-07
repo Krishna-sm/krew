@@ -43,7 +43,8 @@
     "workInfo": "Organizational Details",
     "joined": "Joined",
     "lastUpdated": "Last Updated",
-    "archived": "Archived On"
+    "archived": "Archived On",
+    "remark": "Archive Remark"
   },
   "create": {
     "title": "Add Employee",
@@ -73,9 +74,30 @@
     "description": "Update employee profile details, department, designation, and role.",
     "notFound": "Employee not found."
   },
+  "archive": {
+    "title": "Archive Employee",
+    "description": "Are you sure you want to archive {{name}}? They will lose access to the system and all active sessions will be terminated.",
+    "remarkLabel": "Reason for archiving",
+    "remarkPlaceholder": "e.g. Resigned to pursue other opportunities...",
+    "remarkDescription": "Optional note explaining why this employee is being archived."
+  },
+  "restore": {
+    "title": "Restore Employee",
+    "description": "Are you sure you want to restore {{name}}? Their profile will be reactivated."
+  },
   "notifications": {
     "created": "Employee \"{{name}}\" created successfully.",
-    "updated": "Employee \"{{name}}\" updated successfully."
+    "updated": "Employee \"{{name}}\" updated successfully.",
+    "archived": "Employee \"{{name}}\" has been archived.",
+    "archiveFailed": "Failed to archive employee.",
+    "restored": "Employee \"{{name}}\" has been restored.",
+    "restoreFailed": "Failed to restore employee."
+  },
+  "errors": {
+    "cannotArchiveSelf": "You cannot archive your own account.",
+    "cannotArchiveSuperAdmin": "The super admin account cannot be archived.",
+    "alreadyArchived": "This employee is already archived.",
+    "notArchived": "This employee is not archived."
   },
   "forbidden": {
     "title": "Access Denied",

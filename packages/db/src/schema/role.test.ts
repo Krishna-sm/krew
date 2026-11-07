@@ -54,6 +54,7 @@ describe("seeded roles", () => {
       { resource: "designations", action: "create", scopes: ["all"] },
       { resource: "designations", action: "edit", scopes: ["all"] },
       { resource: "designations", action: "view", scopes: ["all"] },
+      { resource: "employees", action: "archive", scopes: ["all"] },
       { resource: "employees", action: "create", scopes: ["all"] },
       { resource: "employees", action: "edit", scopes: ["all"] },
       { resource: "employees", action: "view", scopes: ["all"] },
