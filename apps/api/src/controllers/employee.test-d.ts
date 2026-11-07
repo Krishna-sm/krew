@@ -1,9 +1,12 @@
 import type {
+  ArchiveEmployeeInput,
+  ArchiveEmployeeResponse,
   CheckEmployeeAvailabilityQuery,
   CreateEmployeeInput,
   EmployeeAvailabilityResponse,
   EmployeeListResponse,
   EmployeeResponse,
+  UnarchiveEmployeeResponse,
   UpdateEmployeeInput,
 } from "@krew/contracts-employee"
 import type { hc, InferRequestType, InferResponseType } from "hono/client"
@@ -43,3 +46,15 @@ expectTypeOf<
 expectTypeOf<
   InferResponseType<Client[":id"]["$patch"], 200>
 >().toEqualTypeOf<EmployeeResponse>()
+
+expectTypeOf<
+  InferRequestType<Client[":id"]["archive"]["$post"]>["json"]
+>().toEqualTypeOf<ArchiveEmployeeInput>()
+
+expectTypeOf<
+  InferResponseType<Client[":id"]["archive"]["$post"], 200>
+>().toEqualTypeOf<ArchiveEmployeeResponse>()
+
+expectTypeOf<
+  InferResponseType<Client[":id"]["unarchive"]["$post"], 200>
+>().toEqualTypeOf<UnarchiveEmployeeResponse>()

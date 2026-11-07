@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import * as React from "react"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
+import { ArchiveEmployeeDialog } from "./archive-employee-dialog"
 import { EmployeeDetailModal } from "./employee-detail-modal"
 import { EmployeeTable } from "./employee-table"
 
@@ -82,8 +83,8 @@ describe("EmployeeTable", () => {
       rules: {
         employees: {
           view: ["all"],
-          update: ["all"],
-          delete: ["all"],
+          edit: ["all"],
+          archive: ["all"],
         },
       },
     })
@@ -153,7 +154,8 @@ describe("EmployeeDetailModal", () => {
       rules: {
         employees: {
           view: ["all"],
-          update: ["all"],
+          edit: ["all"],
+          archive: ["all"],
         },
       },
     })
@@ -180,5 +182,70 @@ describe("EmployeeDetailModal", () => {
     expect(html).toContain("+919876543001")
     expect(html).toContain("Product")
     expect(html).toContain("Product Designer")
+  })
+
+  it("renders archive date and restore button for archived employee", () => {
+    const archivedEmployee: EmployeeSummaryResponse = {
+      ...mockEmployee,
+      status: "archived",
+      archivedAt: new Date().toISOString(),
+    }
+
+    const html = renderWithProviders(
+      <EmployeeDetailModal
+        employee={archivedEmployee}
+        open={true}
+        onOpenChange={vi.fn()}
+        onEdit={vi.fn()}
+        onUnarchive={vi.fn()}
+      />
+    )
+
+    expect(html).toContain("Archived On")
+    expect(html).toContain("Restore")
+  })
+})
+
+describe("ArchiveEmployeeDialog", () => {
+  const mockEmployee: EmployeeSummaryResponse = {
+    id: "00000000-0000-4000-8000-000000000001",
+    name: "Diya Patel",
+    email: "diya@krew.test",
+    phoneNumber: "+919876543001",
+    image: null,
+    department: "Product",
+    designation: "Product Designer",
+    role: "employee",
+    status: "active",
+    createdAt: new Date().toISOString(),
+    archivedAt: null,
+  }
+
+  const renderWithProviders = (ui: React.ReactNode) => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+    })
+    return renderToString(
+      <QueryClientProvider client={queryClient}>
+        <LocalsProvider>{ui}</LocalsProvider>
+      </QueryClientProvider>
+    )
+  }
+
+  it("renders confirmation details and action buttons", () => {
+    const html = renderWithProviders(
+      <ArchiveEmployeeDialog
+        employee={mockEmployee}
+        open={true}
+        onOpenChange={vi.fn()}
+        onConfirm={vi.fn()}
+      />
+    )
+
+    expect(html).toContain("Archive Employee")
+    expect(html).toContain("Diya Patel")
+    expect(html).toContain("Reason for archiving")
+    expect(html).toContain("Cancel")
+    expect(html).toContain("Archive")
   })
 })

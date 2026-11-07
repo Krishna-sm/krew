@@ -1,11 +1,14 @@
 import { apiClient, apiResponse, type ApiClient } from "@/lib/api"
 import type {
+  ArchiveEmployeeInput,
+  ArchiveEmployeeResponse,
   CheckEmployeeAvailabilityQuery,
   CreateEmployeeInput,
   EmployeeAvailabilityResponse,
   EmployeeListResponse,
   EmployeeResponse,
   GetEmployeesQuery,
+  UnarchiveEmployeeResponse,
   UpdateEmployeeInput,
 } from "@krew/contracts-employee"
 import * as React from "react"
@@ -79,6 +82,28 @@ export function createEmployeeApi(client: ApiClient = apiClient) {
           json: input,
         }),
         `update employee ${id}`
+      )
+    },
+
+    async archiveEmployee(
+      id: string,
+      input: ArchiveEmployeeInput = {}
+    ): Promise<ArchiveEmployeeResponse> {
+      return apiResponse<ArchiveEmployeeResponse>(
+        client.api.employees[":id"].archive.$post({
+          param: { id },
+          json: input,
+        }),
+        `archive employee ${id}`
+      )
+    },
+
+    async unarchiveEmployee(id: string): Promise<UnarchiveEmployeeResponse> {
+      return apiResponse<UnarchiveEmployeeResponse>(
+        client.api.employees[":id"].unarchive.$post({
+          param: { id },
+        }),
+        `unarchive employee ${id}`
       )
     },
   }

@@ -4,7 +4,9 @@ import { scopesOf, type Action, type Predicate, type Resource } from "./index"
 expectTypeOf<Resource>().toEqualTypeOf<
   "departments" | "designations" | "employees" | "roles"
 >()
-expectTypeOf<Action<"employees">>().toEqualTypeOf<"view" | "create" | "edit">()
+expectTypeOf<Action<"employees">>().toEqualTypeOf<
+  "view" | "create" | "edit" | "archive"
+>()
 expectTypeOf<Action<"roles">>().toEqualTypeOf<"view" | "edit">()
 expectTypeOf<Action<"designations">>().toEqualTypeOf<
   "view" | "create" | "edit" | "archive"

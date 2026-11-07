@@ -14,6 +14,8 @@ export interface EmployeeDetailModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onEdit: (employee: EmployeeSummaryResponse) => void
+  onArchive?: (employee: EmployeeSummaryResponse) => void
+  onUnarchive?: (employee: EmployeeSummaryResponse) => void
 }
 
 export function EmployeeDetailModal({
@@ -21,6 +23,8 @@ export function EmployeeDetailModal({
   open,
   onOpenChange,
   onEdit,
+  onArchive,
+  onUnarchive,
 }: EmployeeDetailModalProps) {
   const { t } = useT()
 
@@ -169,6 +173,34 @@ export function EmployeeDetailModal({
                   {joinedDate}
                 </Typography>
               </div>
+
+              {employee.archivedAt && (
+                <div>
+                  <Typography
+                    as="span"
+                    variant="caption-12"
+                    color="text-muted"
+                    className="block"
+                  >
+                    {t("employee.detail.archived")}
+                  </Typography>
+                  <Typography
+                    as="span"
+                    variant="body-14"
+                    color="status-rejected"
+                    className="block"
+                  >
+                    {new Date(employee.archivedAt).toLocaleDateString(
+                      undefined,
+                      {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                      }
+                    )}
+                  </Typography>
+                </div>
+              )}
             </div>
           </div>
         </Modal.Body>
@@ -182,19 +214,62 @@ export function EmployeeDetailModal({
           >
             {t("common.actions.close")}
           </Button>
-          <HasPermission resource="employees" action="edit" fallback={null}>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={() => {
-                onOpenChange(false)
-                onEdit(employee)
-              }}
-            >
-              {t("common.actions.edit")}
-            </Button>
-          </HasPermission>
+          {employee.status === "archived" ? (
+            onUnarchive && (
+              <HasPermission
+                resource="employees"
+                action="archive"
+                fallback={null}
+              >
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    onOpenChange(false)
+                    onUnarchive(employee)
+                  }}
+                >
+                  {t("common.actions.restore")}
+                </Button>
+              </HasPermission>
+            )
+          ) : (
+            <>
+              <HasPermission resource="employees" action="edit" fallback={null}>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    onOpenChange(false)
+                    onEdit(employee)
+                  }}
+                >
+                  {t("common.actions.edit")}
+                </Button>
+              </HasPermission>
+              {onArchive && (
+                <HasPermission
+                  resource="employees"
+                  action="archive"
+                  fallback={null}
+                >
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => {
+                      onOpenChange(false)
+                      onArchive(employee)
+                    }}
+                  >
+                    {t("common.actions.archive")}
+                  </Button>
+                </HasPermission>
+              )}
+            </>
+          )}
         </Modal.Footer>
       </Modal.Content>
     </Modal>

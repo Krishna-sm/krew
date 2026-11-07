@@ -4,12 +4,19 @@ import { useDepartmentsQuery } from "@/features/departments/api"
 import { useDesignationsQuery } from "@/features/designations/api"
 import { rolesQuery } from "@/features/roles/api"
 import { HasPermission } from "@/lib/access-control"
+import type { EmployeeSummaryResponse } from "@krew/contracts-employee"
 import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
 import { useT } from "@krew/locals/client"
+import { toast } from "@krew/ui/components/toast"
 import { Typography } from "@krew/ui/components/typography"
 import { useQuery } from "@tanstack/react-query"
 import * as React from "react"
-import { useEmployeesQuery } from "../api"
+import {
+  useArchiveEmployeeMutation,
+  useEmployeesQuery,
+  useUnarchiveEmployeeMutation,
+} from "../api"
+import { ArchiveEmployeeDialog } from "./archive-employee-dialog"
 import type { EmployeeStatusTab } from "./employee-filters"
 import { EmployeeListView } from "./employee-list-view"
 
@@ -22,7 +29,12 @@ export function EmployeePageContent() {
   const [designationId, setDesignationId] = React.useState<string | undefined>()
   const [roleId, setRoleId] = React.useState<string | undefined>()
   const [page, setPage] = React.useState(1)
+  const [archivingEmployee, setArchivingEmployee] =
+    React.useState<EmployeeSummaryResponse | null>(null)
   const pageSize = DEFAULT_PAGE_SIZE
+
+  const archiveMutation = useArchiveEmployeeMutation()
+  const unarchiveMutation = useUnarchiveEmployeeMutation()
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
@@ -102,6 +114,35 @@ export function EmployeePageContent() {
     setPage(1)
   }
 
+  const handleArchiveConfirm = async (id: string, remark?: string) => {
+    try {
+      await archiveMutation.mutateAsync({ id, input: { remark } })
+      toast.success(
+        t("employee.notifications.archived", {
+          name: archivingEmployee?.name ?? "",
+        })
+      )
+    } catch (err: unknown) {
+      const apiErr = err as { code?: string; message?: string }
+      toast.error(apiErr.message || t("employee.notifications.archiveFailed"))
+      throw err
+    }
+  }
+
+  const handleUnarchive = async (emp: EmployeeSummaryResponse) => {
+    try {
+      await unarchiveMutation.mutateAsync(emp.id)
+      toast.success(
+        t("employee.notifications.restored", {
+          name: emp.name,
+        })
+      )
+    } catch (err: unknown) {
+      const apiErr = err as { code?: string; message?: string }
+      toast.error(apiErr.message || t("employee.notifications.restoreFailed"))
+    }
+  }
+
   return (
     <HasPermission
       resource="employees"
@@ -138,6 +179,16 @@ export function EmployeePageContent() {
         departments={departmentOptions}
         designations={designationOptions}
         roles={roleOptions}
+        onArchive={setArchivingEmployee}
+        onUnarchive={handleUnarchive}
+      />
+
+      <ArchiveEmployeeDialog
+        open={Boolean(archivingEmployee)}
+        onOpenChange={(open) => !open && setArchivingEmployee(null)}
+        employee={archivingEmployee}
+        onConfirm={handleArchiveConfirm}
+        isArchiving={archiveMutation.isPending}
       />
     </HasPermission>
   )

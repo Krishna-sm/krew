@@ -1,10 +1,16 @@
 import type {
+  ArchiveEmployeeInput,
   CreateEmployeeOutput,
   EmployeeListResponse,
   GetEmployeesQueryOutput,
   UpdateEmployeeOutput,
 } from "@krew/contracts-employee"
-import { NotFoundError, ValidationError } from "@krew/infra/errors"
+import { ROLE_IDS } from "@krew/db/schema"
+import {
+  ConflictError,
+  NotFoundError,
+  ValidationError,
+} from "@krew/infra/errors"
 import type { EmployeeRecord, UserProfile } from "../dtos/user"
 import type { IUserRepository } from "../repositories/user-repository"
 
@@ -142,5 +148,55 @@ export class UserService {
       pageSize: query.pageSize,
       totalPages,
     }
+  }
+
+  async archiveEmployee(
+    id: string,
+    callerId: string,
+    input?: ArchiveEmployeeInput
+  ): Promise<void> {
+    if (id === callerId) {
+      throw new ValidationError(
+        "CANNOT_ARCHIVE_SELF",
+        "You cannot archive your own account",
+        { employeeId: id }
+      )
+    }
+
+    const employee = await this.getEmployeeById(id)
+
+    const role = await this.users.findRoleById(employee.roleId)
+    if (role?.locked || employee.roleId === ROLE_IDS.superAdmin) {
+      throw new ValidationError(
+        "CANNOT_ARCHIVE_SUPER_ADMIN",
+        "The super admin cannot be archived",
+        { employeeId: id }
+      )
+    }
+
+    if (employee.archivedAt !== null) {
+      throw new ConflictError(
+        "EMPLOYEE_ALREADY_ARCHIVED",
+        "Employee is already archived",
+        { employeeId: id }
+      )
+    }
+
+    await this.users.archive(id, input?.remark)
+    await this.users.deleteUserSessions(id)
+  }
+
+  async unarchiveEmployee(id: string): Promise<void> {
+    const employee = await this.getEmployeeById(id)
+
+    if (employee.archivedAt === null) {
+      throw new ValidationError(
+        "EMPLOYEE_NOT_ARCHIVED",
+        "Employee is not archived",
+        { employeeId: id }
+      )
+    }
+
+    await this.users.unarchive(id)
   }
 }

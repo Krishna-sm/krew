@@ -41,4 +41,7 @@ export interface IUserRepository {
     items: EmployeeSummaryResponse[]
     totalCount: number
   }>
+  archive(id: string, remark?: string): Promise<void>
+  unarchive(id: string): Promise<void>
+  deleteUserSessions(userId: string): Promise<void>
 }

@@ -23,6 +23,8 @@ export interface EmployeeTableProps {
   isLoading?: boolean
   onEdit: (employee: EmployeeSummaryResponse) => void
   onViewDetails: (employee: EmployeeSummaryResponse) => void
+  onArchive?: (employee: EmployeeSummaryResponse) => void
+  onUnarchive?: (employee: EmployeeSummaryResponse) => void
   loadMore?: DataTableLoadMore
 }
 
@@ -30,15 +32,39 @@ interface EmployeeRowActionsProps {
   employee: EmployeeSummaryResponse
   onEdit: (employee: EmployeeSummaryResponse) => void
   onViewDetails: (employee: EmployeeSummaryResponse) => void
+  onArchive?: (employee: EmployeeSummaryResponse) => void
+  onUnarchive?: (employee: EmployeeSummaryResponse) => void
 }
 
 function EmployeeRowActions({
   employee,
   onEdit,
   onViewDetails,
+  onArchive,
+  onUnarchive,
 }: EmployeeRowActionsProps) {
   const { t } = useT()
   const [open, setOpen] = React.useState(false)
+
+  if (employee.status === "archived") {
+    return onUnarchive ? (
+      <HasPermission resource="employees" action="archive" fallback={null}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={(e) => {
+            e.stopPropagation()
+            onUnarchive(employee)
+          }}
+          aria-label={`${t("common.actions.restore")} ${employee.name}`}
+          className="h-8 px-2.5 text-caption-12-medium text-brand-text hover:bg-brand-soft"
+        >
+          <Icon name="ArrowsClockwise" size="sm" />
+          {t("common.actions.restore")}
+        </Button>
+      </HasPermission>
+    ) : null
+  }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -88,6 +114,25 @@ function EmployeeRowActions({
                 {t("common.actions.edit")}
               </Button>
             </HasPermission>
+
+            <HasPermission
+              resource="employees"
+              action="archive"
+              fallback={null}
+            >
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setOpen(false)
+                  onArchive?.(employee)
+                }}
+                className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-status-rejected hover:bg-status-rejected-bg/30 rounded-[8px]"
+              >
+                <Icon name="XCircle" size="sm" color="status-rejected" />
+                {t("common.actions.archive")}
+              </Button>
+            </HasPermission>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -101,6 +146,8 @@ export function EmployeeTable({
   isLoading = false,
   onEdit,
   onViewDetails,
+  onArchive,
+  onUnarchive,
   loadMore,
 }: EmployeeTableProps) {
   const { t } = useT()
@@ -210,7 +257,7 @@ export function EmployeeTable({
       {
         id: "actions",
         header: "",
-        minWidth: 60,
+        minWidth: 80,
         cell: (emp) => (
           <div
             className="flex items-center justify-end"
@@ -220,12 +267,14 @@ export function EmployeeTable({
               employee={emp}
               onEdit={onEdit}
               onViewDetails={onViewDetails}
+              onArchive={onArchive}
+              onUnarchive={onUnarchive}
             />
           </div>
         ),
       },
     ],
-    [t, onEdit, onViewDetails]
+    [t, onEdit, onViewDetails, onArchive, onUnarchive]
   )
 
   const emptyState = (
@@ -325,17 +374,58 @@ export function EmployeeTable({
           className="flex items-center gap-2"
           onClick={(e) => e.stopPropagation()}
         >
-          <HasPermission resource="employees" action="edit" fallback={null}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onEdit(emp)}
-              aria-label={t("common.actions.edit")}
-            >
-              <Icon name="PencilSimple" size="sm" color="text-muted" />
-              {t("common.actions.edit")}
-            </Button>
-          </HasPermission>
+          {emp.status === "archived" ? (
+            onUnarchive && (
+              <HasPermission
+                resource="employees"
+                action="archive"
+                fallback={null}
+              >
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onUnarchive(emp)}
+                  aria-label={`${t("common.actions.restore")} ${emp.name}`}
+                  className="h-8 px-2.5 text-caption-12-medium text-brand-text hover:bg-brand-soft"
+                >
+                  <Icon name="ArrowsClockwise" size="sm" />
+                  {t("common.actions.restore")}
+                </Button>
+              </HasPermission>
+            )
+          ) : (
+            <>
+              <HasPermission resource="employees" action="edit" fallback={null}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onEdit(emp)}
+                  aria-label={t("common.actions.edit")}
+                >
+                  <Icon name="PencilSimple" size="sm" color="text-muted" />
+                  {t("common.actions.edit")}
+                </Button>
+              </HasPermission>
+              {onArchive && (
+                <HasPermission
+                  resource="employees"
+                  action="archive"
+                  fallback={null}
+                >
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onArchive(emp)}
+                    aria-label={t("common.actions.archive")}
+                    className="text-status-rejected hover:bg-status-rejected-bg/30"
+                  >
+                    <Icon name="XCircle" size="sm" color="status-rejected" />
+                    {t("common.actions.archive")}
+                  </Button>
+                </HasPermission>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

@@ -24,7 +24,7 @@ describe("ruleSetSchema", () => {
   it.each([
     ["an unknown resource", { payroll: { view: ["all"] } }],
     ["an action of another resource", { roles: { archive: ["all"] } }],
-    ["an unknown action on employees", { employees: { archive: ["all"] } }],
+    ["an unknown action on employees", { employees: { suspend: ["all"] } }],
     ["a predicate the resource does not take", { roles: { view: ["own"] } }],
     ["an unknown predicate", { departments: { view: ["everyone"] } }],
     ["empty scopes", { departments: { view: [] } }],

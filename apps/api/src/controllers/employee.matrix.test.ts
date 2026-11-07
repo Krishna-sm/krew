@@ -187,3 +187,73 @@ describe("GET /api/employees permission matrix", () => {
     expect(res.status).toBe(403)
   })
 })
+
+describe("POST /api/employees/:id/archive permission matrix", () => {
+  it("allows super_admin (200)", async () => {
+    const superAdminCookie = await t.signInSuperAdmin()
+    const createRes = await attemptCreateEmployee(superAdminCookie, "8840")
+    const employee = (await createRes.json()) as { id: string }
+
+    const res = await t.request(
+      superAdminCookie,
+      "POST",
+      `/api/employees/${employee.id}/archive`,
+      {}
+    )
+    expect(res.status).toBe(200)
+  })
+
+  it("allows admin (200)", async () => {
+    const superAdminCookie = await t.signInSuperAdmin()
+    const createRes = await attemptCreateEmployee(superAdminCookie, "8841")
+    const employee = (await createRes.json()) as { id: string }
+
+    const { cookie: adminCookie } = await t.userWithRole(
+      ROLE_IDS.admin,
+      "+919876548851"
+    )
+    const res = await t.request(
+      adminCookie,
+      "POST",
+      `/api/employees/${employee.id}/archive`,
+      {}
+    )
+    expect(res.status).toBe(200)
+  })
+
+  it("denies manager with 403", async () => {
+    const superAdminCookie = await t.signInSuperAdmin()
+    const createRes = await attemptCreateEmployee(superAdminCookie, "8842")
+    const employee = (await createRes.json()) as { id: string }
+
+    const { cookie: managerCookie } = await t.userWithRole(
+      ROLE_IDS.manager,
+      "+919876548852"
+    )
+    const res = await t.request(
+      managerCookie,
+      "POST",
+      `/api/employees/${employee.id}/archive`,
+      {}
+    )
+    expect(res.status).toBe(403)
+  })
+
+  it("denies employee with 403", async () => {
+    const superAdminCookie = await t.signInSuperAdmin()
+    const createRes = await attemptCreateEmployee(superAdminCookie, "8843")
+    const employee = (await createRes.json()) as { id: string }
+
+    const { cookie: employeeCookie } = await t.userWithRole(
+      ROLE_IDS.employee,
+      "+919876548853"
+    )
+    const res = await t.request(
+      employeeCookie,
+      "POST",
+      `/api/employees/${employee.id}/archive`,
+      {}
+    )
+    expect(res.status).toBe(403)
+  })
+})

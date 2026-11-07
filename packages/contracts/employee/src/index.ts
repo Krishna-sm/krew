@@ -34,6 +34,9 @@ export const employeeFormMessages = {
     invalid: "Picture URL must be a valid URL.",
     tooLong: "Picture URL cannot exceed 2048 characters.",
   },
+  remark: {
+    tooLong: "Remark cannot exceed 500 characters.",
+  },
 } as const
 
 const sanitizedNameSchema = z
@@ -191,3 +194,35 @@ export const employeeListResponseSchema = z.strictObject({
 })
 
 export type EmployeeListResponse = z.output<typeof employeeListResponseSchema>
+
+export const employeeIdParamSchema = z.strictObject({
+  id: z.uuid(),
+})
+
+export type EmployeeIdParam = z.infer<typeof employeeIdParamSchema>
+
+export const archiveEmployeeSchema = z.object({
+  remark: emptyToUndefined
+    .or(
+      z.string().transform(sanitizeString).pipe(z.string().max(500)).optional()
+    )
+    .optional(),
+})
+
+export type ArchiveEmployeeInput = z.infer<typeof archiveEmployeeSchema>
+
+export const archiveEmployeeResponseSchema = z.strictObject({
+  success: z.literal(true),
+})
+
+export type ArchiveEmployeeResponse = z.output<
+  typeof archiveEmployeeResponseSchema
+>
+
+export const unarchiveEmployeeResponseSchema = z.strictObject({
+  success: z.literal(true),
+})
+
+export type UnarchiveEmployeeResponse = z.output<
+  typeof unarchiveEmployeeResponseSchema
+>

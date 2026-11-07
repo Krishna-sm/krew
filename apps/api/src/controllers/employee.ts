@@ -1,6 +1,8 @@
 import {
+  archiveEmployeeSchema,
   checkEmployeeAvailabilityQuerySchema,
   createEmployeeSchema,
+  employeeIdParamSchema,
   getEmployeesQuerySchema,
   updateEmployeeSchema,
 } from "@krew/contracts-employee"
@@ -51,5 +53,31 @@ export const createEmployeeRoutes = (services: Services) =>
           await services.users.updateEmployee(id, c.req.valid("json")),
           200
         )
+      }
+    )
+    .post(
+      "/:id/archive",
+      withPolicy("employees", "archive"),
+      validate("param", employeeIdParamSchema),
+      validate("json", archiveEmployeeSchema),
+      async (c) => {
+        const id = c.req.valid("param").id
+        const { actor } = c.var
+        await services.users.archiveEmployee(
+          id,
+          actor.userId,
+          c.req.valid("json")
+        )
+        return c.json({ success: true as const }, 200)
+      }
+    )
+    .post(
+      "/:id/unarchive",
+      withPolicy("employees", "archive"),
+      validate("param", employeeIdParamSchema),
+      async (c) => {
+        const id = c.req.valid("param").id
+        await services.users.unarchiveEmployee(id)
+        return c.json({ success: true as const }, 200)
       }
     )

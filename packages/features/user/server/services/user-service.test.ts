@@ -54,6 +54,9 @@ const createMockRepo = (options?: {
   createEmployeeError?: Error
   employee?: EmployeeRecord | null
   updateEmployeeResult?: EmployeeRecord
+  archiveMock?: (id: string, remark?: string) => Promise<void>
+  unarchiveMock?: (id: string) => Promise<void>
+  deleteSessionsMock?: (userId: string) => Promise<void>
 }): IUserRepository => ({
   findProfileById: async (id) =>
     options?.profiles?.find((p) => p.id === id) ?? null,
@@ -112,6 +115,9 @@ const createMockRepo = (options?: {
       totalCount: 1,
     }
   },
+  archive: options?.archiveMock ?? (async () => {}),
+  unarchive: options?.unarchiveMock ?? (async () => {}),
+  deleteUserSessions: options?.deleteSessionsMock ?? (async () => {}),
 })
 
 describe("UserService.getProfile", () => {
@@ -310,5 +316,126 @@ describe("UserService.getEmployees", () => {
     expect(res.totalPages).toBe(1)
     expect(res.page).toBe(1)
     expect(res.pageSize).toBe(20)
+  })
+})
+
+describe("UserService.archiveEmployee", () => {
+  it("rejects archiving own account", async () => {
+    const service = new UserService(createMockRepo())
+    await expect(
+      service.archiveEmployee(mockEmployeeRecord.id, mockEmployeeRecord.id)
+    ).rejects.toMatchObject({
+      code: "CANNOT_ARCHIVE_SELF",
+      name: "ValidationError",
+    })
+  })
+
+  it("throws EMPLOYEE_NOT_FOUND if employee does not exist", async () => {
+    const service = new UserService(createMockRepo({ employee: null }))
+    await expect(
+      service.archiveEmployee("non-existent-id", "caller-id")
+    ).rejects.toMatchObject({
+      code: "EMPLOYEE_NOT_FOUND",
+      name: "NotFoundError",
+    })
+  })
+
+  it("rejects archiving super admin", async () => {
+    const service = new UserService(
+      createMockRepo({
+        role: { id: "role-super-admin", locked: true },
+      })
+    )
+    await expect(
+      service.archiveEmployee(mockEmployeeRecord.id, "caller-id")
+    ).rejects.toMatchObject({
+      code: "CANNOT_ARCHIVE_SUPER_ADMIN",
+      name: "ValidationError",
+    })
+  })
+
+  it("rejects archiving already archived employee", async () => {
+    const service = new UserService(
+      createMockRepo({
+        employee: {
+          ...mockEmployeeRecord,
+          archivedAt: new Date(),
+        },
+      })
+    )
+    await expect(
+      service.archiveEmployee(mockEmployeeRecord.id, "caller-id")
+    ).rejects.toMatchObject({
+      code: "EMPLOYEE_ALREADY_ARCHIVED",
+      name: "ConflictError",
+    })
+  })
+
+  it("archives employee with remark and invalidates sessions", async () => {
+    let archivedId = ""
+    let archivedRemark: string | undefined
+    let deletedSessionsUserId = ""
+
+    const service = new UserService(
+      createMockRepo({
+        archiveMock: async (id, remark) => {
+          archivedId = id
+          archivedRemark = remark
+        },
+        deleteSessionsMock: async (userId) => {
+          deletedSessionsUserId = userId
+        },
+      })
+    )
+
+    await service.archiveEmployee(mockEmployeeRecord.id, "caller-id", {
+      remark: "Resigned",
+    })
+
+    expect(archivedId).toBe(mockEmployeeRecord.id)
+    expect(archivedRemark).toBe("Resigned")
+    expect(deletedSessionsUserId).toBe(mockEmployeeRecord.id)
+  })
+})
+
+describe("UserService.unarchiveEmployee", () => {
+  it("throws EMPLOYEE_NOT_FOUND if employee does not exist", async () => {
+    const service = new UserService(createMockRepo({ employee: null }))
+    await expect(
+      service.unarchiveEmployee("non-existent-id")
+    ).rejects.toMatchObject({
+      code: "EMPLOYEE_NOT_FOUND",
+      name: "NotFoundError",
+    })
+  })
+
+  it("rejects unarchiving active employee", async () => {
+    const service = new UserService(
+      createMockRepo({
+        employee: { ...mockEmployeeRecord, archivedAt: null },
+      })
+    )
+    await expect(
+      service.unarchiveEmployee(mockEmployeeRecord.id)
+    ).rejects.toMatchObject({
+      code: "EMPLOYEE_NOT_ARCHIVED",
+      name: "ValidationError",
+    })
+  })
+
+  it("unarchives employee successfully", async () => {
+    let unarchivedId = ""
+
+    const service = new UserService(
+      createMockRepo({
+        employee: { ...mockEmployeeRecord, archivedAt: new Date() },
+        unarchiveMock: async (id) => {
+          unarchivedId = id
+        },
+      })
+    )
+
+    await service.unarchiveEmployee(mockEmployeeRecord.id)
+    expect(unarchivedId).toBe(mockEmployeeRecord.id)
   })
 })
