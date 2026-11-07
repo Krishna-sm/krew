@@ -107,4 +107,42 @@ describe("mobile auth-gateway (web-aligned pattern)", () => {
 
     expect(result).toBe("too-many-attempts")
   })
+
+  it("signOut clears query cache and invokes authClient.signOut", async () => {
+    const mockClearCache = vi.fn().mockResolvedValue(undefined)
+    const mockSignOut = vi.fn().mockResolvedValue({})
+    const api: PhoneOtpApi = {
+      sendOtp: vi.fn(),
+      verify: vi.fn(),
+    }
+    const gateway = createAuthGateway(
+      api,
+      { signOut: mockSignOut },
+      mockClearCache
+    )
+
+    await gateway.signOut()
+
+    expect(mockSignOut).toHaveBeenCalled()
+    expect(mockClearCache).toHaveBeenCalled()
+  })
+
+  it("signOut clears query cache even if authClient.signOut fails", async () => {
+    const mockClearCache = vi.fn().mockResolvedValue(undefined)
+    const mockSignOut = vi.fn().mockRejectedValue(new Error("Network failed"))
+    const api: PhoneOtpApi = {
+      sendOtp: vi.fn(),
+      verify: vi.fn(),
+    }
+    const gateway = createAuthGateway(
+      api,
+      { signOut: mockSignOut },
+      mockClearCache
+    )
+
+    await gateway.signOut()
+
+    expect(mockSignOut).toHaveBeenCalled()
+    expect(mockClearCache).toHaveBeenCalled()
+  })
 })

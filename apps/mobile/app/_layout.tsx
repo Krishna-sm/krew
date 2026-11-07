@@ -4,12 +4,18 @@ import { NetworkAlertHost } from "@/features/network"
 import { NavigationThemeProvider } from "@/features/theme/components/navigation-theme-provider"
 import { ThemeSystemUI } from "@/features/theme/components/theme-system-ui"
 import { useRestoredThemePreference } from "@/features/theme/hooks/use-restored-theme-preference"
-import { StorageKey, storage } from "@/hooks/use-storage"
+import { storage, StorageKey } from "@/hooks/use-storage"
+import {
+  asyncStoragePersister,
+  QUERY_CACHE_BUSTER,
+  queryClient,
+  setupQueryClientListeners,
+} from "@/lib/query-client"
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet"
 import type { Locale } from "@krew/locals"
 import { LocalsProvider } from "@krew/locals/client"
 import { Toaster } from "@krew/ui-native/components/toast"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client"
 import { useFonts } from "expo-font"
 import { Stack } from "expo-router"
 import * as React from "react"
@@ -21,17 +27,10 @@ import "../global.css"
 export default function RootLayout() {
   const insets = useSafeAreaInsets()
   const [initialLocale, setInitialLocale] = React.useState<Locale | null>(null)
-  const [queryClient] = React.useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: {
-            retry: 1,
-            staleTime: 60 * 1000,
-          },
-        },
-      })
-  )
+
+  React.useEffect(() => {
+    return setupQueryClientListeners()
+  }, [])
 
   React.useEffect(() => {
     storage
@@ -44,7 +43,14 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <QueryClientProvider client={queryClient}>
+      <PersistQueryClientProvider
+        client={queryClient}
+        persistOptions={{
+          persister: asyncStoragePersister,
+          buster: QUERY_CACHE_BUSTER,
+          maxAge: 1000 * 60 * 60 * 24,
+        }}
+      >
         <BottomSheetModalProvider>
           <LocalsProvider
             locale={initialLocale ?? undefined}
@@ -58,7 +64,7 @@ export default function RootLayout() {
           </LocalsProvider>
         </BottomSheetModalProvider>
         <Toaster insets={insets} />
-      </QueryClientProvider>
+      </PersistQueryClientProvider>
     </GestureHandlerRootView>
   )
 }
