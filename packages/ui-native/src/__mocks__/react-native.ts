@@ -51,6 +51,25 @@ export function Switch(props: Record<string, unknown>) {
   return React.createElement("RNSwitch", props)
 }
 
+export function Modal(
+  props: Record<string, unknown> & {
+    visible?: boolean
+    children?: React.ReactNode
+  }
+) {
+  if (props.visible === false) return null
+  return React.createElement("RNModal", props, props.children)
+}
+
+export function useWindowDimensions() {
+  return { width: 375, height: 812, scale: 2, fontScale: 1 }
+}
+
+export const Dimensions = {
+  get: () => ({ width: 375, height: 812, scale: 2, fontScale: 1 }),
+  addEventListener: () => ({ remove: () => {} }),
+}
+
 export function TextInput({
   ref,
   ...props
