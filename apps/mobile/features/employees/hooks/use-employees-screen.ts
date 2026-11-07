@@ -19,6 +19,7 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
     onRestorePress,
   } = options
 
+  const [editOpen, setEditOpen] = React.useState(false)
   const [archiveOpen, setArchiveOpen] = React.useState(false)
   const [restoreAlertOpen, setRestoreAlertOpen] = React.useState(false)
   const [selectedEmployee, setSelectedEmployee] =
@@ -58,7 +59,11 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
   const handleEditPress = React.useCallback(
     (employee: EmployeeSummaryResponse) => {
       setSelectedEmployee(employee)
-      onEditPress?.(employee)
+      if (onEditPress) {
+        onEditPress(employee)
+      } else {
+        setEditOpen(true)
+      }
     },
     [onEditPress]
   )
@@ -88,6 +93,8 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
   )
 
   return {
+    editOpen,
+    setEditOpen,
     archiveOpen,
     setArchiveOpen,
     restoreAlertOpen,

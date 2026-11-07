@@ -70,6 +70,10 @@ vi.mock("@/features/roles", () => ({
 
 vi.mock("../api/employee-queries", () => ({
   useEmployeeQuery: (id: string) => mockUseEmployeeQuery(id),
+  useUpdateEmployeeMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
   useArchiveEmployeeMutation: () => ({
     mutateAsync: vi.fn(),
     isPending: false,

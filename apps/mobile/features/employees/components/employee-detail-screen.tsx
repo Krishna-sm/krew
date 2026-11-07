@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useEmployeeDetail } from "../hooks/use-employee-detail"
 import type { EmployeeDetailScreenProps } from "../types"
 import { ArchiveEmployeeSheet } from "./archive-employee-sheet"
+import { EditEmployeeSheet } from "./edit-employee-sheet"
 import { EmployeeActionMenu } from "./employee-action-menu"
 import { RestoreEmployeeAlert } from "./restore-employee-alert"
 
@@ -27,6 +28,8 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
     designationName,
     roleName,
     isArchived,
+    editOpen,
+    setEditOpen,
     archiveOpen,
     setArchiveOpen,
     restoreAlertOpen,
@@ -92,9 +95,7 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
           ) : employee ? (
             <EmployeeActionMenu
               employee={employee}
-              onEditPress={
-                props.onEditPress ? () => handleEditPress(employee) : undefined
-              }
+              onEditPress={() => handleEditPress(employee)}
               onArchivePress={() => handleArchivePress(employee)}
               trigger={
                 <Header.Action
@@ -289,6 +290,13 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
       <ArchiveEmployeeSheet
         open={archiveOpen}
         onOpenChange={setArchiveOpen}
+        employee={employee ?? null}
+        onSuccess={() => void refetch()}
+      />
+
+      <EditEmployeeSheet
+        open={editOpen}
+        onOpenChange={setEditOpen}
         employee={employee ?? null}
         onSuccess={() => void refetch()}
       />
