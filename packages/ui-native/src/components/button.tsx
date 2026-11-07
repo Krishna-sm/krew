@@ -123,6 +123,9 @@ export function ButtonIcon({
   )
 }
 
+export type ButtonAccessibilityRole =
+  "button" | "tab" | "radio" | "checkbox" | "togglebutton" | "link"
+
 export interface ButtonProps {
   variant?: ButtonVariant
   size?: ButtonSize
@@ -131,6 +134,8 @@ export interface ButtonProps {
   disabled?: boolean
   onPress?: (event: GestureResponderEvent) => void
   accessibilityLabel?: string
+  accessibilityRole?: ButtonAccessibilityRole
+  accessibilityState?: { selected?: boolean; checked?: boolean }
   testID?: string
   style?:
     | StyleProp<ViewStyle>
@@ -154,6 +159,8 @@ export function ButtonRoot({
   disabled = false,
   onPress,
   accessibilityLabel,
+  accessibilityRole = "button",
+  accessibilityState,
   testID,
   style,
   className,
@@ -232,8 +239,12 @@ export function ButtonRoot({
   return (
     <ButtonContext.Provider value={contextValue}>
       <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: isDisabled, busy: loading }}
+        accessibilityRole={accessibilityRole}
+        accessibilityState={{
+          ...accessibilityState,
+          disabled: isDisabled,
+          busy: loading,
+        }}
         accessibilityLabel={
           accessibilityLabel ??
           (typeof children === "string" ? children : undefined)
