@@ -167,12 +167,10 @@ export function CreateDesignationModal({
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
             >
-              {t("designation.create.cancel")}
+              {t("common.actions.cancel")}
             </Button>
             <Button type="submit" variant="primary" disabled={isSubmitting}>
-              {isSubmitting
-                ? t("designation.create.submitting")
-                : t("designation.create.submit")}
+              {t("common.actions.create")}
             </Button>
           </Modal.Footer>
         </form>

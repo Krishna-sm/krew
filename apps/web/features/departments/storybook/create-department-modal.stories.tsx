@@ -1,5 +1,5 @@
 import { locales } from "@krew/locals"
-import { LocalsProvider } from "@krew/locals/client"
+import { LocalsProvider, useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
@@ -31,12 +31,12 @@ type Story = StoryObj<typeof meta>
 
 function CreateDepartmentModalStoryWrapper(props: { isSubmitting?: boolean }) {
   const [open, setOpen] = React.useState(false)
-  const buttonLabel = "Open Create Modal"
+  const { t } = useT()
 
   return (
     <div className="p-6">
       <Button variant="primary" onClick={() => setOpen(true)}>
-        {buttonLabel}
+        {t("common.actions.open")}
       </Button>
       <CreateDepartmentModal
         open={open}
@@ -54,7 +54,7 @@ export const Default: Story = {
   render: () => <CreateDepartmentModalStoryWrapper />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(canvas.getByText("Open Create Modal"))
+    await userEvent.click(canvas.getByRole("button", { name: "Open" }))
 
     const body = within(canvasElement.ownerDocument.body)
     const dialog = await body.findByRole("dialog")

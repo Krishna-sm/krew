@@ -29,10 +29,7 @@
     "nameLabel": "पद का नाम",
     "namePlaceholder": "उदा. Senior Software Engineer",
     "descriptionLabel": "विवरण",
-    "descriptionPlaceholder": "पद का विवरण दर्ज करें (वैकल्पिक)",
-    "cancel": "रद्द करें",
-    "submit": "पद बनाएं",
-    "submitting": "बनाया जा रहा है..."
+    "descriptionPlaceholder": "पद का विवरण दर्ज करें (वैकल्पिक)"
   },
   "edit": {
     "title": "पद संपादित करें",
@@ -40,10 +37,7 @@
     "nameLabel": "पद का नाम",
     "namePlaceholder": "पद का नाम दर्ज करें",
     "descriptionLabel": "विवरण",
-    "descriptionPlaceholder": "पद का विवरण दर्ज करें",
-    "cancel": "रद्द करें",
-    "submit": "परिवर्तन सहेजें",
-    "submitting": "सहेजा जा रहा है..."
+    "descriptionPlaceholder": "पद का विवरण दर्ज करें"
   },
   "archive": {
     "title": "पद संग्रहित करें",
@@ -54,28 +48,19 @@
     "explanation": "संग्रहित करने से यह पद चयन सूची से छिप जाएगा। पुराना रिकॉर्ड सुरक्षित रहेगा।",
     "remarkLabel": "संग्रहण का कारण",
     "remarkPlaceholder": "उदा. पद को Senior Engineer में समाहित किया गया...",
-    "remarkDescription": "इस परिवर्तन का कारण बताने वाला वैकल्पिक नोट।",
-    "cancel": "रद्द करें",
-    "submit": "पद संग्रहित करें",
-    "submitting": "संग्रहित किया जा रहा है..."
+    "remarkDescription": "इस परिवर्तन का कारण बताने वाला वैकल्पिक नोट।"
   },
   "transfer": {
     "title": "कर्मचारियों को स्थानांतरित करें",
     "description": "कर्मचारियों को नए पदनाम पर स्थानांतरित करें।",
     "targetLabel": "लक्ष्य पद",
     "targetPlaceholder": "लक्ष्य पद चुनें...",
-    "membersToTransfer": "स्थानांतरित किए जाने वाले कर्मचारी ({{count}})",
-    "cancel": "रद्द करें",
-    "submit": "{{count}} कर्मचारियों को स्थानांतरित करें",
-    "submitting": "स्थानांतरित किया जा रहा है..."
+    "membersToTransfer": "स्थानांतरित किए जाने वाले कर्मचारी ({{count}})"
   },
   "actions": {
     "add": "पद जोड़ें",
-    "edit": "संपादित करें",
-    "archive": "संग्रहित करें",
     "unarchive": "पुनर्स्थापित करें",
     "restoreConfirm": "क्या आप वाकई {{name}} को पुनर्स्थापित करना चाहते हैं? इसे सक्रिय पदनामों में वापस ले जाया जाएगा।",
-    "transfer": "स्थानांतरित करें",
     "clearSearch": "खोज साफ़ करें"
   },
   "errors": {

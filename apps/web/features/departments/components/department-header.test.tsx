@@ -50,7 +50,7 @@ describe("DepartmentHeader with <HasPermission>", () => {
     })
 
     expect(html).not.toContain("Plus")
-    expect(html).not.toContain("Add Department")
+    expect(html).not.toContain(">Create<")
   })
 
   it("shows Add button when user has departments.create", () => {
@@ -64,7 +64,7 @@ describe("DepartmentHeader with <HasPermission>", () => {
       },
     })
 
-    expect(html).toContain("Add Department")
+    expect(html).toContain(">Create<")
   })
 
   it("shows Add button for super_admin role with GRANT_ALL", () => {
@@ -74,6 +74,6 @@ describe("DepartmentHeader with <HasPermission>", () => {
       rules: GRANT_ALL,
     })
 
-    expect(html).toContain("Add Department")
+    expect(html).toContain(">Create<")
   })
 })

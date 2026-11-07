@@ -63,7 +63,7 @@ export function DesignationActionSheet({
             >
               <Icon name="PencilSimple" size={20} color="text" />
               <Button.Label className="text-text font-medium">
-                {t("designation.actions.edit")}
+                {t("common.actions.edit")}
               </Button.Label>
             </Button>
           </HasPermission>
@@ -85,7 +85,7 @@ export function DesignationActionSheet({
             >
               <Icon name="WarningCircle" size={20} color="status-rejected" />
               <Button.Label className="text-status-rejected font-medium">
-                {t("designation.actions.archive")}
+                {t("common.actions.archive")}
               </Button.Label>
             </Button>
           </HasPermission>

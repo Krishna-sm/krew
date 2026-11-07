@@ -294,7 +294,7 @@ export function DesignationsScreen({
             onPress={() => refetch()}
             testID="designations-retry-button"
           >
-            <Button.Label>{t("designation.actions.clearSearch")}</Button.Label>
+            <Button.Label>{t("common.actions.retry")}</Button.Label>
           </Button>
         </View>
       ) : designations.length === 0 ? (

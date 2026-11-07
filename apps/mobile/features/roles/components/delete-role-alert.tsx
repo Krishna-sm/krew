@@ -56,14 +56,14 @@ export function DeleteRoleAlert({
       dismissible={!isBusy}
       actions={[
         {
-          children: t("role.deleteModal.cancel"),
+          children: t("common.actions.cancel"),
           variant: "secondary",
           onPress: () => onOpenChange(false),
           testID: "delete-role-cancel-btn",
           buttonProps: { disabled: isBusy },
         },
         {
-          children: t("role.deleteModal.confirm"),
+          children: t("common.actions.delete"),
           variant: "destructive",
           onPress: handleConfirmDelete,
           testID: "delete-role-confirm-btn",

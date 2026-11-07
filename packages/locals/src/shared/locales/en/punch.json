@@ -1,8 +1,5 @@
 {
   "title": "Punch",
-  "actions": {
-    "punch": "Punch"
-  },
   "errors": {
     "locationUnavailable": "Couldn't get your location",
     "locationUnavailableDescription": "Move to an open area and try again."

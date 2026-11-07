@@ -155,11 +155,7 @@ export function VerifyOtpScreen({
           disabled={locked}
           className="w-full"
         >
-          {signingIn
-            ? "Signing you in…"
-            : isSubmitting
-              ? "Verifying…"
-              : "Verify"}
+          {t("common.actions.verify")}
         </Button>
         <ResendCode
           key={effectiveSentAt}
@@ -218,7 +214,7 @@ function ResendCode({
         setResending(false)
       }}
     >
-      {resending ? t("auth.otp.resending") : t("auth.otp.resendCode")}
+      {t("common.actions.resendCode")}
     </Button>
   )
 }

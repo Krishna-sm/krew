@@ -57,6 +57,7 @@ bun run db:query "select * from role"   # one statement in a read-only transacti
 
 - **Before you write or modify backend routes, API handlers, or database updates, read [docs/infra.md](docs/infra.md)**. Use domain errors (`DomainError`, `NotFoundError`, etc.), `mapDomainErrorToHttp`, and validation helpers (`commaSeparatedArray`, `buildRowPatch`) from `@krew/infra` instead of ad-hoc error shapes or manual diffs.
 - **Before you use, change or add a UI component, read [docs/components.md](docs/components.md)**. Use an existing component before writing markup, and ship a new or changed component's test, story and doc section in the same PR.
+- **Button text comes from [docs/glossary.md](docs/glossary.md)**: a general verb as `t("common.actions.<verb>")`, no entity name, and no label change while loading. `krew/button-label` enforces it on web and mobile.
 - **Before you open an issue or a PR, read [docs/git-labels.md](docs/git-labels.md)**. A feature or bug-fix PR needs an issue.
 - **Binary files go through Git LFS** (see `.gitattributes` and [docs/README.md](docs/README.md#git-lfs)). Never commit an image, font or video while `git-lfs` is missing.
 - Deploys: [apps/api/README.md](apps/api/README.md).

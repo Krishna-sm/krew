@@ -144,7 +144,7 @@ export function RolesView({
             disabled={isApplying}
           >
             <Typography variant="body-14-medium">
-              {t("role.discard")}
+              {t("common.actions.discard")}
             </Typography>
           </Button>
 
@@ -156,7 +156,7 @@ export function RolesView({
             className="gap-2"
           >
             <Typography variant="body-14-medium">
-              {t("role.reviewChanges")}
+              {t("common.actions.review")}
             </Typography>
             <Badge variant="warning">{changedCells.length}</Badge>
           </Button>

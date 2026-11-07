@@ -35,10 +35,11 @@ export function RolesHeader({
             size="sm"
             onClick={onCreateRole}
             className="gap-1.5"
+            data-testid="role-create-button"
           >
             <Icon name="Plus" size="sm" color="surface" />
             <Typography variant="body-14-medium">
-              {t("role.createRole")}
+              {t("common.actions.create")}
             </Typography>
           </Button>
         )}

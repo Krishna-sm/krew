@@ -57,7 +57,7 @@ export function ArchiveDepartmentSheet({
         })}
         actions={[
           {
-            children: t("department.archive.cancel"),
+            children: t("common.actions.cancel"),
             variant: "secondary",
             onPress: () => onOpenChange(false),
             testID: "archive-department-warning-dismiss-btn",
@@ -174,7 +174,7 @@ export function ArchiveDepartmentSheet({
           onPress={() => handleClose(false)}
           testID="archive-department-cancel-btn"
         >
-          <Button.Label>{t("department.archive.cancel")}</Button.Label>
+          <Button.Label>{t("common.actions.cancel")}</Button.Label>
         </Button>
         <Button
           variant="destructive"
@@ -183,11 +183,7 @@ export function ArchiveDepartmentSheet({
           onPress={handleArchiveSubmit}
           testID="archive-department-submit-btn"
         >
-          <Button.Label>
-            {isBusy
-              ? t("department.archive.submitting")
-              : t("department.archive.submit")}
-          </Button.Label>
+          <Button.Label>{t("common.actions.archive")}</Button.Label>
         </Button>
       </BottomSheet.Footer>
     </BottomSheet>

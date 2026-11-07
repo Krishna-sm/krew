@@ -44,6 +44,8 @@ export function LanguageSheet({
                   onOpenChange(false)
                 }}
                 accessibilityLabel={t(labelKey)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: isSelected }}
                 testID={`language-option-${code}`}
                 style={({ pressed }) => ({
                   justifyContent: "space-between",

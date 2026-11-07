@@ -60,11 +60,11 @@ export default function MainHomeRoute() {
         <Header.Actions style={{ marginRight: 0 }}>
           <Header.Action
             icon={<Icon name="Bell" size={26} color="text" />}
-            accessibilityLabel={t("common.actions.notifications")}
+            accessibilityLabel={t("common.settings.notifications")}
             testID="home-notifications-action"
           />
           <Header.Action
-            accessibilityLabel={t("common.actions.profile")}
+            accessibilityLabel={t("common.profile.title")}
             onPress={() => router.push("/settings")}
             testID="home-profile-action"
           >
@@ -95,7 +95,7 @@ export default function MainHomeRoute() {
           className="mt-2 w-full"
           testID="punch-entry-button"
         >
-          {t("punch.actions.punch")}
+          {t("common.actions.punch")}
         </Button>
 
         <QuickActionsSection />

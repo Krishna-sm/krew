@@ -45,14 +45,11 @@ function InteractiveFormDemo(
 ) {
   const { t } = useT()
   const [open, setOpen] = React.useState(props.open)
-  const isEdit = Boolean(props.department)
 
   return (
     <View className="flex-1 items-center justify-center p-6 bg-bg">
       <Button onPress={() => setOpen(true)}>
-        <Button.Label>
-          {isEdit ? t("department.edit.title") : t("department.create.title")}
-        </Button.Label>
+        <Button.Label>{t("common.actions.open")}</Button.Label>
       </Button>
       <DepartmentFormSheet
         {...props}

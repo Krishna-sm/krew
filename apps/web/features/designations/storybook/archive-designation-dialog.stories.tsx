@@ -1,6 +1,6 @@
 import type { DesignationSummaryResponse } from "@krew/contracts-designation"
 import { locales } from "@krew/locals"
-import { LocalsProvider } from "@krew/locals/client"
+import { LocalsProvider, useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
@@ -38,12 +38,12 @@ function ArchiveDialogStoryWrapper({
   designation: DesignationSummaryResponse | null
 }) {
   const [open, setOpen] = React.useState(false)
-  const buttonLabel = "Open Archive Dialog"
+  const { t } = useT()
 
   return (
     <div className="p-6">
       <Button variant="destructive" onClick={() => setOpen(true)}>
-        {buttonLabel}
+        {t("common.actions.open")}
       </Button>
       <ArchiveDesignationDialog
         open={open}
@@ -69,7 +69,7 @@ export const ZeroMembers: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(canvas.getByText("Open Archive Dialog"))
+    await userEvent.click(canvas.getByRole("button", { name: "Open" }))
 
     const body = within(canvasElement.ownerDocument.body)
     const dialog = await body.findByRole("dialog")
@@ -95,7 +95,7 @@ export const HasMembers: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(canvas.getByText("Open Archive Dialog"))
+    await userEvent.click(canvas.getByRole("button", { name: "Open" }))
 
     const body = within(canvasElement.ownerDocument.body)
     const dialog = await body.findByRole("dialog")

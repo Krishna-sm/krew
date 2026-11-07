@@ -163,7 +163,7 @@ export function TransferMembersModal({
             onClick={() => handleClose(false)}
             disabled={isTransferring}
           >
-            {t("department.transfer.cancel")}
+            {t("common.actions.cancel")}
           </Button>
           <Button
             type="button"
@@ -171,9 +171,7 @@ export function TransferMembersModal({
             onClick={handleTransfer}
             disabled={isTransferring || !targetDeptId || members.length === 0}
           >
-            {isTransferring
-              ? t("department.transfer.submitting")
-              : t("department.transfer.submit", { count: members.length })}
+            {t("common.actions.transfer")}
           </Button>
         </Modal.Footer>
       </Modal.Content>

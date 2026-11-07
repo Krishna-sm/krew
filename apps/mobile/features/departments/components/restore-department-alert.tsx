@@ -69,14 +69,14 @@ export function RestoreDepartmentAlert({
       dismissible={!isBusy}
       actions={[
         {
-          children: t("department.archive.cancel"),
+          children: t("common.actions.cancel"),
           variant: "secondary",
           onPress: () => onOpenChange(false),
           testID: "restore-department-cancel-btn",
           buttonProps: { disabled: isBusy },
         },
         {
-          children: t("department.actions.unarchive"),
+          children: t("common.actions.restore"),
           variant: "primary",
           onPress: handleConfirmRestore,
           testID: "restore-department-confirm-btn",

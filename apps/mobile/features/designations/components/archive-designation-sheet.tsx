@@ -241,7 +241,7 @@ export function ArchiveDesignationSheet({
           onPress={() => handleClose(false)}
           testID="archive-designation-cancel-btn"
         >
-          <Button.Label>{t("designation.archive.cancel")}</Button.Label>
+          <Button.Label>{t("common.actions.cancel")}</Button.Label>
         </Button>
         <Button
           variant="destructive"
@@ -251,7 +251,7 @@ export function ArchiveDesignationSheet({
           onPress={handleArchiveSubmit}
           testID="archive-designation-confirm-btn"
         >
-          <Button.Label>{t("designation.archive.submit")}</Button.Label>
+          <Button.Label>{t("common.actions.archive")}</Button.Label>
         </Button>
       </BottomSheet.Footer>
     </BottomSheet>

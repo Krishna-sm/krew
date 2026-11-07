@@ -1,17 +1,32 @@
 {
   "actions": {
+    "create": "Create",
     "save": "Save",
+    "update": "Update",
     "cancel": "Cancel",
-    "confirm": "Confirm",
     "delete": "Delete",
     "edit": "Edit",
+    "archive": "Archive",
+    "restore": "Restore",
+    "transfer": "Transfer",
+    "discard": "Discard",
+    "review": "Review",
+    "apply": "Apply",
     "close": "Close",
     "back": "Back",
     "retry": "Try again",
-    "okay": "Okay",
-    "gotIt": "Got it",
-    "notifications": "Notifications",
-    "profile": "Profile"
+    "open": "Open",
+    "sendCode": "Send code",
+    "resendCode": "Resend code",
+    "verify": "Verify",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "punch": "Punch",
+    "allow": "Allow",
+    "openSettings": "Open settings",
+    "turnOn": "Turn on",
+    "notNow": "Not now",
+    "later": "Later"
   },
   "status": {
     "loading": "Loading...",
@@ -44,11 +59,7 @@
       "title": "Location required",
       "description": "Allow location access so the app can confirm where you are.",
       "blockedDescription": "Location access is turned off for this app. Turn it on in Settings to continue.",
-      "servicesOffDescription": "Your phone's location is turned off. Turn it on to continue.",
-      "allow": "Allow",
-      "openSettings": "Open Settings",
-      "turnOn": "Turn on location",
-      "notNow": "Not now"
+      "servicesOffDescription": "Your phone's location is turned off. Turn it on to continue."
     }
   },
   "theme": {
@@ -80,8 +91,6 @@
   },
   "appUpdate": {
     "title": "Update available",
-    "description": "Version {{version}} is ready to install.",
-    "update": "Update",
-    "later": "Later"
+    "description": "Version {{version}} is ready to install."
   }
 }

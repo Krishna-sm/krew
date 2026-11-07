@@ -97,6 +97,7 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 - No parts: put an `Icon` and text in `children`.
 - `variant`: `primary` | `secondary` | `ghost` | `destructive` · `size`: `sm` | `md` | `lg` · `loading`
 - `loading` disables the button but shows no spinner. An icon-only button needs `aria-label`.
+- An action button's text is a verb from [docs/glossary.md](glossary.md), written `t("common.actions.<verb>")`, and it doesn't change while `loading`. The `krew/button-label` lint rule enforces this; a button with a non-`button` `role` or an `aria-current` / `aria-selected` / `aria-pressed` / `aria-checked` is exempt.
 
 ### Card
 
@@ -434,6 +435,8 @@ Styled with NativeWind `className`.
 - A string child is enough. Parts `Button.Icon` and `Button.Label` for an icon.
 - `variant`: `primary` | `secondary` | `ghost` | `destructive` · `size`: `sm` | `md` | `lg` · `loading` (shows a spinner) · `onPress`
 - Pass `accessibilityLabel` when the children are parts or the button is icon-only.
+- `accessibilityRole` (`button` by default, or `tab` | `radio` | `checkbox` | `togglebutton` | `link`) and `accessibilityState` (`selected`, `checked`) for a button that selects or navigates instead of acting.
+- An action button's text is a verb from [docs/glossary.md](glossary.md), written `t("common.actions.<verb>")`, and it doesn't change while `loading`. The `krew/button-label` lint rule enforces this; a button with a non-`button` role is exempt.
 
 ### Card
 

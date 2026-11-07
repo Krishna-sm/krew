@@ -94,7 +94,7 @@ export function ReviewChangesSheet({
             disabled={isApplying}
             testID="review-changes-cancel-btn"
           >
-            {t("role.reviewModal.cancel")}
+            {t("common.actions.cancel")}
           </Button>
 
           <Button
@@ -106,7 +106,7 @@ export function ReviewChangesSheet({
             disabled={isApplying || changedCells.length === 0}
             testID="review-changes-confirm-btn"
           >
-            {t("role.reviewModal.confirmApply")}
+            {t("common.actions.apply")}
           </Button>
         </View>
       </BottomSheet.Footer>

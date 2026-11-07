@@ -25,7 +25,7 @@ describe("Hono Middleware & Concurrency", () => {
     return c.json({
       locale,
       title: t("auth.title"),
-      action: t("auth.actions.sendOtp"),
+      action: t("common.actions.sendCode"),
     })
   })
 

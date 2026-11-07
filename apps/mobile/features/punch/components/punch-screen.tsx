@@ -185,7 +185,7 @@ export function PunchScreen() {
           className="w-full"
           testID="punch-button"
         >
-          {t("punch.actions.punch")}
+          {t("common.actions.punch")}
         </Button>
       </View>
 

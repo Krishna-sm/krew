@@ -154,14 +154,12 @@ export function CreateRoleModal({
               disabled={isSubmitting}
             >
               <Typography variant="body-14-medium">
-                {t("role.createModal.cancel")}
+                {t("common.actions.cancel")}
               </Typography>
             </Button>
             <Button type="submit" variant="primary" disabled={isSubmitting}>
               <Typography variant="body-14-medium">
-                {isSubmitting
-                  ? t("role.createModal.submitting")
-                  : t("role.createModal.submit")}
+                {t("common.actions.create")}
               </Typography>
             </Button>
           </Modal.Footer>

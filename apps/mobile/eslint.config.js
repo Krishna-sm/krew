@@ -8,6 +8,7 @@ const {
   restrictedImportsRule,
   restrictedSyntaxRule,
 } = require("@krew/eslint-config/base")
+const { buttonLabelConfig } = require("@krew/eslint-config/button-label")
 
 const mobileUiRestrictedSyntaxRule = createRestrictedSyntaxRule(
   noHardcodedStringsSelectors,
@@ -37,6 +38,11 @@ module.exports = defineConfig([
     rules: {
       ...mobileUiRestrictedSyntaxRule,
     },
+  },
+  {
+    files: ["**/*.tsx"],
+    ignores: testFiles,
+    ...buttonLabelConfig,
   },
   {
     ignores: [

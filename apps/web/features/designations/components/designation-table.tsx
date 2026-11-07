@@ -76,7 +76,7 @@ function DesignationRowActions({
                 className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-text hover:bg-bg rounded-[8px]"
               >
                 <Icon name="PencilSimple" size="sm" color="text-muted" />
-                {t("designation.actions.edit")}
+                {t("common.actions.edit")}
               </Button>
             </HasPermission>
 
@@ -96,7 +96,7 @@ function DesignationRowActions({
                   className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-text hover:bg-bg rounded-[8px]"
                 >
                   <Icon name="UsersThree" size="sm" color="text-muted" />
-                  {t("designation.actions.transfer")}
+                  {t("common.actions.transfer")}
                 </Button>
               </HasPermission>
             )}
@@ -120,7 +120,7 @@ function DesignationRowActions({
                   size="sm"
                   className="text-status-rejected"
                 />
-                {t("designation.actions.archive")}
+                {t("common.actions.archive")}
               </Button>
             </HasPermission>
           </Popover.Popup>
@@ -236,7 +236,7 @@ export function DesignationTable({
                     className="h-8 px-2.5 text-caption-12-medium text-brand-text hover:bg-brand-soft"
                   >
                     <Icon name="ArrowsClockwise" size="sm" />
-                    {t("designation.actions.unarchive")}
+                    {t("common.actions.restore")}
                   </Button>
                 </div>
               </HasPermission>
@@ -333,7 +333,7 @@ export function DesignationTable({
                   className="h-8 px-2.5 text-caption-12-medium text-brand-text hover:bg-brand-soft"
                 >
                   <Icon name="ArrowsClockwise" size="sm" />
-                  {t("designation.actions.unarchive")}
+                  {t("common.actions.restore")}
                 </Button>
               </div>
             </HasPermission>

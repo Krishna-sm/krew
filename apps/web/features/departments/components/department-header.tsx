@@ -70,7 +70,7 @@ export function DepartmentHeader({
             className="h-10 px-4 font-medium whitespace-nowrap"
           >
             <Icon name="Plus" size="sm" color="surface" />
-            {t("department.actions.add")}
+            {t("common.actions.create")}
           </Button>
         </HasPermission>
       </div>

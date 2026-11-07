@@ -26,6 +26,7 @@ export function QuickActionTile({ action, onPress }: QuickActionTileProps) {
     <Button
       variant="secondary"
       onPress={handlePress}
+      accessibilityRole="link"
       testID={`quick-action-${action.id}`}
       className="h-28 w-[47%] flex-col items-center justify-center gap-2 rounded-card p-3 shadow-none"
     >

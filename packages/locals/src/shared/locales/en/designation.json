@@ -29,10 +29,7 @@
     "nameLabel": "Designation Name",
     "namePlaceholder": "e.g. Senior Software Engineer",
     "descriptionLabel": "Description",
-    "descriptionPlaceholder": "Enter designation description (optional)",
-    "cancel": "Cancel",
-    "submit": "Create Designation",
-    "submitting": "Creating..."
+    "descriptionPlaceholder": "Enter designation description (optional)"
   },
   "edit": {
     "title": "Edit Designation",
@@ -40,10 +37,7 @@
     "nameLabel": "Designation Name",
     "namePlaceholder": "Enter designation name",
     "descriptionLabel": "Description",
-    "descriptionPlaceholder": "Enter designation description",
-    "cancel": "Cancel",
-    "submit": "Save Changes",
-    "submitting": "Saving..."
+    "descriptionPlaceholder": "Enter designation description"
   },
   "archive": {
     "title": "Archive Designation",
@@ -54,28 +48,19 @@
     "explanation": "Archiving hides this title from active selection. Historical assignment is preserved.",
     "remarkLabel": "Reason for archiving",
     "remarkPlaceholder": "e.g. Role consolidated into Senior Engineer...",
-    "remarkDescription": "Optional note explaining the change.",
-    "cancel": "Cancel",
-    "submit": "Archive Designation",
-    "submitting": "Archiving..."
+    "remarkDescription": "Optional note explaining the change."
   },
   "transfer": {
     "title": "Transfer Employees",
     "description": "Move employees to a new designation.",
     "targetLabel": "Target Designation",
     "targetPlaceholder": "Select target designation...",
-    "membersToTransfer": "Employees to transfer ({{count}})",
-    "cancel": "Cancel",
-    "submit": "Transfer {{count}} Employees",
-    "submitting": "Transferring..."
+    "membersToTransfer": "Employees to transfer ({{count}})"
   },
   "actions": {
     "add": "Add Designation",
-    "edit": "Edit",
-    "archive": "Archive",
     "unarchive": "Restore",
     "restoreConfirm": "Are you sure you want to restore {{name}}? It will be moved back to active designations.",
-    "transfer": "Transfer",
     "clearSearch": "Clear search"
   },
   "errors": {

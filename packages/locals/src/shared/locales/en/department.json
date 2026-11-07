@@ -34,10 +34,7 @@
     "codeDescription": "Short 2–10 character alphanumeric identifier.",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Enter department description",
-    "slugPrefix": "Slug: ",
-    "cancel": "Cancel",
-    "submit": "Create Department",
-    "submitting": "Creating..."
+    "slugPrefix": "Slug: "
   },
   "edit": {
     "title": "Edit Department",
@@ -47,10 +44,7 @@
     "codeLabel": "Department Code",
     "codePlaceholder": "Enter department code",
     "descriptionLabel": "Description",
-    "descriptionPlaceholder": "Enter department description",
-    "cancel": "Cancel",
-    "submit": "Save Changes",
-    "submitting": "Saving..."
+    "descriptionPlaceholder": "Enter department description"
   },
   "archive": {
     "title": "Archive Department",
@@ -59,11 +53,7 @@
     "explanation": "Archiving will hide this department from active selectors and team directories. Historical records will be preserved.",
     "remarkLabel": "Reason for archiving",
     "remarkPlaceholder": "e.g. Restructured into Product Engineering team...",
-    "remarkDescription": "Provide an audit note explaining why this department is being archived.",
-    "cancel": "Cancel",
-    "transferMembers": "Transfer Members →",
-    "submit": "Archive Department",
-    "submitting": "Archiving..."
+    "remarkDescription": "Provide an audit note explaining why this department is being archived."
   },
   "transfer": {
     "title": "Transfer Department Members",
@@ -72,19 +62,12 @@
     "targetPlaceholder": "Select target department...",
     "membersToTransfer": "Members to be transferred ({{count}}):",
     "loadingMembers": "Loading members or no members found...",
-    "cancel": "Cancel",
-    "submit": "Transfer {{count}} Members",
-    "submitting": "Transferring...",
     "selectTargetError": "Please select a target department.",
     "noMembersError": "No members to transfer."
   },
   "actions": {
-    "add": "Add Department",
-    "edit": "Edit",
-    "archive": "Archive",
     "unarchive": "Restore",
     "restoreConfirm": "Are you sure you want to restore {{name}}? It will be moved back to active departments.",
-    "transfer": "Transfer",
     "clearSearch": "Clear search",
     "moreOptions": "More options for {{name}}"
   },
