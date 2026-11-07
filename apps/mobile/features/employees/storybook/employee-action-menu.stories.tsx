@@ -1,0 +1,41 @@
+import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
+import type { Meta, StoryObj } from "@storybook/react-native"
+import { View } from "react-native"
+import { EmployeeActionMenu } from "../components/employee-action-menu"
+import type { EmployeeSummaryResponse } from "../types"
+
+const mockEmployee: EmployeeSummaryResponse = {
+  id: "emp-1",
+  name: "Sarah Connor",
+  email: "sarah@skynet.test",
+  phoneNumber: "+919876543210",
+  image: null,
+  department: "Security",
+  designation: "Chief Officer",
+  role: "admin",
+  status: "active",
+  createdAt: "2026-01-01T00:00:00.000Z",
+  archivedAt: null,
+}
+
+const meta = {
+  title: "Features/Employees/EmployeeActionMenu",
+  component: EmployeeActionMenu,
+  args: {
+    employee: mockEmployee,
+    onOpenPress: createStorybookAction("onOpenPress"),
+    onEditPress: createStorybookAction("onEditPress"),
+    onArchivePress: createStorybookAction("onArchivePress"),
+  },
+} satisfies Meta<typeof EmployeeActionMenu>
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Default: Story = {
+  render: (args) => (
+    <View className="flex-1 items-center justify-center p-6 bg-bg">
+      <EmployeeActionMenu {...args} />
+    </View>
+  ),
+}
