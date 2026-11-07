@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { smoke } from "./smoke"
+import { smoke, waitForCors } from "./smoke"
 
 function statuses(byUrl: Record<string, number[]>) {
   return vi.fn<typeof fetch>(async (input) => {
@@ -47,5 +47,38 @@ describe("smoke", () => {
       })
     ).rejects.toThrow("https://p.vercel.app/ never returned 200, last: 302")
     expect(fetchImpl.mock.calls[0]?.[1]).toEqual({ redirect: "manual" })
+  })
+})
+
+describe("waitForCors", () => {
+  const corsResponses = (values: (string | null)[]) =>
+    vi.fn<typeof fetch>(async () => {
+      const value = values.length > 1 ? values.shift() : values[0]
+      return new Response(null, {
+        headers: value ? { "access-control-allow-origin": value } : {},
+      })
+    })
+
+  it("waits until the API answers with the web preview's origin", async () => {
+    const fetchImpl = corsResponses([null, "https://other", "https://web"])
+    await waitForCors("https://api", "https://web", {
+      fetchImpl,
+      delayMs: 0,
+      log: () => {},
+    })
+    expect(fetchImpl).toHaveBeenCalledTimes(3)
+    expect(fetchImpl.mock.calls[0]?.[1]?.headers).toEqual({
+      origin: "https://web",
+    })
+  })
+
+  it("fails with the last origin it saw", async () => {
+    await expect(
+      waitForCors("https://api", "https://web", {
+        fetchImpl: corsResponses(["https://other"]),
+        attempts: 2,
+        delayMs: 0,
+      })
+    ).rejects.toThrow("last: https://other")
   })
 })
