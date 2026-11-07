@@ -11,17 +11,30 @@ import {
 } from "@krew/contracts-employee"
 import { applyApiFormError } from "@krew/infra/api-error"
 import { createZodResolver } from "@krew/infra/forms"
+import {
+  COUNTRIES,
+  COUNTRY_LIST,
+  isValidE164,
+  normalizeToE164,
+  toNationalNumber,
+  type SupportedCountryCode,
+} from "@krew/infra/phoneNumber"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
+import { CountryPicker } from "@krew/ui/components/country-picker"
+import { DocumentPicker } from "@krew/ui/components/document-picker"
 import { Field } from "@krew/ui/components/field"
 import { Icon } from "@krew/ui/components/icon"
 import { Input } from "@krew/ui/components/input"
 import { Modal } from "@krew/ui/components/modal"
 import { Select, SelectOption } from "@krew/ui/components/select"
 import { Typography } from "@krew/ui/components/typography"
+import { cn } from "@krew/ui/lib/utils"
 import { useQuery } from "@tanstack/react-query"
 import * as React from "react"
-import { Controller, useForm } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
+import { z } from "zod"
+import { useEmployeeApi } from "../api/employee-api"
 
 export interface CreateEmployeeModalProps {
   open: boolean
@@ -37,10 +50,19 @@ export function CreateEmployeeModal({
   isSubmitting = false,
 }: CreateEmployeeModalProps) {
   const { t } = useT()
+  const employeeApi = useEmployeeApi()
   const [serverError, setServerError] = React.useState<string | null>(null)
+  const [country, setCountry] = React.useState<SupportedCountryCode>("IN")
+  const [nationalNumber, setNationalNumber] = React.useState("")
+  const [phoneAvailable, setPhoneAvailable] = React.useState<boolean | null>(
+    null
+  )
+  const [emailAvailable, setEmailAvailable] = React.useState<boolean | null>(
+    null
+  )
 
-  const departmentsQuery = useDepartmentsQuery({ status: "active" })
-  const designationsQuery = useDesignationsQuery({ status: "active" })
+  const departmentsQuery = useDepartmentsQuery({ includeArchived: true })
+  const designationsQuery = useDesignationsQuery({ includeArchived: true })
   const rolesDataQuery = useQuery(rolesQuery())
 
   const activeDepartments = React.useMemo(() => {
@@ -81,20 +103,130 @@ export function CreateEmployeeModal({
       departmentId: "",
       designationId: "",
       roleId: "",
-      image: undefined,
+      image: null,
     },
   })
 
-  // When assignable roles load and roleId is not set, set default to employee role
+  React.useEffect(() => {
+    register("phoneNumber")
+  }, [register])
+
   React.useEffect(() => {
     if (defaultRoleId) {
       setValue("roleId", defaultRoleId, { shouldValidate: false })
     }
   }, [defaultRoleId, setValue])
 
+  const currentE164 = nationalNumber.trim()
+    ? normalizeToE164(nationalNumber, country)
+    : ""
+  const isPhoneValid = Boolean(currentE164 && isValidE164(currentE164))
+
+  React.useEffect(() => {
+    if (!isPhoneValid) return
+
+    let cancelled = false
+    const timer = setTimeout(async () => {
+      try {
+        const res = await employeeApi.checkAvailability({
+          phoneNumber: currentE164,
+        })
+        if (cancelled) return
+        setPhoneAvailable(res.phoneAvailable)
+        if (!res.phoneAvailable) {
+          setError("phoneNumber", {
+            message: t("employee.create.phoneTaken"),
+          })
+        } else {
+          clearErrors("phoneNumber")
+        }
+      } catch {
+        // network error ignored
+      }
+    }, 350)
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [isPhoneValid, currentE164, employeeApi, setError, clearErrors, t])
+
+  const watchedEmail = useWatch({ control, name: "email" })
+  const trimmedEmail = (watchedEmail ?? "").trim()
+  const isEmailValid = Boolean(
+    trimmedEmail && z.string().email().safeParse(trimmedEmail).success
+  )
+
+  React.useEffect(() => {
+    if (!isEmailValid) return
+
+    let cancelled = false
+    const timer = setTimeout(async () => {
+      try {
+        const res = await employeeApi.checkAvailability({
+          email: trimmedEmail.toLowerCase(),
+        })
+        if (cancelled) return
+        setEmailAvailable(res.emailAvailable)
+        if (!res.emailAvailable) {
+          setError("email", {
+            message: t("employee.create.emailTaken"),
+          })
+        } else {
+          clearErrors("email")
+        }
+      } catch {
+        // network error ignored
+      }
+    }, 350)
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [isEmailValid, trimmedEmail, employeeApi, setError, clearErrors, t])
+
+  const phoneAvailableComputed = isPhoneValid ? phoneAvailable : null
+  const emailAvailableComputed = isEmailValid ? emailAvailable : null
+
+  const handlePhoneInputChange = (raw: string) => {
+    let targetCountry = country
+    if (raw.trim().startsWith("+")) {
+      for (const c of COUNTRY_LIST) {
+        if (raw.trim().startsWith(c.dial)) {
+          targetCountry = c.code
+          setCountry(c.code)
+          break
+        }
+      }
+    }
+    const national = toNationalNumber(raw, targetCountry)
+    setNationalNumber(national)
+    const e164 = national ? normalizeToE164(national, targetCountry) : ""
+    setValue("phoneNumber", e164, { shouldValidate: true, shouldDirty: true })
+    setPhoneAvailable(null)
+    clearErrors("phoneNumber")
+    setServerError(null)
+  }
+
+  const handleCountryChange = (nextCountry: SupportedCountryCode) => {
+    setCountry(nextCountry)
+    if (nationalNumber.trim()) {
+      const e164 = normalizeToE164(nationalNumber, nextCountry)
+      setValue("phoneNumber", e164, { shouldValidate: true, shouldDirty: true })
+    }
+    setPhoneAvailable(null)
+    clearErrors("phoneNumber")
+    setServerError(null)
+  }
+
   const handleClose = (nextOpen: boolean) => {
     if (!nextOpen) {
       setServerError(null)
+      setCountry("IN")
+      setNationalNumber("")
+      setPhoneAvailable(null)
+      setEmailAvailable(null)
       reset({
         name: "",
         phoneNumber: "",
@@ -102,7 +234,7 @@ export function CreateEmployeeModal({
         departmentId: "",
         designationId: "",
         roleId: defaultRoleId,
-        image: undefined,
+        image: null,
       })
     }
     onOpenChange(nextOpen)
@@ -114,9 +246,11 @@ export function CreateEmployeeModal({
       const sanitizedPayload: CreateEmployeeInput = {
         ...data,
         image:
-          data.image && data.image.trim().length > 0
+          data.image &&
+          typeof data.image === "string" &&
+          data.image.trim().length > 0
             ? data.image.trim()
-            : undefined,
+            : null,
       }
       await onSubmit(sanitizedPayload)
       handleClose(false)
@@ -143,7 +277,7 @@ export function CreateEmployeeModal({
           <Modal.CloseButton />
         </Modal.Header>
 
-        <form onSubmit={handleSubmit(handleFormSubmit)}>
+        <form noValidate onSubmit={handleSubmit(handleFormSubmit)}>
           <Modal.Body className="space-y-4">
             {serverError && (
               <div
@@ -182,15 +316,38 @@ export function CreateEmployeeModal({
               <Field.Label htmlFor="employee-phone" required>
                 {t("employee.create.phoneLabel")}
               </Field.Label>
-              <Input
-                id="employee-phone"
-                placeholder={t("employee.create.phonePlaceholder")}
-                {...register("phoneNumber", {
-                  onChange: () => {
-                    clearErrors("phoneNumber")
-                    setServerError(null)
-                  },
-                })}
+              <div className="flex gap-2">
+                <CountryPicker
+                  id="employee-country"
+                  value={country}
+                  onValueChange={handleCountryChange}
+                  formatTrigger="dial"
+                  aria-label="Country code"
+                  className="w-28 shrink-0"
+                />
+                <Input
+                  id="employee-phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel-national"
+                  placeholder={COUNTRIES[country]?.placeholder ?? "98765 43210"}
+                  wrapperClassName={cn(
+                    "flex-1",
+                    !errors.phoneNumber &&
+                      phoneAvailableComputed === true &&
+                      "border-status-approved focus-within:border-status-approved focus-within:ring-status-approved"
+                  )}
+                  value={nationalNumber}
+                  onChange={(e) => handlePhoneInputChange(e.target.value)}
+                />
+              </div>
+              <input
+                type="hidden"
+                value={
+                  nationalNumber.trim()
+                    ? normalizeToE164(nationalNumber, country)
+                    : ""
+                }
               />
               {errors.phoneNumber && (
                 <Field.Error>{errors.phoneNumber.message}</Field.Error>
@@ -205,8 +362,14 @@ export function CreateEmployeeModal({
                 id="employee-email"
                 type="email"
                 placeholder={t("employee.create.emailPlaceholder")}
+                wrapperClassName={cn(
+                  !errors.email &&
+                    emailAvailableComputed === true &&
+                    "border-status-approved focus-within:border-status-approved focus-within:ring-status-approved"
+                )}
                 {...register("email", {
                   onChange: () => {
+                    setEmailAvailable(null)
                     clearErrors("email")
                     setServerError(null)
                   },
@@ -227,6 +390,12 @@ export function CreateEmployeeModal({
                   </Field.Label>
                   <Select
                     value={field.value}
+                    renderValue={(val) => {
+                      const match = departmentsQuery.data?.find(
+                        (d) => d.id === val
+                      )
+                      return match?.name ?? ""
+                    }}
                     onValueChange={(val) => {
                       field.onChange(val)
                       clearErrors("departmentId")
@@ -235,7 +404,11 @@ export function CreateEmployeeModal({
                     placeholder={t("employee.create.departmentPlaceholder")}
                   >
                     {activeDepartments.map((dept) => (
-                      <SelectOption key={dept.id} value={dept.id}>
+                      <SelectOption
+                        key={dept.id}
+                        value={dept.id}
+                        label={dept.name}
+                      >
                         {dept.name}
                       </SelectOption>
                     ))}
@@ -257,6 +430,12 @@ export function CreateEmployeeModal({
                   </Field.Label>
                   <Select
                     value={field.value}
+                    renderValue={(val) => {
+                      const match = designationsQuery.data?.find(
+                        (d) => d.id === val
+                      )
+                      return match?.name ?? ""
+                    }}
                     onValueChange={(val) => {
                       field.onChange(val)
                       clearErrors("designationId")
@@ -265,7 +444,11 @@ export function CreateEmployeeModal({
                     placeholder={t("employee.create.designationPlaceholder")}
                   >
                     {activeDesignations.map((desig) => (
-                      <SelectOption key={desig.id} value={desig.id}>
+                      <SelectOption
+                        key={desig.id}
+                        value={desig.id}
+                        label={desig.name}
+                      >
                         {desig.name}
                       </SelectOption>
                     ))}
@@ -287,6 +470,10 @@ export function CreateEmployeeModal({
                   </Field.Label>
                   <Select
                     value={field.value}
+                    renderValue={(val) => {
+                      const match = assignableRoles.find((r) => r.id === val)
+                      return match?.name ?? ""
+                    }}
                     onValueChange={(val) => {
                       field.onChange(val)
                       clearErrors("roleId")
@@ -295,7 +482,7 @@ export function CreateEmployeeModal({
                     placeholder={t("employee.create.rolePlaceholder")}
                   >
                     {assignableRoles.map((r) => (
-                      <SelectOption key={r.id} value={r.id}>
+                      <SelectOption key={r.id} value={r.id} label={r.name}>
                         {r.name}
                       </SelectOption>
                     ))}
@@ -307,24 +494,33 @@ export function CreateEmployeeModal({
               )}
             />
 
-            <Field invalid={Boolean(errors.image)}>
-              <Field.Label htmlFor="employee-image">
-                {t("employee.create.imageLabel")}
-              </Field.Label>
-              <Input
-                id="employee-image"
-                placeholder={t("employee.create.imagePlaceholder")}
-                {...register("image", {
-                  onChange: () => {
-                    clearErrors("image")
-                    setServerError(null)
-                  },
-                })}
-              />
-              {errors.image && (
-                <Field.Error>{errors.image.message}</Field.Error>
+            <Controller
+              control={control}
+              name="image"
+              render={({ field }) => (
+                <Field invalid={Boolean(errors.image)}>
+                  <Field.Label htmlFor="employee-image" optional={false}>
+                    {t("employee.create.imageLabel")}
+                  </Field.Label>
+                  <DocumentPicker
+                    id="employee-image"
+                    value={typeof field.value === "string" ? field.value : null}
+                    onChange={(dataUrl) => {
+                      field.onChange(dataUrl)
+                      clearErrors("image")
+                      setServerError(null)
+                    }}
+                    title={t("employee.create.imageDropTitle")}
+                    subtitle={t("employee.create.imageDropSubtitle")}
+                    invalid={Boolean(errors.image)}
+                    aria-label={t("employee.create.imageLabel")}
+                  />
+                  {errors.image && (
+                    <Field.Error>{errors.image.message}</Field.Error>
+                  )}
+                </Field>
               )}
-            </Field>
+            />
           </Modal.Body>
 
           <Modal.Footer className="flex items-center justify-end gap-3 pt-4">
@@ -335,7 +531,7 @@ export function CreateEmployeeModal({
               onClick={() => handleClose(false)}
               disabled={isSubmitting}
             >
-              {t("employee.create.cancel")}
+              {t("common.actions.cancel")}
             </Button>
             <Button
               type="submit"
@@ -344,9 +540,7 @@ export function CreateEmployeeModal({
               loading={isSubmitting}
               disabled={isSubmitting}
             >
-              {isSubmitting
-                ? t("employee.create.submitting")
-                : t("employee.create.submit")}
+              {t("common.actions.create")}
             </Button>
           </Modal.Footer>
         </form>

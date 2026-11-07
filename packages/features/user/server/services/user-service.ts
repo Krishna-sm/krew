@@ -1,4 +1,7 @@
-import type { CreateEmployeeOutput } from "@krew/contracts-employee"
+import type {
+  CreateEmployeeOutput,
+  UpdateEmployeeOutput,
+} from "@krew/contracts-employee"
 import { NotFoundError, ValidationError } from "@krew/infra/errors"
 import type { EmployeeRecord, UserProfile } from "../dtos/user"
 import type { IUserRepository } from "../repositories/user-repository"
@@ -12,6 +15,18 @@ export class UserService {
       throw new NotFoundError("USER_NOT_FOUND", "User not found", { userId })
     }
     return profile
+  }
+
+  async getEmployeeById(id: string): Promise<EmployeeRecord> {
+    const employee = await this.users.findEmployeeById(id)
+    if (!employee) {
+      throw new NotFoundError(
+        "EMPLOYEE_NOT_FOUND",
+        `Employee with id "${id}" was not found`,
+        { employeeId: id }
+      )
+    }
+    return employee
   }
 
   async createEmployee(params: CreateEmployeeOutput): Promise<EmployeeRecord> {
@@ -51,5 +66,64 @@ export class UserService {
     }
 
     return this.users.createEmployee(params)
+  }
+
+  async updateEmployee(
+    id: string,
+    params: UpdateEmployeeOutput
+  ): Promise<EmployeeRecord> {
+    // Ensure employee exists
+    await this.getEmployeeById(id)
+
+    if (params.departmentId !== undefined) {
+      const dept = await this.users.findDepartmentById(params.departmentId)
+      if (!dept || dept.archivedAt !== null) {
+        throw new NotFoundError(
+          "DEPARTMENT_NOT_FOUND",
+          `Department with id "${params.departmentId}" was not found`,
+          { departmentId: params.departmentId }
+        )
+      }
+    }
+
+    if (params.designationId !== undefined) {
+      const desig = await this.users.findDesignationById(params.designationId)
+      if (!desig || desig.archivedAt !== null) {
+        throw new NotFoundError(
+          "DESIGNATION_NOT_FOUND",
+          `Designation with id "${params.designationId}" was not found`,
+          { designationId: params.designationId }
+        )
+      }
+    }
+
+    if (params.roleId !== undefined) {
+      const role = await this.users.findRoleById(params.roleId)
+      if (!role) {
+        throw new NotFoundError(
+          "ROLE_NOT_FOUND",
+          `Role with id "${params.roleId}" was not found`,
+          { roleId: params.roleId }
+        )
+      }
+
+      if (role.locked) {
+        throw new ValidationError(
+          "ROLE_NOT_ASSIGNABLE",
+          "The locked role cannot be assigned to an employee",
+          { roleId: params.roleId }
+        )
+      }
+    }
+
+    return this.users.updateEmployee(id, params)
+  }
+
+  async checkAvailability(params: {
+    email?: string
+    phoneNumber?: string
+    excludeUserId?: string
+  }): Promise<{ emailAvailable: boolean; phoneAvailable: boolean }> {
+    return this.users.checkAvailability(params)
   }
 }

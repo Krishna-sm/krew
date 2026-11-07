@@ -29,7 +29,9 @@ const roleRulesSchema = z.strictObject({
 })
 
 const employeeRulesSchema = z.strictObject({
+  view: scopes,
   create: scopes,
+  edit: scopes,
 })
 
 export const ruleSetSchema = z.strictObject({

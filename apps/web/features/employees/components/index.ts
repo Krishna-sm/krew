@@ -1,2 +1,5 @@
 export * from "./create-employee-modal"
+export * from "./create-employee-page-content"
+export * from "./edit-employee-page-content"
+export * from "./employee-form"
 export * from "./employee-page-content"

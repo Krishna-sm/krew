@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest"
 import {
+  checkEmployeeAvailabilityQuerySchema,
   createEmployeeSchema,
+  employeeAvailabilityResponseSchema,
   employeeResponseSchema,
+  updateEmployeeSchema,
   type CreateEmployeeInput,
 } from "./index"
 
@@ -21,7 +24,7 @@ describe("createEmployeeSchema", () => {
     if (parsed.success) {
       expect(parsed.data.name).toBe("Jane Doe")
       expect(parsed.data.email).toBe("jane.doe@example.com")
-      expect(parsed.data.image).toBeUndefined()
+      expect(parsed.data.image).toBeNull()
     }
   })
 
@@ -115,5 +118,80 @@ describe("employeeResponseSchema", () => {
       employeeResponseSchema.safeParse({ ...validResponse, email: "bad-email" })
         .success
     ).toBe(false)
+  })
+})
+
+describe("updateEmployeeSchema", () => {
+  it("accepts empty object (no-op update)", () => {
+    const parsed = updateEmployeeSchema.safeParse({})
+    expect(parsed.success).toBe(true)
+  })
+
+  it("accepts partial updates", () => {
+    const parsed = updateEmployeeSchema.safeParse({
+      name: "Updated Name",
+      departmentId: "00000000-0000-4000-8000-000000000002",
+    })
+    expect(parsed.success).toBe(true)
+    if (parsed.success) {
+      expect(parsed.data.name).toBe("Updated Name")
+      expect(parsed.data.departmentId).toBe(
+        "00000000-0000-4000-8000-000000000002"
+      )
+    }
+  })
+
+  it("rejects invalid partial field", () => {
+    const parsed = updateEmployeeSchema.safeParse({
+      email: "not-an-email",
+    })
+    expect(parsed.success).toBe(false)
+  })
+})
+
+describe("checkEmployeeAvailabilityQuerySchema", () => {
+  it("accepts empty query or undefined params", () => {
+    const parsed = checkEmployeeAvailabilityQuerySchema.safeParse({})
+    expect(parsed.success).toBe(true)
+  })
+
+  it("preprocesses empty strings to undefined", () => {
+    const parsed = checkEmployeeAvailabilityQuerySchema.safeParse({
+      email: "  ",
+      phoneNumber: "",
+      excludeUserId: "",
+    })
+    expect(parsed.success).toBe(true)
+    if (parsed.success) {
+      expect(parsed.data.email).toBeUndefined()
+      expect(parsed.data.phoneNumber).toBeUndefined()
+      expect(parsed.data.excludeUserId).toBeUndefined()
+    }
+  })
+
+  it("validates valid email and e164 phone", () => {
+    const parsed = checkEmployeeAvailabilityQuerySchema.safeParse({
+      email: "  Test@Example.Com ",
+      phoneNumber: "+919876543210",
+      excludeUserId: "00000000-0000-4000-8000-000000000001",
+    })
+    expect(parsed.success).toBe(true)
+    if (parsed.success) {
+      expect(parsed.data.email).toBe("test@example.com")
+      expect(parsed.data.phoneNumber).toBe("+919876543210")
+      expect(parsed.data.excludeUserId).toBe(
+        "00000000-0000-4000-8000-000000000001"
+      )
+    }
+  })
+})
+
+describe("employeeAvailabilityResponseSchema", () => {
+  it("validates boolean availability flags", () => {
+    const parsed = employeeAvailabilityResponseSchema.safeParse({
+      emailAvailable: true,
+      phoneAvailable: false,
+    })
+    expect(parsed.success).toBe(true)
   })
 })

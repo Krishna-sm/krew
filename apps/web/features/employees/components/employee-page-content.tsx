@@ -1,27 +1,16 @@
 "use client"
 
 import { HasPermission } from "@/lib/access-control"
-import type { CreateEmployeeInput } from "@krew/contracts-employee"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { EmptyState } from "@krew/ui/components/empty-state"
 import { Icon } from "@krew/ui/components/icon"
-import { toast } from "@krew/ui/components/toast"
 import { Typography } from "@krew/ui/components/typography"
-import * as React from "react"
-import { useCreateEmployeeMutation } from "../api"
-import { CreateEmployeeModal } from "./create-employee-modal"
+import { useRouter } from "next/navigation"
 
 export function EmployeePageContent() {
   const { t } = useT()
-  const [isCreateOpen, setIsCreateOpen] = React.useState(false)
-
-  const createEmployeeMutation = useCreateEmployeeMutation()
-
-  const handleCreateEmployee = async (data: CreateEmployeeInput) => {
-    const res = await createEmployeeMutation.mutateAsync(data)
-    toast.success(t("employee.notifications.created", { name: res.name }))
-  }
+  const router = useRouter()
 
   return (
     <div className="flex flex-col flex-1 min-h-0 gap-6 p-6">
@@ -40,12 +29,12 @@ export function EmployeePageContent() {
           <Button
             variant="primary"
             size="sm"
-            onClick={() => setIsCreateOpen(true)}
+            onClick={() => router.push("/employees/add")}
             className="h-10 px-4 font-medium whitespace-nowrap"
             data-testid="create-employee-btn"
           >
             <Icon name="Plus" size="sm" color="surface" />
-            {t("employee.actions.add")}
+            {t("common.actions.create")}
           </Button>
         </HasPermission>
       </div>
@@ -60,14 +49,6 @@ export function EmployeePageContent() {
           testID="employee-empty-state"
         />
       </div>
-
-      {/* Create Modal */}
-      <CreateEmployeeModal
-        open={isCreateOpen}
-        onOpenChange={setIsCreateOpen}
-        onSubmit={handleCreateEmployee}
-        isSubmitting={createEmployeeMutation.isPending}
-      />
     </div>
   )
 }

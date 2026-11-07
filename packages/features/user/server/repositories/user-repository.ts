@@ -1,4 +1,7 @@
-import type { CreateEmployeeOutput } from "@krew/contracts-employee"
+import type {
+  CreateEmployeeOutput,
+  UpdateEmployeeOutput,
+} from "@krew/contracts-employee"
 import type { EmployeeRecord, UserProfile } from "../dtos/user"
 
 export interface DepartmentCheckRecord {
@@ -21,5 +24,15 @@ export interface IUserRepository {
   findDepartmentById(id: string): Promise<DepartmentCheckRecord | null>
   findDesignationById(id: string): Promise<DesignationCheckRecord | null>
   findRoleById(id: string): Promise<RoleCheckRecord | null>
+  findEmployeeById(id: string): Promise<EmployeeRecord | null>
   createEmployee(input: CreateEmployeeOutput): Promise<EmployeeRecord>
+  updateEmployee(
+    id: string,
+    input: UpdateEmployeeOutput
+  ): Promise<EmployeeRecord>
+  checkAvailability(params: {
+    email?: string
+    phoneNumber?: string
+    excludeUserId?: string
+  }): Promise<{ emailAvailable: boolean; phoneAvailable: boolean }>
 }

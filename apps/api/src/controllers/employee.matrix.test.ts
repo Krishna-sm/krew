@@ -79,3 +79,85 @@ describe("POST /api/employees permission matrix", () => {
     expect(body.message).toBe("Missing permission: employees.create")
   })
 })
+
+describe("GET & PATCH /api/employees/:id permission matrix", () => {
+  let employeeId: string
+
+  beforeAll(async () => {
+    const cookie = await t.signInSuperAdmin()
+    const res = await attemptCreateEmployee(cookie, "8899")
+    employeeId = ((await res.json()) as { id: string }).id
+  })
+
+  it("allows super_admin (200)", async () => {
+    const cookie = await t.signInSuperAdmin()
+    const getRes = await t.request(
+      cookie,
+      "GET",
+      `/api/employees/${employeeId}`
+    )
+    expect(getRes.status).toBe(200)
+
+    const patchRes = await t.request(
+      cookie,
+      "PATCH",
+      `/api/employees/${employeeId}`,
+      { name: "Super Admin Update" }
+    )
+    expect(patchRes.status).toBe(200)
+  })
+
+  it("allows admin (200)", async () => {
+    const { cookie } = await t.userWithRole(ROLE_IDS.admin, "+919876548812")
+    const getRes = await t.request(
+      cookie,
+      "GET",
+      `/api/employees/${employeeId}`
+    )
+    expect(getRes.status).toBe(200)
+
+    const patchRes = await t.request(
+      cookie,
+      "PATCH",
+      `/api/employees/${employeeId}`,
+      { name: "Admin Update" }
+    )
+    expect(patchRes.status).toBe(200)
+  })
+
+  it("denies manager with 403", async () => {
+    const { cookie } = await t.userWithRole(ROLE_IDS.manager, "+919876548814")
+    const getRes = await t.request(
+      cookie,
+      "GET",
+      `/api/employees/${employeeId}`
+    )
+    expect(getRes.status).toBe(403)
+
+    const patchRes = await t.request(
+      cookie,
+      "PATCH",
+      `/api/employees/${employeeId}`,
+      { name: "Manager Update" }
+    )
+    expect(patchRes.status).toBe(403)
+  })
+
+  it("denies employee with 403", async () => {
+    const { cookie } = await t.userWithRole(ROLE_IDS.employee, "+919876548816")
+    const getRes = await t.request(
+      cookie,
+      "GET",
+      `/api/employees/${employeeId}`
+    )
+    expect(getRes.status).toBe(403)
+
+    const patchRes = await t.request(
+      cookie,
+      "PATCH",
+      `/api/employees/${employeeId}`,
+      { name: "Employee Update" }
+    )
+    expect(patchRes.status).toBe(403)
+  })
+})

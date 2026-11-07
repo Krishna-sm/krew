@@ -1,6 +1,9 @@
 import type {
+  CheckEmployeeAvailabilityQuery,
   CreateEmployeeInput,
+  EmployeeAvailabilityResponse,
   EmployeeResponse,
+  UpdateEmployeeInput,
 } from "@krew/contracts-employee"
 import type { hc, InferRequestType, InferResponseType } from "hono/client"
 import { expectTypeOf } from "vitest"
@@ -14,4 +17,24 @@ expectTypeOf<
 
 expectTypeOf<
   InferResponseType<Client["index"]["$post"], 201>
+>().toEqualTypeOf<EmployeeResponse>()
+
+expectTypeOf<
+  InferRequestType<Client["check-availability"]["$get"]>["query"]
+>().toEqualTypeOf<CheckEmployeeAvailabilityQuery>()
+
+expectTypeOf<
+  InferResponseType<Client["check-availability"]["$get"], 200>
+>().toEqualTypeOf<EmployeeAvailabilityResponse>()
+
+expectTypeOf<
+  InferResponseType<Client[":id"]["$get"], 200>
+>().toEqualTypeOf<EmployeeResponse>()
+
+expectTypeOf<
+  InferRequestType<Client[":id"]["$patch"]>["json"]
+>().toEqualTypeOf<UpdateEmployeeInput>()
+
+expectTypeOf<
+  InferResponseType<Client[":id"]["$patch"], 200>
 >().toEqualTypeOf<EmployeeResponse>()

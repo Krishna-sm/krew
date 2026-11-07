@@ -81,13 +81,18 @@ vi.mock("@krew/ui/components/select", () => {
   const Select = ({
     children,
     placeholder,
+    value,
+    renderValue,
   }: {
     children?: React.ReactNode
     placeholder?: string
+    value?: string
+    renderValue?: (val: string | null) => React.ReactNode
   }) => {
+    const rendered = renderValue ? renderValue(value ?? null) : value
     return (
       <div data-testid="select-root">
-        <span>{placeholder}</span>
+        <span>{rendered ?? placeholder}</span>
         <div>{children}</div>
       </div>
     )
@@ -97,11 +102,17 @@ vi.mock("@krew/ui/components/select", () => {
   const SelectOption = ({
     children,
     value,
+    label,
   }: {
     children?: React.ReactNode
     value: string
+    label?: string
   }) => {
-    return <div data-value={value}>{children}</div>
+    return (
+      <div data-value={value} data-label={label}>
+        {children}
+      </div>
+    )
   }
   SelectOption.displayName = "SelectOption"
 
@@ -140,7 +151,7 @@ describe("CreateEmployeeModal", () => {
     expect(html).toContain("Full Name")
     expect(html).toContain("Mobile Number")
     expect(html).toContain("Work Email")
-    expect(html).toContain("Picture URL")
+    expect(html).toContain("Profile Picture")
 
     // Departments: includes active, excludes archived
     expect(html).toContain("Engineering")

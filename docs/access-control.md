@@ -44,7 +44,7 @@ Only resources that exist in code get a vocabulary entry. A feature adds its own
 | :------------- | :------------------------------------------------------ | :--------- |
 | `departments`  | `view`, `create`, `edit`, `archive`, `transfer_members` | `all`      |
 | `designations` | `view`, `create`, `edit`, `archive`                     | `all`      |
-| `employees`    | `create`                                                | `all`      |
+| `employees`    | `view`, `create`, `edit`                                | `all`      |
 | `roles`        | `view`, `edit`                                          | `all`      |
 
 Planned, added by their own features: `attendance` (`punch`, `view`, `review`), `leave` (`apply`, `view`, `review`), `policies` (leave types, holidays, office, work hours), `feedback` (`view_anonymous`), `audit` (`view`).

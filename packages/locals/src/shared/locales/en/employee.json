@@ -1,9 +1,6 @@
 {
   "title": "Employees",
   "subtitle": "Manage company employees, designations, and roles.",
-  "actions": {
-    "add": "Create Employee"
-  },
   "empty": {
     "title": "No employees listed yet",
     "description": "Employee directory and listing will arrive in a future update. You can create new employees using the button above."
@@ -23,13 +20,25 @@
     "designationPlaceholder": "Select designation",
     "roleLabel": "Role",
     "rolePlaceholder": "Select role",
-    "imageLabel": "Picture URL (optional)",
-    "imagePlaceholder": "https://example.com/avatar.jpg",
-    "cancel": "Cancel",
-    "submit": "Create Employee",
-    "submitting": "Creating..."
+    "imageLabel": "Profile Picture",
+    "imageDropTitle": "Drop an image here, or click to browse",
+    "imageDropSubtitle": "PNG, JPG, WEBP, or GIF up to 5MB",
+    "phoneTaken": "This mobile number is already registered.",
+    "emailTaken": "This email is already registered.",
+    "phoneAvailable": "Phone number is available",
+    "emailAvailable": "Email is available"
+  },
+  "edit": {
+    "title": "Edit Employee",
+    "description": "Update employee profile details, department, designation, and role.",
+    "notFound": "Employee not found."
   },
   "notifications": {
-    "created": "Employee \"{{name}}\" created successfully."
+    "created": "Employee \"{{name}}\" created successfully.",
+    "updated": "Employee \"{{name}}\" updated successfully."
+  },
+  "forbidden": {
+    "title": "Access Denied",
+    "description": "You do not have permission to view or manage employees."
   }
 }
