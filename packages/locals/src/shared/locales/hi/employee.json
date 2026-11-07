@@ -1,0 +1,35 @@
+{
+  "title": "कर्मचारी",
+  "subtitle": "कंपनी के कर्मचारियों, पदनामों और भूमिकाओं का प्रबंधन करें।",
+  "actions": {
+    "add": "कर्मचारी जोड़ें"
+  },
+  "empty": {
+    "title": "अभी तक कोई कर्मचारी सूचीबद्ध नहीं है",
+    "description": "कर्मचारी सूची भविष्य के अपडेट में उपलब्ध होगी। आप ऊपर दिए गए बटन से नए कर्मचारी बना सकते हैं।"
+  },
+  "create": {
+    "title": "कर्मचारी जोड़ें",
+    "description": "विभाग, पदनाम और भूमिका आवंटन के साथ एक नया कर्मचारी प्रोफाइल बनाएं।",
+    "nameLabel": "पूरा नाम",
+    "namePlaceholder": "पूरा नाम दर्ज करें",
+    "phoneLabel": "मोबाइल नंबर",
+    "phonePlaceholder": "E.164 फ़ोन नंबर दर्ज करें (उदा. +919876543210)",
+    "emailLabel": "कार्य ईमेल",
+    "emailPlaceholder": "कार्य ईमेल दर्ज करें",
+    "departmentLabel": "विभाग",
+    "departmentPlaceholder": "विभाग चुनें",
+    "designationLabel": "पदनाम",
+    "designationPlaceholder": "पदनाम चुनें",
+    "roleLabel": "भूमिका",
+    "rolePlaceholder": "भूमिका चुनें",
+    "imageLabel": "फ़ोटो यूआरएल (वैकल्पिक)",
+    "imagePlaceholder": "https://example.com/avatar.jpg",
+    "cancel": "रद्द करें",
+    "submit": "कर्मचारी बनाएं",
+    "submitting": "बनाया जा रहा है..."
+  },
+  "notifications": {
+    "created": "कर्मचारी \"{{name}}\" सफलतापूर्वक बनाया गया।"
+  }
+}

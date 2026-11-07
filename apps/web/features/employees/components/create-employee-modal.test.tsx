@@ -1,0 +1,209 @@
+import { ApiError, applyApiFormError } from "@krew/infra/api-error"
+import { LocalsProvider } from "@krew/locals/client"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import * as React from "react"
+import { renderToString } from "react-dom/server"
+import { describe, expect, it, vi } from "vitest"
+import { CreateEmployeeModal } from "./create-employee-modal"
+
+const mockDepartments = [
+  { id: "dept-1", name: "Engineering", archivedAt: null },
+  { id: "dept-2", name: "Archived Dept", archivedAt: new Date() },
+]
+
+const mockDesignations = [
+  { id: "desig-1", name: "Engineer", archivedAt: null },
+  { id: "desig-2", name: "Archived Desig", archivedAt: new Date() },
+]
+
+const mockRoles = [
+  { id: "role-super", name: "super_admin", locked: true },
+  { id: "role-admin", name: "admin", locked: false },
+  { id: "role-manager", name: "manager", locked: false },
+  { id: "role-employee", name: "employee", locked: false },
+]
+
+vi.mock("@/features/departments/api", () => ({
+  useDepartmentsQuery: () => ({
+    data: mockDepartments,
+  }),
+}))
+
+vi.mock("@/features/designations/api", () => ({
+  useDesignationsQuery: () => ({
+    data: mockDesignations,
+  }),
+}))
+
+vi.mock("@/features/roles/api", () => ({
+  rolesQuery: () => ({
+    queryKey: ["roles"],
+    queryFn: () => mockRoles,
+  }),
+}))
+
+vi.mock("@krew/ui/components/modal", () => {
+  const ModalComponent = ({
+    children,
+    open,
+  }: {
+    children: React.ReactNode
+    open?: boolean
+  }) => {
+    return open ? <div data-testid="modal-root">{children}</div> : null
+  }
+  ModalComponent.displayName = "Modal"
+
+  const Sub = ({ children }: { children?: React.ReactNode }) => (
+    <div>{children}</div>
+  )
+  Sub.displayName = "ModalSub"
+
+  const CloseButton = () => <div>Close</div>
+  CloseButton.displayName = "ModalCloseButton"
+
+  ModalComponent.Backdrop = Sub
+  ModalComponent.Content = Sub
+  ModalComponent.Header = Sub
+  ModalComponent.Title = Sub
+  ModalComponent.Description = Sub
+  ModalComponent.CloseButton = CloseButton
+  ModalComponent.Body = Sub
+  ModalComponent.Footer = Sub
+  ModalComponent.Trigger = Sub
+
+  return {
+    Modal: ModalComponent,
+  }
+})
+
+vi.mock("@krew/ui/components/select", () => {
+  const Select = ({
+    children,
+    placeholder,
+  }: {
+    children?: React.ReactNode
+    placeholder?: string
+  }) => {
+    return (
+      <div data-testid="select-root">
+        <span>{placeholder}</span>
+        <div>{children}</div>
+      </div>
+    )
+  }
+  Select.displayName = "Select"
+
+  const SelectOption = ({
+    children,
+    value,
+  }: {
+    children?: React.ReactNode
+    value: string
+  }) => {
+    return <div data-value={value}>{children}</div>
+  }
+  SelectOption.displayName = "SelectOption"
+
+  return { Select, SelectOption }
+})
+
+describe("CreateEmployeeModal", () => {
+  const renderModal = (
+    props?: Partial<Parameters<typeof CreateEmployeeModal>[0]>
+  ) => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+    })
+
+    queryClient.setQueryData(["roles"], mockRoles)
+
+    return renderToString(
+      <QueryClientProvider client={queryClient}>
+        <LocalsProvider>
+          <CreateEmployeeModal
+            open={true}
+            onOpenChange={() => {}}
+            onSubmit={async () => {}}
+            {...props}
+          />
+        </LocalsProvider>
+      </QueryClientProvider>
+    )
+  }
+
+  it("renders modal with fields and leaves out the locked role", () => {
+    const html = renderModal()
+
+    // Title and fields
+    expect(html).toContain("Add Employee")
+    expect(html).toContain("Full Name")
+    expect(html).toContain("Mobile Number")
+    expect(html).toContain("Work Email")
+    expect(html).toContain("Picture URL")
+
+    // Departments: includes active, excludes archived
+    expect(html).toContain("Engineering")
+    expect(html).not.toContain("Archived Dept")
+
+    // Designations: includes active, excludes archived
+    expect(html).toContain("Engineer")
+    expect(html).not.toContain("Archived Desig")
+
+    // Roles: includes unlocked, leaves out locked super_admin
+    expect(html).toContain("admin")
+    expect(html).toContain("employee")
+    expect(html).not.toContain("super_admin")
+  })
+
+  it("maps 409 conflict errors to the appropriate fields via applyApiFormError", () => {
+    const setError = vi.fn()
+    const setServerError = vi.fn()
+
+    const phoneConflict = new ApiError({
+      status: 409,
+      code: "EMPLOYEE_PHONE_TAKEN",
+      message: "An employee with this phone number already exists",
+    })
+
+    applyApiFormError(phoneConflict, {
+      setError,
+      setServerError,
+      fieldMap: {
+        EMPLOYEE_PHONE_TAKEN: "phoneNumber",
+        EMPLOYEE_EMAIL_TAKEN: "email",
+      },
+    })
+
+    expect(setError).toHaveBeenCalledWith(
+      "phoneNumber",
+      expect.objectContaining({
+        type: "server",
+        message: "An employee with this phone number already exists",
+      })
+    )
+
+    const emailConflict = new ApiError({
+      status: 409,
+      code: "EMPLOYEE_EMAIL_TAKEN",
+      message: "An employee with this email already exists",
+    })
+
+    applyApiFormError(emailConflict, {
+      setError,
+      setServerError,
+      fieldMap: {
+        EMPLOYEE_PHONE_TAKEN: "phoneNumber",
+        EMPLOYEE_EMAIL_TAKEN: "email",
+      },
+    })
+
+    expect(setError).toHaveBeenCalledWith(
+      "email",
+      expect.objectContaining({
+        type: "server",
+        message: "An employee with this email already exists",
+      })
+    )
+  })
+})

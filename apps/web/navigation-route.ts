@@ -1,7 +1,12 @@
 import type { IconName } from "@krew/ui/components/icon"
 
 export type WebRoutePath =
-  "/" | "/departments" | `/departments/${string}` | "/roles" | (string & {})
+  | "/"
+  | "/departments"
+  | `/departments/${string}`
+  | "/employees"
+  | "/roles"
+  | (string & {})
 
 export interface NavItemConfig {
   readonly id: string
@@ -62,6 +67,12 @@ export const NAVIGATION_ROUTES: readonly NavRouteConfig[] = [
     href: "/",
     icon: "House",
     exact: true,
+  },
+  {
+    id: "employees",
+    label: "Employees",
+    href: "/employees",
+    icon: "Users",
   },
   {
     id: "departments",

@@ -11,6 +11,6 @@ export function createUserModule(db: Database) {
 
 export type UserModule = ReturnType<typeof createUserModule>
 
-export type { UserProfile } from "./dtos/user"
+export type { EmployeeRecord, UserProfile } from "./dtos/user"
 export type { IUserRepository } from "./repositories/user-repository"
 export type { UserService }

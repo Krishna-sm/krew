@@ -16,11 +16,15 @@ describe("ruleSetSchema", () => {
     expect(
       ruleSetSchema.safeParse({ departments: { view: ["all"] } }).success
     ).toBe(true)
+    expect(
+      ruleSetSchema.safeParse({ employees: { create: ["all"] } }).success
+    ).toBe(true)
   })
 
   it.each([
     ["an unknown resource", { payroll: { view: ["all"] } }],
     ["an action of another resource", { roles: { archive: ["all"] } }],
+    ["an unknown action on employees", { employees: { edit: ["all"] } }],
     ["a predicate the resource does not take", { roles: { view: ["own"] } }],
     ["an unknown predicate", { departments: { view: ["everyone"] } }],
     ["empty scopes", { departments: { view: [] } }],
@@ -95,6 +99,9 @@ describe("GRANT_ALL", () => {
   it("grants every action of every resource with all", () => {
     expect(Object.keys(GRANT_ALL.departments ?? {})).toEqual([
       ...ACTIONS.departments,
+    ])
+    expect(Object.keys(GRANT_ALL.employees ?? {})).toEqual([
+      ...ACTIONS.employees,
     ])
   })
 })

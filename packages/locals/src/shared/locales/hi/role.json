@@ -41,7 +41,8 @@
   "resources": {
     "departments": "विभाग",
     "designations": "पदनाम",
-    "roles": "भूमिकाएँ"
+    "roles": "भूमिकाएँ",
+    "employees": "कर्मचारी"
   },
   "table": {
     "action": "क्रिया",

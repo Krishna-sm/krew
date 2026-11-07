@@ -30,6 +30,7 @@ describe("namespaces", () => {
       "auth",
       "department",
       "designation",
+      "employee",
       "punch",
       "role",
     ])
