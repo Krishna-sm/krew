@@ -8,6 +8,7 @@ import { HasPermission } from "@/lib/access-control"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
 import { Button } from "@krew/ui/components/button"
+import { EmptyState } from "@krew/ui/components/empty-state"
 import { Icon } from "@krew/ui/components/icon"
 import { Notice } from "@krew/ui/components/notice"
 import { Skeleton } from "@krew/ui/components/skeleton"
@@ -135,7 +136,7 @@ export function EmployeeDetailPageContent({
         </div>
       }
     >
-      <div className="flex flex-col flex-1 min-h-0 p-6 gap-6 max-w-4xl">
+      <div className="flex flex-col flex-1 min-h-0 p-6 gap-6 w-full">
         {employeeQuery.isLoading ? (
           <div className="w-full space-y-4">
             <Skeleton className="h-10 w-48" />
@@ -143,13 +144,19 @@ export function EmployeeDetailPageContent({
             <Skeleton className="h-60 w-full" />
           </div>
         ) : employeeQuery.isError || !employeeQuery.data ? (
-          <div className="flex flex-col gap-4 max-w-md p-6 bg-surface rounded-card border border-border">
-            <Typography as="p" variant="body-14" color="text-muted">
-              {t("employee.edit.notFound")}
-            </Typography>
-            <Button variant="secondary" onClick={handleBack}>
-              {t("common.actions.back")}
-            </Button>
+          <div className="flex flex-col flex-1 min-h-0 items-center justify-center p-6">
+            <EmptyState
+              variant="transparent"
+              media="not-found"
+              title={t("employee.notFound.title")}
+              description={t("employee.notFound.description")}
+              action={{
+                children: t("common.actions.back"),
+                onClick: handleBack,
+                testID: "back-to-employees-btn",
+              }}
+              testID="employee-not-found-state"
+            />
           </div>
         ) : (
           <>
@@ -168,7 +175,7 @@ export function EmployeeDetailPageContent({
                   <Icon name="CaretLeft" size="md" color="text-muted" />
                 </Button>
                 <Typography as="h1" variant="heading-20" color="text">
-                  {t("employee.detail.title")}
+                  {employeeQuery.data.name}
                 </Typography>
               </div>
 

@@ -286,8 +286,9 @@ describe("EmployeeDetailPageContent", () => {
 
   it("renders employee details with edit and archive buttons for active employee", () => {
     const html = renderDetailPage({ employeeData: mockEmployeeData })
-    expect(html).toContain("Employee Profile")
-    expect(html).toContain("Existing Employee")
+    expect(html).toContain(
+      '<h1 class="font-sans text-heading-20 text-text">Existing Employee</h1>'
+    )
     expect(html).toContain("existing@krew.test")
     expect(html).toContain("+919876543211")
     expect(html).toContain("Engineering")
@@ -308,6 +309,13 @@ describe("EmployeeDetailPageContent", () => {
     expect(html).toContain("Resigned to pursue higher education")
     expect(html).toContain("Restore</button>")
     expect(html).not.toContain("Archive</button>")
+  })
+
+  it("renders EmptyState and hides title when employee is not found", () => {
+    const html = renderDetailPage({ employeeData: null })
+    expect(html).toContain("Employee not found")
+    expect(html).not.toContain("Existing Employee")
+    expect(html).toContain("Back")
   })
 
   it("shows Access Denied when user lacks employees.view", () => {
