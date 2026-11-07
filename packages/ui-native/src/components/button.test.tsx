@@ -44,7 +44,11 @@ type TestElement = React.ReactElement<{
   disabled?: boolean
   accessibilityRole?: string
   accessibilityLabel?: string
-  accessibilityState?: { disabled?: boolean; busy?: boolean }
+  accessibilityState?: {
+    disabled?: boolean
+    busy?: boolean
+    selected?: boolean
+  }
   onPress?: unknown
 }>
 
@@ -152,6 +156,26 @@ describe("Button (Native)", () => {
 
     expect(iconElement.props.size).toBe(20)
     expect(iconElement.props.color).toBe("text")
+  })
+
+  it("announces a selection role and state while keeping disabled and busy", () => {
+    const element = render(
+      <Button
+        variant="ghost"
+        accessibilityRole="tab"
+        accessibilityState={{ selected: true }}
+        disabled
+      >
+        Overview
+      </Button>
+    )
+
+    expect(element.props.accessibilityRole).toBe("tab")
+    expect(element.props.accessibilityState).toEqual({
+      selected: true,
+      disabled: true,
+      busy: false,
+    })
   })
 
   it("supports composition layouts: Icon only", () => {

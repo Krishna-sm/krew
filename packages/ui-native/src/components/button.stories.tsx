@@ -404,6 +404,30 @@ function ButtonDocumentationScreen() {
               </Button>
             </View>
           </View>
+
+          <View className="gap-1.5">
+            <Typography variant="caption-12" color="text-muted">
+              Selection Role (tabs)
+            </Typography>
+            <View className="flex-row gap-2">
+              <Button
+                variant="secondary"
+                accessibilityRole="tab"
+                accessibilityState={{ selected: true }}
+                className="flex-1"
+              >
+                <Button.Label>Overview</Button.Label>
+              </Button>
+              <Button
+                variant="ghost"
+                accessibilityRole="tab"
+                accessibilityState={{ selected: false }}
+                className="flex-1"
+              >
+                <Button.Label>Activity</Button.Label>
+              </Button>
+            </View>
+          </View>
         </View>
       </View>
     </ScrollView>
