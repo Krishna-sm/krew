@@ -161,3 +161,29 @@ describe("GET & PATCH /api/employees/:id permission matrix", () => {
     expect(patchRes.status).toBe(403)
   })
 })
+
+describe("GET /api/employees permission matrix", () => {
+  it("allows super_admin (200)", async () => {
+    const cookie = await t.signInSuperAdmin()
+    const res = await t.request(cookie, "GET", "/api/employees")
+    expect(res.status).toBe(200)
+  })
+
+  it("allows admin (200)", async () => {
+    const { cookie } = await t.userWithRole(ROLE_IDS.admin, "+919876548820")
+    const res = await t.request(cookie, "GET", "/api/employees")
+    expect(res.status).toBe(200)
+  })
+
+  it("denies manager with 403", async () => {
+    const { cookie } = await t.userWithRole(ROLE_IDS.manager, "+919876548821")
+    const res = await t.request(cookie, "GET", "/api/employees")
+    expect(res.status).toBe(403)
+  })
+
+  it("denies employee with 403", async () => {
+    const { cookie } = await t.userWithRole(ROLE_IDS.employee, "+919876548822")
+    const res = await t.request(cookie, "GET", "/api/employees")
+    expect(res.status).toBe(403)
+  })
+})

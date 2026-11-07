@@ -1,9 +1,13 @@
+import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
 import { describe, expect, it } from "vitest"
 import {
   checkEmployeeAvailabilityQuerySchema,
   createEmployeeSchema,
   employeeAvailabilityResponseSchema,
+  employeeListResponseSchema,
   employeeResponseSchema,
+  employeeSummaryResponseSchema,
+  getEmployeesQuerySchema,
   updateEmployeeSchema,
   type CreateEmployeeInput,
 } from "./index"
@@ -191,6 +195,84 @@ describe("employeeAvailabilityResponseSchema", () => {
     const parsed = employeeAvailabilityResponseSchema.safeParse({
       emailAvailable: true,
       phoneAvailable: false,
+    })
+    expect(parsed.success).toBe(true)
+  })
+})
+
+describe("getEmployeesQuerySchema", () => {
+  it("applies defaults for page, pageSize, status, sortBy, sortOrder", () => {
+    const parsed = getEmployeesQuerySchema.safeParse({})
+    expect(parsed.success).toBe(true)
+    if (parsed.success) {
+      expect(parsed.data.page).toBe(1)
+      expect(parsed.data.pageSize).toBe(DEFAULT_PAGE_SIZE)
+      expect(parsed.data.status).toBe("active")
+      expect(parsed.data.sortBy).toBe("createdAt")
+      expect(parsed.data.sortOrder).toBe("desc")
+    }
+  })
+
+  it("coerces string numbers and converts empty strings to undefined", () => {
+    const parsed = getEmployeesQuerySchema.safeParse({
+      search: "",
+      departmentId: "",
+      page: "2",
+      pageSize: "50",
+      status: "archived",
+    })
+    expect(parsed.success).toBe(true)
+    if (parsed.success) {
+      expect(parsed.data.search).toBeUndefined()
+      expect(parsed.data.departmentId).toBeUndefined()
+      expect(parsed.data.page).toBe(2)
+      expect(parsed.data.pageSize).toBe(50)
+      expect(parsed.data.status).toBe("archived")
+    }
+  })
+})
+
+describe("employeeSummaryResponseSchema", () => {
+  it("validates employee summary with null department and designation", () => {
+    const parsed = employeeSummaryResponseSchema.safeParse({
+      id: "00000000-0000-4000-8000-000000000001",
+      name: "Jane Doe",
+      email: "jane@example.com",
+      phoneNumber: "+919876543210",
+      image: null,
+      department: null,
+      designation: null,
+      role: "employee",
+      status: "active",
+      createdAt: new Date().toISOString(),
+      archivedAt: null,
+    })
+    expect(parsed.success).toBe(true)
+  })
+})
+
+describe("employeeListResponseSchema", () => {
+  it("validates employee list response with summary items", () => {
+    const parsed = employeeListResponseSchema.safeParse({
+      items: [
+        {
+          id: "00000000-0000-4000-8000-000000000001",
+          name: "John Doe",
+          email: "john@example.com",
+          phoneNumber: "+919876543210",
+          image: null,
+          department: "Engineering",
+          designation: "Software Engineer",
+          role: "employee",
+          status: "active",
+          createdAt: new Date().toISOString(),
+          archivedAt: null,
+        },
+      ],
+      totalCount: 1,
+      page: 1,
+      pageSize: 20,
+      totalPages: 1,
     })
     expect(parsed.success).toBe(true)
   })

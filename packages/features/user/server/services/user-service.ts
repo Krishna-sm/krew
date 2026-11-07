@@ -1,5 +1,7 @@
 import type {
   CreateEmployeeOutput,
+  EmployeeListResponse,
+  GetEmployeesQueryOutput,
   UpdateEmployeeOutput,
 } from "@krew/contracts-employee"
 import { NotFoundError, ValidationError } from "@krew/infra/errors"
@@ -125,5 +127,20 @@ export class UserService {
     excludeUserId?: string
   }): Promise<{ emailAvailable: boolean; phoneAvailable: boolean }> {
     return this.users.checkAvailability(params)
+  }
+
+  async getEmployees(
+    query: GetEmployeesQueryOutput
+  ): Promise<EmployeeListResponse> {
+    const { items, totalCount } = await this.users.findEmployees(query)
+    const totalPages =
+      query.pageSize > 0 ? Math.ceil(totalCount / query.pageSize) : 0
+    return {
+      items,
+      totalCount,
+      page: query.page,
+      pageSize: query.pageSize,
+      totalPages,
+    }
   }
 }

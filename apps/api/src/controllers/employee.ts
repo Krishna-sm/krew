@@ -1,6 +1,7 @@
 import {
   checkEmployeeAvailabilityQuerySchema,
   createEmployeeSchema,
+  getEmployeesQuerySchema,
   updateEmployeeSchema,
 } from "@krew/contracts-employee"
 import { Hono } from "hono"
@@ -11,6 +12,15 @@ import type { UserEnv } from "../types"
 
 export const createEmployeeRoutes = (services: Services) =>
   new Hono<UserEnv>()
+    .get(
+      "/",
+      withPolicy("employees", "view"),
+      validate("query", getEmployeesQuerySchema),
+      async (c) => {
+        const query = c.req.valid("query")
+        return c.json(await services.users.getEmployees(query), 200)
+      }
+    )
     .post(
       "/",
       withPolicy("employees", "create"),

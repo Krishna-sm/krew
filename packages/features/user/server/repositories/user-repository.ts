@@ -1,5 +1,7 @@
 import type {
   CreateEmployeeOutput,
+  EmployeeSummaryResponse,
+  GetEmployeesQueryOutput,
   UpdateEmployeeOutput,
 } from "@krew/contracts-employee"
 import type { EmployeeRecord, UserProfile } from "../dtos/user"
@@ -35,4 +37,8 @@ export interface IUserRepository {
     phoneNumber?: string
     excludeUserId?: string
   }): Promise<{ emailAvailable: boolean; phoneAvailable: boolean }>
+  findEmployees(query: GetEmployeesQueryOutput): Promise<{
+    items: EmployeeSummaryResponse[]
+    totalCount: number
+  }>
 }

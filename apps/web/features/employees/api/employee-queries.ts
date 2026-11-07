@@ -1,6 +1,7 @@
 import type {
   CreateEmployeeInput,
   EmployeeResponse,
+  GetEmployeesQuery,
   UpdateEmployeeInput,
 } from "@krew/contracts-employee"
 import {
@@ -14,8 +15,21 @@ import { employeeApi } from "./employee-api"
 export const employeeKeys = {
   all: ["employees"] as const,
   lists: () => [...employeeKeys.all, "list"] as const,
+  list: (params?: GetEmployeesQuery) =>
+    [...employeeKeys.lists(), params] as const,
   details: () => [...employeeKeys.all, "detail"] as const,
   detail: (id: string) => [...employeeKeys.details(), id] as const,
+}
+
+export function employeesQuery(params: GetEmployeesQuery = {}) {
+  return queryOptions({
+    queryKey: employeeKeys.list(params),
+    queryFn: () => employeeApi.getEmployees(params),
+  })
+}
+
+export function useEmployeesQuery(params: GetEmployeesQuery = {}) {
+  return useQuery(employeesQuery(params))
 }
 
 export function employeeQuery(id: string) {
