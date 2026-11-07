@@ -38,7 +38,6 @@ export interface ChangedCell {
 export interface RolesScreenProps {
   onCreatePress?: () => void
   onRolePress?: (role: RoleSummaryResponse) => void
-  onRoleActionsPress?: (role: RoleSummaryResponse) => void
   onEditPress?: (role: RoleSummaryResponse) => void
   onDeletePress?: (role: RoleSummaryResponse) => void
 }
@@ -54,6 +53,8 @@ export interface RoleCardProps {
   role: RoleSummaryResponse
   onPress: () => void
   onActionPress?: (role: RoleSummaryResponse) => void
+  onEditPress?: (role: RoleSummaryResponse) => void
+  onDeletePress?: (role: RoleSummaryResponse) => void
   isDraft?: boolean
 }
 
@@ -78,14 +79,6 @@ export interface DeleteRoleAlertProps {
   role: RoleSummaryResponse | null
   onConfirm: (id: string) => Promise<void> | void
   isDeleting?: boolean
-}
-
-export interface RoleActionSheetProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  role: RoleSummaryResponse | null
-  onEditPress?: (role: RoleSummaryResponse) => void
-  onDeletePress?: (role: RoleSummaryResponse) => void
 }
 
 export interface ReviewChangesSheetProps {

@@ -8,7 +8,6 @@ const meta = {
   args: {
     onCreatePress: createStorybookAction("onCreatePress"),
     onRolePress: createStorybookAction("onRolePress"),
-    onRoleActionsPress: createStorybookAction("onRoleActionsPress"),
     onEditPress: createStorybookAction("onEditPress"),
     onDeletePress: createStorybookAction("onDeletePress"),
   },

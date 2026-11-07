@@ -64,7 +64,6 @@ export function useRoleDetail({
   const [draftRules, setDraftRules] = React.useState<RuleSet | null>(null)
   const [reviewOpen, setReviewOpen] = React.useState(false)
   const [editOpen, setEditOpen] = React.useState(false)
-  const [actionSheetOpen, setActionSheetOpen] = React.useState(false)
   const [deleteAlertOpen, setDeleteAlertOpen] = React.useState(false)
 
   const updateRoleMutation = useUpdateRoleMutation()
@@ -243,8 +242,6 @@ export function useRoleDetail({
     setReviewOpen,
     editOpen,
     setEditOpen,
-    actionSheetOpen,
-    setActionSheetOpen,
     deleteAlertOpen,
     setDeleteAlertOpen,
     toggleAction,

@@ -51,8 +51,6 @@ describe("RoleDetailScreen", () => {
       setReviewOpen: vi.fn(),
       editOpen: false,
       setEditOpen: vi.fn(),
-      actionSheetOpen: false,
-      setActionSheetOpen: vi.fn(),
       deleteAlertOpen: false,
       setDeleteAlertOpen: vi.fn(),
       toggleAction: vi.fn(),

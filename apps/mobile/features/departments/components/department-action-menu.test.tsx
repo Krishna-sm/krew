@@ -1,7 +1,7 @@
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { DepartmentSummaryResponse } from "../types"
-import { DepartmentActionSheet } from "./department-action-sheet"
+import { DepartmentActionMenu } from "./department-action-menu"
 
 vi.mock("@/lib/access-control", () => ({
   HasPermission: ({ children }: { children: React.ReactNode }) => children,
@@ -17,7 +17,7 @@ interface TestProps {
   testID?: string
   children?: React.ReactNode
   onPress?: () => void
-  open?: boolean
+  accessibilityLabel?: string
 }
 
 type TestElement = React.ReactElement<TestProps>
@@ -37,34 +37,51 @@ const mockDepartment: DepartmentSummaryResponse = {
   remark: null,
 }
 
-describe("DepartmentActionSheet", () => {
+describe("DepartmentActionMenu", () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
 
   it("returns null if department is null", () => {
-    const element = DepartmentActionSheet({
-      open: true,
-      onOpenChange: vi.fn(),
+    const element = DepartmentActionMenu({
       department: null,
     })
     expect(element).toBeNull()
   })
 
-  it("renders bottom sheet with Edit and Archive actions", () => {
-    const handleOpenChange = vi.fn()
+  it("renders Menu with trigger and content", () => {
     const onEditPress = vi.fn()
     const onArchivePress = vi.fn()
 
-    const element = DepartmentActionSheet({
-      open: true,
-      onOpenChange: handleOpenChange,
+    const element = DepartmentActionMenu({
       department: mockDepartment,
       onEditPress,
       onArchivePress,
     }) as TestElement
 
     expect(element).toBeDefined()
-    expect(element.props.open).toBe(true)
+    const children = React.Children.toArray(
+      element.props.children
+    ) as TestElement[]
+    expect(children.length).toBeGreaterThanOrEqual(2)
+
+    const trigger = children[0]!
+    expect(trigger.props.testID).toBe("department-actions-dept-123")
+  })
+
+  it("renders with custom trigger if provided", () => {
+    const customTrigger = React.createElement("div", {
+      testID: "custom-trigger-node",
+    })
+    const element = DepartmentActionMenu({
+      department: mockDepartment,
+      trigger: customTrigger,
+    }) as TestElement
+
+    const children = React.Children.toArray(
+      element.props.children
+    ) as TestElement[]
+    const trigger = children[0]!
+    expect(trigger.props.children).toBe(customTrigger)
   })
 })

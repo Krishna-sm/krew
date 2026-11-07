@@ -225,12 +225,12 @@ describe("Menu (Native)", () => {
     expect(closeMenu).not.toHaveBeenCalled()
   })
 
-  it("renders Menu.Separator with separator role and hairline styling", () => {
+  it("renders Menu.Separator with none role and hairline styling", () => {
     const separator = Menu.Separator({ testID: "test-sep" }) as TestElement
 
     expect(separator).toBeDefined()
     expect(separator.props.testID).toBe("test-sep")
-    expect(separator.props.accessibilityRole).toBe("separator")
+    expect(separator.props.accessibilityRole).toBe("none")
     expect(separator.props.className).toContain("h-px bg-border")
   })
 

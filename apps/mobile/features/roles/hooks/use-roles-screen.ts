@@ -20,7 +20,6 @@ import type {
 export function useRolesScreen({
   onCreatePress,
   onRolePress,
-  onRoleActionsPress,
   onEditPress,
   onDeletePress,
 }: RolesScreenProps = {}) {
@@ -47,7 +46,6 @@ export function useRolesScreen({
     React.useState<RoleSummaryResponse | null>(null)
   const [createOpen, setCreateOpen] = React.useState(false)
   const [editOpen, setEditOpen] = React.useState(false)
-  const [actionSheetOpen, setActionSheetOpen] = React.useState(false)
   const [deleteAlertOpen, setDeleteAlertOpen] = React.useState(false)
 
   const handleCloseSearch = React.useCallback(() => {
@@ -135,18 +133,6 @@ export function useRolesScreen({
     [onRolePress]
   )
 
-  const handleRoleActionsPress = React.useCallback(
-    (role: RoleSummaryResponse) => {
-      setSelectedRole(role)
-      if (onRoleActionsPress) {
-        onRoleActionsPress(role)
-      } else {
-        setActionSheetOpen(true)
-      }
-    },
-    [onRoleActionsPress]
-  )
-
   const handleEditPress = React.useCallback(
     (role: RoleSummaryResponse) => {
       setSelectedRole(role)
@@ -189,14 +175,11 @@ export function useRolesScreen({
     setCreateOpen,
     editOpen,
     setEditOpen,
-    actionSheetOpen,
-    setActionSheetOpen,
     deleteAlertOpen,
     setDeleteAlertOpen,
     canEditRoles,
     handleCreatePress,
     handleRolePress,
-    handleRoleActionsPress,
     handleEditPress,
     handleDeletePress,
     handleCreateRole,

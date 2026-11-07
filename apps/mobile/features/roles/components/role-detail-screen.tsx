@@ -15,7 +15,7 @@ import type { RoleDetailScreenProps } from "../types"
 import { DeleteRoleAlert } from "./delete-role-alert"
 import { EditRoleSheet } from "./edit-role-sheet"
 import { ReviewChangesSheet } from "./review-changes-sheet"
-import { RoleActionSheet } from "./role-action-sheet"
+import { RoleActionMenu } from "./role-action-menu"
 
 export function RoleDetailScreen(props: RoleDetailScreenProps) {
   const { t } = useT()
@@ -32,8 +32,6 @@ export function RoleDetailScreen(props: RoleDetailScreenProps) {
     setReviewOpen,
     editOpen,
     setEditOpen,
-    actionSheetOpen,
-    setActionSheetOpen,
     deleteAlertOpen,
     setDeleteAlertOpen,
     toggleAction,
@@ -64,11 +62,17 @@ export function RoleDetailScreen(props: RoleDetailScreenProps) {
 
         <Header.Actions>
           {!isLocked && canEditRoles && role ? (
-            <Header.Action
-              icon="DotsThreeVertical"
-              accessibilityLabel="Role actions"
-              onPress={() => setActionSheetOpen(true)}
-              testID="role-detail-actions-button"
+            <RoleActionMenu
+              role={role}
+              onEditPress={handleEditPress}
+              onDeletePress={handleDeletePress}
+              trigger={
+                <Header.Action
+                  icon="DotsThreeVertical"
+                  accessibilityLabel="Role actions"
+                  testID="role-detail-actions-button"
+                />
+              }
             />
           ) : null}
         </Header.Actions>
@@ -199,14 +203,6 @@ export function RoleDetailScreen(props: RoleDetailScreenProps) {
         changedCells={changedCells}
         onConfirmApply={applyChanges}
         isApplying={isApplying}
-      />
-
-      <RoleActionSheet
-        open={actionSheetOpen}
-        onOpenChange={setActionSheetOpen}
-        role={role ?? null}
-        onEditPress={handleEditPress}
-        onDeletePress={handleDeletePress}
       />
 
       <EditRoleSheet
