@@ -176,7 +176,7 @@ describe("BottomSheet (Native)", () => {
     const sheet = renderSheet()
     expect(sheet.props.keyboardBehavior).toBe("interactive")
     expect(sheet.props.keyboardBlurBehavior).toBe("restore")
-    expect(sheet.props.android_keyboardInputMode).toBe("adjustResize")
+    expect(sheet.props.android_keyboardInputMode).toBe("adjustPan")
     expect(sheet.props.enableBlurKeyboardOnGesture).toBe(true)
   })
 
