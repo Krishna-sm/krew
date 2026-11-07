@@ -1,4 +1,5 @@
 import { HasPermission } from "@/lib/access-control"
+import { getCountryByPhone } from "@krew/infra/phoneNumber"
 import { useT } from "@krew/locals/client"
 import { Avatar } from "@krew/ui-native/components/avatar"
 import { Badge } from "@krew/ui-native/components/badge"
@@ -19,44 +20,79 @@ export function EmployeeCard({
   const { t } = useT()
   const isArchived =
     employee.status === "archived" || Boolean(employee.archivedAt)
+  const phoneCountry = getCountryByPhone(employee.phoneNumber)
 
   return (
     <View
       testID={`employee-item-${employee.id}`}
       accessibilityLabel={employee.name}
-      className="w-full flex-col items-stretch justify-start rounded-card bg-surface border border-border p-4 mb-3"
+      className="relative w-full mb-3"
     >
-      <View className="w-full flex-row items-center justify-between">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="flex-1 flex-row items-center justify-start p-0 min-h-0 bg-transparent rounded-none"
-          onPress={() => onPress?.(employee)}
-          accessibilityRole="button"
-          accessibilityLabel={employee.name}
-        >
-          <Avatar size="md" src={employee.image} name={employee.name} />
-          <View className="flex-1 ml-3 items-start">
-            <Typography variant="subhead-16" color="text" numberOfLines={1}>
-              {employee.name}
-            </Typography>
-            <Typography
-              variant="caption-12"
-              color="text-muted"
-              numberOfLines={1}
-              className="mt-0.5"
-            >
-              {employee.designation ?? t("employee.table.noDesignation")}
+      <Button
+        variant="secondary"
+        size="sm"
+        onPress={() => onPress?.(employee)}
+        accessibilityRole="button"
+        accessibilityLabel={employee.name}
+        className="w-full flex-col items-stretch justify-start rounded-card p-4 shadow-none"
+      >
+        <View className="w-full flex-row items-center justify-between pr-8">
+          <View className="flex-1 flex-row items-center justify-start">
+            <Avatar size="md" src={employee.image} name={employee.name} />
+            <View className="flex-1 ml-3 items-start">
+              <Typography variant="subhead-16" color="text" numberOfLines={1}>
+                {employee.name}
+              </Typography>
+              <Typography
+                variant="caption-12"
+                color="text-muted"
+                numberOfLines={1}
+                className="mt-0.5"
+              >
+                {employee.designation ?? t("employee.table.noDesignation")}
+              </Typography>
+            </View>
+          </View>
+        </View>
+
+        <View className="w-full mt-3 flex-row items-center justify-between pt-2 border-t border-border">
+          <View className="flex-row items-center gap-2">
+            {employee.department && (
+              <Badge variant="neutral">
+                <Badge.Label>{employee.department}</Badge.Label>
+              </Badge>
+            )}
+            <Typography variant="caption-12" color="text-muted">
+              {employee.role}
             </Typography>
           </View>
-        </Button>
 
+          {isArchived ? (
+            <Badge variant="danger">
+              <Badge.Label>{t("employee.status.archived")}</Badge.Label>
+            </Badge>
+          ) : (
+            <View className="flex-row items-center gap-1.5">
+              {phoneCountry?.flag ? (
+                <Typography variant="caption-12">
+                  {phoneCountry.flag}
+                </Typography>
+              ) : null}
+              <Typography variant="caption-12" color="text-muted">
+                {employee.phoneNumber}
+              </Typography>
+            </View>
+          )}
+        </View>
+      </Button>
+
+      <View className="absolute top-3.5 right-3.5 z-10">
         {isArchived ? (
           <HasPermission resource="employees" action="archive" fallback={null}>
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 w-8 min-h-0 p-0 -mr-2 -my-1 rounded-chip items-center justify-center"
+              className="h-8 w-8 min-h-0 p-0 rounded-chip items-center justify-center"
               accessibilityLabel={t("common.actions.restore")}
               testID={`employee-restore-${employee.id}`}
               onPress={() => onRestorePress?.(employee)}
@@ -68,7 +104,6 @@ export function EmployeeCard({
           <EmployeeActionMenu
             employee={employee}
             testID={`employee-actions-${employee.id}`}
-            onOpenPress={onPress ? () => onPress(employee) : undefined}
             onEditPress={onEditPress ? () => onEditPress(employee) : undefined}
             onArchivePress={
               onArchivePress ? () => onArchivePress(employee) : undefined
@@ -76,35 +111,6 @@ export function EmployeeCard({
           />
         )}
       </View>
-
-      <Button
-        variant="ghost"
-        size="sm"
-        className="w-full mt-3 flex-row items-center justify-between pt-2 border-t border-border p-0 min-h-0 bg-transparent rounded-none"
-        onPress={() => onPress?.(employee)}
-        accessibilityRole="button"
-      >
-        <View className="flex-row items-center gap-2">
-          {employee.department && (
-            <Badge variant="neutral">
-              <Badge.Label>{employee.department}</Badge.Label>
-            </Badge>
-          )}
-          <Typography variant="caption-12" color="text-muted">
-            {employee.role}
-          </Typography>
-        </View>
-
-        {isArchived ? (
-          <Badge variant="danger">
-            <Badge.Label>{t("employee.status.archived")}</Badge.Label>
-          </Badge>
-        ) : (
-          <Typography variant="caption-12" color="text-muted">
-            {employee.phoneNumber}
-          </Typography>
-        )}
-      </Button>
     </View>
   )
 }

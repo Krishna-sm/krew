@@ -19,6 +19,7 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
     onRestorePress,
   } = options
 
+  const [createOpen, setCreateOpen] = React.useState(false)
   const [editOpen, setEditOpen] = React.useState(false)
   const [archiveOpen, setArchiveOpen] = React.useState(false)
   const [restoreAlertOpen, setRestoreAlertOpen] = React.useState(false)
@@ -42,7 +43,11 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
   }, [])
 
   const handleCreatePress = React.useCallback(() => {
-    onCreatePress?.()
+    if (onCreatePress) {
+      onCreatePress()
+    } else {
+      setCreateOpen(true)
+    }
   }, [onCreatePress])
 
   const handleEmployeePress = React.useCallback(
@@ -93,6 +98,8 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
   )
 
   return {
+    createOpen,
+    setCreateOpen,
     editOpen,
     setEditOpen,
     archiveOpen,

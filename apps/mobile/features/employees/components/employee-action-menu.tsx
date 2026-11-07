@@ -7,7 +7,6 @@ import type { EmployeeActionMenuProps } from "../types"
 
 export function EmployeeActionMenu({
   employee,
-  onOpenPress,
   onEditPress,
   onArchivePress,
   trigger,
@@ -24,7 +23,7 @@ export function EmployeeActionMenu({
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 w-8 min-h-0 p-0 -mr-2 -my-1 rounded-chip items-center justify-center"
+            className="h-8 w-8 min-h-0 p-0 rounded-chip items-center justify-center"
             accessibilityLabel={t("employee.table.actions")}
             testID={testID}
             onPress={(e) => {
@@ -37,18 +36,6 @@ export function EmployeeActionMenu({
       </Menu.Trigger>
 
       <Menu.Content>
-        {onOpenPress && (
-          <HasPermission resource="employees" action="view" fallback={null}>
-            <Menu.Item
-              icon="Eye"
-              onPress={() => onOpenPress()}
-              testID="employee-action-view"
-            >
-              <Menu.ItemLabel>{t("common.actions.open")}</Menu.ItemLabel>
-            </Menu.Item>
-          </HasPermission>
-        )}
-
         <HasPermission resource="employees" action="edit" fallback={null}>
           <Menu.Item
             icon="PencilSimple"

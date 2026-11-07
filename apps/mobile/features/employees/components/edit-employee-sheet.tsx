@@ -5,9 +5,18 @@ import {
 } from "@krew/contracts-employee"
 import { getErrorMessage } from "@krew/infra/api-error"
 import { createZodResolver } from "@krew/infra/forms"
+import {
+  COUNTRIES,
+  getCountryByPhone,
+  normalizeToE164,
+  parsePhone,
+  toNationalNumber,
+  type SupportedCountryCode,
+} from "@krew/infra/phoneNumber"
 import { useT } from "@krew/locals/client"
 import { BottomSheet } from "@krew/ui-native/components/bottom-sheet"
 import { Button } from "@krew/ui-native/components/button"
+import { CountryPicker } from "@krew/ui-native/components/country-picker"
 import { Field } from "@krew/ui-native/components/field"
 import { Icon } from "@krew/ui-native/components/icon"
 import { Input } from "@krew/ui-native/components/input"
@@ -44,6 +53,7 @@ export function EditEmployeeSheet({
   const {
     control,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<UpdateEmployeeInput>({
     mode: "all",
@@ -64,6 +74,50 @@ export function EditEmployeeSheet({
       email: employee?.email ?? "",
     },
   })
+
+  const [prevEmployeeId, setPrevEmployeeId] = React.useState(employee?.id)
+  const initialPhone = parsePhone(employee?.phoneNumber)
+  const [country, setCountry] = React.useState<SupportedCountryCode>(
+    initialPhone.country
+  )
+  const [nationalNumber, setNationalNumber] = React.useState(
+    initialPhone.national
+  )
+
+  if (employee && employee.id !== prevEmployeeId) {
+    setPrevEmployeeId(employee.id)
+    setCountry(initialPhone.country)
+    setNationalNumber(initialPhone.national)
+  }
+
+  const handleCountryChange = React.useCallback(
+    (nextCountry: SupportedCountryCode) => {
+      setCountry(nextCountry)
+      const e164 = nationalNumber.trim()
+        ? normalizeToE164(nationalNumber, nextCountry)
+        : ""
+      setValue("phoneNumber", e164, { shouldValidate: true })
+    },
+    [nationalNumber, setValue]
+  )
+
+  const handlePhoneChange = React.useCallback(
+    (text: string) => {
+      let targetCountry = country
+      if (text.trim().startsWith("+")) {
+        const matched = getCountryByPhone(text)
+        if (matched) {
+          targetCountry = matched.code
+          setCountry(matched.code)
+        }
+      }
+      const national = toNationalNumber(text, targetCountry)
+      setNationalNumber(national)
+      const e164 = national ? normalizeToE164(national, targetCountry) : ""
+      setValue("phoneNumber", e164, { shouldValidate: true })
+    },
+    [country, setValue]
+  )
 
   const isBusy = isSubmitting || internalSubmitting || updateMutation.isPending
 
@@ -179,20 +233,55 @@ export function EditEmployeeSheet({
           <Controller
             control={control}
             name="phoneNumber"
-            render={({ field: { onChange, onBlur, value } }) => (
+            render={() => (
               <Field invalid={Boolean(errors.phoneNumber)}>
                 <Field.Label required>
                   {t("employee.create.phoneLabel")}
                 </Field.Label>
-                <Input
-                  value={value ?? ""}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  placeholder={t("employee.create.phonePlaceholder")}
-                  keyboardType="phone-pad"
-                  autoComplete="tel"
-                  testID="edit-employee-phone-input"
-                />
+                <CountryPicker
+                  value={country}
+                  onValueChange={handleCountryChange}
+                >
+                  <View className="flex-row items-center gap-2">
+                    <CountryPicker.Trigger
+                      variant="secondary"
+                      size="md"
+                      className="h-[48px] min-h-[48px] px-3 flex-row items-center gap-1.5"
+                      testID="edit-employee-country-trigger"
+                    >
+                      {({ selectedCountry }) => (
+                        <View className="flex-row items-center gap-1.5">
+                          <Typography variant="body-14">
+                            {selectedCountry?.flag}
+                          </Typography>
+                          <Typography variant="body-14-medium" color="text">
+                            {selectedCountry?.dial}
+                          </Typography>
+                          <Icon name="CaretDown" size={14} color="text-muted" />
+                        </View>
+                      )}
+                    </CountryPicker.Trigger>
+
+                    <View className="flex-1">
+                      <Input
+                        value={nationalNumber}
+                        onChangeText={handlePhoneChange}
+                        placeholder={
+                          COUNTRIES[country]?.placeholder ?? "98765 43210"
+                        }
+                        keyboardType="phone-pad"
+                        autoComplete="tel-national"
+                        testID="edit-employee-phone-input"
+                      />
+                    </View>
+                  </View>
+
+                  <CountryPicker.Content
+                    title={t("employee.create.phoneLabel")}
+                  >
+                    <CountryPicker.List />
+                  </CountryPicker.Content>
+                </CountryPicker>
                 {errors.phoneNumber?.message ? (
                   <Field.Error>{errors.phoneNumber.message}</Field.Error>
                 ) : null}

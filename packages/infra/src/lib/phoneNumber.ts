@@ -125,6 +125,36 @@ export const getCountry = (code: string): CountryConfig | undefined =>
 export const getCountryByDial = (dial: string): CountryConfig | undefined =>
   COUNTRY_LIST.find((c) => c.dial === dial)
 
+export const getCountryByPhone = (
+  phone?: string | null
+): CountryConfig | undefined => {
+  if (!phone) return undefined
+  const clean = phone.trim()
+  if (!clean.startsWith("+")) return undefined
+  const sorted = [...COUNTRY_LIST].sort((a, b) => b.dial.length - a.dial.length)
+  return sorted.find((c) => clean.startsWith(c.dial))
+}
+
+/**
+ * Parses a phone number string (typically E.164) into its country code and national digits.
+ */
+export const parsePhone = (
+  phone?: string | null
+): { country: SupportedCountryCode; national: string } => {
+  if (!phone) return { country: "IN", national: "" }
+  const trimmed = phone.trim()
+  if (trimmed.startsWith("+")) {
+    const matched = getCountryByPhone(trimmed)
+    if (matched) {
+      return {
+        country: matched.code,
+        national: toNationalNumber(trimmed, matched.code),
+      }
+    }
+  }
+  return { country: "IN", national: trimmed }
+}
+
 /**
  * Validates a national phone number according to its nation's specific validator function.
  */

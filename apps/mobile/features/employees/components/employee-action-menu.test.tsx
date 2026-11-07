@@ -49,13 +49,11 @@ describe("EmployeeActionMenu", () => {
   })
 
   it("renders Menu with trigger and content", () => {
-    const onOpenPress = vi.fn()
     const onEditPress = vi.fn()
     const onArchivePress = vi.fn()
 
     const element = EmployeeActionMenu({
       employee: mockEmployee,
-      onOpenPress,
       onEditPress,
       onArchivePress,
     }) as TestElement

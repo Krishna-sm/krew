@@ -5,11 +5,13 @@ import {
   formatPhoneNumber,
   getCountry,
   getCountryByDial,
+  getCountryByPhone,
   isValidE164,
   isValidOtpCode,
   isValidPhoneNumberForCountry,
   maskPhoneNumber,
   normalizeToE164,
+  parsePhone,
   toNationalNumber,
   type SupportedCountryCode,
 } from "./phoneNumber"
@@ -42,6 +44,43 @@ describe("phoneNumber foundation", () => {
     expect(getCountryByDial("+91")?.code).toBe("IN")
     expect(getCountryByDial("+44")?.code).toBe("GB")
     expect(getCountryByDial("+999")).toBeUndefined()
+  })
+
+  it("retrieves country by phone number", () => {
+    expect(getCountryByPhone("+918989455555")?.code).toBe("IN")
+    expect(getCountryByPhone("+918989455555")?.flag).toBe("🇮🇳")
+    expect(getCountryByPhone("+14155552671")?.code).toBe("US")
+    expect(getCountryByPhone("+447911123456")?.code).toBe("GB")
+    expect(getCountryByPhone("+971501234567")?.code).toBe("AE")
+    expect(getCountryByPhone("invalid")).toBeUndefined()
+    expect(getCountryByPhone(null)).toBeUndefined()
+  })
+
+  it("parses phone numbers into country and national digits", () => {
+    expect(parsePhone("+919876543210")).toEqual({
+      country: "IN",
+      national: "9876543210",
+    })
+    expect(parsePhone("+14155552671")).toEqual({
+      country: "US",
+      national: "4155552671",
+    })
+    expect(parsePhone("+971501234567")).toEqual({
+      country: "AE",
+      national: "501234567",
+    })
+    expect(parsePhone(null)).toEqual({
+      country: "IN",
+      national: "",
+    })
+    expect(parsePhone("")).toEqual({
+      country: "IN",
+      national: "",
+    })
+    expect(parsePhone("9876543210")).toEqual({
+      country: "IN",
+      national: "9876543210",
+    })
   })
 
   it("validates national phone numbers for each country", () => {
