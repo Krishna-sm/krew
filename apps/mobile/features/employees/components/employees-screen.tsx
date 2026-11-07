@@ -190,7 +190,7 @@ export function EmployeesScreen({
             <EmployeeCard
               employee={item}
               onPress={handleCardPress}
-              onEditPress={handleEditPress}
+              onEditPress={onEditPress ? handleEditPress : undefined}
               onArchivePress={handleArchivePress}
               onRestorePress={handleRestorePress}
             />

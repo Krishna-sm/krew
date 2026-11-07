@@ -49,26 +49,30 @@ export function EmployeeActionMenu({
           </HasPermission>
         )}
 
-        <HasPermission resource="employees" action="edit" fallback={null}>
-          <Menu.Item
-            icon="PencilSimple"
-            onPress={() => onEditPress?.()}
-            testID="employee-action-edit"
-          >
-            <Menu.ItemLabel>{t("common.actions.edit")}</Menu.ItemLabel>
-          </Menu.Item>
-        </HasPermission>
+        {onEditPress && (
+          <HasPermission resource="employees" action="edit" fallback={null}>
+            <Menu.Item
+              icon="PencilSimple"
+              onPress={() => onEditPress()}
+              testID="employee-action-edit"
+            >
+              <Menu.ItemLabel>{t("common.actions.edit")}</Menu.ItemLabel>
+            </Menu.Item>
+          </HasPermission>
+        )}
 
-        <HasPermission resource="employees" action="archive" fallback={null}>
-          <Menu.Item
-            icon="WarningCircle"
-            variant="destructive"
-            onPress={() => onArchivePress?.()}
-            testID="employee-action-archive"
-          >
-            <Menu.ItemLabel>{t("common.actions.archive")}</Menu.ItemLabel>
-          </Menu.Item>
-        </HasPermission>
+        {onArchivePress && (
+          <HasPermission resource="employees" action="archive" fallback={null}>
+            <Menu.Item
+              icon="WarningCircle"
+              variant="destructive"
+              onPress={() => onArchivePress()}
+              testID="employee-action-archive"
+            >
+              <Menu.ItemLabel>{t("common.actions.archive")}</Menu.ItemLabel>
+            </Menu.Item>
+          </HasPermission>
+        )}
       </Menu.Content>
     </Menu>
   )
