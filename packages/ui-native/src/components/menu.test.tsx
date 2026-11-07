@@ -293,4 +293,18 @@ describe("Menu (Native)", () => {
     expect(clonedChild.props.testID).toBe("child-button")
     expect(typeof clonedChild.props.onPress).toBe("function")
   })
+
+  it("renders Menu.Trigger with Button when asChild is false", () => {
+    const trigger = Menu.Trigger({
+      children: "Open",
+      variant: "secondary",
+      testID: "btn-trigger",
+    }) as TestElement
+
+    expect(trigger).toBeDefined()
+    const buttonChild = trigger.props.children as TestElement
+    expect(buttonChild).toBeDefined()
+    expect(buttonChild.props.testID).toBe("btn-trigger")
+    expect(buttonChild.props.variant).toBe("secondary")
+  })
 })
