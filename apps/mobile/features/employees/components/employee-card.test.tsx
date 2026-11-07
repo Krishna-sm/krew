@@ -64,6 +64,11 @@ describe("EmployeeCard", () => {
 
     expect(element.props.testID).toBe("employee-item-emp-1")
     expect(element.props.accessibilityLabel).toBe("Active Employee")
+
+    const children = React.Children.toArray(
+      element.props.children
+    ) as TestElement[]
+    expect(children.length).toBe(2)
   })
 
   it("renders restore button when employee is archived", () => {

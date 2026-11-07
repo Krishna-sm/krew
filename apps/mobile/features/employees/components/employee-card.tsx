@@ -21,17 +21,22 @@ export function EmployeeCard({
     employee.status === "archived" || Boolean(employee.archivedAt)
 
   return (
-    <Button
-      variant="secondary"
-      onPress={() => onPress?.(employee)}
+    <View
       testID={`employee-item-${employee.id}`}
       accessibilityLabel={employee.name}
-      className="w-full flex-col items-stretch justify-start rounded-card p-4 shadow-none mb-3"
+      className="w-full flex-col items-stretch justify-start rounded-card bg-surface border border-border p-4 mb-3"
     >
       <View className="w-full flex-row items-center justify-between">
-        <View className="flex-1 flex-row items-center gap-3 pr-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="flex-1 flex-row items-center justify-start p-0 min-h-0 bg-transparent rounded-none"
+          onPress={() => onPress?.(employee)}
+          accessibilityRole="button"
+          accessibilityLabel={employee.name}
+        >
           <Avatar size="md" src={employee.image} name={employee.name} />
-          <View className="flex-1">
+          <View className="flex-1 ml-3 items-start">
             <Typography variant="subhead-16" color="text" numberOfLines={1}>
               {employee.name}
             </Typography>
@@ -44,7 +49,7 @@ export function EmployeeCard({
               {employee.designation ?? t("employee.table.noDesignation")}
             </Typography>
           </View>
-        </View>
+        </Button>
 
         {isArchived ? (
           <HasPermission resource="employees" action="archive" fallback={null}>
@@ -54,10 +59,7 @@ export function EmployeeCard({
               className="h-8 w-8 min-h-0 p-0 -mr-2 -my-1 rounded-chip items-center justify-center"
               accessibilityLabel={t("common.actions.restore")}
               testID={`employee-restore-${employee.id}`}
-              onPress={(e) => {
-                e?.stopPropagation?.()
-                onRestorePress?.(employee)
-              }}
+              onPress={() => onRestorePress?.(employee)}
             >
               <Icon name="ArrowsClockwise" size={20} color="text-muted" />
             </Button>
@@ -75,7 +77,13 @@ export function EmployeeCard({
         )}
       </View>
 
-      <View className="w-full mt-3 flex-row items-center justify-between pt-2 border-t border-border">
+      <Button
+        variant="ghost"
+        size="sm"
+        className="w-full mt-3 flex-row items-center justify-between pt-2 border-t border-border p-0 min-h-0 bg-transparent rounded-none"
+        onPress={() => onPress?.(employee)}
+        accessibilityRole="button"
+      >
         <View className="flex-row items-center gap-2">
           {employee.department && (
             <Badge variant="neutral">
@@ -96,7 +104,7 @@ export function EmployeeCard({
             {employee.phoneNumber}
           </Typography>
         )}
-      </View>
-    </Button>
+      </Button>
+    </View>
   )
 }

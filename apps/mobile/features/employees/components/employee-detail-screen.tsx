@@ -5,7 +5,6 @@ import { Badge } from "@krew/ui-native/components/badge"
 import { Button } from "@krew/ui-native/components/button"
 import { Card } from "@krew/ui-native/components/card"
 import { Header } from "@krew/ui-native/components/header"
-import { Icon } from "@krew/ui-native/components/icon"
 import { Notice } from "@krew/ui-native/components/notice"
 import { Skeleton } from "@krew/ui-native/components/skeleton"
 import { Typography } from "@krew/ui-native/components/typography"
@@ -77,10 +76,25 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
         </Header.Content>
 
         <Header.Actions>
-          {!isArchived && employee ? (
+          {isArchived && employee ? (
+            <HasPermission
+              resource="employees"
+              action="archive"
+              fallback={null}
+            >
+              <Header.Action
+                icon="ArrowsClockwise"
+                accessibilityLabel={t("common.actions.restore")}
+                onPress={() => handleRestorePress(employee)}
+                testID="employee-detail-restore-btn"
+              />
+            </HasPermission>
+          ) : employee ? (
             <EmployeeActionMenu
               employee={employee}
-              onEditPress={() => handleEditPress(employee)}
+              onEditPress={
+                props.onEditPress ? () => handleEditPress(employee) : undefined
+              }
               onArchivePress={() => handleArchivePress(employee)}
               trigger={
                 <Header.Action
@@ -133,7 +147,7 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
           contentContainerStyle={{
             padding: 16,
             gap: 16,
-            paddingBottom: insets.bottom + 96,
+            paddingBottom: insets.bottom + 24,
           }}
           showsVerticalScrollIndicator={false}
           testID="employee-detail-content"
@@ -147,35 +161,37 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
             />
           )}
 
-          {/* Profile Hero Section */}
-          <View className="items-center justify-center p-6 bg-surface rounded-card border border-border">
+          <View className="flex-row items-center p-4 bg-surface rounded-card border border-border">
             <Avatar size="lg" src={employee.image} name={employee.name} />
-            <Typography
-              variant="heading-20"
-              color="text"
-              className="mt-3 font-semibold text-center"
-            >
-              {employee.name}
-            </Typography>
-            <Typography
-              variant="body-14"
-              color="text-muted"
-              className="mt-0.5 text-center"
-            >
-              {designationName ?? t("employee.table.noDesignation")}
-            </Typography>
-            <View className="mt-2.5 flex-row items-center gap-2">
-              <Badge variant={isArchived ? "danger" : "success"}>
-                <Badge.Label>
-                  {isArchived
-                    ? t("employee.status.archived")
-                    : t("employee.status.active")}
-                </Badge.Label>
-              </Badge>
+            <View className="flex-1 ml-3.5 justify-center">
+              <View className="flex-row items-center gap-2">
+                <Typography
+                  variant="heading-20"
+                  color="text"
+                  className="font-semibold"
+                  numberOfLines={1}
+                >
+                  {employee.name}
+                </Typography>
+                <Badge variant={isArchived ? "danger" : "success"}>
+                  <Badge.Label>
+                    {isArchived
+                      ? t("employee.status.archived")
+                      : t("employee.status.active")}
+                  </Badge.Label>
+                </Badge>
+              </View>
+              <Typography
+                variant="body-14"
+                color="text-muted"
+                className="mt-0.5"
+                numberOfLines={1}
+              >
+                {designationName ?? t("employee.table.noDesignation")}
+              </Typography>
             </View>
           </View>
 
-          {/* Contact Information */}
           <Card testID="employee-contact-info-card">
             <Card.Header>
               <Card.Title>{t("employee.detail.personalInfo")}</Card.Title>
@@ -208,7 +224,6 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
             </Card.Content>
           </Card>
 
-          {/* Organizational Information */}
           <Card testID="employee-work-info-card">
             <Card.Header>
               <Card.Title>{t("employee.detail.workInfo")}</Card.Title>
@@ -268,62 +283,6 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
               </View>
             </Card.Content>
           </Card>
-
-          {/* Bottom Actions */}
-          <View className="mt-2">
-            {isArchived ? (
-              <HasPermission
-                resource="employees"
-                action="archive"
-                fallback={null}
-              >
-                <Button
-                  variant="primary"
-                  size="lg"
-                  onPress={() => handleRestorePress(employee)}
-                  testID="employee-detail-restore-btn"
-                  className="w-full flex-row items-center justify-center gap-2"
-                >
-                  <Icon name="ArrowsClockwise" size={20} color="surface" />
-                  <Button.Label>{t("common.actions.restore")}</Button.Label>
-                </Button>
-              </HasPermission>
-            ) : (
-              <View className="flex-row gap-3">
-                <HasPermission
-                  resource="employees"
-                  action="edit"
-                  fallback={null}
-                >
-                  <Button
-                    variant="secondary"
-                    size="lg"
-                    className="flex-1"
-                    onPress={() => handleEditPress(employee)}
-                    testID="employee-detail-edit-btn"
-                  >
-                    <Button.Label>{t("common.actions.edit")}</Button.Label>
-                  </Button>
-                </HasPermission>
-
-                <HasPermission
-                  resource="employees"
-                  action="archive"
-                  fallback={null}
-                >
-                  <Button
-                    variant="destructive"
-                    size="lg"
-                    className="flex-1"
-                    onPress={() => handleArchivePress(employee)}
-                    testID="employee-detail-archive-btn"
-                  >
-                    <Button.Label>{t("common.actions.archive")}</Button.Label>
-                  </Button>
-                </HasPermission>
-              </View>
-            )}
-          </View>
         </ScrollView>
       )}
 
