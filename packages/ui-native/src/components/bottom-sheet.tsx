@@ -404,7 +404,8 @@ function BottomSheetRoot({
       enablePanDownToClose={dismissible}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
-      android_keyboardInputMode="adjustResize"
+      // Edge-to-edge Android never resizes the window, and gorhom skips its keyboard offset under adjustResize, so the sheet would stay behind the keyboard.
+      android_keyboardInputMode="adjustPan"
       enableBlurKeyboardOnGesture
       stackBehavior="push"
       gestureEventsHandlersHook={useDismissThresholdHandlers}
