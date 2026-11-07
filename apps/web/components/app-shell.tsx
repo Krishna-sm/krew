@@ -35,9 +35,6 @@ const USER_PROFILE = {
   email: "alex.morgan@krew.work",
   role: "People Ops Lead",
   ariaLabel: "AM Alex Morgan profile menu",
-  viewProfile: "View Profile",
-  settings: "Account Settings",
-  signOut: "Sign out",
 } as const
 
 function SidebarNavRoutes() {
@@ -232,21 +229,23 @@ export function AppShell({
                         <Button
                           variant="ghost"
                           size="sm"
+                          role="menuitem"
                           className="w-full justify-start h-8 px-2 gap-2.5 rounded-lg text-body-14 font-normal text-text-muted hover:text-text hover:bg-bg transition-colors"
                         >
                           <Icon name="User" size="sm" />
                           <Typography as="span" variant="body-14">
-                            {USER_PROFILE.viewProfile}
+                            {t("common.profile.viewProfile")}
                           </Typography>
                         </Button>
                         <Button
                           variant="ghost"
                           size="sm"
+                          role="menuitem"
                           className="w-full justify-start h-8 px-2 gap-2.5 rounded-lg text-body-14 font-normal text-text-muted hover:text-text hover:bg-bg transition-colors"
                         >
                           <Icon name="Settings" size="sm" />
                           <Typography as="span" variant="body-14">
-                            {USER_PROFILE.settings}
+                            {t("common.tabs.settings")}
                           </Typography>
                         </Button>
 
@@ -286,7 +285,7 @@ export function AppShell({
                           variant="body-14"
                           className="text-status-rejected"
                         >
-                          {USER_PROFILE.signOut}
+                          {t("common.actions.signOut")}
                         </Typography>
                       </Button>
                     </Popover.Popup>

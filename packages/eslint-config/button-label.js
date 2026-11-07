@@ -164,7 +164,41 @@ export const buttonLabelRule = {
       }
     }
 
+    const propertyNamed = (object, name) =>
+      object.properties.find(
+        (property) =>
+          property.type === "Property" &&
+          !property.computed &&
+          property.key.type === "Identifier" &&
+          property.key.name === name
+      )
+
+    const checkAlertActions = (attribute) => {
+      if (attribute.value?.type !== "JSXExpressionContainer") return
+      const list = attribute.value.expression
+      if (list.type !== "ArrayExpression") return
+      for (const action of list.elements) {
+        if (action?.type !== "ObjectExpression") continue
+        const label = propertyNamed(action, "children")
+        if (!label) continue
+        const busy = new Set()
+        for (const name of ["loading", "disabled"]) {
+          const flag = propertyNamed(action, name)
+          if (flag) identifiersIn(flag.value, busy)
+        }
+        checkExpression(label.value, busy)
+      }
+    }
+
     return {
+      JSXAttribute(attribute) {
+        if (
+          attribute.name.name === "actions" &&
+          elementName(attribute.parent.name) === "Alert"
+        ) {
+          checkAlertActions(attribute)
+        }
+      },
       JSXElement(element) {
         if (!isButton(elementName(element.openingElement.name))) return
         const button = nearestButton(element)
