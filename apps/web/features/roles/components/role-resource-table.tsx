@@ -87,17 +87,23 @@ export function RoleResourceTable({
                   size="sm"
                   onClick={onRenameRole}
                   className="gap-1.5"
+                  data-testid="role-edit-button"
                 >
                   <Icon name="PencilSimple" size="sm" />
                   <Typography as="span" variant="caption-12-medium">
-                    {t("role.editRole")}
+                    {t("common.actions.edit")}
                   </Typography>
                 </Button>
               )}
               {onDeleteRole && (
-                <Button variant="destructive" size="sm" onClick={onDeleteRole}>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={onDeleteRole}
+                  data-testid="role-delete-button"
+                >
                   <Typography as="span" variant="caption-12-medium">
-                    {t("role.deleteRole")}
+                    {t("common.actions.delete")}
                   </Typography>
                 </Button>
               )}

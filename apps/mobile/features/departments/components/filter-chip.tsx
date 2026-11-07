@@ -24,6 +24,8 @@ export function FilterChip({
       variant={selected ? "primary" : "ghost"}
       size="sm"
       onPress={onPress}
+      accessibilityRole="togglebutton"
+      accessibilityState={{ checked: selected }}
       testID={testID}
       className={[
         "h-8 flex-row items-center gap-1.5 rounded-chip px-3 py-0 min-h-[32px] shadow-none",

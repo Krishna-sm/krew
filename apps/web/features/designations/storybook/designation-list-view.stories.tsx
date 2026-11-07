@@ -75,7 +75,7 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await expect(canvas.getByText("Designations")).toBeVisible()
-    await expect(canvas.getByText("Add Designation")).toBeVisible()
+    await expect(canvas.getByRole("button", { name: "Create" })).toBeVisible()
   },
 }
 

@@ -96,7 +96,7 @@ export function OnboardingScreen({
       </Carousel>
 
       <Button variant="primary" size="lg" onPress={onContinue}>
-        <Button.Label>{t("auth.actions.signIn")}</Button.Label>
+        <Button.Label>{t("common.actions.signIn")}</Button.Label>
       </Button>
     </View>
   )

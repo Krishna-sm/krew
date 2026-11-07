@@ -69,14 +69,14 @@ export function RestoreDesignationAlert({
       dismissible={!isBusy}
       actions={[
         {
-          children: t("designation.archive.cancel"),
+          children: t("common.actions.cancel"),
           variant: "secondary",
           onPress: () => onOpenChange(false),
           testID: "restore-designation-cancel-btn",
           buttonProps: { disabled: isBusy },
         },
         {
-          children: t("designation.actions.unarchive"),
+          children: t("common.actions.restore"),
           variant: "primary",
           onPress: handleConfirmRestore,
           testID: "restore-designation-confirm-btn",

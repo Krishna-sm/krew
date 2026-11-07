@@ -139,7 +139,7 @@ export function ArchiveDepartmentDialog({
                 variant="secondary"
                 onClick={() => onOpenChange(false)}
               >
-                {t("department.archive.cancel")}
+                {t("common.actions.cancel")}
               </Button>
               {onTransferClick && (
                 <Button
@@ -150,7 +150,7 @@ export function ArchiveDepartmentDialog({
                     onTransferClick(department)
                   }}
                 >
-                  {t("department.archive.transferMembers")}
+                  {t("common.actions.transfer")}
                 </Button>
               )}
             </Modal.Footer>
@@ -208,16 +208,14 @@ export function ArchiveDepartmentDialog({
                 onClick={() => onOpenChange(false)}
                 disabled={isArchiving}
               >
-                {t("department.archive.cancel")}
+                {t("common.actions.cancel")}
               </Button>
               <Button
                 type="submit"
                 variant="destructive"
                 disabled={isArchiving}
               >
-                {isArchiving
-                  ? t("department.archive.submitting")
-                  : t("department.archive.submit")}
+                {t("common.actions.archive")}
               </Button>
             </Modal.Footer>
           </form>

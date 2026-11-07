@@ -60,6 +60,7 @@ export function ProfileHero({
       <Button
         variant="ghost"
         onPress={onPress}
+        accessibilityRole="link"
         accessibilityLabel={`${t("common.profile.title")}, ${name ?? t("common.profile.teamMember")}`}
         testID={testID}
         style={({ pressed }) => ({

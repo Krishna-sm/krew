@@ -230,7 +230,9 @@ export function VerifyOtpScreen({
                     accessibilityLabel="Resend verification code"
                     className="h-8 min-h-0 px-2 py-0"
                   >
-                    <Button.Label>{t("auth.otp.resendCode")}</Button.Label>
+                    <Button.Label>
+                      {t("common.actions.resendCode")}
+                    </Button.Label>
                   </Button>
                 </View>
               ) : (
@@ -252,7 +254,7 @@ export function VerifyOtpScreen({
                 testID="verify-submit-button"
                 className="w-full"
               >
-                <Button.Label>{t("auth.actions.verifyButton")}</Button.Label>
+                <Button.Label>{t("common.actions.verify")}</Button.Label>
               </Button>
             </View>
           </ScrollView>

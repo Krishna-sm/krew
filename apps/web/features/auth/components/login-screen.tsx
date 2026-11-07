@@ -92,7 +92,7 @@ export function LoginScreen({
           loading={isSubmitting}
           className="w-full"
         >
-          {t("auth.actions.sendOtp")}
+          {t("common.actions.sendCode")}
         </Button>
         {errors.root?.message ? (
           <Typography

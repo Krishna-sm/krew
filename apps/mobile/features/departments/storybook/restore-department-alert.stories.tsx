@@ -45,7 +45,7 @@ function InteractiveRestoreDemo(
   return (
     <View className="flex-1 items-center justify-center p-6 bg-bg">
       <Button onPress={() => setOpen(true)}>
-        <Button.Label>{t("department.actions.unarchive")}</Button.Label>
+        <Button.Label>{t("common.actions.restore")}</Button.Label>
       </Button>
       <RestoreDepartmentAlert
         {...props}

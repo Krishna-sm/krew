@@ -41,7 +41,6 @@ export function DesignationFormSheet({
     isBusy,
     isEdit,
     title,
-    submitLabel,
     handleClose,
     handleFormSubmit,
     descInputRef,
@@ -176,11 +175,7 @@ export function DesignationFormSheet({
           onPress={() => handleClose(false)}
           testID={`${prefix}-cancel-btn`}
         >
-          <Button.Label>
-            {isEdit
-              ? t("designation.edit.cancel")
-              : t("designation.create.cancel")}
-          </Button.Label>
+          <Button.Label>{t("common.actions.cancel")}</Button.Label>
         </Button>
         <Button
           variant="primary"
@@ -189,7 +184,9 @@ export function DesignationFormSheet({
           onPress={handleFormSubmit}
           testID={`${prefix}-submit-btn`}
         >
-          <Button.Label>{submitLabel}</Button.Label>
+          <Button.Label>
+            {isEdit ? t("common.actions.save") : t("common.actions.create")}
+          </Button.Label>
         </Button>
       </BottomSheet.Footer>
     </BottomSheet>

@@ -39,7 +39,6 @@ export function DepartmentFormSheet({
     isBusy,
     isEdit,
     title,
-    submitLabel,
     handleClose,
     handleFormSubmit,
     codeInputRef,
@@ -218,11 +217,7 @@ export function DepartmentFormSheet({
           onPress={() => handleClose(false)}
           testID={`${prefix}-cancel-btn`}
         >
-          <Button.Label>
-            {isEdit
-              ? t("department.edit.cancel")
-              : t("department.create.cancel")}
-          </Button.Label>
+          <Button.Label>{t("common.actions.cancel")}</Button.Label>
         </Button>
         <Button
           variant="primary"
@@ -231,7 +226,9 @@ export function DepartmentFormSheet({
           onPress={handleFormSubmit}
           testID={`${prefix}-submit-btn`}
         >
-          <Button.Label>{submitLabel}</Button.Label>
+          <Button.Label>
+            {isEdit ? t("common.actions.save") : t("common.actions.create")}
+          </Button.Label>
         </Button>
       </BottomSheet.Footer>
     </BottomSheet>

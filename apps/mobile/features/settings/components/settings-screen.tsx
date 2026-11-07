@@ -114,7 +114,7 @@ export function SettingsScreen({
               testID="settings-sign-out-button"
               className="mt-6 w-full"
             >
-              <Button.Label>{t("auth.actions.signOut")}</Button.Label>
+              <Button.Label>{t("common.actions.signOut")}</Button.Label>
             </Button>
           )}
 

@@ -1,8 +1,5 @@
 {
   "title": "पंच",
-  "actions": {
-    "punch": "पंच करें"
-  },
   "errors": {
     "locationUnavailable": "आपकी लोकेशन नहीं मिल सकी",
     "locationUnavailableDescription": "खुली जगह पर जाएँ और पुन: प्रयास करें।"

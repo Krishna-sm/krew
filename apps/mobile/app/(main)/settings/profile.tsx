@@ -119,6 +119,8 @@ export default function ProfileViewRoute() {
           <Button
             variant="ghost"
             onPress={() => setActiveTab("overview")}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === "overview" }}
             accessibilityLabel={t("common.profile.overview")}
             testID="profile-tab-overview"
             className={`flex-1 items-center pb-3 rounded-none ${
@@ -136,6 +138,8 @@ export default function ProfileViewRoute() {
           <Button
             variant="ghost"
             onPress={() => setActiveTab("activity")}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === "activity" }}
             accessibilityLabel={t("common.profile.activity")}
             testID="profile-tab-activity"
             className={`flex-1 items-center pb-3 rounded-none ${

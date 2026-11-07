@@ -75,7 +75,7 @@ function DepartmentRowActions({
               className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-text hover:bg-bg rounded-[8px]"
             >
               <Icon name="PencilSimple" size="sm" color="text-muted" />
-              {t("department.actions.edit")}
+              {t("common.actions.edit")}
             </Button>
 
             {department.memberCount > 0 && onTransferMembers && (
@@ -89,7 +89,7 @@ function DepartmentRowActions({
                 className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-text hover:bg-bg rounded-[8px]"
               >
                 <Icon name="UsersThree" size="sm" color="text-muted" />
-                {t("department.actions.transfer")}
+                {t("common.actions.transfer")}
               </Button>
             )}
 
@@ -103,7 +103,7 @@ function DepartmentRowActions({
               className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-status-rejected hover:bg-status-rejected-bg rounded-[8px]"
             >
               <Icon name="XCircle" size="sm" className="text-status-rejected" />
-              {t("department.actions.archive")}
+              {t("common.actions.archive")}
             </Button>
           </Popover.Popup>
         </Popover.Positioner>
@@ -269,7 +269,7 @@ export function DepartmentTable({
                   className="h-8 px-2.5 text-caption-12-medium text-brand-text hover:bg-brand-soft"
                 >
                   <Icon name="ArrowsClockwise" size="sm" />
-                  {t("department.actions.unarchive")}
+                  {t("common.actions.restore")}
                 </Button>
               </div>
             ) : null
@@ -389,7 +389,7 @@ export function DepartmentTable({
                 className="h-8 px-2.5 text-caption-12-medium text-brand-text hover:bg-brand-soft"
               >
                 <Icon name="ArrowsClockwise" size="sm" />
-                {t("department.actions.unarchive")}
+                {t("common.actions.restore")}
               </Button>
             </div>
           )}

@@ -163,7 +163,7 @@ export function EditRoleSheet({
             disabled={isBusy}
             testID="edit-role-cancel-button"
           >
-            {t("role.editModal.cancel")}
+            {t("common.actions.cancel")}
           </Button>
 
           <Button
@@ -177,9 +177,7 @@ export function EditRoleSheet({
             disabled={isBusy}
             testID="edit-role-submit-button"
           >
-            {isBusy
-              ? t("role.editModal.submitting")
-              : t("role.editModal.submit")}
+            {t("common.actions.save")}
           </Button>
         </View>
       </BottomSheet.Footer>

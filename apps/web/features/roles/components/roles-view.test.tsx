@@ -166,7 +166,7 @@ describe("Roles Management View", () => {
     )
 
     expect(html).toContain("Draft")
-    expect(html).toContain("Review changes")
+    expect(html).toContain(">Review<")
     expect(html).toContain("Discard")
     expect(html).not.toContain("Apply")
   })
@@ -252,9 +252,9 @@ describe("Roles Management View", () => {
       />
     )
 
-    expect(html).toContain("Create Role")
-    expect(html).toContain("Rename Role")
-    expect(html).toContain("Delete Role")
+    expect(html).toContain('data-testid="role-create-button"')
+    expect(html).toContain('data-testid="role-edit-button"')
+    expect(html).toContain('data-testid="role-delete-button"')
   })
 
   it("does not render Rename Role or Delete Role buttons on the locked role", () => {
@@ -285,9 +285,9 @@ describe("Roles Management View", () => {
       />
     )
 
-    expect(html).toContain("Create Role")
-    expect(html).not.toContain("Rename Role")
-    expect(html).not.toContain("Delete Role")
+    expect(html).toContain('data-testid="role-create-button"')
+    expect(html).not.toContain('data-testid="role-edit-button"')
+    expect(html).not.toContain('data-testid="role-delete-button"')
   })
 
   it("does not render Create Role, Rename Role, or Delete Role when canEditRoles is false", () => {
@@ -318,8 +318,8 @@ describe("Roles Management View", () => {
       />
     )
 
-    expect(html).not.toContain("Create Role")
-    expect(html).not.toContain("Rename Role")
-    expect(html).not.toContain("Delete Role")
+    expect(html).not.toContain('data-testid="role-create-button"')
+    expect(html).not.toContain('data-testid="role-edit-button"')
+    expect(html).not.toContain('data-testid="role-delete-button"')
   })
 })

@@ -8,7 +8,6 @@ import { View, type StyleProp, type ViewStyle } from "react-native"
 export interface NetworkErrorViewProps {
   title?: React.ReactNode
   description?: React.ReactNode
-  retryLabel?: React.ReactNode
   onRetry?: () => void | Promise<void>
   loading?: boolean
   className?: string
@@ -19,7 +18,6 @@ export interface NetworkErrorViewProps {
 export function NetworkErrorView({
   title,
   description,
-  retryLabel,
   onRetry,
   loading = false,
   className,
@@ -64,9 +62,7 @@ export function NetworkErrorView({
             onPress={onRetry}
             className="w-full"
           >
-            <Button.Label>
-              {retryLabel ?? t("common.actions.retry")}
-            </Button.Label>
+            <Button.Label>{t("common.actions.retry")}</Button.Label>
           </Button>
         </View>
       ) : null}

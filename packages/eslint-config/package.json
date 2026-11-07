@@ -5,7 +5,8 @@
   "private": true,
   "exports": {
     "./base": "./base.js",
-    "./next-js": "./next.js"
+    "./next-js": "./next.js",
+    "./button-label": "./button-label.js"
   },
   "scripts": {
     "test": "vitest run"

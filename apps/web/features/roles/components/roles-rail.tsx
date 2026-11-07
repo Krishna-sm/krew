@@ -39,6 +39,7 @@ export function RolesRail({
           <Button
             key={role.id}
             variant="ghost"
+            aria-current={isSelected}
             onClick={() => onSelectRole(role.id)}
             className={`h-auto w-full flex-col items-start justify-start p-3 text-left transition-colors rounded-button ${
               isSelected

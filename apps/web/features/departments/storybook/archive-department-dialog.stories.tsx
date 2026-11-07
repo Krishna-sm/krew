@@ -1,6 +1,6 @@
 import type { DepartmentSummaryResponse } from "@krew/contracts-department"
 import { locales } from "@krew/locals"
-import { LocalsProvider } from "@krew/locals/client"
+import { LocalsProvider, useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
@@ -40,12 +40,12 @@ function ArchiveDialogStoryWrapper({
   onTransferClick?: () => void
 }) {
   const [open, setOpen] = React.useState(false)
-  const buttonLabel = "Open Archive Dialog"
+  const { t } = useT()
 
   return (
     <div className="p-6">
       <Button variant="destructive" onClick={() => setOpen(true)}>
-        {buttonLabel}
+        {t("common.actions.open")}
       </Button>
       <ArchiveDepartmentDialog
         open={open}
@@ -66,7 +66,7 @@ export const CanArchive: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(canvas.getByText("Open Archive Dialog"))
+    await userEvent.click(canvas.getByRole("button", { name: "Open" }))
 
     const body = within(canvasElement.ownerDocument.body)
     const dialog = await body.findByRole("dialog")
@@ -91,7 +91,7 @@ export const HasMembersBlocked: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(canvas.getByText("Open Archive Dialog"))
+    await userEvent.click(canvas.getByRole("button", { name: "Open" }))
 
     const body = within(canvasElement.ownerDocument.body)
     const dialog = await body.findByRole("dialog")
@@ -99,6 +99,8 @@ export const HasMembersBlocked: Story = {
     await waitFor(() =>
       expect(within(dialog).getByText("Active members detected")).toBeVisible()
     )
-    await expect(within(dialog).getByText("Transfer Members →")).toBeVisible()
+    await expect(
+      within(dialog).getByRole("button", { name: "Transfer" })
+    ).toBeVisible()
   },
 }

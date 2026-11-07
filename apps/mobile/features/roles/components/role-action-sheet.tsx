@@ -58,7 +58,7 @@ export function RoleActionSheet({
             >
               <Icon name="PencilSimple" size={18} color="text" />
               <Button.Label className="text-text font-medium">
-                {t("role.editRole")}
+                {t("common.actions.edit")}
               </Button.Label>
             </Button>
 
@@ -74,7 +74,7 @@ export function RoleActionSheet({
             >
               <Icon name="WarningCircle" size={18} color="status-rejected" />
               <Button.Label className="text-status-rejected font-medium">
-                {t("role.deleteRole")}
+                {t("common.actions.delete")}
               </Button.Label>
             </Button>
           </HasPermission>

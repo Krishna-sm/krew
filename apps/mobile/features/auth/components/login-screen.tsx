@@ -228,7 +228,7 @@ export function LoginScreen({
                 testID="login-submit-button"
                 className="w-full"
               >
-                <Button.Label>{t("auth.actions.sendOtp")}</Button.Label>
+                <Button.Label>{t("common.actions.sendCode")}</Button.Label>
               </Button>
             </View>
           </ScrollView>

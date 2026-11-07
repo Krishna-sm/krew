@@ -106,7 +106,6 @@ describe("useDesignationForm", () => {
 
     expect(hook.isEdit).toBe(false)
     expect(hook.title).toBe("designation.create.title")
-    expect(hook.submitLabel).toBe("designation.create.submit")
   })
 
   it("initializes in edit mode when designation is provided", () => {
@@ -118,7 +117,6 @@ describe("useDesignationForm", () => {
 
     expect(hook.isEdit).toBe(true)
     expect(hook.title).toBe("designation.edit.title")
-    expect(hook.submitLabel).toBe("designation.edit.submit")
   })
 
   it("submits create form and shows toast on success", async () => {

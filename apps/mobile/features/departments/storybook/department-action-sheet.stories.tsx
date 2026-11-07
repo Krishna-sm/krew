@@ -46,7 +46,7 @@ function InteractiveActionSheetDemo(
   return (
     <View className="flex-1 items-center justify-center p-6 bg-bg">
       <Button onPress={() => setOpen(true)}>
-        <Button.Label>{t("department.table.actions")}</Button.Label>
+        <Button.Label>{t("common.actions.open")}</Button.Label>
       </Button>
       <DepartmentActionSheet
         {...props}

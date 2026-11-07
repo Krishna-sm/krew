@@ -37,13 +37,13 @@ export function AppUpdateSheet({
       }
       actions={[
         {
-          children: t("common.appUpdate.later"),
+          children: t("common.actions.later"),
           variant: "ghost",
           onPress: onLater,
           testID: "app-update-later",
         },
         {
-          children: t("common.appUpdate.update"),
+          children: t("common.actions.update"),
           variant: "primary",
           onPress: () => {
             if (update) onUpdate(update)

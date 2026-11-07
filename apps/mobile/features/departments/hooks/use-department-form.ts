@@ -43,7 +43,6 @@ export interface UseDepartmentFormReturn {
   isBusy: boolean
   isEdit: boolean
   title: string
-  submitLabel: string
   handleClose: (nextOpen: boolean) => void
   handleFormSubmit: () => void
   codeInputRef: React.RefObject<TextInputHandle | null>
@@ -175,14 +174,6 @@ export function useDepartmentForm({
     ? t("department.edit.title")
     : t("department.create.title")
 
-  const submitLabel = isBusy
-    ? isEdit
-      ? t("department.edit.submitting")
-      : t("department.create.submitting")
-    : isEdit
-      ? t("department.edit.submit")
-      : t("department.create.submit")
-
   return {
     control,
     errors,
@@ -194,7 +185,6 @@ export function useDepartmentForm({
     isBusy,
     isEdit,
     title,
-    submitLabel,
     handleClose,
     handleFormSubmit: () => void handleSubmit(handleFormSubmit)(),
     codeInputRef,

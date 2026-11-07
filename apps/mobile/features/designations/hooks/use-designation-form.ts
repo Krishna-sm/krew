@@ -43,7 +43,6 @@ export interface UseDesignationFormReturn {
   isBusy: boolean
   isEdit: boolean
   title: string
-  submitLabel: string
   handleClose: (nextOpen: boolean) => void
   handleFormSubmit: () => void
   descInputRef: React.RefObject<TextInputHandle | null>
@@ -167,10 +166,6 @@ export function useDesignationForm({
     ? t("designation.edit.title")
     : t("designation.create.title")
 
-  const submitLabel = isEdit
-    ? t("designation.edit.submit")
-    : t("designation.create.submit")
-
   return {
     control,
     errors,
@@ -182,7 +177,6 @@ export function useDesignationForm({
     isBusy,
     isEdit,
     title,
-    submitLabel,
     handleClose,
     handleFormSubmit: handleSubmit(handleFormSubmit),
     descInputRef,

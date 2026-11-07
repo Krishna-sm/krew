@@ -109,12 +109,12 @@ export function ReviewChangesModal({
             disabled={isApplying}
           >
             <Typography variant="body-14-medium">
-              {t("role.reviewModal.cancel")}
+              {t("common.actions.cancel")}
             </Typography>
           </Button>
           <Button variant="primary" loading={isApplying} onClick={onApply}>
             <Typography variant="body-14-medium">
-              {t("role.reviewModal.confirmApply")}
+              {t("common.actions.apply")}
             </Typography>
           </Button>
         </Modal.Footer>

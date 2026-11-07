@@ -176,7 +176,7 @@ export function RoleDetailScreen(props: RoleDetailScreenProps) {
             disabled={isApplying}
             testID="role-detail-discard-btn"
           >
-            {t("role.discard")}
+            {t("common.actions.discard")}
           </Button>
 
           <Button
@@ -187,7 +187,7 @@ export function RoleDetailScreen(props: RoleDetailScreenProps) {
             className="flex-row items-center gap-2"
             testID="role-detail-review-btn"
           >
-            <Button.Label>{t("role.reviewChanges")}</Button.Label>
+            <Button.Label>{t("common.actions.review")}</Button.Label>
             <Badge variant="warning">{changedCells.length}</Badge>
           </Button>
         </View>

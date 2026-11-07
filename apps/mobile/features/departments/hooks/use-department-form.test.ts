@@ -112,7 +112,6 @@ describe("useDepartmentForm", () => {
 
     expect(hook.isEdit).toBe(false)
     expect(hook.title).toBe("department.create.title")
-    expect(hook.submitLabel).toBe("department.create.submit")
     expect(hook.control).toBeDefined()
   })
 
@@ -126,7 +125,6 @@ describe("useDepartmentForm", () => {
 
     expect(hook.isEdit).toBe(true)
     expect(hook.title).toBe("department.edit.title")
-    expect(hook.submitLabel).toBe("department.edit.submit")
   })
 
   it("handleClose resets form state when sheet closes", () => {

@@ -61,9 +61,9 @@ export const AutoSubmitsFullCode: Story = {
   play: async ({ canvas, args }) => {
     await userEvent.keyboard("482913")
     await waitFor(() => expect(args.onVerify).toHaveBeenCalledWith("482913"))
-    await expect(
-      await canvas.findByRole("button", { name: "Signing you in…" })
-    ).toBeDisabled()
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Verify" })).toBeDisabled()
+    )
   },
 }
 
@@ -129,9 +129,9 @@ export const Verifying: Story = {
   },
   play: async ({ canvas }) => {
     await userEvent.keyboard("482913")
-    await expect(
-      await canvas.findByRole("button", { name: "Verifying…" })
-    ).toBeDisabled()
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Verify" })).toBeDisabled()
+    )
     await expect(
       canvas.getByRole("button", { name: "Edit mobile number" })
     ).toBeDisabled()

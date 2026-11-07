@@ -70,7 +70,7 @@ export function DesignationHeader({
             className="h-10 px-4 font-medium whitespace-nowrap"
           >
             <Icon name="Plus" size="sm" color="surface" />
-            {t("designation.actions.add")}
+            {t("common.actions.create")}
           </Button>
         </HasPermission>
       </div>

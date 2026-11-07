@@ -6,6 +6,7 @@ import {
   restrictedImportsRule,
   restrictedSyntaxRule,
 } from "@krew/eslint-config/base"
+import { buttonLabelConfig } from "@krew/eslint-config/button-label"
 import nextVitals from "eslint-config-next/core-web-vitals"
 import nextTs from "eslint-config-next/typescript"
 import { defineConfig, globalIgnores } from "eslint/config"
@@ -75,6 +76,11 @@ export default defineConfig([
     rules: {
       ...webUiRestrictedSyntaxRule,
     },
+  },
+  {
+    files: ["**/*.tsx"],
+    ignores: testFiles,
+    ...buttonLabelConfig,
   },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
 ])

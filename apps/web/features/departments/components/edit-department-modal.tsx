@@ -178,12 +178,10 @@ export function EditDepartmentModal({
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
             >
-              {t("department.edit.cancel")}
+              {t("common.actions.cancel")}
             </Button>
             <Button type="submit" variant="primary" disabled={isSubmitting}>
-              {isSubmitting
-                ? t("department.edit.submitting")
-                : t("department.edit.submit")}
+              {t("common.actions.save")}
             </Button>
           </Modal.Footer>
         </form>

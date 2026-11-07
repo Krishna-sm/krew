@@ -27,7 +27,7 @@ function InteractiveSheetDemo(
   return (
     <View className="flex-1 items-center justify-center p-6 bg-bg">
       <Button onPress={() => setOpen(true)}>
-        <Button.Label>{t("department.create.title")}</Button.Label>
+        <Button.Label>{t("common.actions.open")}</Button.Label>
       </Button>
       <CreateDepartmentSheet
         {...props}

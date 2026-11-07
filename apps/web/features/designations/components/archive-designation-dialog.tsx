@@ -241,12 +241,10 @@ export function ArchiveDesignationDialog({
               onClick={() => onOpenChange(false)}
               disabled={isArchiving}
             >
-              {t("designation.archive.cancel")}
+              {t("common.actions.cancel")}
             </Button>
             <Button type="submit" variant="destructive" disabled={isArchiving}>
-              {isArchiving
-                ? t("designation.archive.submitting")
-                : t("designation.archive.submit")}
+              {t("common.actions.archive")}
             </Button>
           </Modal.Footer>
         </form>
