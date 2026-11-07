@@ -1,20 +1,25 @@
-import { appendFile } from "node:fs/promises"
+import { writeFile } from "node:fs/promises"
 import { parseArgs } from "node:util"
 import { z } from "zod"
 
 const DATABASE = "neondb"
 const ROLE = "neondb_owner"
 
-const { positionals } = parseArgs({ allowPositionals: true })
+const { positionals, values } = parseArgs({
+  allowPositionals: true,
+  options: { "env-out": { type: "string" } },
+})
 const [action, name] = positionals
+const envOut = values["env-out"]
 if ((action !== "open" && action !== "close") || !name)
-  throw new Error("neon-preview-branch: usage: open|close <branch-name>")
+  throw new Error(
+    "neon-preview-branch: usage: open <branch-name> --env-out <file> | close <branch-name>"
+  )
 
-const { NEON_API_KEY, NEON_PROJECT_ID, GITHUB_ENV } = z
+const { NEON_API_KEY, NEON_PROJECT_ID } = z
   .object({
     NEON_API_KEY: z.string().min(1),
     NEON_PROJECT_ID: z.string().min(1),
-    GITHUB_ENV: z.string().min(1),
   })
   .parse(process.env)
 
@@ -64,6 +69,8 @@ if (action === "close") {
   if (branch) await neon("DELETE", `/branches/${branch.id}`)
   console.log(branch ? `deleted neon branch ${name}` : `no neon branch ${name}`)
 } else {
+  if (!envOut)
+    throw new Error("neon-preview-branch: open needs --env-out <file>")
   const branch =
     (await findBranch()) ??
     z.object({ branch: branchSchema }).parse(
@@ -75,13 +82,10 @@ if (action === "close") {
 
   const pooled = await connectionUri(branch.id, true)
   const direct = await connectionUri(branch.id, false)
-  for (const uri of [pooled, direct]) {
-    console.log(`::add-mask::${uri}`)
-    console.log(`::add-mask::${decodeURIComponent(new URL(uri).password)}`)
-  }
-  await appendFile(
-    GITHUB_ENV,
-    `DATABASE_URL=${pooled}\nDATABASE_MIGRATION_URL=${direct}\n`
+  await writeFile(
+    envOut,
+    `DATABASE_URL=${pooled}\nDATABASE_MIGRATION_URL=${direct}\n`,
+    { mode: 0o600 }
   )
   console.log(`neon branch ${name} ready`)
 }
