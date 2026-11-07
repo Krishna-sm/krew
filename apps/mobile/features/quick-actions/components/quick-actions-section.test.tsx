@@ -63,6 +63,18 @@ describe("Quick Actions", () => {
       expect(deptAction?.label).toBe("department.title")
     })
 
+    it("defines the employees quick action with the correct permission", () => {
+      const empAction = QUICK_ACTIONS.find((a) => a.id === "employees")
+      expect(empAction).toBeDefined()
+      expect(empAction?.href).toBe("/employees")
+      expect(empAction?.permission).toEqual({
+        resource: "employees",
+        action: "view",
+      })
+      expect(empAction?.icon).toBe("UsersThree")
+      expect(empAction?.label).toBe("employee.title")
+    })
+
     it("defines the roles quick action with the correct permission", () => {
       const rolesAction = QUICK_ACTIONS.find((a) => a.id === "roles")
       expect(rolesAction).toBeDefined()

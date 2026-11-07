@@ -22,6 +22,7 @@
     "@krew/contracts-auth": "*",
     "@krew/contracts-department": "*",
     "@krew/contracts-designation": "*",
+    "@krew/contracts-employee": "*",
     "@krew/env": "*",
     "@krew/feature-access-control": "*",
     "@krew/infra": "*",

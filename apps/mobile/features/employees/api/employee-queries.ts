@@ -1,0 +1,62 @@
+import { toApiError } from "@krew/infra/api-error"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import type { ArchiveEmployeeInput, GetEmployeesQuery } from "../types"
+import { employeeApi } from "./employee-api"
+
+export const employeeKeys = {
+  all: ["employees"] as const,
+  lists: () => [...employeeKeys.all, "list"] as const,
+  list: (filters?: Partial<GetEmployeesQuery>) =>
+    [...employeeKeys.lists(), filters ?? {}] as const,
+  details: () => [...employeeKeys.all, "detail"] as const,
+  detail: (id: string) => [...employeeKeys.details(), id] as const,
+}
+
+export function useEmployeesQuery(filters?: Partial<GetEmployeesQuery>) {
+  return useQuery({
+    queryKey: employeeKeys.list(filters),
+    queryFn: () => employeeApi.getEmployees(filters),
+  })
+}
+
+export function useEmployeeQuery(id: string, enabled = true) {
+  return useQuery({
+    queryKey: employeeKeys.detail(id),
+    queryFn: () => employeeApi.getEmployeeById(id),
+    enabled: Boolean(id) && enabled,
+    retry: (failureCount, error) => {
+      const apiErr = toApiError(error)
+      if (apiErr.kind === "not_found" || apiErr.status === 404) return false
+      return failureCount < 1
+    },
+  })
+}
+
+export function useArchiveEmployeeMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input?: ArchiveEmployeeInput }) =>
+      employeeApi.archiveEmployee(id, input),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: employeeKeys.lists() })
+      queryClient.invalidateQueries({
+        queryKey: employeeKeys.detail(variables.id),
+      })
+    },
+  })
+}
+
+export function useUnarchiveEmployeeMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: string) => employeeApi.unarchiveEmployee(id),
+    onSuccess: (_data, id) => {
+      queryClient.invalidateQueries({ queryKey: employeeKeys.lists() })
+      queryClient.invalidateQueries({
+        queryKey: employeeKeys.detail(id),
+      })
+    },
+  })
+}
