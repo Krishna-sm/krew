@@ -1,3 +1,4 @@
+import type { ButtonSize, ButtonVariant } from "@krew/ui-shared/button"
 import { springs } from "@krew/ui-shared/tokens"
 import { impactAsync, ImpactFeedbackStyle } from "expo-haptics"
 import * as React from "react"
@@ -19,6 +20,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated"
+import { Button } from "./button"
 import { Icon, type IconName } from "./icon"
 import { Typography, type TypographyColor } from "./typography"
 
@@ -117,8 +119,16 @@ export interface MenuTriggerProps {
   children: React.ReactNode
   /** When true, clones the single child element and attaches press handlers */
   asChild?: boolean
+  /** Visual variant when rendering default Button (default: "ghost") */
+  variant?: ButtonVariant
+  /** Button size when rendering default Button (default: "sm") */
+  size?: ButtonSize
+  /** Accessibility label for the trigger button */
+  accessibilityLabel?: string
   /** Optional container style */
   style?: StyleProp<ViewStyle>
+  /** Additional Tailwind class names */
+  className?: string
   /** Optional testID */
   testID?: string
 }
@@ -126,7 +136,11 @@ export interface MenuTriggerProps {
 function MenuTrigger({
   children,
   asChild = false,
+  variant = "ghost",
+  size = "sm",
+  accessibilityLabel,
   style,
+  className,
   testID = "menu-trigger",
 }: MenuTriggerProps) {
   const { setOpen, setAnchor, triggerRef } = useMenuContext()
@@ -164,6 +178,7 @@ function MenuTrigger({
         collapsable={false}
         testID={testID}
         style={style}
+        className={className}
       >
         {React.cloneElement(child, {
           onPress: (e: GestureResponderEvent) => {
@@ -176,15 +191,22 @@ function MenuTrigger({
   }
 
   return (
-    <Pressable
+    <View
       ref={setTriggerNode}
       collapsable={false}
-      testID={testID}
-      onPress={handlePress}
       style={style}
+      className={className}
     >
-      {children}
-    </Pressable>
+      <Button
+        testID={testID}
+        variant={variant}
+        size={size}
+        onPress={handlePress}
+        accessibilityLabel={accessibilityLabel}
+      >
+        {children}
+      </Button>
+    </View>
   )
 }
 
