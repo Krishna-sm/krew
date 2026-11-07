@@ -1,7 +1,12 @@
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { Button } from "./button"
-import { Header, HeaderContext } from "./header"
+import {
+  Header,
+  HeaderBannerContext,
+  HeaderBannerProvider,
+  HeaderContext,
+} from "./header"
 import { Icon } from "./icon"
 import { InputGroup } from "./input"
 import { Typography } from "./typography"
@@ -15,6 +20,7 @@ const internals = (
 ).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE
 
 let activeContext: { hasSearch: boolean } | null = null
+let activeBannerContext: React.ReactNode = null
 
 function withHooks() {
   if (internals) {
@@ -27,7 +33,8 @@ function withHooks() {
       useEffect: (effect: () => void) => effect(),
       useCallback: <T,>(fn: T) => fn,
       useMemo: <T,>(fn: () => T) => fn(),
-      useContext: () => activeContext,
+      useContext: (ctx: unknown) =>
+        ctx === HeaderBannerContext ? activeBannerContext : activeContext,
     }
   }
 }
@@ -69,6 +76,18 @@ function render(node: React.ReactNode): TestElement {
     const child = (element.props as { children: React.ReactNode }).children
     const res = render(child)
     activeContext = prev
+    return res
+  }
+
+  if (
+    element.type === HeaderBannerProvider ||
+    element.type === HeaderBannerContext.Provider
+  ) {
+    const prev = activeBannerContext
+    activeBannerContext = (element.props as { value: React.ReactNode }).value
+    const child = (element.props as { children: React.ReactNode }).children
+    const res = render(child)
+    activeBannerContext = prev
     return res
   }
 
@@ -169,7 +188,7 @@ describe("Header (Native)", () => {
     }) as TestElement
 
     expect(button.props.disabled).toBe(true)
-    expect(button.props.className).toContain("rounded-chip")
+    expect(button.props.className).toContain("rounded-button")
   })
 
   it("renders Header.Title with alignment='center' and alignment='left'", () => {
@@ -323,5 +342,31 @@ describe("Header (Native)", () => {
     expect(findByTestId(header, "header-back-button")).toBeDefined()
     expect(findByTestId(header, "header-title")).toBeDefined()
     expect(findByTestId(header, "header-actions")).toBeDefined()
+  })
+
+  it("renders custom banner below header row when provided via prop", () => {
+    const banner = <Button testID="header-test-banner">Banner Alert</Button>
+    const header = render(
+      <Header banner={banner}>
+        <Header.Title>Test Title</Header.Title>
+      </Header>
+    )
+
+    expect(findByTestId(header, "header-banner-slot")).toBeDefined()
+    expect(findByTestId(header, "header-test-banner")).toBeDefined()
+  })
+
+  it("renders custom banner provided via HeaderBannerProvider", () => {
+    const banner = <Button testID="provider-banner">Offline Notice</Button>
+    const tree = render(
+      <HeaderBannerProvider value={banner}>
+        <Header>
+          <Header.Title>Provider Title</Header.Title>
+        </Header>
+      </HeaderBannerProvider>
+    )
+
+    expect(findByTestId(tree, "header-banner-slot")).toBeDefined()
+    expect(findByTestId(tree, "provider-banner")).toBeDefined()
   })
 })

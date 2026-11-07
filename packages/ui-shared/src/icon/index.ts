@@ -7,4 +7,4 @@ export const ICON_SIZES = {
 } as const
 
 export type IconSize = keyof typeof ICON_SIZES | number
-export type IconColor = ColorName | "currentColor"
+export type IconColor = ColorName | "currentColor" | (string & {})

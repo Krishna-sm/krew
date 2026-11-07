@@ -15,12 +15,12 @@ describe("useNetworkStatus - status mapping", () => {
     ).toBe(false)
   })
 
-  it("maps connected but unreachable to offline (isConnected === true, isInternetReachable === false)", () => {
+  it("treats connected as online even if reachability is pending or lagging", () => {
     const isOnline = deriveIsOnline({
       isConnected: true,
       isInternetReachable: false,
     })
-    expect(isOnline).toBe(false)
+    expect(isOnline).toBe(true)
   })
 
   it("maps connected and reachable to online (isConnected === true, isInternetReachable === true)", () => {

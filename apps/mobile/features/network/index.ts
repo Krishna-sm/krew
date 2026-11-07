@@ -1,5 +1,6 @@
 export * from "./components/network-alert-host"
 export * from "./components/network-error-view"
+export * from "./components/network-offline-banner"
 export * from "./hooks/use-network-status"
 export * from "./network-alert-store"
 export * from "./network-state"
