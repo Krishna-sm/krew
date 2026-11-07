@@ -37,11 +37,11 @@ export function EditEmployeePageContent({
       image: data.image,
     })
     toast.success(t("employee.notifications.updated", { name: res.name }))
-    router.push("/employees")
+    router.push(`/employees/${res.id}`)
   }
 
   const handleBack = () => {
-    router.push("/employees")
+    router.push(id ? `/employees/${id}` : "/employees")
   }
 
   return (

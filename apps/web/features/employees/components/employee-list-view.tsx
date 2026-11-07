@@ -10,7 +10,6 @@ import { Icon } from "@krew/ui/components/icon"
 import { Typography } from "@krew/ui/components/typography"
 import { useRouter } from "next/navigation"
 import * as React from "react"
-import { EmployeeDetailModal } from "./employee-detail-modal"
 import { EmployeeFilters, type EmployeeStatusTab } from "./employee-filters"
 import { EmployeePagination } from "./employee-pagination"
 import { EmployeeTable } from "./employee-table"
@@ -37,6 +36,7 @@ export interface EmployeeListViewProps {
   departments: Array<{ id: string; name: string }>
   designations: Array<{ id: string; name: string }>
   roles: Array<{ id: string; name: string }>
+  onViewDetails?: (employee: EmployeeSummaryResponse) => void
   onEditEmployee?: (employee: EmployeeSummaryResponse) => void
   onArchive?: (employee: EmployeeSummaryResponse) => void
   onUnarchive?: (employee: EmployeeSummaryResponse) => void
@@ -65,6 +65,7 @@ export function EmployeeListView({
   departments,
   designations,
   roles,
+  onViewDetails,
   onEditEmployee,
   onArchive,
   onUnarchive,
@@ -72,15 +73,24 @@ export function EmployeeListView({
 }: EmployeeListViewProps) {
   const { t } = useT()
   const router = useRouter()
-  const [viewingEmployee, setViewingEmployee] =
-    React.useState<EmployeeSummaryResponse | null>(null)
+
+  const handleViewDetails = React.useCallback(
+    (employee: EmployeeSummaryResponse) => {
+      if (onViewDetails) {
+        onViewDetails(employee)
+      } else {
+        router.push(`/employees/${employee.id}`)
+      }
+    },
+    [onViewDetails, router]
+  )
 
   const handleEdit = React.useCallback(
     (employee: EmployeeSummaryResponse) => {
       if (onEditEmployee) {
         onEditEmployee(employee)
       } else {
-        router.push(`/employees/edit/${employee.id}`)
+        router.push(`/employees/${employee.id}/edit`)
       }
     },
     [onEditEmployee, router]
@@ -135,7 +145,7 @@ export function EmployeeListView({
           mobileEmployees={mobileEmployees}
           isLoading={isLoading}
           onEdit={handleEdit}
-          onViewDetails={(emp) => setViewingEmployee(emp)}
+          onViewDetails={handleViewDetails}
           onArchive={onArchive}
           onUnarchive={onUnarchive}
           loadMore={loadMore}
@@ -152,15 +162,6 @@ export function EmployeeListView({
           </div>
         )}
       </div>
-
-      <EmployeeDetailModal
-        employee={viewingEmployee}
-        open={Boolean(viewingEmployee)}
-        onOpenChange={(open) => !open && setViewingEmployee(null)}
-        onEdit={handleEdit}
-        onArchive={onArchive}
-        onUnarchive={onUnarchive}
-      />
     </div>
   )
 }
