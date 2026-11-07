@@ -160,7 +160,6 @@ export function EmployeeDetailPageContent({
           </div>
         ) : (
           <>
-            {/* Header row */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
                 <Button
@@ -238,7 +237,6 @@ export function EmployeeDetailPageContent({
               </div>
             </div>
 
-            {/* Profile Hero Card */}
             <div className="flex flex-col gap-4 rounded-card border border-border bg-surface p-6 sm:flex-row sm:items-center sm:gap-6">
               <Avatar
                 src={employeeQuery.data.image}
@@ -284,7 +282,6 @@ export function EmployeeDetailPageContent({
               </div>
             </div>
 
-            {/* Archive Audit Banner if archived */}
             {employeeQuery.data.archivedAt && (
               <div className="rounded-card border border-status-rejected-bg bg-status-rejected-bg/20 p-4 space-y-2">
                 <div className="flex items-center gap-2">
@@ -308,9 +305,7 @@ export function EmployeeDetailPageContent({
               </div>
             )}
 
-            {/* Detailed sections */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Personal Information */}
               <div className="rounded-card border border-border bg-surface p-6 space-y-4">
                 <Typography
                   as="h3"
@@ -381,7 +376,6 @@ export function EmployeeDetailPageContent({
                 </div>
               </div>
 
-              {/* Organizational Details */}
               <div className="rounded-card border border-border bg-surface p-6 space-y-4">
                 <Typography
                   as="h3"
@@ -478,7 +472,6 @@ export function EmployeeDetailPageContent({
               </div>
             </div>
 
-            {/* Archive Employee Dialog */}
             <ArchiveEmployeeDialog
               open={showArchiveDialog}
               onOpenChange={setShowArchiveDialog}
