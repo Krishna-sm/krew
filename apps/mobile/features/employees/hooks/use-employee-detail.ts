@@ -13,6 +13,7 @@ export function useEmployeeDetail({
   onArchivePress,
   onRestorePress,
 }: EmployeeDetailScreenProps) {
+  const [editOpen, setEditOpen] = React.useState(false)
   const [archiveOpen, setArchiveOpen] = React.useState(false)
   const [restoreAlertOpen, setRestoreAlertOpen] = React.useState(false)
 
@@ -64,7 +65,11 @@ export function useEmployeeDetail({
 
   const handleEditPress = React.useCallback(
     (target: EmployeeResponse) => {
-      onEditPress?.(target)
+      if (onEditPress) {
+        onEditPress(target)
+      } else {
+        setEditOpen(true)
+      }
     },
     [onEditPress]
   )
@@ -97,6 +102,8 @@ export function useEmployeeDetail({
     designationName,
     roleName,
     isArchived,
+    editOpen,
+    setEditOpen,
     archiveOpen,
     setArchiveOpen,
     restoreAlertOpen,

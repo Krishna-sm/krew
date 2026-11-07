@@ -6,6 +6,7 @@ import type {
   EmployeeResponse,
   GetEmployeesQuery,
   UnarchiveEmployeeResponse,
+  UpdateEmployeeInput,
 } from "../types"
 
 export function createEmployeeApi(client: ApiClient = apiClient) {
@@ -40,6 +41,19 @@ export function createEmployeeApi(client: ApiClient = apiClient) {
           param: { id },
         }),
         "fetch employee details"
+      )
+    },
+
+    async updateEmployee(
+      id: string,
+      input: UpdateEmployeeInput
+    ): Promise<EmployeeResponse> {
+      return apiResponse<EmployeeResponse>(
+        client.api.employees[":id"].$patch({
+          param: { id },
+          json: input,
+        }),
+        "update employee"
       )
     },
 
