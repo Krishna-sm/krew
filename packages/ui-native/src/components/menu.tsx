@@ -649,7 +649,9 @@ function MenuSeparator({
   return (
     <View
       testID={testID}
-      accessibilityRole="separator"
+      accessibilityRole="none"
+      accessibilityElementsHidden={true}
+      importantForAccessibility="no"
       style={style}
       className={["h-px bg-border my-1 mx-2", className]
         .filter(Boolean)

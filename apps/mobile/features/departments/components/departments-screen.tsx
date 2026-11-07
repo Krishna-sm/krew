@@ -13,7 +13,7 @@ import { useDepartmentsScreen } from "../hooks/use-departments-screen"
 import type { DepartmentSummaryResponse } from "../types"
 import { ArchiveDepartmentSheet } from "./archive-department-sheet"
 import { CreateDepartmentSheet } from "./create-department-sheet"
-import { DepartmentActionSheet } from "./department-action-sheet"
+import { DepartmentActionMenu } from "./department-action-menu"
 import { DepartmentFormSheet } from "./department-form-sheet"
 import { FilterChip } from "./filter-chip"
 import { FloatingActionButton } from "./floating-action-button"
@@ -22,7 +22,6 @@ import { RestoreDepartmentAlert } from "./restore-department-alert"
 export interface DepartmentsScreenProps {
   onCreatePress?: () => void
   onDepartmentPress?: (department: DepartmentSummaryResponse) => void
-  onDepartmentActionsPress?: (department: DepartmentSummaryResponse) => void
   onEditPress?: (department: DepartmentSummaryResponse) => void
   onArchivePress?: (department: DepartmentSummaryResponse) => void
   onRestorePress?: (department: DepartmentSummaryResponse) => void
@@ -31,7 +30,6 @@ export interface DepartmentsScreenProps {
 export function DepartmentsScreen({
   onCreatePress,
   onDepartmentPress,
-  onDepartmentActionsPress,
   onEditPress,
   onArchivePress,
   onRestorePress,
@@ -46,8 +44,6 @@ export function DepartmentsScreen({
     setCreateOpen,
     editOpen,
     setEditOpen,
-    actionSheetOpen,
-    setActionSheetOpen,
     archiveOpen,
     setArchiveOpen,
     restoreAlertOpen,
@@ -61,7 +57,6 @@ export function DepartmentsScreen({
     setSearchOpen,
     handleCloseSearch,
     handleCreatePress,
-    handleDepartmentActionsPress,
     handleEditPress,
     handleArchivePress,
     handleRestorePress,
@@ -73,7 +68,6 @@ export function DepartmentsScreen({
   } = useDepartmentsScreen({
     onCreatePress,
     onDepartmentPress,
-    onDepartmentActionsPress,
     onEditPress,
     onArchivePress,
     onRestorePress,
@@ -126,19 +120,12 @@ export function DepartmentsScreen({
               <Icon name="ArrowsClockwise" size={20} color="text-muted" />
             </Button>
           ) : (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 w-8 min-h-0 p-0 -mr-2 -my-1 rounded-chip items-center justify-center"
-              accessibilityLabel={t("department.table.actions")}
+            <DepartmentActionMenu
+              department={item}
               testID={`department-actions-${item.id}`}
-              onPress={(e) => {
-                e?.stopPropagation?.()
-                handleDepartmentActionsPress(item)
-              }}
-            >
-              <Icon name="DotsThreeVertical" size={20} color="text-muted" />
-            </Button>
+              onEditPress={handleEditPress}
+              onArchivePress={handleArchivePress}
+            />
           )}
         </View>
 
@@ -337,15 +324,6 @@ export function DepartmentsScreen({
         open={editOpen}
         onOpenChange={setEditOpen}
         department={selectedDepartment}
-      />
-
-      {/* Department ActionSheet (Edit & Archive) */}
-      <DepartmentActionSheet
-        open={actionSheetOpen}
-        onOpenChange={setActionSheetOpen}
-        department={selectedDepartment}
-        onEditPress={handleEditPress}
-        onArchivePress={handleArchivePress}
       />
 
       {/* Archive Confirmation Sheet */}

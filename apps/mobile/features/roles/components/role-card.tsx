@@ -5,11 +5,14 @@ import { Icon } from "@krew/ui-native/components/icon"
 import { Typography } from "@krew/ui-native/components/typography"
 import { View } from "react-native"
 import type { RoleCardProps } from "../types"
+import { RoleActionMenu } from "./role-action-menu"
 
 export function RoleCard({
   role,
   onPress,
   onActionPress,
+  onEditPress,
+  onDeletePress,
   isDraft = false,
 }: RoleCardProps) {
   const { t } = useT()
@@ -50,20 +53,34 @@ export function RoleCard({
             </Badge>
           )}
 
-          {!role.locked && onActionPress && (
-            <Button
-              variant="ghost"
-              size="sm"
+          {!role.locked && (onEditPress || onDeletePress || onActionPress) && (
+            <RoleActionMenu
+              role={role}
+              onEditPress={onEditPress}
+              onDeletePress={onDeletePress}
               testID={`role-actions-button-${role.id}`}
-              accessibilityLabel={`${role.name} actions`}
-              onPress={(e) => {
-                e?.stopPropagation?.()
-                onActionPress(role)
-              }}
-              className="h-8 w-8 items-center justify-center p-0"
-            >
-              <Icon name="DotsThreeVertical" size={18} color="text-muted" />
-            </Button>
+              trigger={
+                onActionPress && !onEditPress && !onDeletePress ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    testID={`role-actions-button-${role.id}`}
+                    accessibilityLabel={`${role.name} actions`}
+                    onPress={(e) => {
+                      e?.stopPropagation?.()
+                      onActionPress(role)
+                    }}
+                    className="h-8 w-8 items-center justify-center p-0"
+                  >
+                    <Icon
+                      name="DotsThreeVertical"
+                      size={18}
+                      color="text-muted"
+                    />
+                  </Button>
+                ) : undefined
+              }
+            />
           )}
         </View>
       </View>

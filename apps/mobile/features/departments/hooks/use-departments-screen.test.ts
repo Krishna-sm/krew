@@ -66,7 +66,6 @@ describe("useDepartmentsScreen", () => {
 
     expect(hook.createOpen).toBe(false)
     expect(hook.editOpen).toBe(false)
-    expect(hook.actionSheetOpen).toBe(false)
     expect(hook.archiveOpen).toBe(false)
     expect(hook.restoreAlertOpen).toBe(false)
     expect(hook.selectedDepartment).toBeNull()
@@ -113,16 +112,6 @@ describe("useDepartmentsScreen", () => {
 
     hookWithCustom.handleCreatePress()
     expect(handleCustomCreate).toHaveBeenCalledTimes(1)
-  })
-
-  it("handleDepartmentActionsPress sets selected department and opens action sheet", () => {
-    const customActions = vi.fn()
-    const hook = useDepartmentsScreen({
-      onDepartmentActionsPress: customActions,
-    })
-
-    hook.handleDepartmentActionsPress(mockDepartment)
-    expect(customActions).toHaveBeenCalledWith(mockDepartment)
   })
 
   it("handleEditPress, handleArchivePress, handleRestorePress invoke callbacks when provided", () => {

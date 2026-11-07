@@ -13,13 +13,11 @@ import type { RolesScreenProps } from "../types"
 import { CreateRoleSheet } from "./create-role-sheet"
 import { DeleteRoleAlert } from "./delete-role-alert"
 import { EditRoleSheet } from "./edit-role-sheet"
-import { RoleActionSheet } from "./role-action-sheet"
 import { RoleCard } from "./role-card"
 
 export function RolesScreen({
   onCreatePress,
   onRolePress,
-  onRoleActionsPress,
   onEditPress,
   onDeletePress,
 }: RolesScreenProps = {}) {
@@ -41,14 +39,11 @@ export function RolesScreen({
     setCreateOpen,
     editOpen,
     setEditOpen,
-    actionSheetOpen,
-    setActionSheetOpen,
     deleteAlertOpen,
     setDeleteAlertOpen,
     canEditRoles,
     handleCreatePress,
     handleRolePress,
-    handleRoleActionsPress,
     handleEditPress,
     handleDeletePress,
     handleCreateRole,
@@ -58,7 +53,6 @@ export function RolesScreen({
   } = useRolesScreen({
     onCreatePress,
     onRolePress,
-    onRoleActionsPress,
     onEditPress,
     onDeletePress,
   })
@@ -67,9 +61,8 @@ export function RolesScreen({
     <RoleCard
       role={item}
       onPress={() => handleRolePress(item)}
-      onActionPress={
-        canEditRoles ? () => handleRoleActionsPress(item) : undefined
-      }
+      onEditPress={canEditRoles ? handleEditPress : undefined}
+      onDeletePress={canEditRoles ? handleDeletePress : undefined}
     />
   )
 
@@ -168,14 +161,6 @@ export function RolesScreen({
         onOpenChange={setCreateOpen}
         onSubmit={handleCreateRole}
         isSubmitting={isSubmitting}
-      />
-
-      <RoleActionSheet
-        open={actionSheetOpen}
-        onOpenChange={setActionSheetOpen}
-        role={selectedRole}
-        onEditPress={handleEditPress}
-        onDeletePress={handleDeletePress}
       />
 
       <EditRoleSheet
