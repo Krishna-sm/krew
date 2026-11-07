@@ -80,7 +80,6 @@ export class UserService {
     id: string,
     params: UpdateEmployeeOutput
   ): Promise<EmployeeRecord> {
-    // Ensure employee exists
     await this.getEmployeeById(id)
 
     if (params.departmentId !== undefined) {
