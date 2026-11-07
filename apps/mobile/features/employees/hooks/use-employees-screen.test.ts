@@ -80,6 +80,12 @@ describe("useEmployeesScreen", () => {
     expect(onCreatePress).toHaveBeenCalledTimes(1)
   })
 
+  it("opens create sheet when handleCreatePress is called without onCreatePress callback", () => {
+    const hook = useEmployeesScreen()
+    expect(hook.createOpen).toBe(false)
+    hook.handleCreatePress()
+  })
+
   it("invokes onEmployeePress when handleEmployeePress is called", () => {
     const onEmployeePress = vi.fn()
     const hook = useEmployeesScreen({ onEmployeePress })

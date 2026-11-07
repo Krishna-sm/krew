@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useEmployeesScreen } from "../hooks/use-employees-screen"
 import type { EmployeeSummaryResponse, EmployeesScreenProps } from "../types"
 import { ArchiveEmployeeSheet } from "./archive-employee-sheet"
+import { CreateEmployeeSheet } from "./create-employee-sheet"
 import { EditEmployeeSheet } from "./edit-employee-sheet"
 import { EmployeeCard } from "./employee-card"
 import { RestoreEmployeeAlert } from "./restore-employee-alert"
@@ -28,6 +29,8 @@ export function EmployeesScreen({
   const insets = useSafeAreaInsets()
 
   const {
+    createOpen,
+    setCreateOpen,
     editOpen,
     setEditOpen,
     archiveOpen,
@@ -228,6 +231,12 @@ export function EmployeesScreen({
           }}
         />
       </HasPermission>
+
+      <CreateEmployeeSheet
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        onSuccess={() => void refetch()}
+      />
 
       <ArchiveEmployeeSheet
         open={archiveOpen}

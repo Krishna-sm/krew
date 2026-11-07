@@ -62,7 +62,6 @@ export interface EmployeeCardProps {
 
 export interface EmployeeActionMenuProps {
   employee: EmployeeIdentity | null
-  onOpenPress?: () => void
   onEditPress?: () => void
   onArchivePress?: () => void
   trigger?: React.ReactNode

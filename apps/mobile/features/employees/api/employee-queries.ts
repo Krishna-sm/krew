@@ -2,6 +2,7 @@ import { toApiError } from "@krew/infra/api-error"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type {
   ArchiveEmployeeInput,
+  CreateEmployeeInput,
   GetEmployeesQuery,
   UpdateEmployeeInput,
 } from "../types"
@@ -32,6 +33,18 @@ export function useEmployeeQuery(id: string, enabled = true) {
       const apiErr = toApiError(error)
       if (apiErr.kind === "not_found" || apiErr.status === 404) return false
       return failureCount < 1
+    },
+  })
+}
+
+export function useCreateEmployeeMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (input: CreateEmployeeInput) =>
+      employeeApi.createEmployee(input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: employeeKeys.lists() })
     },
   })
 }

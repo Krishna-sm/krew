@@ -2,6 +2,7 @@ import { apiClient, apiResponse, type ApiClient } from "@/lib/api-client"
 import type {
   ArchiveEmployeeInput,
   ArchiveEmployeeResponse,
+  CreateEmployeeInput,
   EmployeeListResponse,
   EmployeeResponse,
   GetEmployeesQuery,
@@ -41,6 +42,17 @@ export function createEmployeeApi(client: ApiClient = apiClient) {
           param: { id },
         }),
         "fetch employee details"
+      )
+    },
+
+    async createEmployee(
+      input: CreateEmployeeInput
+    ): Promise<EmployeeResponse> {
+      return apiResponse<EmployeeResponse>(
+        client.api.employees.$post({
+          json: input,
+        }),
+        "create employee"
       )
     },
 

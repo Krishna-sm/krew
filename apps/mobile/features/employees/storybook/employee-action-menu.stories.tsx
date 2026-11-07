@@ -23,7 +23,6 @@ const meta = {
   component: EmployeeActionMenu,
   args: {
     employee: mockEmployee,
-    onOpenPress: createStorybookAction("onOpenPress"),
     onEditPress: createStorybookAction("onEditPress"),
     onArchivePress: createStorybookAction("onArchivePress"),
   },

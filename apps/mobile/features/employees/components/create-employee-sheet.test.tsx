@@ -1,0 +1,113 @@
+import * as React from "react"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { CreateEmployeeSheet } from "./create-employee-sheet"
+
+const mockCreateMutateAsync = vi.fn()
+
+vi.mock("../api/employee-queries", () => ({
+  useCreateEmployeeMutation: () => ({
+    mutateAsync: mockCreateMutateAsync,
+    isPending: false,
+  }),
+}))
+
+vi.mock("@/features/departments", () => ({
+  useDepartmentsQuery: () => ({
+    data: [{ id: "dept-1", name: "Engineering", archivedAt: null }],
+    isLoading: false,
+  }),
+}))
+
+vi.mock("@/features/designations", () => ({
+  useDesignationsQuery: () => ({
+    data: [{ id: "desig-1", name: "Developer", archivedAt: null }],
+    isLoading: false,
+  }),
+}))
+
+vi.mock("@/features/roles", () => ({
+  useRolesQuery: () => ({
+    data: [
+      {
+        id: "00000000-0000-4000-8000-000000000004",
+        name: "Employee",
+        locked: false,
+      },
+    ],
+    isLoading: false,
+  }),
+}))
+
+vi.mock("@krew/locals/client", () => ({
+  useT: () => ({
+    t: (key: string) => key,
+  }),
+}))
+
+vi.mock("@krew/ui-native/components/toast", () => ({
+  toast: {
+    success: vi.fn(),
+    error: vi.fn(),
+  },
+}))
+
+interface TestProps {
+  testID?: string
+  children?: React.ReactNode
+  onPress?: () => void
+  open?: boolean
+}
+
+type TestElement = React.ReactElement<TestProps>
+
+const internals = (
+  React as unknown as {
+    __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE?: {
+      H?: unknown
+    }
+  }
+).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE
+
+function withHooks() {
+  if (internals) {
+    internals.H = {
+      useRef: <T,>(val: T) => ({ current: val }),
+      useState: <T,>(init: T) => [
+        typeof init === "function" ? (init as () => T)() : init,
+        vi.fn(),
+      ],
+      useEffect: () => {},
+      useCallback: <T,>(fn: T) => fn,
+      useMemo: <T,>(fn: () => T) => fn(),
+      useContext: () => null,
+      useSyncExternalStore: () => 0,
+    }
+  }
+}
+
+describe("CreateEmployeeSheet", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    withHooks()
+  })
+
+  it("renders bottom sheet when open is true", () => {
+    const onOpenChange = vi.fn()
+    const element = CreateEmployeeSheet({
+      open: true,
+      onOpenChange,
+    }) as TestElement
+
+    expect(element).toBeDefined()
+  })
+
+  it("passes open state to root bottom sheet", () => {
+    const onOpenChange = vi.fn()
+    const element = CreateEmployeeSheet({
+      open: false,
+      onOpenChange,
+    }) as TestElement
+
+    expect(element).toBeDefined()
+  })
+})

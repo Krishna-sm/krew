@@ -1,4 +1,5 @@
 import { HasPermission } from "@/lib/access-control"
+import { getCountryByPhone } from "@krew/infra/phoneNumber"
 import { useT } from "@krew/locals/client"
 import { Avatar } from "@krew/ui-native/components/avatar"
 import { Badge } from "@krew/ui-native/components/badge"
@@ -45,6 +46,7 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
 
   const archivedAt = employee?.archivedAt
   const employeeRemark = employee?.remark
+  const phoneCountry = getCountryByPhone(employee?.phoneNumber)
 
   const archivedDateText = React.useMemo(() => {
     if (!archivedAt) return ""
@@ -202,13 +204,16 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
                 <Typography variant="caption-12" color="text-muted">
                   {t("employee.create.phoneLabel")}
                 </Typography>
-                <Typography
-                  variant="body-14-medium"
-                  color="text"
-                  className="mt-0.5"
-                >
-                  {employee.phoneNumber}
-                </Typography>
+                <View className="flex-row items-center gap-1.5 mt-0.5">
+                  {phoneCountry?.flag ? (
+                    <Typography variant="body-14-medium">
+                      {phoneCountry.flag}
+                    </Typography>
+                  ) : null}
+                  <Typography variant="body-14-medium" color="text">
+                    {employee.phoneNumber}
+                  </Typography>
+                </View>
               </View>
               <View>
                 <Typography variant="caption-12" color="text-muted">
