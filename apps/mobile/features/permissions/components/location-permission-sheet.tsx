@@ -10,27 +10,32 @@ import type { MissingLocationStatus } from "../location-permission-status"
 const COPY = {
   undetermined: {
     description: "common.permissions.location.description",
-    action: "common.actions.allow",
   },
   denied: {
     description: "common.permissions.location.description",
-    action: "common.actions.allow",
   },
   blocked: {
     description: "common.permissions.location.blockedDescription",
-    action: "common.actions.openSettings",
   },
   "services-off": {
     description: "common.permissions.location.servicesOffDescription",
-    action: "common.actions.turnOn",
   },
-} satisfies Record<
-  MissingLocationStatus,
-  {
-    description: TranslationKey
-    action: Extract<TranslationKey, `common.actions.${string}`>
+} satisfies Record<MissingLocationStatus, { description: TranslationKey }>
+
+function actionLabel(
+  status: MissingLocationStatus,
+  t: ReturnType<typeof useT>["t"]
+): string {
+  switch (status) {
+    case "undetermined":
+    case "denied":
+      return t("common.actions.allow")
+    case "blocked":
+      return t("common.actions.openSettings")
+    case "services-off":
+      return t("common.actions.turnOn")
   }
->
+}
 
 export interface LocationPermissionSheetProps {
   open: boolean
@@ -72,7 +77,7 @@ export function LocationPermissionSheet({
           testID: "location-permission-dismiss",
         },
         {
-          children: t(copy.action),
+          children: actionLabel(status, t),
           variant: "primary",
           onPress: onAction,
           buttonProps: { loading, disabled: loading },
@@ -129,8 +134,7 @@ export function LocationRequiredView({
         className="mt-6"
         testID="location-required-action"
       >
-        {/* eslint-disable-next-line krew/button-label -- the COPY type limits action to common.actions keys */}
-        {t(copy.action)}
+        {actionLabel(status, t)}
       </Button>
     </View>
   )

@@ -11,7 +11,7 @@ Button and alert-action text comes from this list and nowhere else. Each row is 
 
 Enforced by:
 
-- `krew/button-label` (`packages/eslint-config/button-label.js`), on `apps/web` and `apps/mobile`. The label of a `Button` or `Button.Label` must be a literal `t("common.actions.<key>")`. It can't be a string, a variable, a `t()` with a computed key, or a ternary on the button's `loading` / `disabled` value. A button that selects or navigates instead of acting declares it: `accessibilityRole` (mobile) or `role` (web) other than `button`, or `aria-current` / `aria-selected` / `aria-pressed` / `aria-checked` (web). The rule skips it.
+- `krew/button-label` (`packages/eslint-config/button-label.js`), on `apps/web` and `apps/mobile`. The label of a `Button` or `Button.Label`, and each `children` in an `Alert`'s `actions`, must be a literal `t("common.actions.<key>")`. It can't be a string, a variable, a `t()` with a computed key, or a ternary on the button's (or the action's) `loading` / `disabled` value. A button that selects or navigates instead of acting declares it: `accessibilityRole` (mobile) or `role` (web) other than `button`, or `aria-current` / `aria-selected` / `aria-pressed` / `aria-checked` (web). The rule skips it.
 - `packages/locals/src/shared/glossary.test.ts`: this table matches `common.actions` in every locale, and no locale has a `submitting` key.
 
 ## Actions

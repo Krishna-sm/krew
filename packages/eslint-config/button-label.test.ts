@@ -30,6 +30,7 @@ ruleTester.run("krew/button-label", buttonLabelRule, {
     `<Button accessibilityRole="tab" accessibilityState={{ selected }}>{t("common.profile.overview")}</Button>`,
     `<Button accessibilityRole="radio"><Typography>{t(labelKey)}</Typography></Button>`,
     `<Button aria-current={isSelected}><Typography>{memberCountText}</Typography></Button>`,
+    `<Alert actions={[{ children: t("common.actions.cancel") }, { children: t("common.actions.delete"), loading: isDeleting }]} />`,
   ],
   invalid: [
     {
@@ -75,6 +76,14 @@ ruleTester.run("krew/button-label", buttonLabelRule, {
     {
       code: `<Button accessibilityRole="button">{t("role.createRole")}</Button>`,
       errors: [{ messageId: "notAction" }],
+    },
+    {
+      code: `<Alert actions={[{ children: t("role.deleteModal.confirm") }]} />`,
+      errors: [{ messageId: "notAction" }],
+    },
+    {
+      code: `<Alert actions={[{ children: isDeleting ? t("role.deleteModal.deleting") : t("common.actions.delete"), loading: isDeleting }]} />`,
+      errors: [{ messageId: "changesWhileBusy" }],
     },
     {
       code: "<Button>{`Create ${name}`}</Button>",
