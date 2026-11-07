@@ -16,7 +16,7 @@ Open http://localhost:3001/health. To sign in, `POST /api/auth/phone-number/send
 
 ## Deploying to Vercel
 
-`.github/workflows/deploy-api.yml` deploys the API, called from `ci.yml` (see [docs/ci.md](../../docs/ci.md)). Vercel never builds the repo, and its project has no Git connection and no environment variables. Everything comes from GitHub:
+`bun run deploy -- api --pr <n>` or `--prod` deploys the API from your machine (see [docs/ci.md](../../docs/ci.md)). Vercel never builds the repo, and its project has no Git connection and no environment variables. Everything comes from `.env.preview` or `.env.prod`:
 
 ```
 verify → migrate (Neon) → bundle → vercel deploy --prebuilt -e … → smoke /health
@@ -29,19 +29,16 @@ verify → migrate (Neon) → bundle → vercel deploy --prebuilt -e … → smo
 
 ### Preview, per PR
 
-1. Add the **`Preview:api`** label to a non-draft PR from this repo. **`Preview:web`** deploys this API preview too, because the web preview of the same PR talks to it (see [apps/web/README.md](../web/README.md)).
-2. The workflow then runs CI and creates the Neon branch `pr-<n>` in the `krew-preview` project. It migrates that branch and deploys.
-3. The deployment gets the alias `https://krew-api-pr-<n>.vercel.app`, and the workflow posts or updates one comment on the PR with the URL.
+1. `bun run deploy -- api --pr <n>` creates the Neon branch `pr-<n>` in the `krew-preview` project, migrates it and deploys. `bun run deploy -- web --pr <n>` or `all` deploys the web preview that talks to it (see [apps/web/README.md](../web/README.md)).
+2. The deployment gets the alias `https://krew-api-pr-<n>.vercel.app`, and the command posts or updates one comment on the PR with the URL.
 
-New pushes redeploy. Draft PRs never deploy, and marking one ready for review deploys it. Removing the last of `Preview:api` and `Preview:web`, converting the PR to draft, or closing it deletes the PR's deployments, alias and Neon branch.
+Run it again after a new push to redeploy. `bun run deploy -- cleanup --pr <n>` deletes the PR's deployments, aliases and Neon branch; nothing deletes them on its own.
 
-`scripts/neon-preview-branch.ts` connects as Neon's default database `neondb` and role `neondb_owner`, so `krew-preview` must keep both. The preview project is separate from `krew-prod`, which means prod data is never copied into a preview branch.
-
-Without `Preview:web`, a deploy is skipped when nothing the API depends on changed. The list comes from its workspace dependencies: see [docs/ci.md](../../docs/ci.md#what-counts-as-a-change-to-an-app).
+`scripts/neon-preview-branch.ts` connects as Neon's default database `neondb` and role `neondb_owner`, so `krew-preview` must keep both. The preview project is separate from `krew-prod`, which means prod data is never copied into a preview branch. It writes the branch's URLs to a mode-600 file the deploy reads, never to the terminal.
 
 ### Production
 
-On a push to `main`, the workflow runs CI, migrates the prod database through its direct URL, deploys with `--prod`, and smoke-tests both the new deployment and `https://krew-api.vercel.app`.
+`bun run deploy -- api --prod`, from an up-to-date `main`, migrates the prod database through its direct URL, deploys with `--prod`, and smoke-tests both the new deployment and `https://krew-api.vercel.app`. It asks before it runs.
 
 ### Rollback
 
@@ -53,53 +50,27 @@ Use `vercel rollback`, never `vercel promote` on a preview. Promoting rebuilds t
 
 ## Secrets and variables
 
-Repository secrets, used only by the workflow:
+The deploy reads them from `.env.preview` and `.env.prod`. [docs/ci.md](../../docs/ci.md#credentials) lists every key and where it comes from, and `bun run env:pull` fills in what GitHub can give back.
 
-| Name                | Value                     |
-| ------------------- | ------------------------- |
-| `VERCEL_TOKEN`      | Vercel access token       |
-| `VERCEL_ORG_ID`     | Vercel team id (`team_…`) |
-| `VERCEL_PROJECT_ID` | `krew-api` id (`prj_…`)   |
+| Name                           | Preview                                                                                                                                                     | Production                                          |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `VERCEL_API_PROJECT_ID`        | `krew-api` id (`prj_…`)                                                                                                                                     | same                                                |
+| `NEON_API_KEY`                 | Neon API key scoped to the `krew-preview` project only                                                                                                      |                                                     |
+| `NEON_PROJECT_ID`              | `krew-preview` project id. Its default branch holds schema and seed data                                                                                    |                                                     |
+| `DATABASE_URL`                 | from the PR's Neon branch                                                                                                                                   | `krew-prod` **pooled** URL (`-pooler` host)         |
+| `DATABASE_MIGRATION_URL`       | from the PR's Neon branch                                                                                                                                   | `krew-prod` **direct** URL, used only by migrations |
+| `BETTER_AUTH_SECRET`           | `openssl rand -base64 48`                                                                                                                                   | the value in use, different from preview            |
+| `WEB_APP_URL`                  | computed: `https://krew-web-pr-<n>.vercel.app`                                                                                                              | production web origin                               |
+| `CORS_ORIGINS`                 | comma-separated; the deploy appends the PR's web preview origin                                                                                             | comma-separated origins                             |
+| `LOG_LEVEL`                    | `debug`                                                                                                                                                     | `info`                                              |
+| `OTEL_SAMPLING_RATE`           | `1`                                                                                                                                                         | `0.1`                                               |
+| `OTP_CHANNEL`                  | `console` (the code goes to the function log) or `email`                                                                                                    | `email`                                             |
+| `SMTP_HOST` / `SMTP_PORT`      | `smtp.gmail.com` / `465`                                                                                                                                    | same                                                |
+| `SMTP_USER` / `SMTP_PASS`      | the Gmail address that sends the codes / its App Password                                                                                                   | same                                                |
+| `EMAIL_FROM`                   | `Krew <that Gmail address>`                                                                                                                                 | same                                                |
+| `FIREBASE_API_SERVICE_ACCOUNT` | optional. Service account JSON that reads Firebase App Distribution releases (`GET /api/app-releases/latest`). Unset: the route returns `{ release: null }` | same                                                |
+| `FIREBASE_ANDROID_APP_ID`      | `1:<project number>:android:<hex>`. Required when the service account is set                                                                                | same                                                |
 
-Environment `preview`:
+The deploy computes these, so they are not stored: `BETTER_AUTH_URL` (the preview alias, or `https://krew-api.vercel.app`), the preview's `WEB_APP_URL` and the web origin added to its `CORS_ORIGINS`, `OTEL_SERVICE_VERSION` (the commit SHA) and `NODE_ENV=production`. `PORT` is unset on Vercel and defaults to 3001.
 
-| Name                           | Kind   | Value                                                                                                                                                       |
-| ------------------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NEON_API_KEY`                 | secret | Neon API key scoped to the `krew-preview` project only                                                                                                      |
-| `NEON_PROJECT_ID`              | var    | `krew-preview` project id. Its default branch holds schema and seed data, no real data                                                                      |
-| `BETTER_AUTH_SECRET`           | secret | `openssl rand -base64 48`                                                                                                                                   |
-| `CORS_ORIGINS`                 | var    | Comma-separated origins. The workflow appends the PR's web preview origin                                                                                   |
-| `LOG_LEVEL`                    | var    | `debug`                                                                                                                                                     |
-| `OTEL_SAMPLING_RATE`           | var    | `1`                                                                                                                                                         |
-| `OTP_CHANNEL`                  | var    | `console` (the code goes to the function log) or `email`                                                                                                    |
-| `SMTP_HOST`                    | var    | `smtp.gmail.com`                                                                                                                                            |
-| `SMTP_PORT`                    | var    | `465`                                                                                                                                                       |
-| `SMTP_USER`                    | var    | The Gmail address that sends the codes                                                                                                                      |
-| `SMTP_PASS`                    | secret | That account's Gmail App Password                                                                                                                           |
-| `EMAIL_FROM`                   | var    | `Krew <that Gmail address>`                                                                                                                                 |
-| `FIREBASE_API_SERVICE_ACCOUNT` | secret | Optional. Service account JSON that reads Firebase App Distribution releases (`GET /api/app-releases/latest`). Unset: the route returns `{ release: null }` |
-| `FIREBASE_ANDROID_APP_ID`      | var    | Firebase Android app ID, `1:<project number>:android:<hex>`. Required when the service account is set                                                       |
-
-Environment `production` (deployment branches: `main` only):
-
-| Name                           | Kind   | Value                                               |
-| ------------------------------ | ------ | --------------------------------------------------- |
-| `DATABASE_URL`                 | secret | `krew-prod` **pooled** URL (`-pooler` host)         |
-| `DATABASE_MIGRATION_URL`       | secret | `krew-prod` **direct** URL, used only by migrations |
-| `BETTER_AUTH_SECRET`           | secret | `openssl rand -base64 48`, different from preview   |
-| `WEB_APP_URL`                  | var    | Production web origin                               |
-| `CORS_ORIGINS`                 | var    | Comma-separated origins                             |
-| `LOG_LEVEL`                    | var    | `info`                                              |
-| `OTEL_SAMPLING_RATE`           | var    | `0.1`                                               |
-| `OTP_CHANNEL`                  | var    | `email`                                             |
-| `SMTP_HOST`                    | var    | `smtp.gmail.com`                                    |
-| `SMTP_PORT`                    | var    | `465`                                               |
-| `SMTP_USER`                    | var    | The Gmail address that sends the codes              |
-| `SMTP_PASS`                    | secret | That account's Gmail App Password                   |
-| `EMAIL_FROM`                   | var    | `Krew <that Gmail address>`                         |
-| `FIREBASE_API_SERVICE_ACCOUNT` | secret | Same as preview                                     |
-| `FIREBASE_ANDROID_APP_ID`      | var    | Same as preview                                     |
-
-The workflow computes these, so they are not stored: `BETTER_AUTH_URL` (the preview alias, or `https://krew-api.vercel.app`), the preview's `WEB_APP_URL` (`https://krew-web-pr-<n>.vercel.app`) and the web origin added to its `CORS_ORIGINS`, `OTEL_SERVICE_VERSION` (the commit SHA) and `NODE_ENV=production`. Previews get `DATABASE_URL` from their Neon branch. `PORT` is unset on Vercel and defaults to 3001.
-
-A new runtime variable goes in four places in the same PR: its `packages/env` schema, `RUNTIME_KEYS` in `scripts/vercel-deploy.ts`, `.env.example`, and both Environments above.
+A new runtime variable goes in four places in the same PR: its `packages/env` schema, `RUNTIME_KEYS` in `scripts/vercel-deploy.ts`, `.env.example`, and `DEPLOY_KEYS` in `packages/deploy/src/deploy-env.ts` (plus `API_RUNTIME` in `deploy-plan.ts`).

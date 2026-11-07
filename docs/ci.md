@@ -1,41 +1,116 @@
-# CI and deploys
+# Checks and deploys
 
-The repo is private, so GitHub Actions minutes are capped (2,000 a month). One workflow, [`ci.yml`](../.github/workflows/ci.yml), runs for every push to `main` and every PR event, and does each piece of work at most once.
+Everything runs on a developer's machine. GitHub keeps the code, branches, PRs and issues, and runs no workflow on a push, PR or label. The repo is private, its Actions minutes are capped, and they ran out (#216).
 
 ```
-changes ──> verify ──────────────────┬──> deploy-api        (deploy-api.yml)
-        └─> storybook-tests ─────────┼──> deploy-web        (deploy-web.yml)
-                                     └──> deploy-storybook  (deploy-storybook.yml)
-
-closed / converted_to_draft / unlabeled ──> cleanup-api, cleanup-web, cleanup-storybook
+git commit ──> pre-commit: catalog, components doc, lint-staged, lint + typecheck + test
+git push   ──> pre-push:   the full gate below, unless this exact tree already passed
+                           + every "Closes #N" in the pushed commits names an open issue
+bun run deploy <app> ──> refuses unless the tree passed the gate (and, for --prod, is origin/main)
 ```
 
-| Job               | Runs when                                                                                        | Does                                                                                                                        |
-| :---------------- | :----------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------- |
-| `changes`         | A push to `main`, a PR opened, pushed to, reopened or marked ready, or a `Preview:*` label added | `packages/deploy/src/cli/changes.ts` decides what the event needs, from the changed files and the PR's labels               |
-| `verify`          | Every push and PR push. A PR marked ready or given a `Preview:*` label only when it deploys      | Format check, then catalog, components doc, lint, typecheck, tests and build. Docs-only changes stop after the format check |
-| `storybook-tests` | Storybook or something it depends on changed                                                     | Builds and tests Storybook, and uploads the build for the deploy                                                            |
-| `deploy-<app>`    | That app changed: on `main` to production, on a ready same-repo PR with its label to preview     | Needs `verify` (and Storybook needs its tests) in the same run                                                              |
-| `cleanup-<app>`   | A PR with the app's label is closed or drafted, or the label is removed                          | Deletes the PR's preview. Needs no verify                                                                                   |
+## The gate
 
-Adding any other label, such as `bug`, runs nothing but the skipped jobs.
+`bun run verify` runs, from the repo root:
 
-## What counts as a change to an app
+1. `format:check`
+2. `check:deps`
+3. `check:components-doc`
+4. `lint`
+5. `typecheck`
+6. `test` (Storybook's browser tests included, so Playwright's Chromium must be installed once: `bunx playwright install chromium`)
+7. `build`
 
-`changes.ts` reads each app's workspace dependencies from the `package.json` files, so a new package is picked up without editing a list. `@krew/eslint-config` is left out: a lint rule changes no build. `apps/web` depends on `@krew/api` for its typed client, so an API change deploys web too. An app also changes with the root `package.json`, `bun.lock`, `turbo.json`, `.github/actions/`, `ci.yml` and its own `deploy-<app>.yml`. Storybook also changes with `docs/brand/`, `apps/web/**/*.stories.tsx` and `apps/web/features/*/components/`. `Preview:web` deploys the API preview even when no API file changed, because the web preview talks to it.
+It refuses to run with uncommitted changes, because it would test files you aren't pushing. When every step passes, it records the commit's tree hash in `.git/krew-verified-trees`, shared by every worktree. Turbo's cache keeps a second run fast.
 
-A docs file is Markdown or anything under `docs/`, except `docs/components.md` and `docs/brand/`. Docs files never deploy an app, and a change made only of docs files stops `verify` after the format check.
+`.husky/pre-push` runs the gate for the commit you push when its tree isn't recorded yet. A branch you push without checking it out (`git push origin other-branch`) must be verified first. The hook also reads every `Closes`, `Fixes` or `Resolves #N` in the commits not yet on any remote and fails when that issue is closed or doesn't exist.
 
-## Shared setup
+`bun run push` runs the gate if needed, then `git push` with any arguments you pass (`bun run push -- -u origin feat/x`).
 
-Every job runs `actions/checkout`, then [`.github/actions/setup`](../.github/actions/setup/action.yml). It pulls LFS objects (input `lfs`, on by default), installs Bun `1.4.3` and the workspace dependencies from a cache keyed on `bun.lock`, and installs the Vercel CLI when `vercel: "true"`. The Bun and Vercel CLI versions live only there. `verify` also caches `.turbo/cache`.
+## Never skip the hooks
 
-## Cancelling
+`git commit -n`, `--no-verify` on a commit or push, `HUSKY=0`, and pointing `core.hooksPath` elsewhere all skip the checks.
 
-A newer push to a PR cancels the older run's `verify` and `storybook-tests`. Runs on `main` never cancel. A label run gets its own group, because it deploys only its label's app and must not cancel a push run that deploys the others. Deploys keep their own per-app groups (`deploy-<app>-pr-<n>`, `deploy-<app>-prod`), so a cleanup cancels an in-flight preview of the same app.
+- Agents can't: `.claude/settings.json` runs `packages/deploy/src/cli/block-hook-bypass.ts` before every Bash command and blocks those forms. Its cases are in `hook-bypass.test.ts`.
+- People can, because git lets anyone skip their own hooks. Don't. A hook that fails reports what to fix.
+
+## Deploys
+
+```sh
+bun run env:pull -- --target preview      # once, then fill in what it lists
+bun run deploy -- api --pr 215            # or web, storybook, all
+bun run deploy -- cleanup --pr 215        # delete PR 215's previews and its Neon branch
+
+bun run env:pull -- --target production
+bun run deploy -- all --prod              # from an up-to-date main; asks before it runs
+```
+
+`bun run deploy` runs the same steps the old workflows ran, from `packages/deploy/src/deploy-plan.ts`:
+
+| App       | Preview (`--pr <n>`)                                                                                                                                      | Production (`--prod`)                                                                  |
+| :-------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------- |
+| api       | Neon branch `pr-<n>` → migrate it → bundle → deploy → smoke `/health` → alias `krew-api-pr-<n>.vercel.app` → PR comment. CORS allows the PR's web preview | Migrate the prod database → bundle → deploy → smoke `/health` on `krew-api.vercel.app` |
+| web       | Build against the API preview → deploy → smoke `/login` → alias `krew-web-pr-<n>.vercel.app` → wait until the API preview allows that origin → PR comment | Build against the prod API → deploy → smoke `/login` on `krew-web-two.vercel.app`      |
+| storybook | Build Storybook → deploy → smoke `/` and `/iframe.html` → alias `krew-storybook-pr-<n>.vercel.app` → PR comment                                           | Same, then smoke `krew-storybook.vercel.app`                                           |
+
+`all` deploys api, then web, then storybook, so the web preview finds its API preview.
+
+Before it deploys, `deploy` checks that:
+
+- the working tree is clean
+- the commit's tree passed `bun run verify`
+- for `--prod`: the branch is `main` and is the same commit as `origin/main` after a fetch
+- for `--prod`: you type `deploy production` when it asks (it says when the prod migration will run)
+
+Previews keep the `pr-<n>` names, so a preview is tied to a PR number and `cleanup` removes it. Nothing removes a preview on its own any more: run `cleanup` when the PR closes.
+
+## Credentials
+
+Deploys read `.env.preview` or `.env.prod` at the repo root, never `.env`. Both are gitignored and written with mode 600. Next.js and Bun don't load either file on their own, unlike `.env.production.local`.
+
+`bun run env:pull -- --target <preview|production>` fills each file without overwriting a key that's already there:
+
+- GitHub **variables** (repo level and the `preview` or `production` Environment) are copied through the GitHub API. No Actions minutes are used.
+- The Vercel org and project ids are looked up from `VERCEL_TOKEN` once it's in the file.
+- GitHub **secrets** can't be read back, so it lists each one that's missing and where to get it.
+
+`bun run env:pull -- --target production --check` lists what's present and missing without changing the file. It never prints a value.
+
+| Key                                                                                                                                                             | Preview  | Production | Where it comes from                                                                                          |
+| :-------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------: | :--------: | :----------------------------------------------------------------------------------------------------------- |
+| `VERCEL_TOKEN`                                                                                                                                                  |    ✓     |     ✓      | vercel.com/account/tokens                                                                                    |
+| `VERCEL_ORG_ID`, `VERCEL_*_PROJECT_ID`                                                                                                                          |    ✓     |     ✓      | `env:pull`, from the token                                                                                   |
+| `BETTER_AUTH_SECRET`                                                                                                                                            |    ✓     |     ✓      | The value in use. A new production value signs every user out. Preview can be new: `openssl rand -base64 48` |
+| `SMTP_PASS`                                                                                                                                                     |    ✓     |     ✓      | The Gmail App Password of `SMTP_USER`                                                                        |
+| `NEON_API_KEY`                                                                                                                                                  |    ✓     |            | console.neon.tech, scoped to `krew-preview`                                                                  |
+| `DATABASE_URL`                                                                                                                                                  |          |     ✓      | `krew-prod` pooled URL (`-pooler` host)                                                                      |
+| `DATABASE_MIGRATION_URL`                                                                                                                                        |          |     ✓      | `krew-prod` direct URL                                                                                       |
+| `FIREBASE_API_SERVICE_ACCOUNT`                                                                                                                                  | optional |  optional  | Firebase service account JSON. Not set in GitHub today, so the API's release route returns no release        |
+| `FIREBASE_SERVICE_ACCOUNT`                                                                                                                                      |          |  optional  | Firebase service account JSON for `distribute:android`. Without it, `firebase login` is used                 |
+| `CORS_ORIGINS`, `WEB_APP_URL`, `LOG_LEVEL`, `OTEL_SAMPLING_RATE`, `OTP_CHANNEL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `EMAIL_FROM`, `FIREBASE_ANDROID_APP_ID` |    ✓     |     ✓      | `env:pull`, from GitHub variables                                                                            |
+| `NEON_PROJECT_ID`                                                                                                                                               |    ✓     |            | `env:pull`, from GitHub variables                                                                            |
+| `RELEASE_API_URL`, `FIREBASE_TESTER_GROUPS`                                                                                                                     |          |  optional  | `env:pull`, from GitHub variables. Used by `distribute:android`                                              |
+
+`deploy` computes the rest: `BETTER_AUTH_URL`, the preview's `WEB_APP_URL` and extra CORS origin, `NEXT_PUBLIC_*` and `API_INTERNAL_URL`, and `OTEL_SERVICE_VERSION` (the commit SHA).
+
+## Android
+
+```sh
+bun run distribute:android -- --version 1.2.0
+```
+
+It builds the release APK as `1.2.0` and sends it to the tester group. The build number is the minutes since 2026-01-01, so every build is higher than the last. It reads `RELEASE_API_URL`, `FIREBASE_ANDROID_APP_ID` and `FIREBASE_TESTER_GROUPS` from `.env`, overridden by `.env.prod`. See [apps/mobile/AGENTS.md](../apps/mobile/AGENTS.md#distributing-test-builds).
+
+## Review
+
+The AI review ran in CI. Run it from Claude Code before you merge:
+
+```
+/review:review <PR number>
+```
 
 ## Images
 
-[`build.yml`](../.github/workflows/build.yml) builds and pushes Docker images only on a `v*` tag or a manual run, never on a push.
+[`build.yml`](../.github/workflows/build.yml) builds and pushes Docker images. It runs only when started by hand (Actions → Build & Push Images → Run workflow), and that spends minutes.
 
-App-specific deploy steps, secrets and rollback: [apps/api](../apps/api/README.md), [apps/web](../apps/web/README.md), [apps/storybook](../apps/storybook/README.md).
+App-specific deploy notes and rollback: [apps/api](../apps/api/README.md), [apps/web](../apps/web/README.md), [apps/storybook](../apps/storybook/README.md).

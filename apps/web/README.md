@@ -13,15 +13,15 @@ Docker (`apps/web/Dockerfile`, `build.yml`) uses `output: "standalone"` and is u
 
 ## Deploying to Vercel
 
-`.github/workflows/deploy-web.yml` deploys the web app, called from `ci.yml` (see [docs/ci.md](../../docs/ci.md)). Vercel never builds from Git, and the `krew-web` project has no Git connection and no environment variables. Everything comes from GitHub:
+`bun run deploy -- web --pr <n>` or `--prod` deploys the web app from your machine (see [docs/ci.md](../../docs/ci.md)). Vercel never builds from Git, and the `krew-web` project has no Git connection and no environment variables. Everything comes from `.env.preview` or `.env.prod`:
 
 ```
-verify → vercel build (NEXT_PUBLIC_* for this env) → check env and built API host
+bun run verify → vercel build (NEXT_PUBLIC_* for this env) → check env and built API host
   → vercel deploy --prebuilt --env … → smoke /login → alias → smoke alias → pairing check → PR comment
 ```
 
 - `scripts/vercel-build.ts` writes `.vercel/project.json` at the repo root, with the project settings in code (`framework: nextjs`, `rootDirectory: apps/web`). It takes `--prod` or `--pr <number>`, the same target as `vercel-deploy.ts`, because `vercel deploy --prebuilt --prod` rejects output not built with `vercel build --prod`. It runs `vercel build` without `VERCEL_TOKEN`, so the build never reads settings or env from the Vercel dashboard, and `vercel pull` is never used.
-- Next.js functions list the files they ship in `filePathMap`, as paths relative to the repo root, instead of copying them into `.vercel/output`. So the deploy runs from the repo root, in the same job as the build.
+- Next.js functions list the files they ship in `filePathMap`, as paths relative to the repo root, instead of copying them into `.vercel/output`. So the deploy runs from the repo root, right after the build.
 - `scripts/vercel-deploy.ts` checks that the project is `krew-web`, and refuses to run without `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. It never passes `--yes`. Before deploying, it:
   - validates the env it builds and injects with `createWebEnv` and `createInfraEnv`;
   - checks that the API URLs point at this PR's API preview (or, in production, the production API);
@@ -32,20 +32,17 @@ verify → vercel build (NEXT_PUBLIC_* for this env) → check env and built API
 
 ### Preview, per PR
 
-1. Add the **`Preview:web`** label to a non-draft PR from this repo.
-2. The workflow runs CI, builds the web app pointed at `https://krew-api-pr-<n>.vercel.app`, and deploys it to `https://krew-web-pr-<n>.vercel.app`.
-3. `Preview:web` also makes `deploy-api.yml` deploy that API preview, on its own Neon branch, even when no API file changed. Its `CORS_ORIGINS` and `WEB_APP_URL` include the web preview origin. The web workflow waits until the API answers `/health` with `access-control-allow-origin` set to that origin.
-4. The workflow posts or updates one comment on the PR with both URLs.
+1. `bun run deploy -- all --pr <n>` deploys the API preview, then builds the web app pointed at `https://krew-api-pr-<n>.vercel.app` and deploys it to `https://krew-web-pr-<n>.vercel.app`. `bun run deploy -- web --pr <n>` deploys only the web app, against an API preview that already exists.
+2. The API preview's `CORS_ORIGINS` and `WEB_APP_URL` include the web preview origin. The deploy waits until the API answers `/health` with `access-control-allow-origin` set to that origin.
+3. The command posts or updates one comment on the PR per app with its URL.
 
-A web preview never talks to the production API. New pushes redeploy. Draft PRs never deploy, and marking one ready for review deploys it. Removing `Preview:web`, converting the PR to draft, or closing it deletes the PR's web deployments and alias. The API preview stays while `Preview:api` is still on the PR.
-
-A deploy is skipped when nothing the web app depends on changed. The list comes from its workspace dependencies: see [docs/ci.md](../../docs/ci.md#what-counts-as-a-change-to-an-app).
+A web preview never talks to the production API. Run the deploy again after a new push. `bun run deploy -- cleanup --pr <n>` deletes the PR's previews.
 
 ### Production
 
-On a push to `main`, the workflow runs CI, builds the app pointed at `https://krew-api.vercel.app`, deploys with `--prod`, and smoke-tests `/login` on both the new deployment and `https://krew-web-two.vercel.app`.
+`bun run deploy -- web --prod`, from an up-to-date `main`, builds the app pointed at `https://krew-api.vercel.app`, deploys with `--prod`, and smoke-tests `/login` on both the new deployment and `https://krew-web-two.vercel.app`.
 
-The first deploy to a new Vercel project becomes production, even without `--prod`. So the first `krew-web` deploy must be the production deploy from `main`. Add `Preview:web` to a PR only after that.
+The first deploy to a new Vercel project becomes production, even without `--prod`. So the first `krew-web` deploy must be the production deploy from `main`. Deploy a preview only after that.
 
 ### Rollback
 
@@ -68,7 +65,7 @@ Use `vercel rollback`, never `vercel promote` on a preview. Promoting rebuilds t
 | `API_INTERNAL_URL`            | both    | same as `NEXT_PUBLIC_API_URL`        | same as `NEXT_PUBLIC_API_URL`     |
 | `LOG_LEVEL`                   | runtime | var `debug`                          | var `info`                        |
 | `OTEL_SAMPLING_RATE`          | runtime | var `1`                              | var `0.1`                         |
-| `OTEL_SERVICE_VERSION`        | runtime | head SHA                             | `github.sha`                      |
+| `OTEL_SERVICE_VERSION`        | runtime | commit SHA                           | commit SHA                        |
 | `NODE_ENV`                    | runtime | `production`                         | `production`                      |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | —       | unset                                | unset                             |
 
@@ -76,17 +73,7 @@ Use `vercel rollback`, never `vercel promote` on a preview. Promoting rebuilds t
 
 ## Secrets and variables
 
-Repository secrets, used only by the workflow:
-
-| Name                    | Value                     |
-| ----------------------- | ------------------------- |
-| `VERCEL_TOKEN`          | Vercel access token       |
-| `VERCEL_ORG_ID`         | Vercel team id (`team_…`) |
-| `VERCEL_WEB_PROJECT_ID` | `krew-web` id (`prj_…`)   |
-
-The workflow maps `VERCEL_WEB_PROJECT_ID` to `VERCEL_PROJECT_ID`. The repo-level `VERCEL_PROJECT_ID` is the API's.
-
-The web app has no secrets of its own. It reads `LOG_LEVEL` and `OTEL_SAMPLING_RATE` from the `preview` and `production` Environments, which it shares with the API. Every URL is computed in the workflow.
+The deploy reads `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_WEB_PROJECT_ID` from `.env.preview` or `.env.prod` and passes `VERCEL_WEB_PROJECT_ID` as `VERCEL_PROJECT_ID`. The web app has no secrets of its own. It reads `LOG_LEVEL` and `OTEL_SAMPLING_RATE` from the same files as the API. Every URL is computed by the deploy. See [docs/ci.md](../../docs/ci.md#credentials).
 
 ## Vercel project setup
 
