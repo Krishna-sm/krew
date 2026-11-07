@@ -2,8 +2,9 @@ import { expectTypeOf } from "vitest"
 import { scopesOf, type Action, type Predicate, type Resource } from "./index"
 
 expectTypeOf<Resource>().toEqualTypeOf<
-  "departments" | "designations" | "roles"
+  "departments" | "designations" | "employees" | "roles"
 >()
+expectTypeOf<Action<"employees">>().toEqualTypeOf<"create">()
 expectTypeOf<Action<"roles">>().toEqualTypeOf<"view" | "edit">()
 expectTypeOf<Action<"designations">>().toEqualTypeOf<
   "view" | "create" | "edit" | "archive"
@@ -14,6 +15,7 @@ expectTypeOf<Action<"departments">>().toEqualTypeOf<
 
 expectTypeOf<Predicate<"departments">>().toEqualTypeOf<"all">()
 expectTypeOf<Predicate<"designations">>().toEqualTypeOf<"all">()
+expectTypeOf<Predicate<"employees">>().toEqualTypeOf<"all">()
 expectTypeOf<Predicate<"roles">>().toEqualTypeOf<"all">()
 
 // @ts-expect-error departments has no claim action

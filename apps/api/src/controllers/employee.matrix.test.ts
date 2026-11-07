@@ -1,0 +1,81 @@
+import { departmentResponseSchema } from "@krew/contracts-department"
+import { designationResponseSchema } from "@krew/contracts-designation"
+import { ROLE_IDS } from "@krew/db/schema"
+import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { createTestApp, type TestApp } from "../testing"
+
+let t: TestApp
+let departmentId: string
+let designationId: string
+
+beforeAll(async () => {
+  t = await createTestApp()
+  const superAdminCookie = await t.signInSuperAdmin()
+
+  // Create department and designation for matrix employee creations
+  const deptRes = await t.request(
+    superAdminCookie,
+    "POST",
+    "/api/departments",
+    {
+      name: "Matrix Dept",
+      code: "MAT",
+    }
+  )
+  departmentId = departmentResponseSchema.parse(await deptRes.json()).id
+
+  const desigRes = await t.request(
+    superAdminCookie,
+    "POST",
+    "/api/designations",
+    {
+      name: "Matrix Designation",
+    }
+  )
+  designationId = designationResponseSchema.parse(await desigRes.json()).id
+}, 30_000)
+
+afterAll(async () => {
+  await t.drop()
+})
+
+const attemptCreateEmployee = async (cookie: string, tag: string) => {
+  return t.request(cookie, "POST", "/api/employees", {
+    name: `Matrix Employee ${tag}`,
+    phoneNumber: `+91987654${tag}`,
+    email: `matrix.${tag}@krew.test`,
+    departmentId,
+    designationId,
+    roleId: ROLE_IDS.employee,
+  })
+}
+
+describe("POST /api/employees permission matrix", () => {
+  it("allows super_admin (201)", async () => {
+    const cookie = await t.signInSuperAdmin()
+    const res = await attemptCreateEmployee(cookie, "8801")
+    expect(res.status).toBe(201)
+  })
+
+  it("allows admin (201)", async () => {
+    const { cookie } = await t.userWithRole(ROLE_IDS.admin, "+919876548802")
+    const res = await attemptCreateEmployee(cookie, "8803")
+    expect(res.status).toBe(201)
+  })
+
+  it("denies manager with 403 Missing permission: employees.create", async () => {
+    const { cookie } = await t.userWithRole(ROLE_IDS.manager, "+919876548804")
+    const res = await attemptCreateEmployee(cookie, "8805")
+    expect(res.status).toBe(403)
+    const body = (await res.json()) as { message: string }
+    expect(body.message).toBe("Missing permission: employees.create")
+  })
+
+  it("denies employee with 403 Missing permission: employees.create", async () => {
+    const { cookie } = await t.userWithRole(ROLE_IDS.employee, "+919876548806")
+    const res = await attemptCreateEmployee(cookie, "8807")
+    expect(res.status).toBe(403)
+    const body = (await res.json()) as { message: string }
+    expect(body.message).toBe("Missing permission: employees.create")
+  })
+})

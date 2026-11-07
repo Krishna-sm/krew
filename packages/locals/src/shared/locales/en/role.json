@@ -41,7 +41,8 @@
   "resources": {
     "departments": "Departments",
     "designations": "Designations",
-    "roles": "Roles"
+    "roles": "Roles",
+    "employees": "Employees"
   },
   "table": {
     "action": "Action",

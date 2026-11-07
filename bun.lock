@@ -28,6 +28,7 @@
         "@krew/contracts-app-release": "*",
         "@krew/contracts-department": "*",
         "@krew/contracts-designation": "*",
+        "@krew/contracts-employee": "*",
         "@krew/db": "*",
         "@krew/email": "*",
         "@krew/env": "*",
@@ -174,6 +175,7 @@
         "@krew/contracts-auth": "*",
         "@krew/contracts-department": "*",
         "@krew/contracts-designation": "*",
+        "@krew/contracts-employee": "*",
         "@krew/env": "*",
         "@krew/feature-access-control": "*",
         "@krew/infra": "*",
@@ -272,6 +274,22 @@
     },
     "packages/contracts/designation": {
       "name": "@krew/contracts-designation",
+      "version": "0.0.0",
+      "dependencies": {
+        "@krew/infra": "*",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@krew/eslint-config": "*",
+        "@krew/typescript-config": "*",
+        "@types/node": "catalog:",
+        "eslint": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
+    "packages/contracts/employee": {
+      "name": "@krew/contracts-employee",
       "version": "0.0.0",
       "dependencies": {
         "@krew/infra": "*",
@@ -498,6 +516,7 @@
       "name": "@krew/feature-user",
       "version": "0.0.0",
       "dependencies": {
+        "@krew/contracts-employee": "*",
         "@krew/db": "*",
         "@krew/infra": "*",
         "drizzle-orm": "catalog:",
@@ -1175,6 +1194,8 @@
     "@krew/contracts-department": ["@krew/contracts-department@workspace:packages/contracts/department"],
 
     "@krew/contracts-designation": ["@krew/contracts-designation@workspace:packages/contracts/designation"],
+
+    "@krew/contracts-employee": ["@krew/contracts-employee@workspace:packages/contracts/employee"],
 
     "@krew/db": ["@krew/db@workspace:packages/db"],
 

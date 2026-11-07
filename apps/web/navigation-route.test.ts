@@ -12,6 +12,7 @@ describe("navigation-route", () => {
     it("handles root route exact matching", () => {
       expect(isRouteActive("/", "/")).toBe(true)
       expect(isRouteActive("/departments", "/")).toBe(false)
+      expect(isRouteActive("/employees", "/")).toBe(false)
       expect(isRouteActive("/overview", "/")).toBe(false)
     })
 
@@ -21,6 +22,8 @@ describe("navigation-route", () => {
         true
       )
       expect(isRouteActive("/departments-archive", "/departments")).toBe(false)
+      expect(isRouteActive("/employees", "/employees")).toBe(true)
+      expect(isRouteActive("/employees/new", "/employees")).toBe(true)
     })
 
     it("requires exact match when exact is true", () => {

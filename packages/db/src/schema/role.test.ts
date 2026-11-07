@@ -43,7 +43,7 @@ describe("seeded roles", () => {
     expect(await rulesOf(ROLE_IDS.superAdmin)).toEqual([])
   })
 
-  it("grants admin every departments action, every designations action and roles.view", async () => {
+  it("grants admin every departments action, every designations action, roles.view and employees.create", async () => {
     expect(await rulesOf(ROLE_IDS.admin)).toEqual([
       { resource: "departments", action: "archive", scopes: ["all"] },
       { resource: "departments", action: "create", scopes: ["all"] },
@@ -54,6 +54,7 @@ describe("seeded roles", () => {
       { resource: "designations", action: "create", scopes: ["all"] },
       { resource: "designations", action: "edit", scopes: ["all"] },
       { resource: "designations", action: "view", scopes: ["all"] },
+      { resource: "employees", action: "create", scopes: ["all"] },
       { resource: "roles", action: "view", scopes: ["all"] },
     ])
   })

@@ -22,6 +22,7 @@
     "@krew/contracts-app-release": "*",
     "@krew/contracts-department": "*",
     "@krew/contracts-designation": "*",
+    "@krew/contracts-employee": "*",
     "@krew/db": "*",
     "@krew/email": "*",
     "@krew/env": "*",

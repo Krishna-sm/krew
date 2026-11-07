@@ -1,5 +1,25 @@
-import type { UserProfile } from "../dtos/user"
+import type { CreateEmployeeOutput } from "@krew/contracts-employee"
+import type { EmployeeRecord, UserProfile } from "../dtos/user"
+
+export interface DepartmentCheckRecord {
+  id: string
+  archivedAt: Date | null
+}
+
+export interface DesignationCheckRecord {
+  id: string
+  archivedAt: Date | null
+}
+
+export interface RoleCheckRecord {
+  id: string
+  locked: boolean
+}
 
 export interface IUserRepository {
   findProfileById(id: string): Promise<UserProfile | null>
+  findDepartmentById(id: string): Promise<DepartmentCheckRecord | null>
+  findDesignationById(id: string): Promise<DesignationCheckRecord | null>
+  findRoleById(id: string): Promise<RoleCheckRecord | null>
+  createEmployee(input: CreateEmployeeOutput): Promise<EmployeeRecord>
 }

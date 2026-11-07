@@ -1,0 +1,35 @@
+{
+  "title": "Employees",
+  "subtitle": "Manage company employees, designations, and roles.",
+  "actions": {
+    "add": "Create Employee"
+  },
+  "empty": {
+    "title": "No employees listed yet",
+    "description": "Employee directory and listing will arrive in a future update. You can create new employees using the button above."
+  },
+  "create": {
+    "title": "Add Employee",
+    "description": "Create a new employee profile with department, designation, and role assignments.",
+    "nameLabel": "Full Name",
+    "namePlaceholder": "Enter full name",
+    "phoneLabel": "Mobile Number",
+    "phonePlaceholder": "Enter E.164 phone number (e.g. +919876543210)",
+    "emailLabel": "Work Email",
+    "emailPlaceholder": "Enter work email",
+    "departmentLabel": "Department",
+    "departmentPlaceholder": "Select department",
+    "designationLabel": "Designation",
+    "designationPlaceholder": "Select designation",
+    "roleLabel": "Role",
+    "rolePlaceholder": "Select role",
+    "imageLabel": "Picture URL (optional)",
+    "imagePlaceholder": "https://example.com/avatar.jpg",
+    "cancel": "Cancel",
+    "submit": "Create Employee",
+    "submitting": "Creating..."
+  },
+  "notifications": {
+    "created": "Employee \"{{name}}\" created successfully."
+  }
+}

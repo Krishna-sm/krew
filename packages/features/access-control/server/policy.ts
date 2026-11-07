@@ -1,5 +1,6 @@
 import {
   type Action,
+  ACTIONS,
   GRANT_ALL,
   type Resource,
   type RuleSet,
@@ -35,7 +36,14 @@ export function can<R extends Resource>(
 
   const matches = (granted: readonly Scope[]) =>
     granted.some((scope) => PREDICATE_CHECKS[scope].matches(actor, subject))
-  return matches(scopesOf<Resource>(rules, resource, "view")) && matches(scopes)
+
+  const resourceActions = ACTIONS[resource] as readonly string[]
+  const hasView = resourceActions.includes("view")
+  const viewAllowed = hasView
+    ? matches(scopesOf(rules, resource, "view" as Action<R>))
+    : true
+
+  return viewAllowed && matches(scopes)
 }
 
 export function where<R extends Resource>(

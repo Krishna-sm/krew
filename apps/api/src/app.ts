@@ -7,6 +7,7 @@ import { requestId } from "hono/request-id"
 import { createAppReleaseRoutes } from "./controllers/app-release"
 import { createDepartmentRoutes } from "./controllers/department"
 import { createDesignationRoutes } from "./controllers/designation"
+import { createEmployeeRoutes } from "./controllers/employee"
 import { healthRoute } from "./controllers/health"
 import { createMeRoutes } from "./controllers/me"
 import { createRoleRoutes } from "./controllers/roles"
@@ -41,6 +42,7 @@ export const createApp = (options: {
     .route("/me", createMeRoutes(options.services))
     .route("/departments", createDepartmentRoutes(options.services))
     .route("/designations", createDesignationRoutes(options.services))
+    .route("/employees", createEmployeeRoutes(options.services))
     .route("/roles", createRoleRoutes(options.services))
     .route("/app-releases", createAppReleaseRoutes(options.services))
 

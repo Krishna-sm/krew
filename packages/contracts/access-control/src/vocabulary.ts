@@ -28,25 +28,30 @@ const roleRulesSchema = z.strictObject({
   edit: scopes,
 })
 
+const employeeRulesSchema = z.strictObject({
+  create: scopes,
+})
+
 export const ruleSetSchema = z.strictObject({
   departments: departmentRulesSchema.optional(),
   designations: designationRulesSchema.optional(),
   roles: roleRulesSchema.optional(),
+  employees: employeeRulesSchema.optional(),
 })
 
 export type RuleSet = z.output<typeof ruleSetSchema>
 
 export type Resource = keyof RuleSet
 
-export type Action<R extends Resource> = Extract<
-  keyof NonNullable<RuleSet[R]>,
-  string
->
+export type Action<R extends Resource = Resource> = R extends unknown
+  ? Extract<keyof NonNullable<RuleSet[R]>, string>
+  : never
 
-export type Predicate<R extends Resource> =
-  NonNullable<NonNullable<RuleSet[R]>[Action<R>]> extends readonly (infer P)[]
+export type Predicate<R extends Resource = Resource> = R extends unknown
+  ? NonNullable<NonNullable<RuleSet[R]>[Action<R>]> extends readonly (infer P)[]
     ? P
     : never
+  : never
 
 export const RESOURCES = ruleSetSchema.keyof().options
 
@@ -54,10 +59,12 @@ export const ACTIONS = {
   departments: departmentRulesSchema.keyof().options,
   designations: designationRulesSchema.keyof().options,
   roles: roleRulesSchema.keyof().options,
+  employees: employeeRulesSchema.keyof().options,
 } as const satisfies { [R in Resource]: readonly Action<R>[] }
 
 export const RESOURCE_PREDICATES = {
   departments: ["all"],
   designations: ["all"],
   roles: ["all"],
+  employees: ["all"],
 } as const satisfies { [R in Resource]: readonly Predicate<R>[] }
