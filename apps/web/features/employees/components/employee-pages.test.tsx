@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest"
 import { employeeKeys } from "../api"
 import { CreateEmployeePageContent } from "./create-employee-page-content"
 import { EditEmployeePageContent } from "./edit-employee-page-content"
+import { EmployeeDetailPageContent } from "./employee-detail-page-content"
 
 const mockDepartments = [
   { id: "dept-1", name: "Engineering", archivedAt: null },
@@ -174,8 +175,8 @@ describe("EditEmployeePageContent", () => {
     image: null,
     createdAt: new Date().toISOString(),
     updatedAt: null,
-    archivedAt: null,
-    remark: null,
+    archivedAt: null as string | null,
+    remark: null as string | null,
   }
 
   const renderEditPage = (options?: {
@@ -221,5 +222,100 @@ describe("EditEmployeePageContent", () => {
     })
     expect(html).toContain("Access Denied")
     expect(html).not.toContain("Save")
+  })
+})
+
+describe("EmployeeDetailPageContent", () => {
+  const baseMe: MeResponse = {
+    id: "00000000-0000-4000-8000-000000000001",
+    name: "Admin User",
+    email: "admin@krew.test",
+    phoneNumber: "+919876543210",
+    designationId: null,
+    role: "admin",
+    rules: {
+      employees: {
+        view: ["all"],
+        edit: ["all"],
+        archive: ["all"],
+      },
+    },
+  }
+
+  const mockEmployeeData = {
+    id: "emp-123",
+    name: "Existing Employee",
+    email: "existing@krew.test",
+    phoneNumber: "+919876543211",
+    departmentId: "dept-1",
+    designationId: "desig-1",
+    roleId: "role-employee",
+    image: null,
+    createdAt: new Date().toISOString(),
+    updatedAt: null,
+    archivedAt: null as string | null,
+    remark: null as string | null,
+  }
+
+  const renderDetailPage = (options?: {
+    meData?: MeResponse
+    employeeData?: typeof mockEmployeeData | null
+  }) => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+    })
+
+    queryClient.setQueryData(ME_QUERY_KEY, options?.meData ?? baseMe)
+    queryClient.setQueryData(["roles"], mockRoles)
+
+    if (options?.employeeData !== undefined) {
+      queryClient.setQueryData(
+        employeeKeys.detail("emp-123"),
+        options.employeeData
+      )
+    }
+
+    return renderToString(
+      <QueryClientProvider client={queryClient}>
+        <LocalsProvider>
+          <EmployeeDetailPageContent id="emp-123" />
+        </LocalsProvider>
+      </QueryClientProvider>
+    )
+  }
+
+  it("renders employee details with edit and archive buttons for active employee", () => {
+    const html = renderDetailPage({ employeeData: mockEmployeeData })
+    expect(html).toContain("Employee Profile")
+    expect(html).toContain("Existing Employee")
+    expect(html).toContain("existing@krew.test")
+    expect(html).toContain("+919876543211")
+    expect(html).toContain("Engineering")
+    expect(html).toContain("Engineer")
+    expect(html).toContain("Edit</button>")
+    expect(html).toContain("Archive</button>")
+  })
+
+  it("renders archive date, remark and restore button for archived employee", () => {
+    const html = renderDetailPage({
+      employeeData: {
+        ...mockEmployeeData,
+        archivedAt: new Date().toISOString(),
+        remark: "Resigned to pursue higher education",
+      },
+    })
+    expect(html).toContain("Archived On")
+    expect(html).toContain("Resigned to pursue higher education")
+    expect(html).toContain("Restore</button>")
+    expect(html).not.toContain("Archive</button>")
+  })
+
+  it("shows Access Denied when user lacks employees.view", () => {
+    const html = renderDetailPage({
+      meData: { ...baseMe, rules: {} },
+      employeeData: mockEmployeeData,
+    })
+    expect(html).toContain("Access Denied")
+    expect(html).not.toContain("Existing Employee")
   })
 })

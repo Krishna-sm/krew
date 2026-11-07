@@ -6,9 +6,8 @@ export type WebRoutePath =
   | `/departments/${string}`
   | "/employees"
   | "/employees/add"
-  | `/employees/edit/${string}`
-  | "/employees/add"
-  | `/employees/edit/${string}`
+  | `/employees/${string}`
+  | `/employees/${string}/edit`
   | "/roles"
   | (string & {})
 

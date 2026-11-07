@@ -6,7 +6,6 @@ import * as React from "react"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 import { ArchiveEmployeeDialog } from "./archive-employee-dialog"
-import { EmployeeDetailModal } from "./employee-detail-modal"
 import { EmployeeTable } from "./employee-table"
 
 vi.mock("@krew/ui/components/modal", () => {
@@ -127,82 +126,6 @@ describe("EmployeeTable", () => {
     expect(html).toContain(
       "No employee records match your search criteria or filter."
     )
-  })
-})
-
-describe("EmployeeDetailModal", () => {
-  const mockEmployee: EmployeeSummaryResponse = {
-    id: "00000000-0000-4000-8000-000000000001",
-    name: "Diya Patel",
-    email: "diya@krew.test",
-    phoneNumber: "+919876543001",
-    image: null,
-    department: "Product",
-    designation: "Product Designer",
-    role: "employee",
-    status: "active",
-    createdAt: new Date().toISOString(),
-    archivedAt: null,
-  }
-
-  const renderWithProviders = (ui: React.ReactNode) => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false, staleTime: Infinity } },
-    })
-    queryClient.setQueryData(ME_QUERY_KEY, {
-      id: "me-id",
-      rules: {
-        employees: {
-          view: ["all"],
-          edit: ["all"],
-          archive: ["all"],
-        },
-      },
-    })
-    return renderToString(
-      <QueryClientProvider client={queryClient}>
-        <LocalsProvider>{ui}</LocalsProvider>
-      </QueryClientProvider>
-    )
-  }
-
-  it("renders employee details in modal", () => {
-    const html = renderWithProviders(
-      <EmployeeDetailModal
-        employee={mockEmployee}
-        open={true}
-        onOpenChange={vi.fn()}
-        onEdit={vi.fn()}
-      />
-    )
-
-    expect(html).toContain("Employee Profile")
-    expect(html).toContain("Diya Patel")
-    expect(html).toContain("diya@krew.test")
-    expect(html).toContain("+919876543001")
-    expect(html).toContain("Product")
-    expect(html).toContain("Product Designer")
-  })
-
-  it("renders archive date and restore button for archived employee", () => {
-    const archivedEmployee: EmployeeSummaryResponse = {
-      ...mockEmployee,
-      status: "archived",
-      archivedAt: new Date().toISOString(),
-    }
-
-    const html = renderWithProviders(
-      <EmployeeDetailModal
-        employee={archivedEmployee}
-        open={true}
-        onOpenChange={vi.fn()}
-        onEdit={vi.fn()}
-        onUnarchive={vi.fn()}
-      />
-    )
-
-    expect(html).toContain("Archived On")
-    expect(html).toContain("Restore")
   })
 })
 
