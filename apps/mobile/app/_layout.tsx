@@ -1,6 +1,9 @@
 import StorybookUI from "@/.rnstorybook"
 import { mobileEnv } from "@/env"
-import { NetworkAlertHost } from "@/features/network"
+import {
+  NetworkAlertHost,
+  NetworkOfflineBannerProvider,
+} from "@/features/network"
 import { NavigationThemeProvider } from "@/features/theme/components/navigation-theme-provider"
 import { ThemeSystemUI } from "@/features/theme/components/theme-system-ui"
 import { useRestoredThemePreference } from "@/features/theme/hooks/use-restored-theme-preference"
@@ -92,7 +95,9 @@ function RootContent() {
         <StorybookUI />
       ) : (
         <NavigationThemeProvider>
-          <Stack screenOptions={{ headerShown: false }} />
+          <NetworkOfflineBannerProvider>
+            <Stack screenOptions={{ headerShown: false }} />
+          </NetworkOfflineBannerProvider>
         </NavigationThemeProvider>
       )}
     </>

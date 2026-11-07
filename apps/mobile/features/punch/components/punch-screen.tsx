@@ -1,4 +1,4 @@
-import { useNetworkStatus } from "@/features/network"
+import { NetworkOfflineBanner, useNetworkStatus } from "@/features/network"
 import {
   LocationPermissionSheet,
   LocationRequiredView,
@@ -152,6 +152,9 @@ export function PunchScreen() {
   if (gate.status !== "granted") {
     return (
       <View testID="punch-screen" className="flex-1 bg-bg">
+        {!isOnline ? (
+          <NetworkOfflineBanner style={{ paddingTop: insets.top }} />
+        ) : null}
         <LocationRequiredView
           status={gate.status}
           loading={gate.sheet.loading}
@@ -164,6 +167,9 @@ export function PunchScreen() {
 
   return (
     <View testID="punch-screen" className="flex-1 bg-bg">
+      {!isOnline ? (
+        <NetworkOfflineBanner style={{ paddingTop: insets.top }} />
+      ) : null}
       <PunchMap />
 
       <View

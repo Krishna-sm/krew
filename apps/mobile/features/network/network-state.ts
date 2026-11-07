@@ -8,7 +8,7 @@ export function deriveIsOnline(
   } | null
 ): boolean {
   if (!state) return true
-  if (state.isConnected === false || state.isInternetReachable === false) {
+  if (state.isConnected === false) {
     return false
   }
   return Boolean(state.isConnected)
@@ -40,6 +40,19 @@ function ensureSubscription() {
     currentIsOnline = deriveIsOnline(currentState)
     notify()
   })
+
+  if (typeof NetInfo?.fetch === "function") {
+    NetInfo.fetch()
+      .then((state: NetInfoState) => {
+        currentState = {
+          isConnected: state.isConnected,
+          isInternetReachable: state.isInternetReachable,
+        }
+        currentIsOnline = deriveIsOnline(currentState)
+        notify()
+      })
+      .catch(() => {})
+  }
 }
 
 export function getIsOnline(): boolean {

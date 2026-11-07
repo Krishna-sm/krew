@@ -22,6 +22,24 @@ export const HeaderContext = React.createContext<HeaderContextValue>({
   hasSearch: false,
 })
 
+export const HeaderBannerContext = React.createContext<React.ReactNode | null>(
+  null
+)
+
+export function HeaderBannerProvider({
+  value,
+  children,
+}: {
+  value: React.ReactNode
+  children: React.ReactNode
+}) {
+  return (
+    <HeaderBannerContext.Provider value={value}>
+      {children}
+    </HeaderBannerContext.Provider>
+  )
+}
+
 function hasSearchPrimitive(children: React.ReactNode): boolean {
   return React.Children.toArray(children).some((child) => {
     if (!React.isValidElement(child)) return false
@@ -42,6 +60,7 @@ export interface HeaderProps extends ViewProps {
   background?: HeaderBackground
   className?: string
   children?: React.ReactNode
+  banner?: React.ReactNode
   testID?: string
 }
 
@@ -51,11 +70,14 @@ function HeaderRoot({
   className,
   style,
   children,
+  banner: bannerProp,
   testID = "header-root",
   ...props
 }: HeaderProps) {
   const hasSearch = hasSearchPrimitive(children)
   const isSurface = background === "surface"
+  const contextBanner = React.useContext(HeaderBannerContext)
+  const banner = bannerProp ?? contextBanner
 
   const containerClasses = [
     "w-full z-10 px-4",
@@ -79,6 +101,11 @@ function HeaderRoot({
         <View className="h-[52px] w-full flex-row items-center justify-between gap-3">
           {children}
         </View>
+        {banner ? (
+          <View className="-mx-4" testID="header-banner-slot">
+            {banner}
+          </View>
+        ) : null}
       </View>
     </HeaderContext.Provider>
   )
@@ -112,7 +139,7 @@ function HeaderBackButton({
     return null
   }
 
-  const classes = ["-ml-2 h-10 w-10 p-0 rounded-chip", className]
+  const classes = ["-ml-2 h-10 w-10 p-0 rounded-button", className]
     .filter(Boolean)
     .join(" ")
 
@@ -251,7 +278,7 @@ function HeaderSearch({
   testID = "header-search",
 }: HeaderSearchProps) {
   const containerClasses = [
-    "h-10 min-h-[40px] px-0 border-0 border-transparent bg-transparent",
+    "h-10 min-h-[40px] px-0 border-0 border-transparent bg-transparent rounded-button",
     className,
   ]
     .filter(Boolean)
@@ -289,7 +316,7 @@ function HeaderSearch({
             onPress={onClose}
             accessibilityLabel={closeAccessibilityLabel}
             testID="header-search-close-button"
-            className="h-8 w-8 p-0 rounded-full"
+            className="h-8 w-8 p-0 rounded-button"
           >
             <Icon name="X" size={18} color="text" />
           </Button>
@@ -355,7 +382,7 @@ function HeaderAction({
       icon
     ))
 
-  const classes = ["relative h-10 w-10 p-0 rounded-chip", className]
+  const classes = ["relative h-10 w-10 p-0 rounded-button", className]
     .filter(Boolean)
     .join(" ")
 
