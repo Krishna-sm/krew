@@ -52,6 +52,8 @@ const createMockRepo = (options?: {
   role?: RoleCheckRecord | null
   createEmployeeResult?: EmployeeRecord
   createEmployeeError?: Error
+  employee?: EmployeeRecord | null
+  updateEmployeeResult?: EmployeeRecord
 }): IUserRepository => ({
   findProfileById: async (id) =>
     options?.profiles?.find((p) => p.id === id) ?? null,
@@ -65,11 +67,30 @@ const createMockRepo = (options?: {
       : { id, archivedAt: null },
   findRoleById: async (id) =>
     options?.role !== undefined ? options.role : { id, locked: false },
+  findEmployeeById: async (id) =>
+    options?.employee !== undefined
+      ? options.employee
+      : { ...mockEmployeeRecord, id },
   createEmployee: async () => {
     if (options?.createEmployeeError) {
       throw options.createEmployeeError
     }
     return options?.createEmployeeResult ?? mockEmployeeRecord
+  },
+  updateEmployee: async (_id, input) => {
+    return (
+      options?.updateEmployeeResult ?? {
+        ...mockEmployeeRecord,
+        ...input,
+        updatedAt: new Date(),
+      }
+    )
+  },
+  checkAvailability: async (params) => {
+    return {
+      emailAvailable: params.email !== "taken@krew.test",
+      phoneAvailable: params.phoneNumber !== "+919999999999",
+    }
   },
 })
 
@@ -176,5 +197,77 @@ describe("UserService.createEmployee", () => {
       code: "EMPLOYEE_EMAIL_TAKEN",
       name: "ConflictError",
     })
+  })
+})
+
+describe("UserService.getEmployeeById", () => {
+  it("returns employee when found", async () => {
+    const service = new UserService(createMockRepo())
+    const emp = await service.getEmployeeById(
+      "44444444-4444-4000-8000-000000000001"
+    )
+    expect(emp.name).toBe("Jane Doe")
+  })
+
+  it("throws EMPLOYEE_NOT_FOUND (404) when employee does not exist", async () => {
+    const service = new UserService(createMockRepo({ employee: null }))
+    await expect(service.getEmployeeById("missing-id")).rejects.toMatchObject({
+      code: "EMPLOYEE_NOT_FOUND",
+      name: "NotFoundError",
+    })
+  })
+})
+
+describe("UserService.updateEmployee", () => {
+  it("updates employee successfully", async () => {
+    const service = new UserService(createMockRepo())
+    const updated = await service.updateEmployee(
+      "44444444-4444-4000-8000-000000000001",
+      { name: "Jane Updated" }
+    )
+    expect(updated.name).toBe("Jane Updated")
+  })
+
+  it("throws EMPLOYEE_NOT_FOUND when employee does not exist", async () => {
+    const service = new UserService(createMockRepo({ employee: null }))
+    await expect(
+      service.updateEmployee("missing-id", { name: "Test" })
+    ).rejects.toMatchObject({
+      code: "EMPLOYEE_NOT_FOUND",
+      name: "NotFoundError",
+    })
+  })
+
+  it("throws ROLE_NOT_ASSIGNABLE (400) when updating to locked role", async () => {
+    const service = new UserService(
+      createMockRepo({ role: { id: "locked-role", locked: true } })
+    )
+    await expect(
+      service.updateEmployee("44444444-4444-4000-8000-000000000001", {
+        roleId: "locked-role",
+      })
+    ).rejects.toMatchObject({
+      code: "ROLE_NOT_ASSIGNABLE",
+      name: "ValidationError",
+    })
+  })
+})
+
+describe("UserService.checkAvailability", () => {
+  it("checks email and phone availability", async () => {
+    const service = new UserService(createMockRepo())
+    const res = await service.checkAvailability({
+      email: "new@krew.test",
+      phoneNumber: "+919876543210",
+    })
+    expect(res.emailAvailable).toBe(true)
+    expect(res.phoneAvailable).toBe(true)
+
+    const takenRes = await service.checkAvailability({
+      email: "taken@krew.test",
+      phoneNumber: "+919999999999",
+    })
+    expect(takenRes.emailAvailable).toBe(false)
+    expect(takenRes.phoneAvailable).toBe(false)
   })
 })

@@ -1,0 +1,36 @@
+import { Meta, Story } from "@storybook/addon-docs/blocks"
+import * as DocumentPickerStories from "./document-picker.stories"
+
+<Meta of={DocumentPickerStories} />
+
+# DocumentPicker
+
+The Web `DocumentPicker` (`@krew/ui/components/document-picker`) provides a drag-and-drop file upload zone powered by `react-dropzone`. By default it accepts images and supports instant file preview, clearing, and `Field` integration.
+
+---
+
+### Usage
+
+```tsx
+import { DocumentPicker } from "@krew/ui/components/document-picker"
+
+const [image, setImage] = React.useState<string | null>(null)
+
+<DocumentPicker
+  value={image}
+  onChange={(dataUrl) => setImage(dataUrl)}
+/>
+```
+
+---
+
+### Props
+
+| Prop       | Type                                                     | Notes                                                             |
+| :--------- | :------------------------------------------------------- | :---------------------------------------------------------------- |
+| `value`    | `string \| null`                                         | Current image URL or data URL.                                    |
+| `onChange` | `(dataUrl: string \| null, file?: File \| null) => void` | Fires on selection or removal.                                    |
+| `accept`   | `Accept`                                                 | Default image formats (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`). |
+| `maxSize`  | `number`                                                 | Default 5MB.                                                      |
+| `disabled` | `boolean`                                                | Inherited from `Field` when nested.                               |
+| `invalid`  | `boolean`                                                | Inherited from `Field` when nested.                               |

@@ -1,8 +1,12 @@
-import type { CreateEmployeeOutput } from "@krew/contracts-employee"
+import type {
+  CreateEmployeeOutput,
+  UpdateEmployeeOutput,
+} from "@krew/contracts-employee"
 import type { Database } from "@krew/db"
 import { department, designation, role, user } from "@krew/db/schema"
-import { ConflictError } from "@krew/infra/errors"
-import { and, eq, isNull } from "drizzle-orm"
+import { ConflictError, NotFoundError } from "@krew/infra/errors"
+import { buildRowPatch } from "@krew/infra/validation"
+import { and, eq, isNull, ne } from "drizzle-orm"
 import type { EmployeeRecord, UserProfile } from "../dtos/user"
 import type {
   DepartmentCheckRecord,
@@ -57,6 +61,16 @@ export class DrizzleUserRepository implements IUserRepository {
       .from(role)
       .where(eq(role.id, id))
       .limit(1)
+    return row ?? null
+  }
+
+  async findEmployeeById(id: string): Promise<EmployeeRecord | null> {
+    const [row] = await this.db
+      .select()
+      .from(user)
+      .where(eq(user.id, id))
+      .limit(1)
+
     return row ?? null
   }
 
@@ -117,5 +131,137 @@ export class DrizzleUserRepository implements IUserRepository {
       }
       throw err
     }
+  }
+
+  async updateEmployee(
+    id: string,
+    input: UpdateEmployeeOutput
+  ): Promise<EmployeeRecord> {
+    const existing = await this.findEmployeeById(id)
+    if (!existing) {
+      throw new NotFoundError(
+        "EMPLOYEE_NOT_FOUND",
+        `Employee with id "${id}" was not found`,
+        { employeeId: id }
+      )
+    }
+
+    const updatedValues = {
+      ...existing,
+      ...(input.name !== undefined && { name: input.name }),
+      ...(input.email !== undefined && { email: input.email }),
+      ...(input.phoneNumber !== undefined && {
+        phoneNumber: input.phoneNumber,
+      }),
+      ...(input.departmentId !== undefined && {
+        departmentId: input.departmentId,
+      }),
+      ...(input.designationId !== undefined && {
+        designationId: input.designationId,
+      }),
+      ...(input.roleId !== undefined && { roleId: input.roleId }),
+      ...(input.image !== undefined && { image: input.image ?? null }),
+      updatedAt: new Date(),
+    }
+
+    const patch = buildRowPatch(existing, updatedValues)
+    if (Object.keys(patch).length === 0) {
+      return existing
+    }
+
+    try {
+      const [updated] = await this.db
+        .update(user)
+        .set(patch)
+        .where(eq(user.id, id))
+        .returning()
+
+      if (!updated) {
+        throw new NotFoundError(
+          "EMPLOYEE_NOT_FOUND",
+          `Employee with id "${id}" was not found`,
+          { employeeId: id }
+        )
+      }
+
+      return updated
+    } catch (err: unknown) {
+      const e = err as {
+        code?: string
+        constraint_name?: string
+        detail?: string
+        cause?: {
+          code?: string
+          constraint_name?: string
+          detail?: string
+        }
+      }
+      const code = e?.code ?? e?.cause?.code
+      const constraint = e?.constraint_name ?? e?.cause?.constraint_name
+      const detail = e?.detail ?? e?.cause?.detail ?? ""
+
+      if (code === "23505") {
+        if (
+          constraint === "user_phoneNumber_unique" ||
+          detail.includes("phoneNumber")
+        ) {
+          throw new ConflictError(
+            "EMPLOYEE_PHONE_TAKEN",
+            "An employee with this phone number already exists",
+            { phoneNumber: input.phoneNumber }
+          )
+        }
+
+        if (constraint === "user_email_unique" || detail.includes("email")) {
+          throw new ConflictError(
+            "EMPLOYEE_EMAIL_TAKEN",
+            "An employee with this email already exists",
+            { email: input.email }
+          )
+        }
+      }
+      throw err
+    }
+  }
+
+  async checkAvailability(params: {
+    email?: string
+    phoneNumber?: string
+    excludeUserId?: string
+  }): Promise<{ emailAvailable: boolean; phoneAvailable: boolean }> {
+    let emailAvailable = true
+    let phoneAvailable = true
+
+    if (params.email) {
+      const conditions = [eq(user.email, params.email.toLowerCase())]
+      if (params.excludeUserId) {
+        conditions.push(ne(user.id, params.excludeUserId))
+      }
+      const [existing] = await this.db
+        .select({ id: user.id })
+        .from(user)
+        .where(and(...conditions))
+        .limit(1)
+      if (existing) {
+        emailAvailable = false
+      }
+    }
+
+    if (params.phoneNumber) {
+      const conditions = [eq(user.phoneNumber, params.phoneNumber)]
+      if (params.excludeUserId) {
+        conditions.push(ne(user.id, params.excludeUserId))
+      }
+      const [existing] = await this.db
+        .select({ id: user.id })
+        .from(user)
+        .where(and(...conditions))
+        .limit(1)
+      if (existing) {
+        phoneAvailable = false
+      }
+    }
+
+    return { emailAvailable, phoneAvailable }
   }
 }

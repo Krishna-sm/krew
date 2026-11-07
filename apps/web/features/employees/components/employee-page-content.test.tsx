@@ -3,8 +3,14 @@ import { ME_QUERY_KEY } from "@krew/feature-access-control/client"
 import { LocalsProvider } from "@krew/locals/client"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { renderToString } from "react-dom/server"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { EmployeePageContent } from "./employee-page-content"
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+  }),
+}))
 
 describe("EmployeePageContent", () => {
   const baseMe: MeResponse = {
@@ -43,7 +49,7 @@ describe("EmployeePageContent", () => {
       },
     })
 
-    expect(html).not.toContain("Create Employee")
+    expect(html).not.toContain('data-testid="create-employee-btn"')
     expect(html).toContain("No employees listed yet")
   })
 
@@ -57,7 +63,8 @@ describe("EmployeePageContent", () => {
       },
     })
 
-    expect(html).toContain("Create Employee")
+    expect(html).toContain('data-testid="create-employee-btn"')
+    expect(html).toContain(">Create<")
     expect(html).toContain("No employees listed yet")
   })
 
@@ -68,6 +75,7 @@ describe("EmployeePageContent", () => {
       rules: GRANT_ALL,
     })
 
-    expect(html).toContain("Create Employee")
+    expect(html).toContain('data-testid="create-employee-btn"')
+    expect(html).toContain(">Create<")
   })
 })

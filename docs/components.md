@@ -26,6 +26,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Checkbox        |       ✓        |            ✓             |
 | CountryPicker   |       ✓        |            ✓             |
 | DatePicker      |       ✓        |            ✓             |
+| DocumentPicker  |       ✓        |                          |
 | EmptyState      |       ✓        |            ✓             |
 | Field           |       ✓        |            ✓             |
 | Icon            |       ✓        |            ✓             |
@@ -133,6 +134,14 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 - Header dropdown `Select` menus provide fast Month and Year navigation while keeping the day grid visible at all times. Arrow buttons cycle through adjacent months. Swipe on touch, or use the ARIA grid keys: arrows, `Home`/`End`, `PageUp`/`PageDown`, `Enter`/`Space`.
 - Inside a `Field` it takes the label, error and description. Outside one, pass `aria-label`.
 - Date logic lives in `@krew/ui-shared/calendar`, shared with native.
+
+### DocumentPicker
+
+**Source:** [`packages/ui/src/components/document-picker/document-picker.tsx`](../packages/ui/src/components/document-picker/document-picker.tsx)
+
+- Drag-and-drop file upload zone powered by `react-dropzone`.
+- Props: `value` (string URL or base64 data URL) · `onChange` · `accept` (defaults to images) · `maxSize` (default 5MB) · `disabled` · `invalid` · `title` · `subtitle` · `className` · `onError`
+- Previews the selected image with a remove action button, handles drag active / reject visual states, and connects with parent `Field`.
 
 ### EmptyState
 
@@ -477,6 +486,14 @@ Styled with NativeWind `className`.
 - Same API as web, with `accessibilityLabel` / `accessibilityHint` in place of `aria-label`. Opens a `BottomSheet`.
 - A direct child of `Field`, like `Input`: `Field` passes the label, hint, `invalid` and `disabled`.
 - Swipe the day grid left or right to change month; a vertical drag still moves the sheet. Each day is a button named with its full date ("Saturday, 7 December 2024, today, selected").
+
+### DocumentPicker
+
+**Source:** [`packages/ui/src/components/document-picker/document-picker.tsx`](../packages/ui/src/components/document-picker/document-picker.tsx)
+
+- Drag-and-drop file upload zone powered by `react-dropzone`.
+- Props: `value` (string URL or base64 data URL) · `onChange` · `accept` (defaults to images) · `maxSize` (default 5MB) · `disabled` · `invalid` · `title` · `subtitle` · `className` · `onError`
+- Previews the selected image with a remove action button, handles drag active / reject visual states, and connects with parent `Field`.
 
 ### EmptyState
 

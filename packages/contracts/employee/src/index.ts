@@ -46,7 +46,16 @@ const phoneNumberSchema = z.string().trim().refine(isValidE164, {
   message: employeeFormMessages.phoneNumber.invalid,
 })
 
-const imageSchema = z.url().max(2048).optional()
+const imageSchema = z
+  .preprocess(
+    (val) => (typeof val === "string" && val.trim() === "" ? null : val),
+    z
+      .httpUrl({ message: employeeFormMessages.image.invalid })
+      .max(2048)
+      .nullable()
+      .optional()
+  )
+  .default(null)
 
 export const createEmployeeSchema = z.strictObject({
   name: sanitizedNameSchema,
@@ -60,6 +69,19 @@ export const createEmployeeSchema = z.strictObject({
 
 export type CreateEmployeeInput = z.input<typeof createEmployeeSchema>
 export type CreateEmployeeOutput = z.output<typeof createEmployeeSchema>
+
+export const updateEmployeeSchema = z.strictObject({
+  name: sanitizedNameSchema.optional(),
+  phoneNumber: phoneNumberSchema.optional(),
+  email: emailSchema.optional(),
+  departmentId: z.uuid().optional(),
+  designationId: z.uuid().optional(),
+  roleId: z.uuid().optional(),
+  image: imageSchema.optional(),
+})
+
+export type UpdateEmployeeInput = z.input<typeof updateEmployeeSchema>
+export type UpdateEmployeeOutput = z.output<typeof updateEmployeeSchema>
 
 export const DEFAULT_EMPLOYEE_ROLE_ID = "00000000-0000-4000-8000-000000000004"
 
@@ -81,3 +103,38 @@ export const employeeResponseSchema = z.strictObject({
 })
 
 export type EmployeeResponse = z.output<typeof employeeResponseSchema>
+
+const emptyToUndefined = z
+  .string()
+  .trim()
+  .length(0)
+  .transform(() => undefined)
+
+export const checkEmployeeAvailabilityQuerySchema = z.object({
+  email: emptyToUndefined.or(
+    z.string().trim().toLowerCase().pipe(z.string().email()).optional()
+  ),
+  phoneNumber: emptyToUndefined.or(
+    z
+      .string()
+      .trim()
+      .refine(isValidE164, {
+        message: employeeFormMessages.phoneNumber.invalid,
+      })
+      .optional()
+  ),
+  excludeUserId: emptyToUndefined.or(z.uuid().optional()),
+})
+
+export type CheckEmployeeAvailabilityQuery = z.input<
+  typeof checkEmployeeAvailabilityQuerySchema
+>
+
+export const employeeAvailabilityResponseSchema = z.strictObject({
+  emailAvailable: z.boolean(),
+  phoneAvailable: z.boolean(),
+})
+
+export type EmployeeAvailabilityResponse = z.output<
+  typeof employeeAvailabilityResponseSchema
+>

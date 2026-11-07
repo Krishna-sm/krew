@@ -370,4 +370,61 @@ describe("POST /api/employees", () => {
     const body = errorBody.parse(await res.json())
     expect(body.code).toBe("INVALID_INPUT")
   })
+
+  it("GET /api/employees/:id returns 200 with employee record", async () => {
+    const createRes = await api.api.employees.$post({
+      json: {
+        name: "Test Get",
+        phoneNumber: "+919876543999",
+        email: "test.get@krew.test",
+        departmentId: validDepartmentId,
+        designationId: validDesignationId,
+        roleId: ROLE_IDS.employee,
+      },
+    })
+    expect(createRes.status).toBe(201)
+    const created = (await createRes.json()) as { id: string }
+
+    const getRes = await api.api.employees[":id"].$get({
+      param: { id: created.id },
+    })
+    expect(getRes.status).toBe(200)
+    const fetched = (await getRes.json()) as { id: string; name: string }
+    expect(fetched.id).toBe(created.id)
+    expect(fetched.name).toBe("Test Get")
+  })
+
+  it("GET /api/employees/:id returns 404 for non-existent employee", async () => {
+    const getRes = await api.api.employees[":id"].$get({
+      param: { id: "00000000-0000-4000-8000-000000000999" },
+    })
+    expect(getRes.status).toBe(404)
+    const body = errorBody.parse(await getRes.json())
+    expect(body.code).toBe("EMPLOYEE_NOT_FOUND")
+  })
+
+  it("PATCH /api/employees/:id updates employee fields", async () => {
+    const createRes = await api.api.employees.$post({
+      json: {
+        name: "Test Patch",
+        phoneNumber: "+919876543888",
+        email: "test.patch@krew.test",
+        departmentId: validDepartmentId,
+        designationId: validDesignationId,
+        roleId: ROLE_IDS.employee,
+      },
+    })
+    expect(createRes.status).toBe(201)
+    const created = (await createRes.json()) as { id: string }
+
+    const patchRes = await api.api.employees[":id"].$patch({
+      param: { id: created.id },
+      json: {
+        name: "Test Patch Updated",
+      },
+    })
+    expect(patchRes.status).toBe(200)
+    const updated = (await patchRes.json()) as { name: string }
+    expect(updated.name).toBe("Test Patch Updated")
+  })
 })

@@ -1,0 +1,225 @@
+import { type MeResponse } from "@krew/contracts-access-control"
+import { ME_QUERY_KEY } from "@krew/feature-access-control/client"
+import { LocalsProvider } from "@krew/locals/client"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import * as React from "react"
+import { renderToString } from "react-dom/server"
+import { describe, expect, it, vi } from "vitest"
+import { employeeKeys } from "../api"
+import { CreateEmployeePageContent } from "./create-employee-page-content"
+import { EditEmployeePageContent } from "./edit-employee-page-content"
+
+const mockDepartments = [
+  { id: "dept-1", name: "Engineering", archivedAt: null },
+]
+
+const mockDesignations = [{ id: "desig-1", name: "Engineer", archivedAt: null }]
+
+const mockRoles = [
+  { id: "role-admin", name: "admin", locked: false },
+  { id: "role-employee", name: "employee", locked: false },
+]
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+  }),
+  useParams: () => ({
+    id: "emp-123",
+  }),
+}))
+
+vi.mock("@/features/departments/api", () => ({
+  useDepartmentsQuery: () => ({
+    data: mockDepartments,
+  }),
+}))
+
+vi.mock("@/features/designations/api", () => ({
+  useDesignationsQuery: () => ({
+    data: mockDesignations,
+  }),
+}))
+
+vi.mock("@/features/roles/api", () => ({
+  rolesQuery: () => ({
+    queryKey: ["roles"],
+    queryFn: () => mockRoles,
+  }),
+}))
+
+vi.mock("@krew/ui/components/select", () => {
+  const Select = ({
+    children,
+    placeholder,
+    value,
+    renderValue,
+  }: {
+    children?: React.ReactNode
+    placeholder?: string
+    value?: string
+    renderValue?: (val: string | null) => React.ReactNode
+  }) => {
+    const rendered = renderValue ? renderValue(value ?? null) : value
+    return (
+      <div data-testid="select-root">
+        <span>{rendered ?? placeholder}</span>
+        <div>{children}</div>
+      </div>
+    )
+  }
+  Select.displayName = "Select"
+
+  const SelectOption = ({
+    children,
+    value,
+    label,
+  }: {
+    children?: React.ReactNode
+    value: string
+    label?: string
+  }) => {
+    return (
+      <div data-value={value} data-label={label}>
+        {children}
+      </div>
+    )
+  }
+  SelectOption.displayName = "SelectOption"
+
+  return { Select, SelectOption }
+})
+
+describe("CreateEmployeePageContent", () => {
+  const baseMe: MeResponse = {
+    id: "00000000-0000-4000-8000-000000000001",
+    name: "Admin User",
+    email: "admin@krew.test",
+    phoneNumber: "+919876543210",
+    designationId: null,
+    role: "admin",
+    rules: {
+      employees: {
+        create: ["all"],
+        edit: ["all"],
+        view: ["all"],
+      },
+    },
+  }
+
+  const renderCreatePage = (meData?: MeResponse) => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+    })
+
+    if (meData) {
+      queryClient.setQueryData(ME_QUERY_KEY, meData)
+    }
+    queryClient.setQueryData(["roles"], mockRoles)
+
+    return renderToString(
+      <QueryClientProvider client={queryClient}>
+        <LocalsProvider>
+          <CreateEmployeePageContent />
+        </LocalsProvider>
+      </QueryClientProvider>
+    )
+  }
+
+  it("renders Add Employee page with form fields", () => {
+    const html = renderCreatePage(baseMe)
+    expect(html).toContain("Add Employee")
+    expect(html).toContain("Full Name")
+    expect(html).toContain("Mobile Number")
+    expect(html).toContain("Work Email")
+    expect(html).toContain("Engineering")
+    expect(html).toContain("Engineer")
+  })
+
+  it("shows Access Denied when user lacks employees.create", () => {
+    const html = renderCreatePage({
+      ...baseMe,
+      rules: {},
+    })
+    expect(html).toContain("Access Denied")
+    expect(html).not.toContain("Full Name")
+  })
+})
+
+describe("EditEmployeePageContent", () => {
+  const baseMe: MeResponse = {
+    id: "00000000-0000-4000-8000-000000000001",
+    name: "Admin User",
+    email: "admin@krew.test",
+    phoneNumber: "+919876543210",
+    designationId: null,
+    role: "admin",
+    rules: {
+      employees: {
+        create: ["all"],
+        edit: ["all"],
+        view: ["all"],
+      },
+    },
+  }
+
+  const mockEmployeeData = {
+    id: "emp-123",
+    name: "Existing Employee",
+    email: "existing@krew.test",
+    phoneNumber: "+919876543211",
+    departmentId: "dept-1",
+    designationId: "desig-1",
+    roleId: "role-employee",
+    image: null,
+    createdAt: new Date().toISOString(),
+    updatedAt: null,
+    archivedAt: null,
+    remark: null,
+  }
+
+  const renderEditPage = (options?: {
+    meData?: MeResponse
+    employeeData?: typeof mockEmployeeData | null
+  }) => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+    })
+
+    queryClient.setQueryData(ME_QUERY_KEY, options?.meData ?? baseMe)
+    queryClient.setQueryData(["roles"], mockRoles)
+
+    if (options?.employeeData !== undefined) {
+      queryClient.setQueryData(
+        employeeKeys.detail("emp-123"),
+        options.employeeData
+      )
+    }
+
+    return renderToString(
+      <QueryClientProvider client={queryClient}>
+        <LocalsProvider>
+          <EditEmployeePageContent id="emp-123" />
+        </LocalsProvider>
+      </QueryClientProvider>
+    )
+  }
+
+  it("renders Edit Employee page and pre-populates existing data", () => {
+    const html = renderEditPage({ employeeData: mockEmployeeData })
+    expect(html).toContain("Edit Employee")
+    expect(html).toContain("Existing Employee")
+    expect(html).toContain("+919876543211")
+    expect(html).toContain("existing@krew.test")
+    expect(html).toContain("Save")
+  })
+
+  it("shows Access Denied when user lacks employees.edit", () => {
+    const html = renderEditPage({
+      meData: { ...baseMe, rules: {} },
+      employeeData: mockEmployeeData,
+    })
+    expect(html).toContain("Access Denied")
+    expect(html).not.toContain("Save")
+  })
+})

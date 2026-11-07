@@ -1,4 +1,8 @@
-import { createEmployeeSchema } from "@krew/contracts-employee"
+import {
+  checkEmployeeAvailabilityQuerySchema,
+  createEmployeeSchema,
+  updateEmployeeSchema,
+} from "@krew/contracts-employee"
 import { Hono } from "hono"
 import { withPolicy } from "../middleware/policy"
 import { validate } from "../middleware/validate"
@@ -6,10 +10,36 @@ import type { Services } from "../services"
 import type { UserEnv } from "../types"
 
 export const createEmployeeRoutes = (services: Services) =>
-  new Hono<UserEnv>().post(
-    "/",
-    withPolicy("employees", "create"),
-    validate("json", createEmployeeSchema),
-    async (c) =>
-      c.json(await services.users.createEmployee(c.req.valid("json")), 201)
-  )
+  new Hono<UserEnv>()
+    .post(
+      "/",
+      withPolicy("employees", "create"),
+      validate("json", createEmployeeSchema),
+      async (c) =>
+        c.json(await services.users.createEmployee(c.req.valid("json")), 201)
+    )
+    .get(
+      "/check-availability",
+      withPolicy("employees", "view"),
+      validate("query", checkEmployeeAvailabilityQuerySchema),
+      async (c) => {
+        const query = c.req.valid("query")
+        return c.json(await services.users.checkAvailability(query), 200)
+      }
+    )
+    .get("/:id", withPolicy("employees", "view"), async (c) => {
+      const id = c.req.param("id")
+      return c.json(await services.users.getEmployeeById(id), 200)
+    })
+    .patch(
+      "/:id",
+      withPolicy("employees", "edit"),
+      validate("json", updateEmployeeSchema),
+      async (c) => {
+        const id = c.req.param("id")
+        return c.json(
+          await services.users.updateEmployee(id, c.req.valid("json")),
+          200
+        )
+      }
+    )
