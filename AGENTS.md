@@ -36,9 +36,12 @@ bun run lint
 bun run typecheck
 bun run test
 bun run build
+bun run verify                # all of the above in order; records the tree so the push hook skips it
+bun run push                  # verify if needed, then git push
+bun run deploy -- <api|web|storybook|all> --pr <n> | --prod   # see docs/ci.md
 ```
 
-Run lint, typecheck and test before you say a change is done.
+Run lint, typecheck and test before you say a change is done. GitHub runs no CI: the git hooks and `bun run deploy` do it all locally ([docs/ci.md](docs/ci.md)).
 
 ## Debugging
 
@@ -59,4 +62,5 @@ bun run db:query "select * from role"   # one statement in a read-only transacti
 - **Before you use, change or add a UI component, read [docs/components.md](docs/components.md)**. Use an existing component before writing markup, and ship a new or changed component's test, story and doc section in the same PR.
 - **Before you open an issue or a PR, read [docs/git-labels.md](docs/git-labels.md)**. A feature or bug-fix PR needs an issue.
 - **Binary files go through Git LFS** (see `.gitattributes` and [docs/README.md](docs/README.md#git-lfs)). Never commit an image, font or video while `git-lfs` is missing.
-- Deploys: [apps/api/README.md](apps/api/README.md).
+- **Never skip the git hooks**: no `git commit -n`, no `--no-verify`, no `HUSKY=0`, no `core.hooksPath` override. They are the only CI. A Claude Code hook blocks these for agents.
+- Deploys: [docs/ci.md](docs/ci.md) and [apps/api/README.md](apps/api/README.md). Run a production deploy or `--target prod` database command only when the developer says so.
