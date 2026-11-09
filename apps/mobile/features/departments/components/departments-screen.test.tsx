@@ -26,6 +26,7 @@ function withHooks() {
       useCallback: <T,>(fn: T) => fn,
       useMemo: <T,>(fn: () => T) => fn(),
       useContext: () => null,
+      useSyncExternalStore: () => 0,
     }
   }
 }
@@ -78,15 +79,61 @@ vi.mock("../api/department-queries", () => ({
 interface TestProps {
   testID?: string
   children?: React.ReactNode
-  onPress?: () => void
+  onPress?: (department?: DepartmentSummaryResponse) => void
   data?: unknown[]
   variant?: string
   background?: string
   resource?: string
   action?: string
+  badge?: boolean | number | string
+  items?: unknown[]
+  open?: boolean
+  department?: DepartmentSummaryResponse
 }
 
 type TestElement = React.ReactElement<TestProps>
+
+function findByTestId(element: unknown, testID: string): TestElement | null {
+  if (!React.isValidElement(element)) return null
+  const el = element as TestElement
+  if (el.props?.testID === testID) return el
+  const children = React.Children.toArray(el.props?.children)
+  for (const child of children) {
+    const found = findByTestId(child, testID)
+    if (found) return found
+  }
+  return null
+}
+
+const mockDept: DepartmentSummaryResponse = {
+  id: "dept-1",
+  name: "Engineering",
+  code: "ENG",
+  slug: "engineering",
+  description: "Software engineering team",
+  leadId: "user-1",
+  lead: { id: "user-1", name: "Alice", email: "alice@krew.dev", image: null },
+  memberCount: 12,
+  createdAt: "2026-01-01T00:00:00.000Z",
+  updatedAt: null,
+  archivedAt: null,
+  remark: null,
+}
+
+const mockArchivedDept: DepartmentSummaryResponse = {
+  id: "dept-archived",
+  name: "Old Team",
+  code: "OLD",
+  slug: "old-team",
+  description: "Archived team",
+  leadId: null,
+  lead: null,
+  memberCount: 0,
+  createdAt: "2026-01-01T00:00:00.000Z",
+  updatedAt: null,
+  archivedAt: "2026-02-01T00:00:00.000Z",
+  remark: "Closed",
+}
 
 describe("DepartmentsScreen", () => {
   beforeEach(() => {
@@ -105,46 +152,91 @@ describe("DepartmentsScreen", () => {
     const screen = DepartmentsScreen({}) as TestElement
     expect(screen.props.testID).toBe("departments-screen")
 
-    const children = React.Children.toArray(
-      screen.props.children
-    ) as TestElement[]
-    const header = children[0]!
-
-    expect(header.props.background).toBe("none")
-
-    const headerChildren = React.Children.toArray(
-      header.props.children
-    ) as TestElement[]
-    const backBtn = headerChildren[0]!
-    expect(backBtn.props.testID).toBe("departments-back-button")
-
-    backBtn.props.onPress?.()
+    const backBtn = findByTestId(screen, "departments-back-button")
+    expect(backBtn).not.toBeNull()
+    backBtn?.props?.onPress?.()
     expect(router.back).toHaveBeenCalled()
 
-    const actions = headerChildren.find(
-      (c) => c.props.testID !== "departments-back-button" && c.props.children
-    )
-    const actionItems = React.Children.toArray(
-      actions?.props.children
-    ) as TestElement[]
-    expect(
-      actionItems.some((a) => a.props.testID === "departments-create-action")
-    ).toBe(false)
+    const createAction = findByTestId(screen, "departments-create-action")
+    expect(createAction).toBeNull()
   })
 
-  it("renders Archived filter chip", () => {
+  it("renders filter toggle in header when departments exist", () => {
+    mockUseDepartmentsQuery.mockReturnValue({
+      data: [mockDept],
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: vi.fn(),
+    })
+
     const screen = DepartmentsScreen({}) as TestElement
-    const children = React.Children.toArray(
-      screen.props.children
-    ) as TestElement[]
-    const filterRow = children[1]!
-    const filterChips = React.Children.toArray(
-      filterRow.props.children
-    ) as TestElement[]
-    const archivedChip = filterChips.find(
-      (c) => c.props?.testID === "departments-filter-archived"
-    )
-    expect(archivedChip).toBeDefined()
+    const filterToggle = findByTestId(screen, "departments-filter-toggle")
+    expect(filterToggle).not.toBeNull()
+    expect(filterToggle?.props.badge).toBe(false)
+  })
+
+  it("indicates active filter badge dot when status is archived", () => {
+    mockUseDepartmentsQuery.mockReturnValue({
+      data: [mockArchivedDept],
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: vi.fn(),
+    })
+
+    if (internals) {
+      internals.H = {
+        useRef: <T,>(val: T) => ({ current: val }),
+        useState: (init: unknown) => {
+          if (init === "active") return ["archived", vi.fn()]
+          return [init, vi.fn()]
+        },
+        useEffect: () => {},
+        useCallback: <T,>(fn: T) => fn,
+        useMemo: <T,>(fn: () => T) => fn(),
+        useContext: () => null,
+        useSyncExternalStore: () => 0,
+      }
+    }
+
+    const screen = DepartmentsScreen({}) as TestElement
+    const filterToggle = findByTestId(screen, "departments-filter-toggle")
+    expect(filterToggle).not.toBeNull()
+    expect(filterToggle?.props.badge).toBe(true)
+
+    const appliedChips = findByTestId(screen, "applied-filter-chips")
+    expect(appliedChips).not.toBeNull()
+  })
+
+  it("hides search and filter header actions when error is present", () => {
+    mockUseDepartmentsQuery.mockReturnValue({
+      data: [],
+      isLoading: false,
+      isFetching: false,
+      error: new Error("Network error"),
+      refetch: vi.fn(),
+    })
+
+    const screen = DepartmentsScreen({}) as TestElement
+    expect(findByTestId(screen, "departments-error-state")).not.toBeNull()
+    expect(findByTestId(screen, "departments-filter-toggle")).toBeNull()
+    expect(findByTestId(screen, "departments-search-toggle")).toBeNull()
+  })
+
+  it("hides search and filter header actions when list has 0 records and no filters", () => {
+    mockUseDepartmentsQuery.mockReturnValue({
+      data: [],
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: vi.fn(),
+    })
+
+    const screen = DepartmentsScreen({}) as TestElement
+    expect(findByTestId(screen, "departments-empty-state")).not.toBeNull()
+    expect(findByTestId(screen, "departments-filter-toggle")).toBeNull()
+    expect(findByTestId(screen, "departments-search-toggle")).toBeNull()
   })
 
   it("renders FloatingActionButton for create when permission granted", () => {
@@ -152,15 +244,9 @@ describe("DepartmentsScreen", () => {
     const screen = DepartmentsScreen({
       onCreatePress: handleCreate,
     }) as TestElement
-    const children = React.Children.toArray(
-      screen.props.children
-    ) as TestElement[]
-    const hasPermission = children.find(
-      (c) => c.props?.resource === "departments" && c.props?.action === "create"
-    )
-    expect(hasPermission).toBeDefined()
-    const fab = hasPermission?.props?.children as TestElement
-    expect(fab?.props?.testID).toBe("departments-create-fab")
+
+    const fab = findByTestId(screen, "departments-create-fab")
+    expect(fab).not.toBeNull()
     fab?.props?.onPress?.()
     expect(handleCreate).toHaveBeenCalledTimes(1)
   })
@@ -175,13 +261,7 @@ describe("DepartmentsScreen", () => {
     })
 
     const screen = DepartmentsScreen({}) as TestElement
-    const children = React.Children.toArray(
-      screen.props.children
-    ) as TestElement[]
-    const loadingView = children.find(
-      (c) => c.props?.testID === "departments-loading-skeletons"
-    )
-    expect(loadingView).toBeDefined()
+    expect(findByTestId(screen, "departments-loading-skeletons")).not.toBeNull()
   })
 
   it("shows empty state when data is empty and not loading", () => {
@@ -194,31 +274,10 @@ describe("DepartmentsScreen", () => {
     })
 
     const screen = DepartmentsScreen({}) as TestElement
-    const children = React.Children.toArray(
-      screen.props.children
-    ) as TestElement[]
-    const emptyView = children.find(
-      (c) => c.props?.testID === "departments-empty-state"
-    )
-    expect(emptyView).toBeDefined()
+    expect(findByTestId(screen, "departments-empty-state")).not.toBeNull()
   })
 
   it("renders departments list when items exist", () => {
-    const mockDept: DepartmentSummaryResponse = {
-      id: "dept-1",
-      name: "Engineering",
-      code: "ENG",
-      slug: "engineering",
-      description: "Software engineering team",
-      leadId: null,
-      lead: null,
-      memberCount: 12,
-      createdAt: "2026-01-01T00:00:00.000Z",
-      updatedAt: null,
-      archivedAt: null,
-      remark: null,
-    }
-
     mockUseDepartmentsQuery.mockReturnValue({
       data: [mockDept],
       isLoading: false,
@@ -228,32 +287,12 @@ describe("DepartmentsScreen", () => {
     })
 
     const screen = DepartmentsScreen({}) as TestElement
-    const children = React.Children.toArray(
-      screen.props.children
-    ) as TestElement[]
-    const listView = children.find(
-      (c) => c.props?.testID === "departments-list"
-    )
-    expect(listView).toBeDefined()
+    const listView = findByTestId(screen, "departments-list")
+    expect(listView).not.toBeNull()
     expect(listView?.props?.data?.length).toBe(1)
   })
 
-  it("renders card with title, 3-dot action button, code, count badge, and no description", () => {
-    const mockDept: DepartmentSummaryResponse = {
-      id: "dept-1",
-      name: "Engineering",
-      code: "ENG",
-      slug: "engineering",
-      description: "Software engineering team",
-      leadId: null,
-      lead: null,
-      memberCount: 12,
-      createdAt: "2026-01-01T00:00:00.000Z",
-      updatedAt: null,
-      archivedAt: null,
-      remark: null,
-    }
-
+  it("renders DepartmentCard via renderItem", () => {
     mockUseDepartmentsQuery.mockReturnValue({
       data: [mockDept],
       isLoading: false,
@@ -263,112 +302,18 @@ describe("DepartmentsScreen", () => {
     })
 
     const screen = DepartmentsScreen({}) as TestElement
-    const children = React.Children.toArray(
-      screen.props.children
-    ) as TestElement[]
-    const listView = children.find(
-      (c) => c.props?.testID === "departments-list"
-    ) as TestElement & {
+    const listView = findByTestId(screen, "departments-list") as TestElement & {
       props: {
         renderItem: (info: { item: DepartmentSummaryResponse }) => TestElement
       }
     }
 
     const card = listView.props.renderItem({ item: mockDept })
-    const cardChildren = React.Children.toArray(
-      card.props.children
-    ) as TestElement[]
-
-    // Row 1 should have title and 3-dot actions button
-    const row1 = cardChildren[0]!
-    const row1Children = React.Children.toArray(
-      row1.props.children
-    ) as TestElement[]
-    const actionsBtn = row1Children.find(
-      (c) => c.props?.testID === "department-actions-dept-1"
-    )
-    expect(actionsBtn).toBeDefined()
-
-    // Row 2 should have code and member badge
-    const row2 = cardChildren[1]!
-    expect(row2).toBeDefined()
-
-    // Description shouldn't be present as a child of the card
-    expect(cardChildren.length).toBe(2)
-  })
-
-  it("renders restore button instead of 3-dot button when department is archived", () => {
-    const mockArchivedDept: DepartmentSummaryResponse = {
-      id: "dept-archived",
-      name: "Old Team",
-      code: "OLD",
-      slug: "old-team",
-      description: "Archived team",
-      leadId: null,
-      lead: null,
-      memberCount: 0,
-      createdAt: "2026-01-01T00:00:00.000Z",
-      updatedAt: null,
-      archivedAt: "2026-02-01T00:00:00.000Z",
-      remark: "Closed",
-    }
-
-    mockUseDepartmentsQuery.mockReturnValue({
-      data: [mockArchivedDept],
-      isLoading: false,
-      isFetching: false,
-      error: null,
-      refetch: vi.fn(),
-    })
-
-    const screen = DepartmentsScreen({}) as TestElement
-    const children = React.Children.toArray(
-      screen.props.children
-    ) as TestElement[]
-    const listView = children.find(
-      (c) => c.props?.testID === "departments-list"
-    ) as TestElement & {
-      props: {
-        renderItem: (info: { item: DepartmentSummaryResponse }) => TestElement
-      }
-    }
-
-    const card = listView.props.renderItem({ item: mockArchivedDept })
-    const cardChildren = React.Children.toArray(
-      card.props.children
-    ) as TestElement[]
-
-    const row1 = cardChildren[0]!
-    const row1Children = React.Children.toArray(
-      row1.props.children
-    ) as TestElement[]
-    const restoreBtn = row1Children.find(
-      (c) => c.props?.testID === "department-restore-dept-archived"
-    )
-    const actionsBtn = row1Children.find(
-      (c) => c.props?.testID === "department-actions-dept-archived"
-    )
-
-    expect(restoreBtn).toBeDefined()
-    expect(actionsBtn).toBeUndefined()
+    expect(card).toBeDefined()
+    expect(card.props.department).toEqual(mockDept)
   })
 
   it("navigates to /departments/[slug] when department card is pressed and user has designations.view", () => {
-    const mockDept: DepartmentSummaryResponse = {
-      id: "dept-1",
-      name: "Engineering",
-      code: "ENG",
-      slug: "engineering",
-      description: "Software engineering team",
-      leadId: null,
-      lead: null,
-      memberCount: 12,
-      createdAt: "2026-01-01T00:00:00.000Z",
-      updatedAt: null,
-      archivedAt: null,
-      remark: null,
-    }
-
     mockUseDepartmentsQuery.mockReturnValue({
       data: [mockDept],
       isLoading: false,
@@ -378,20 +323,39 @@ describe("DepartmentsScreen", () => {
     })
 
     const screen = DepartmentsScreen({}) as TestElement
-    const children = React.Children.toArray(
-      screen.props.children
-    ) as TestElement[]
-    const listView = children.find(
-      (c) => c.props?.testID === "departments-list"
-    ) as TestElement & {
+    const listView = findByTestId(screen, "departments-list") as TestElement & {
       props: {
         renderItem: (info: { item: DepartmentSummaryResponse }) => TestElement
       }
     }
 
     const card = listView.props.renderItem({ item: mockDept })
-    card.props.onPress?.()
+    card.props.onPress?.(mockDept)
 
     expect(router.push).toHaveBeenCalledWith("/departments/engineering")
+  })
+
+  it("calls custom onDepartmentPress when provided", () => {
+    mockUseDepartmentsQuery.mockReturnValue({
+      data: [mockDept],
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: vi.fn(),
+    })
+
+    const onDepartmentPress = vi.fn()
+    const screen = DepartmentsScreen({ onDepartmentPress }) as TestElement
+    const listView = findByTestId(screen, "departments-list") as TestElement & {
+      props: {
+        renderItem: (info: { item: DepartmentSummaryResponse }) => TestElement
+      }
+    }
+
+    const card = listView.props.renderItem({ item: mockDept })
+    card.props.onPress?.(mockDept)
+
+    expect(onDepartmentPress).toHaveBeenCalledWith(mockDept)
+    expect(router.push).not.toHaveBeenCalled()
   })
 })

@@ -1,6 +1,5 @@
 import { HasPermission, usePermissions } from "@/lib/access-control"
 import { useT } from "@krew/locals/client"
-import { Badge } from "@krew/ui-native/components/badge"
 import { Button } from "@krew/ui-native/components/button"
 import { Header } from "@krew/ui-native/components/header"
 import { Icon } from "@krew/ui-native/components/icon"
@@ -10,22 +9,18 @@ import { router } from "expo-router"
 import { FlatList, RefreshControl, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useDepartmentsScreen } from "../hooks/use-departments-screen"
-import type { DepartmentSummaryResponse } from "../types"
+import type {
+  DepartmentSummaryResponse,
+  DepartmentsScreenProps,
+} from "../types"
+import { AppliedFilterChips } from "./applied-filter-chips"
 import { ArchiveDepartmentSheet } from "./archive-department-sheet"
 import { CreateDepartmentSheet } from "./create-department-sheet"
-import { DepartmentActionMenu } from "./department-action-menu"
+import { DepartmentCard } from "./department-card"
+import { DepartmentFilterSheet } from "./department-filter-sheet"
 import { DepartmentFormSheet } from "./department-form-sheet"
-import { FilterChip } from "./filter-chip"
 import { FloatingActionButton } from "./floating-action-button"
 import { RestoreDepartmentAlert } from "./restore-department-alert"
-
-export interface DepartmentsScreenProps {
-  onCreatePress?: () => void
-  onDepartmentPress?: (department: DepartmentSummaryResponse) => void
-  onEditPress?: (department: DepartmentSummaryResponse) => void
-  onArchivePress?: (department: DepartmentSummaryResponse) => void
-  onRestorePress?: (department: DepartmentSummaryResponse) => void
-}
 
 export function DepartmentsScreen({
   onCreatePress,
@@ -48,13 +43,18 @@ export function DepartmentsScreen({
     setArchiveOpen,
     restoreAlertOpen,
     setRestoreAlertOpen,
+    filterOpen,
+    setFilterOpen,
     selectedDepartment,
     statusTab,
-    toggleStatusTab,
     search,
     setSearch,
     searchOpen,
     setSearchOpen,
+    hasActiveFilters,
+    appliedFilters,
+    handleApplyFilters,
+    handleClearFilters,
     handleCloseSearch,
     handleCreatePress,
     handleEditPress,
@@ -73,88 +73,21 @@ export function DepartmentsScreen({
     onRestorePress,
   })
 
-  const renderItem = ({ item }: { item: DepartmentSummaryResponse }) => {
-    const memberCount = item.memberCount ?? 0
-    const countText = `${memberCount} ${memberCount === 1 ? t("department.table.member") : t("department.table.membersPlural")}`
-    const isArchived = Boolean(item.archivedAt) || statusTab === "archived"
-
-    const handleCardPress = () => {
-      if (onDepartmentPress) {
-        onDepartmentPress(item)
-        return
-      }
-      if (canViewDesignations) {
-        router.push(`/departments/${item.slug}`)
-      }
+  const handleCardPress = (department: DepartmentSummaryResponse) => {
+    if (onDepartmentPress) {
+      onDepartmentPress(department)
+      return
     }
-
-    return (
-      <Button
-        variant="secondary"
-        onPress={handleCardPress}
-        testID={`department-item-${item.id}`}
-        className="w-full flex-col items-stretch justify-start rounded-card p-4 shadow-none mb-3"
-      >
-        <View className="w-full flex-row items-center justify-between">
-          <Typography
-            variant="subhead-16"
-            color="text"
-            numberOfLines={1}
-            className="flex-1 pr-2"
-          >
-            {item.name}
-          </Typography>
-
-          {isArchived ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 w-8 min-h-0 p-0 -mr-2 -my-1 rounded-chip items-center justify-center"
-              accessibilityLabel={t("department.actions.unarchive")}
-              testID={`department-restore-${item.id}`}
-              onPress={(e) => {
-                e?.stopPropagation?.()
-                handleRestorePress(item)
-              }}
-            >
-              <Icon name="ArrowsClockwise" size={20} color="text-muted" />
-            </Button>
-          ) : (
-            <DepartmentActionMenu
-              department={item}
-              testID={`department-actions-${item.id}`}
-              onEditPress={handleEditPress}
-              onArchivePress={handleArchivePress}
-            />
-          )}
-        </View>
-
-        <View className="w-full mt-2 flex-row items-center justify-between">
-          <View className="flex-1 flex-row items-center gap-2 pr-2">
-            <Typography variant="caption-12-medium" color="text-muted">
-              {item.code}
-            </Typography>
-            {item.lead?.name ? (
-              <>
-                <View className="h-1 w-1 rounded-full bg-border" />
-                <Typography
-                  variant="caption-12"
-                  color="text-muted"
-                  numberOfLines={1}
-                >
-                  {item.lead.name}
-                </Typography>
-              </>
-            ) : null}
-          </View>
-
-          <Badge variant="neutral">
-            <Badge.Label>{countText}</Badge.Label>
-          </Badge>
-        </View>
-      </Button>
-    )
+    if (canViewDesignations) {
+      router.push(`/departments/${department.slug}`)
+    }
   }
+
+  const hasSearch = Boolean(search.trim())
+  const hasFilters = hasActiveFilters || hasSearch
+  const isZeroRecordsUnfiltered =
+    !isLoading && !error && departments.length === 0 && !hasFilters
+  const showHeaderActions = !searchOpen && !error && !isZeroRecordsUnfiltered
 
   return (
     <View testID="departments-screen" className="flex-1 bg-bg">
@@ -186,28 +119,34 @@ export function DepartmentsScreen({
         </Header.Content>
 
         <Header.Actions>
-          {!searchOpen ? (
-            <Header.Action
-              icon="Search"
-              accessibilityLabel={t("department.searchPlaceholder")}
-              onPress={() => setSearchOpen(true)}
-              testID="departments-search-toggle"
-            />
+          {showHeaderActions ? (
+            <>
+              <Header.Action
+                icon="Filter"
+                badge={hasActiveFilters}
+                accessibilityLabel={t("department.filters.title")}
+                onPress={() => setFilterOpen(true)}
+                testID="departments-filter-toggle"
+              />
+              <Header.Action
+                icon="Search"
+                accessibilityLabel={t("department.searchPlaceholder")}
+                onPress={() => setSearchOpen(true)}
+                testID="departments-search-toggle"
+              />
+            </>
           ) : null}
         </Header.Actions>
       </Header>
 
-      {/* Filter chips (aligned with header px-4) */}
-      <View className="flex-row items-center px-4 py-2">
-        <FilterChip
-          label={t("department.status.archived")}
-          selected={statusTab === "archived"}
-          onPress={toggleStatusTab}
-          testID="departments-filter-archived"
+      {!error && (
+        <AppliedFilterChips
+          testID="applied-filter-chips"
+          items={appliedFilters}
+          onClearAll={handleClearFilters}
         />
-      </View>
+      )}
 
-      {/* Body */}
       {isLoading ? (
         <View
           className="px-4 py-3 gap-3"
@@ -283,7 +222,15 @@ export function DepartmentsScreen({
         <FlatList
           data={departments}
           keyExtractor={(item) => item.id}
-          renderItem={renderItem}
+          renderItem={({ item }) => (
+            <DepartmentCard
+              department={item}
+              onPress={handleCardPress}
+              onEditPress={handleEditPress}
+              onArchivePress={handleArchivePress}
+              onRestorePress={handleRestorePress}
+            />
+          )}
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingTop: 8,
@@ -302,7 +249,6 @@ export function DepartmentsScreen({
         />
       )}
 
-      {/* Floating Action Button (aligned with right 16) */}
       <HasPermission resource="departments" action="create" fallback={null}>
         <FloatingActionButton
           onPress={handleCreatePress}
@@ -316,17 +262,21 @@ export function DepartmentsScreen({
         />
       </HasPermission>
 
-      {/* Create Department BottomSheet */}
+      <DepartmentFilterSheet
+        open={filterOpen}
+        onOpenChange={setFilterOpen}
+        status={statusTab}
+        onApply={handleApplyFilters}
+      />
+
       <CreateDepartmentSheet open={createOpen} onOpenChange={setCreateOpen} />
 
-      {/* Edit Department BottomSheet */}
       <DepartmentFormSheet
         open={editOpen}
         onOpenChange={setEditOpen}
         department={selectedDepartment}
       />
 
-      {/* Archive Confirmation Sheet */}
       <ArchiveDepartmentSheet
         open={archiveOpen}
         onOpenChange={setArchiveOpen}
@@ -334,7 +284,6 @@ export function DepartmentsScreen({
         onSuccess={() => void refetch()}
       />
 
-      {/* Restore Department Confirmation Alert */}
       <RestoreDepartmentAlert
         open={restoreAlertOpen}
         onOpenChange={setRestoreAlertOpen}
