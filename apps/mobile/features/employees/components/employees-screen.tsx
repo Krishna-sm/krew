@@ -80,6 +80,12 @@ export function EmployeesScreen({
     }
   }
 
+  const hasSearch = Boolean(search.trim())
+  const hasFilters = hasActiveFilters || hasSearch
+  const isZeroRecordsUnfiltered =
+    !isLoading && !error && employees.length === 0 && !hasFilters
+  const showHeaderActions = !searchOpen && !error && !isZeroRecordsUnfiltered
+
   return (
     <View testID="employees-screen" className="flex-1 bg-bg">
       <Header topInset={insets.top} background="none">
@@ -110,7 +116,7 @@ export function EmployeesScreen({
         </Header.Content>
 
         <Header.Actions>
-          {!searchOpen ? (
+          {showHeaderActions ? (
             <>
               <Header.Action
                 icon="Filter"
@@ -130,10 +136,12 @@ export function EmployeesScreen({
         </Header.Actions>
       </Header>
 
-      <AppliedFilterChips
-        items={appliedFilters}
-        onClearAll={handleClearFilters}
-      />
+      {!error && (
+        <AppliedFilterChips
+          items={appliedFilters}
+          onClearAll={handleClearFilters}
+        />
+      )}
 
       {isLoading ? (
         <View className="px-4 py-3 gap-3" testID="employees-loading-skeletons">

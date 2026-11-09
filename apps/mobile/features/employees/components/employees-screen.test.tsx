@@ -96,6 +96,18 @@ interface TestProps {
 
 type TestElement = React.ReactElement<TestProps>
 
+function findByTestId(element: unknown, testID: string): TestElement | null {
+  if (!React.isValidElement(element)) return null
+  const el = element as TestElement
+  if (el.props?.testID === testID) return el
+  const children = React.Children.toArray(el.props?.children)
+  for (const child of children) {
+    const found = findByTestId(child, testID)
+    if (found) return found
+  }
+  return null
+}
+
 const mockEmployee: EmployeeSummaryResponse = {
   id: "emp-101",
   name: "Screen Test User",
@@ -164,5 +176,59 @@ describe("EmployeesScreen", () => {
     const element = EmployeesScreen({}) as TestElement
     expect(element).toBeDefined()
     expect(element.props.testID).toBe("employees-screen")
+  })
+
+  it("hides search and filter header actions when error is present", () => {
+    mockUseInfiniteEmployeesQuery.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isFetching: false,
+      isFetchingNextPage: false,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      error: new Error("fetch failed: Could not connect to the server."),
+      refetch: vi.fn(),
+    })
+
+    const screen = EmployeesScreen({}) as TestElement
+    expect(findByTestId(screen, "employees-error-state")).not.toBeNull()
+    expect(findByTestId(screen, "employees-filter-toggle")).toBeNull()
+    expect(findByTestId(screen, "employees-search-toggle")).toBeNull()
+  })
+
+  it("hides search and filter header actions when list has 0 records and no filters are applied", () => {
+    mockUseInfiniteEmployeesQuery.mockReturnValue({
+      data: { pages: [{ items: [], totalCount: 0 }] },
+      isLoading: false,
+      isFetching: false,
+      isFetchingNextPage: false,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      error: null,
+      refetch: vi.fn(),
+    })
+
+    const screen = EmployeesScreen({}) as TestElement
+    expect(findByTestId(screen, "employees-empty-state")).not.toBeNull()
+    expect(findByTestId(screen, "employees-filter-toggle")).toBeNull()
+    expect(findByTestId(screen, "employees-search-toggle")).toBeNull()
+  })
+
+  it("shows search and filter header actions when employees are present", () => {
+    mockUseInfiniteEmployeesQuery.mockReturnValue({
+      data: { pages: [{ items: [mockEmployee], totalCount: 1 }] },
+      isLoading: false,
+      isFetching: false,
+      isFetchingNextPage: false,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      error: null,
+      refetch: vi.fn(),
+    })
+
+    const screen = EmployeesScreen({}) as TestElement
+    expect(findByTestId(screen, "employees-list")).not.toBeNull()
+    expect(findByTestId(screen, "employees-filter-toggle")).not.toBeNull()
+    expect(findByTestId(screen, "employees-search-toggle")).not.toBeNull()
   })
 })
