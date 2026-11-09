@@ -40,6 +40,8 @@ Enforced by:
 | `signIn`       | Sign in       | Start signing in                                                           |
 | `signOut`      | Sign out      | End the session                                                            |
 | `punch`        | Punch         | Record attendance                                                          |
+| `punchIn`      | Punch in      | Check in at start of shift                                                 |
+| `punchOut`     | Punch out     | Check out at end of shift                                                  |
 | `allow`        | Allow         | Grant a permission the app asks for                                        |
 | `openSettings` | Open settings | Go to the system settings to change a permission                           |
 | `turnOn`       | Turn on       | Turn on a device service, such as location                                 |

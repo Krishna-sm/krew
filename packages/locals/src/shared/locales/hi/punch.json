@@ -1,7 +1,18 @@
 {
   "title": "पंच",
+  "punchIn": "पंच इन",
+  "punchOut": "पंच आउट",
+  "punchInLabel": "पंच इन :",
+  "punchOutLabel": "पंच आउट :",
+  "hours": "{{count}} घंटे",
+  "success": {
+    "punchedIn": "सफलतापूर्वक पंच इन किया गया",
+    "punchedOut": "सफलतापूर्वक पंच आउट किया गया"
+  },
   "errors": {
     "locationUnavailable": "आपकी लोकेशन नहीं मिल सकी",
-    "locationUnavailableDescription": "खुली जगह पर जाएँ और पुन: प्रयास करें।"
+    "locationUnavailableDescription": "खुली जगह पर जाएँ और पुन: प्रयास करें।",
+    "networkOffline": "इंटरनेट कनेक्शन नहीं है",
+    "networkOfflineDescription": "पंच इन या आउट करने के लिए इंटरनेट से कनेक्ट करें।"
   }
 }
