@@ -1,14 +1,10 @@
 "use client"
 
 import {
-  dayOverrideFormMessages,
-  dayOverrideFormSchema,
   SCHEDULE_TYPE,
   WORK_MODE,
-  type DayOverrideFormValues,
   type ResolvedDaySchedule,
 } from "@krew/contracts-shift"
-import { createZodResolver } from "@krew/infra/forms"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
 import { Button } from "@krew/ui/components/button"
@@ -18,9 +14,8 @@ import { Modal } from "@krew/ui/components/modal"
 import { Tabs } from "@krew/ui/components/tabs"
 import { Textarea } from "@krew/ui/components/textarea"
 import { TimePicker } from "@krew/ui/components/time-picker"
-import * as React from "react"
-import { Controller, useForm, useWatch } from "react-hook-form"
-import { useDeleteDayOverrideMutation, useSetDayOverrideMutation } from "../api"
+import { Controller } from "react-hook-form"
+import { useDayOverride } from "../hooks"
 
 export interface DayOverrideDialogProps {
   open: boolean
@@ -39,87 +34,27 @@ function DayOverrideDialogForm({
   onClose: () => void
 }) {
   const { t } = useT()
-  const setOverrideMutation = useSetDayOverrideMutation()
-  const deleteOverrideMutation = useDeleteDayOverrideMutation()
-  const [serverError, setServerError] = React.useState<string | null>(null)
-
   const {
-    register,
-    handleSubmit,
-    control,
-    clearErrors,
-    formState: { errors },
-  } = useForm<DayOverrideFormValues>({
-    resolver: createZodResolver(dayOverrideFormSchema, dayOverrideFormMessages),
-    defaultValues: {
-      scheduleType:
-        day.dayType === SCHEDULE_TYPE.WEEK_OFF
-          ? SCHEDULE_TYPE.WEEK_OFF
-          : SCHEDULE_TYPE.WORKING_DAY,
-      workMode: day.workMode,
-      startTime: day.startTime ? day.startTime.slice(0, 5) : "",
-      endTime: day.endTime ? day.endTime.slice(0, 5) : "",
-      reason: day.overrideReason ?? "",
+    form: {
+      register,
+      handleSubmit,
+      control,
+      clearErrors,
+      formState: { errors },
     },
+    scheduleType,
+    serverError,
+    setServerError,
+    saveOverride,
+    revertOverride,
+    isSaving,
+    isReverting,
+    formattedDate,
+  } = useDayOverride({
+    employeeId,
+    day,
+    onSuccess: onClose,
   })
-
-  const scheduleType = useWatch({ control, name: "scheduleType" })
-
-  const handleSave = async (data: DayOverrideFormValues) => {
-    setServerError(null)
-
-    try {
-      await setOverrideMutation.mutateAsync({
-        id: employeeId,
-        input: {
-          date: day.date,
-          isOff: data.scheduleType === SCHEDULE_TYPE.WEEK_OFF,
-          overrideWorkMode:
-            data.scheduleType === SCHEDULE_TYPE.WORKING_DAY
-              ? data.workMode
-              : undefined,
-          overrideStartTime:
-            data.scheduleType === SCHEDULE_TYPE.WORKING_DAY && data.startTime
-              ? `${data.startTime.slice(0, 5)}:00`
-              : undefined,
-          overrideEndTime:
-            data.scheduleType === SCHEDULE_TYPE.WORKING_DAY && data.endTime
-              ? `${data.endTime.slice(0, 5)}:00`
-              : undefined,
-          reason: data.reason.trim(),
-        },
-      })
-      onClose()
-    } catch (err) {
-      setServerError(
-        err instanceof Error ? err.message : "Failed to set day override"
-      )
-    }
-  }
-
-  const handleRevert = async () => {
-    try {
-      await deleteOverrideMutation.mutateAsync({
-        id: employeeId,
-        date: day.date,
-      })
-      onClose()
-    } catch (err) {
-      setServerError(
-        err instanceof Error ? err.message : "Failed to revert override"
-      )
-    }
-  }
-
-  const formattedDate = new Date(`${day.date}T00:00:00Z`).toLocaleDateString(
-    undefined,
-    {
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    }
-  )
 
   return (
     <>
@@ -138,7 +73,7 @@ function DayOverrideDialogForm({
         <Modal.CloseButton />
       </Modal.Header>
 
-      <form onSubmit={handleSubmit(handleSave)} noValidate>
+      <form onSubmit={handleSubmit(saveOverride)} noValidate>
         <Modal.Body className="space-y-4">
           {serverError && (
             <div className="rounded-card border border-status-rejected-bg bg-status-rejected-bg/20 p-3 text-caption-12 text-status-rejected">
@@ -306,11 +241,8 @@ function DayOverrideDialogForm({
               type="button"
               variant="destructive"
               size="sm"
-              onClick={handleRevert}
-              disabled={
-                deleteOverrideMutation.isPending ||
-                setOverrideMutation.isPending
-              }
+              onClick={revertOverride}
+              disabled={isReverting || isSaving}
               className="w-full sm:w-auto"
             >
               {t("common.actions.restore")}
@@ -325,7 +257,7 @@ function DayOverrideDialogForm({
               variant="ghost"
               size="sm"
               onClick={onClose}
-              disabled={setOverrideMutation.isPending}
+              disabled={isSaving || isReverting}
               className="w-full sm:w-auto"
             >
               {t("common.actions.cancel")}
@@ -334,8 +266,8 @@ function DayOverrideDialogForm({
               type="submit"
               variant="primary"
               size="sm"
-              loading={setOverrideMutation.isPending}
-              disabled={setOverrideMutation.isPending}
+              loading={isSaving}
+              disabled={isSaving || isReverting}
               className="w-full sm:w-auto"
             >
               {t("common.actions.save")}

@@ -34,6 +34,7 @@ export const DAY_TYPE = {
 } as const
 
 export const dayOfWeekSchema = z.number().int().min(0).max(6)
+export type DayOfWeek = z.infer<typeof dayOfWeekSchema>
 
 export const timeStringSchema = z
   .string()

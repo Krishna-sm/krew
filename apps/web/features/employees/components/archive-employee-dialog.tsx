@@ -5,6 +5,7 @@ import {
   employeeFormMessages,
   type EmployeeSummaryResponse,
 } from "@krew/contracts-employee"
+import { applyApiFormError } from "@krew/infra/api-error"
 import { createZodResolver } from "@krew/infra/forms"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
@@ -42,6 +43,7 @@ export function ArchiveEmployeeDialog({
     register,
     handleSubmit,
     reset,
+    setError,
     clearErrors,
     formState: { errors },
   } = useForm<ArchiveFormValues>({
@@ -67,18 +69,19 @@ export function ArchiveEmployeeDialog({
       await onConfirm(employee.id, data.remark)
       handleClose(false)
     } catch (err: unknown) {
-      const apiErr = err as { code?: string; message?: string }
-      if (apiErr?.code === "CANNOT_ARCHIVE_SELF") {
-        setServerError(t("employee.errors.cannotArchiveSelf"))
-      } else if (apiErr?.code === "CANNOT_ARCHIVE_SUPER_ADMIN") {
-        setServerError(t("employee.errors.cannotArchiveSuperAdmin"))
-      } else if (apiErr?.code === "EMPLOYEE_ALREADY_ARCHIVED") {
-        setServerError(t("employee.errors.alreadyArchived"))
-      } else if (apiErr?.message) {
-        setServerError(apiErr.message)
-      } else {
-        setServerError(t("employee.notifications.archiveFailed"))
-      }
+      applyApiFormError(err, {
+        setError,
+        setServerError,
+        messageMap: {
+          CANNOT_ARCHIVE_SELF: t("employee.errors.cannotArchiveSelf"),
+          CANNOT_ARCHIVE_SUPER_ADMIN: t(
+            "employee.errors.cannotArchiveSuperAdmin"
+          ),
+          EMPLOYEE_ALREADY_ARCHIVED: t("employee.errors.alreadyArchived"),
+        },
+        fallbackMessage: t("employee.notifications.archiveFailed"),
+        action: "archive employee",
+      })
     }
   }
 

@@ -1,14 +1,10 @@
 "use client"
 
 import {
-  bulkScheduleUpdateFormMessages,
-  bulkScheduleUpdateFormSchema,
   SCHEDULE_UPDATE_TYPE,
   WORK_MODE,
-  type BulkScheduleUpdateFormValues,
   type WorkMode,
 } from "@krew/contracts-shift"
-import { createZodResolver } from "@krew/infra/forms"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Field } from "@krew/ui/components/field"
@@ -18,9 +14,8 @@ import { Modal } from "@krew/ui/components/modal"
 import { Select, SelectOption } from "@krew/ui/components/select"
 import { Tabs } from "@krew/ui/components/tabs"
 import { TimePicker } from "@krew/ui/components/time-picker"
-import * as React from "react"
-import { Controller, useForm, useWatch } from "react-hook-form"
-import { useBulkUpdateSchedulesMutation } from "../api"
+import { Controller } from "react-hook-form"
+import { useBulkScheduleUpdate } from "../hooks"
 
 export interface BulkUpdateScheduleDialogProps {
   open: boolean
@@ -46,79 +41,33 @@ export function BulkUpdateScheduleDialog({
   onSuccess,
 }: BulkUpdateScheduleDialogProps) {
   const { t } = useT()
-  const bulkMutation = useBulkUpdateSchedulesMutation()
-  const [serverError, setServerError] = React.useState<string | null>(null)
-
   const {
-    register,
-    handleSubmit,
-    control,
-    reset,
-    clearErrors,
-    formState: { errors },
-  } = useForm<BulkScheduleUpdateFormValues>({
-    resolver: createZodResolver(
-      bulkScheduleUpdateFormSchema,
-      bulkScheduleUpdateFormMessages
-    ),
-    defaultValues: {
-      updateType: SCHEDULE_UPDATE_TYPE.TIMING,
-      startTime: "",
-      endTime: "",
-      graceMinutes: undefined,
-      selectedDay: undefined,
-      selectedWorkMode: undefined,
+    form: {
+      register,
+      handleSubmit,
+      control,
+      clearErrors,
+      formState: { errors },
+    },
+    updateType,
+    serverError,
+    setServerError,
+    submitBulkUpdate,
+    resetForm,
+    isSubmitting,
+  } = useBulkScheduleUpdate({
+    selectedUserIds,
+    onSuccess: () => {
+      onOpenChange(false)
+      onSuccess?.()
     },
   })
 
-  const updateType = useWatch({ control, name: "updateType" })
-
   const handleClose = (nextOpen: boolean) => {
     if (!nextOpen) {
-      reset({
-        updateType: SCHEDULE_UPDATE_TYPE.TIMING,
-        startTime: "",
-        endTime: "",
-        graceMinutes: undefined,
-        selectedDay: undefined,
-        selectedWorkMode: undefined,
-      })
-      setServerError(null)
+      resetForm()
     }
     onOpenChange(nextOpen)
-  }
-
-  const onSubmit = async (data: BulkScheduleUpdateFormValues) => {
-    setServerError(null)
-
-    try {
-      if (data.updateType === SCHEDULE_UPDATE_TYPE.TIMING) {
-        await bulkMutation.mutateAsync({
-          userIds: selectedUserIds,
-          timing: {
-            startTime: `${data.startTime!.slice(0, 5)}:00`,
-            endTime: `${data.endTime!.slice(0, 5)}:00`,
-            graceMinutes: data.graceMinutes,
-          },
-        })
-      } else {
-        await bulkMutation.mutateAsync({
-          userIds: selectedUserIds,
-          workModeUpdate: {
-            dayOfWeek: data.selectedDay!,
-            workMode: data.selectedWorkMode as WorkMode,
-          },
-        })
-      }
-      handleClose(false)
-      onSuccess?.()
-    } catch (err) {
-      setServerError(
-        err instanceof Error
-          ? err.message
-          : "Failed to apply bulk schedule update"
-      )
-    }
   }
 
   return (
@@ -135,7 +84,7 @@ export function BulkUpdateScheduleDialog({
           <Modal.CloseButton />
         </Modal.Header>
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        <form onSubmit={handleSubmit(submitBulkUpdate)} noValidate>
           <Modal.Body className="space-y-4">
             {serverError && (
               <div className="rounded-card border border-status-rejected-bg bg-status-rejected-bg/20 p-3 text-caption-12 text-status-rejected">
@@ -357,8 +306,8 @@ export function BulkUpdateScheduleDialog({
               type="submit"
               variant="primary"
               size="sm"
-              loading={bulkMutation.isPending}
-              disabled={bulkMutation.isPending}
+              loading={isSubmitting}
+              disabled={isSubmitting}
               className="w-full sm:w-auto"
             >
               {t("common.actions.apply")}
