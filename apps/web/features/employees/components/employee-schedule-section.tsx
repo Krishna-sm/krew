@@ -73,7 +73,7 @@ export function EmployeeScheduleSection({
   return (
     <div className="space-y-6">
       {/* 1. Weekly Schedule Card */}
-      <div className="rounded-card border border-border bg-surface p-6 space-y-4">
+      <div className="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <Typography as="h3" variant="heading-20" color="text">
@@ -172,7 +172,7 @@ export function EmployeeScheduleSection({
       </div>
 
       {/* 2. Interactive Monthly Calendar Grid */}
-      <div className="rounded-card border border-border bg-surface p-6 space-y-4">
+      <div className="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <Typography as="h3" variant="heading-20" color="text">
@@ -220,109 +220,118 @@ export function EmployeeScheduleSection({
           </div>
         </div>
 
-        {/* Day Header Row */}
-        <div className="grid grid-cols-7 gap-2 text-center border-b border-border pb-2">
-          {DAY_LABELS.map((label) => (
-            <Typography
-              key={label}
-              as="span"
-              variant="caption-12-medium"
-              color="text-muted"
-            >
-              {label}
-            </Typography>
-          ))}
-        </div>
-
-        {/* Calendar Day Cells */}
-        {calendarQuery.isLoading ? (
-          <div className="grid grid-cols-7 gap-2">
-            {Array.from({ length: 30 }).map((_, i) => (
-              <Skeleton key={i} className="h-16 w-full rounded-card" />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-7 gap-2">
-            {/* Blank leading slots */}
-            {Array.from({ length: firstDayOfWeek }).map((_, i) => (
-              <div
-                key={`empty-${i}`}
-                className="h-16 rounded-card bg-transparent"
-              />
-            ))}
-
-            {/* Resolved Day Slots */}
-            {calendarQuery.data?.map((day: ResolvedDaySchedule) => {
-              const dayNumber = parseInt(day.date.split("-")[2]!, 10)
-
-              return (
-                <div
-                  key={day.date}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setSelectedDayForOverride(day)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      setSelectedDayForOverride(day)
-                    }
-                  }}
-                  className={`h-16 flex flex-col items-start justify-between p-2 rounded-card border transition-colors text-left cursor-pointer ${
-                    day.isOverridden
-                      ? "border-primary bg-primary/5 hover:bg-primary/10"
-                      : day.dayType === "HOLIDAY"
-                        ? "border-warning-border bg-warning/5 hover:bg-warning/10"
-                        : day.isWorkingDay
-                          ? "border-border bg-surface hover:border-primary/50"
-                          : "border-border/40 bg-surface/30 opacity-80 hover:border-border"
-                  }`}
+        <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+          <div className="min-w-[520px] sm:min-w-0 space-y-2">
+            {/* Day Header Row */}
+            <div className="grid grid-cols-7 gap-2 text-center border-b border-border pb-2">
+              {DAY_LABELS.map((label) => (
+                <Typography
+                  key={label}
+                  as="span"
+                  variant="caption-12-medium"
+                  color="text-muted"
                 >
-                  <div className="flex items-center justify-between w-full">
-                    <Typography
-                      as="span"
-                      variant="caption-12-medium"
-                      color={day.isWorkingDay ? "text" : "text-muted"}
-                    >
-                      {dayNumber}
-                    </Typography>
+                  {label}
+                </Typography>
+              ))}
+            </div>
 
-                    {day.isOverridden && (
-                      <span
-                        className="h-2 w-2 rounded-full bg-primary"
-                        title={t("employee.schedule.customOverride")}
-                      />
-                    )}
-                  </div>
+            {/* Calendar Day Cells */}
+            {calendarQuery.isLoading ? (
+              <div className="grid grid-cols-7 gap-2">
+                {Array.from({ length: 30 }).map((_, i) => (
+                  <Skeleton key={i} className="h-16 w-full rounded-card" />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-7 gap-2">
+                {/* Blank leading slots */}
+                {Array.from({ length: firstDayOfWeek }).map((_, i) => (
+                  <div
+                    key={`empty-${i}`}
+                    className="h-16 rounded-card bg-transparent"
+                  />
+                ))}
 
-                  <div>
-                    {day.dayType === "HOLIDAY" ? (
-                      <Badge variant="warning">
-                        <Badge.Label>
-                          {day.overrideReason ?? t("employee.schedule.holiday")}
-                        </Badge.Label>
-                      </Badge>
-                    ) : day.isWorkingDay ? (
-                      <Badge
-                        variant={
-                          day.workMode === "IN_OFFICE" ? "neutral" : "success"
+                {/* Resolved Day Slots */}
+                {calendarQuery.data?.map((day: ResolvedDaySchedule) => {
+                  const dayNumber = parseInt(day.date.split("-")[2]!, 10)
+
+                  return (
+                    <div
+                      key={day.date}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setSelectedDayForOverride(day)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          setSelectedDayForOverride(day)
                         }
-                      >
-                        <Badge.Label>
-                          {day.workMode === "IN_OFFICE"
-                            ? t("employee.schedule.office")
-                            : t("employee.schedule.wfh")}
-                        </Badge.Label>
-                      </Badge>
-                    ) : (
-                      <Badge variant="neutral">
-                        <Badge.Label>{t("employee.schedule.off")}</Badge.Label>
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              )
-            })}
+                      }}
+                      className={`h-16 flex flex-col items-start justify-between p-2 rounded-card border transition-colors text-left cursor-pointer ${
+                        day.isOverridden
+                          ? "border-primary bg-primary/5 hover:bg-primary/10"
+                          : day.dayType === "HOLIDAY"
+                            ? "border-warning-border bg-warning/5 hover:bg-warning/10"
+                            : day.isWorkingDay
+                              ? "border-border bg-surface hover:border-primary/50"
+                              : "border-border/40 bg-surface/30 opacity-80 hover:border-border"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between w-full">
+                        <Typography
+                          as="span"
+                          variant="caption-12-medium"
+                          color={day.isWorkingDay ? "text" : "text-muted"}
+                        >
+                          {dayNumber}
+                        </Typography>
+
+                        {day.isOverridden && (
+                          <span
+                            className="h-2 w-2 rounded-full bg-primary"
+                            title={t("employee.schedule.customOverride")}
+                          />
+                        )}
+                      </div>
+
+                      <div>
+                        {day.dayType === "HOLIDAY" ? (
+                          <Badge variant="warning">
+                            <Badge.Label>
+                              {day.overrideReason ??
+                                t("employee.schedule.holiday")}
+                            </Badge.Label>
+                          </Badge>
+                        ) : day.isWorkingDay ? (
+                          <Badge
+                            variant={
+                              day.workMode === "IN_OFFICE"
+                                ? "neutral"
+                                : "success"
+                            }
+                          >
+                            <Badge.Label>
+                              {day.workMode === "IN_OFFICE"
+                                ? t("employee.schedule.office")
+                                : t("employee.schedule.wfh")}
+                            </Badge.Label>
+                          </Badge>
+                        ) : (
+                          <Badge variant="neutral">
+                            <Badge.Label>
+                              {t("employee.schedule.off")}
+                            </Badge.Label>
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
 
       {/* Dialogs */}

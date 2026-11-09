@@ -157,6 +157,11 @@
     "nextMonth": "Next month",
     "timeRange": "{{start}} – {{end}}",
     "shiftTab": "Shift & Schedule",
-    "weeklyScheduleUpdated": "Weekly schedule updated successfully."
+    "weeklyScheduleUpdated": "Weekly schedule updated successfully.",
+    "confirmSaveTitle": "Save Changes?",
+    "confirmSaveDescription": "Are you sure you want to save the updated schedule?",
+    "unsavedChangesTitle": "Unsaved Changes",
+    "unsavedChangesDescription": "You have unsaved changes. Do you want to discard them and switch tabs, or stay and save?",
+    "discardChanges": "Discard Changes"
   }
 }

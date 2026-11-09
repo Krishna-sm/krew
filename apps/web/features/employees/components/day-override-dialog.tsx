@@ -6,9 +6,10 @@ import { Badge } from "@krew/ui/components/badge"
 import { Button } from "@krew/ui/components/button"
 import { Field } from "@krew/ui/components/field"
 import { Icon } from "@krew/ui/components/icon"
-import { Input } from "@krew/ui/components/input"
 import { Modal } from "@krew/ui/components/modal"
+import { Tabs } from "@krew/ui/components/tabs"
 import { Textarea } from "@krew/ui/components/textarea"
+import { TimePicker } from "@krew/ui/components/time-picker"
 import * as React from "react"
 import { useDeleteDayOverrideMutation, useSetDayOverrideMutation } from "../api"
 
@@ -134,84 +135,66 @@ function DayOverrideDialogForm({
 
           <Field>
             <Field.Label>{t("employee.schedule.scheduleType")}</Field.Label>
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant={
-                  overrideType === "WORKING_DAY" ? "primary" : "secondary"
-                }
-                size="sm"
-                role="tab"
-                aria-selected={overrideType === "WORKING_DAY"}
-                onClick={() => setOverrideType("WORKING_DAY")}
-                className="flex-1"
-              >
-                {t("employee.schedule.workingDay")}
-              </Button>
-              <Button
-                type="button"
-                variant={overrideType === "WEEK_OFF" ? "primary" : "secondary"}
-                size="sm"
-                role="tab"
-                aria-selected={overrideType === "WEEK_OFF"}
-                onClick={() => setOverrideType("WEEK_OFF")}
-                className="flex-1"
-              >
-                {t("employee.schedule.weekOff")}
-              </Button>
-            </div>
+            <Tabs
+              variant="switcher"
+              value={overrideType}
+              onValueChange={(val) =>
+                setOverrideType(val as "WORKING_DAY" | "WEEK_OFF")
+              }
+              className="w-full"
+            >
+              <Tabs.List className="w-full flex">
+                <Tabs.Tab value="WORKING_DAY" className="flex-1">
+                  {t("employee.schedule.workingDay")}
+                </Tabs.Tab>
+                <Tabs.Tab value="WEEK_OFF" className="flex-1">
+                  {t("employee.schedule.weekOff")}
+                </Tabs.Tab>
+              </Tabs.List>
+            </Tabs>
           </Field>
 
           {overrideType === "WORKING_DAY" && (
             <>
               <Field>
                 <Field.Label>{t("employee.schedule.workMode")}</Field.Label>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant={workMode === "IN_OFFICE" ? "primary" : "secondary"}
-                    size="sm"
-                    role="tab"
-                    aria-selected={workMode === "IN_OFFICE"}
-                    onClick={() => setWorkMode("IN_OFFICE")}
-                    className="flex-1"
-                  >
-                    {t("employee.schedule.inOffice")}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={
-                      workMode === "REMOTE_WFH" ? "primary" : "secondary"
-                    }
-                    size="sm"
-                    role="tab"
-                    aria-selected={workMode === "REMOTE_WFH"}
-                    onClick={() => setWorkMode("REMOTE_WFH")}
-                    className="flex-1"
-                  >
-                    <Icon name="House" size="sm" />
-                    {t("employee.schedule.remoteWfh")}
-                  </Button>
-                </div>
+                <Tabs
+                  variant="switcher"
+                  value={workMode}
+                  onValueChange={(val) =>
+                    setWorkMode(val as "IN_OFFICE" | "REMOTE_WFH")
+                  }
+                  className="w-full"
+                >
+                  <Tabs.List className="w-full flex">
+                    <Tabs.Tab value="IN_OFFICE" className="flex-1">
+                      {t("employee.schedule.inOffice")}
+                    </Tabs.Tab>
+                    <Tabs.Tab value="REMOTE_WFH" className="flex-1">
+                      <Icon name="House" size="sm" />
+                      {t("employee.schedule.remoteWfh")}
+                    </Tabs.Tab>
+                  </Tabs.List>
+                </Tabs>
               </Field>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field>
                   <Field.Label>{t("employee.schedule.startTime")}</Field.Label>
-                  <Input
-                    type="time"
-                    value={startTime.slice(0, 5)}
-                    onChange={(e) => setStartTime(`${e.target.value}:00`)}
-                    required
+                  <TimePicker
+                    value={startTime ? startTime.slice(0, 5) : null}
+                    onValueChange={(val) =>
+                      setStartTime(val ? `${val}:00` : "")
+                    }
+                    placeholder={t("employee.schedule.startTime")}
                   />
                 </Field>
                 <Field>
                   <Field.Label>{t("employee.schedule.endTime")}</Field.Label>
-                  <Input
-                    type="time"
-                    value={endTime.slice(0, 5)}
-                    onChange={(e) => setEndTime(`${e.target.value}:00`)}
-                    required
+                  <TimePicker
+                    value={endTime ? endTime.slice(0, 5) : null}
+                    onValueChange={(val) => setEndTime(val ? `${val}:00` : "")}
+                    placeholder={t("employee.schedule.endTime")}
                   />
                 </Field>
               </div>

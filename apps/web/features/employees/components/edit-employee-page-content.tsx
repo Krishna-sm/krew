@@ -5,12 +5,14 @@ import type { CreateEmployeeInput } from "@krew/contracts-employee"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Icon } from "@krew/ui/components/icon"
+import { Modal } from "@krew/ui/components/modal"
 import { Notice } from "@krew/ui/components/notice"
 import { Skeleton } from "@krew/ui/components/skeleton"
 import { Tabs } from "@krew/ui/components/tabs"
 import { toast } from "@krew/ui/components/toast"
 import { Typography } from "@krew/ui/components/typography"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
+import * as React from "react"
 import {
   useEmployeeQuery,
   useUpdateEmployeeMutation,
@@ -38,6 +40,16 @@ export function EditEmployeePageContent({
   const updateEmployeeMutation = useUpdateEmployeeMutation(id)
   const updateWeeklyScheduleMutation = useUpdateWeeklyScheduleMutation()
 
+  const [isPersonalDirty, setIsPersonalDirty] = React.useState(false)
+  const [isShiftDirty, setIsShiftDirty] = React.useState(false)
+  const [resetKey, setResetKey] = React.useState(0)
+  const [confirmSaveOpen, setConfirmSaveOpen] = React.useState(false)
+  const [unsavedModalOpen, setUnsavedModalOpen] = React.useState(false)
+  const [pendingTab, setPendingTab] = React.useState<string | null>(null)
+
+  const isCurrentTabDirty =
+    activeTab === "shift" ? isShiftDirty : isPersonalDirty
+
   const activeFormId =
     activeTab === "shift" ? "employee-shift-form" : "employee-personal-form"
   const isSubmitting =
@@ -45,11 +57,46 @@ export function EditEmployeePageContent({
       ? updateWeeklyScheduleMutation.isPending
       : updateEmployeeMutation.isPending
 
-  const handleTabChange = (nextTab: string | number) => {
-    const tabStr = String(nextTab)
+  const navigateToTab = (tabStr: string) => {
     const nextParams = new URLSearchParams(searchParams?.toString())
     nextParams.set("activeTab", tabStr)
     router.replace(`/employees/${id}/edit?${nextParams.toString()}`)
+  }
+
+  const handleTabChange = (nextTab: string | number) => {
+    const tabStr = String(nextTab)
+    if (tabStr === activeTab) return
+    if (isCurrentTabDirty) {
+      setPendingTab(tabStr)
+      setUnsavedModalOpen(true)
+      return
+    }
+    navigateToTab(tabStr)
+  }
+
+  const handleDiscardAndSwitch = () => {
+    setResetKey((k) => k + 1)
+    setIsPersonalDirty(false)
+    setIsShiftDirty(false)
+    setUnsavedModalOpen(false)
+    if (pendingTab) {
+      navigateToTab(pendingTab)
+      setPendingTab(null)
+    }
+  }
+
+  const handleCancelClick = () => {
+    setResetKey((k) => k + 1)
+    setIsPersonalDirty(false)
+    setIsShiftDirty(false)
+  }
+
+  const handleConfirmedSave = () => {
+    setConfirmSaveOpen(false)
+    const form = document.getElementById(activeFormId) as HTMLFormElement | null
+    if (form && typeof form.requestSubmit === "function") {
+      form.requestSubmit()
+    }
   }
 
   const handleUpdate = async (data: CreateEmployeeInput) => {
@@ -62,20 +109,13 @@ export function EditEmployeePageContent({
       roleId: data.roleId,
       image: data.image,
     })
+    setIsPersonalDirty(false)
     toast.success(t("employee.notifications.updated", { name: res.name }))
     router.push(`/employees/${res.id}`)
   }
 
   const handleBack = () => {
     router.push(id ? `/employees/${id}` : "/employees")
-  }
-
-  const handleSaveClick = (e: React.MouseEvent) => {
-    const form = document.getElementById(activeFormId) as HTMLFormElement | null
-    if (form && typeof form.requestSubmit === "function") {
-      e.preventDefault()
-      form.requestSubmit()
-    }
   }
 
   return (
@@ -142,24 +182,25 @@ export function EditEmployeePageContent({
                 </Typography>
               </div>
 
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex items-center gap-3 w-full sm:w-auto shrink-0 justify-end">
                 <Button
                   type="button"
                   variant="secondary"
-                  onClick={handleBack}
-                  disabled={isSubmitting}
+                  onClick={handleCancelClick}
+                  disabled={!isCurrentTabDirty || isSubmitting}
                   data-testid="edit-employee-cancel"
+                  className="flex-1 sm:flex-initial"
                 >
                   {t("common.actions.cancel")}
                 </Button>
                 <Button
-                  type="submit"
-                  form={activeFormId}
-                  onClick={handleSaveClick}
+                  type="button"
+                  onClick={() => setConfirmSaveOpen(true)}
                   variant="primary"
                   loading={isSubmitting}
-                  disabled={isSubmitting}
+                  disabled={!isCurrentTabDirty || isSubmitting}
                   data-testid="edit-employee-save"
+                  className="flex-1 sm:flex-initial"
                 >
                   {t("common.actions.save")}
                 </Button>
@@ -182,6 +223,7 @@ export function EditEmployeePageContent({
 
               <Tabs.Panel value="personal" className="pt-4">
                 <EmployeeForm
+                  key={`personal-${resetKey}`}
                   formId="employee-personal-form"
                   hideHeader
                   title={t("employee.edit.title")}
@@ -199,18 +241,93 @@ export function EditEmployeePageContent({
                   onSubmit={handleUpdate}
                   onBack={handleBack}
                   isSubmitting={updateEmployeeMutation.isPending}
+                  onDirtyChange={setIsPersonalDirty}
                 />
               </Tabs.Panel>
 
               <Tabs.Panel value="shift" className="pt-4">
                 <EmployeeShiftEditForm
+                  key={`shift-${resetKey}`}
                   formId="employee-shift-form"
                   employeeId={id}
                   onBack={handleBack}
                   updateMutation={updateWeeklyScheduleMutation}
+                  onDirtyChange={setIsShiftDirty}
                 />
               </Tabs.Panel>
             </Tabs>
+
+            <Modal open={confirmSaveOpen} onOpenChange={setConfirmSaveOpen}>
+              <Modal.Backdrop />
+              <Modal.Content className="max-w-md">
+                <Modal.Header>
+                  <Modal.Title>
+                    {t("employee.schedule.confirmSaveTitle")}
+                  </Modal.Title>
+                  <Modal.Description>
+                    {t("employee.schedule.confirmSaveDescription")}
+                  </Modal.Description>
+                  <Modal.CloseButton />
+                </Modal.Header>
+                <Modal.Footer className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-4">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => setConfirmSaveOpen(false)}
+                    disabled={isSubmitting}
+                    className="w-full sm:w-auto"
+                  >
+                    {t("common.actions.cancel")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    loading={isSubmitting}
+                    disabled={isSubmitting}
+                    onClick={handleConfirmedSave}
+                    className="w-full sm:w-auto"
+                  >
+                    {t("common.actions.save")}
+                  </Button>
+                </Modal.Footer>
+              </Modal.Content>
+            </Modal>
+
+            <Modal open={unsavedModalOpen} onOpenChange={setUnsavedModalOpen}>
+              <Modal.Backdrop />
+              <Modal.Content className="max-w-md">
+                <Modal.Header>
+                  <Modal.Title>
+                    {t("employee.schedule.unsavedChangesTitle")}
+                  </Modal.Title>
+                  <Modal.Description>
+                    {t("employee.schedule.unsavedChangesDescription")}
+                  </Modal.Description>
+                  <Modal.CloseButton />
+                </Modal.Header>
+                <Modal.Footer className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-4">
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    onClick={handleDiscardAndSwitch}
+                    className="w-full sm:w-auto"
+                  >
+                    {t("common.actions.discard")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    onClick={() => {
+                      setUnsavedModalOpen(false)
+                      setConfirmSaveOpen(true)
+                    }}
+                    className="w-full sm:w-auto"
+                  >
+                    {t("common.actions.save")}
+                  </Button>
+                </Modal.Footer>
+              </Modal.Content>
+            </Modal>
           </>
         )}
       </div>

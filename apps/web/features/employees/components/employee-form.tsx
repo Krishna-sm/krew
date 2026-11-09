@@ -45,6 +45,7 @@ export interface EmployeeFormProps {
   isSubmitting?: boolean
   hideHeader?: boolean
   formId?: string
+  onDirtyChange?: (isDirty: boolean) => void
 }
 
 function parsePhone(phone?: string): {
@@ -76,6 +77,7 @@ export function EmployeeForm({
   isSubmitting = false,
   hideHeader = false,
   formId,
+  onDirtyChange,
 }: EmployeeFormProps) {
   const { t } = useT()
   const employeeApi = useEmployeeApi()
@@ -145,7 +147,7 @@ export function EmployeeForm({
     clearErrors,
     setValue,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<CreateEmployeeInput>({
     mode: "onTouched",
     resolver: createZodResolver(createEmployeeSchema, employeeFormMessages),
@@ -174,6 +176,10 @@ export function EmployeeForm({
   React.useEffect(() => {
     register("phoneNumber")
   }, [register])
+
+  React.useEffect(() => {
+    onDirtyChange?.(isDirty)
+  }, [isDirty, onDirtyChange])
 
   React.useEffect(() => {
     if (!defaultValues?.roleId && defaultRoleId) {

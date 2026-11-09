@@ -215,7 +215,9 @@ describe("EditEmployeePageContent", () => {
     expect(html).toContain("Shift &amp; Schedule")
     expect(html).toContain("+919876543211")
     expect(html).toContain("existing@krew.test")
-    expect(html).toContain("Save")
+    expect(html).toContain('data-testid="edit-employee-save"')
+    expect(html).toContain('data-testid="edit-employee-cancel"')
+    expect(html).toContain("disabled")
   })
 
   it("shows Access Denied when user lacks employees.edit", () => {
@@ -224,7 +226,7 @@ describe("EditEmployeePageContent", () => {
       employeeData: mockEmployeeData,
     })
     expect(html).toContain("Access Denied")
-    expect(html).not.toContain("Save")
+    expect(html).not.toContain("Existing Employee")
   })
 })
 
