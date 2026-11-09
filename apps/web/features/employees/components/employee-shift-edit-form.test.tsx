@@ -56,7 +56,7 @@ vi.mock("../api", () => ({
 }))
 
 describe("EmployeeShiftEditForm", () => {
-  it("renders 7-day schedule configuration with form controls and actions", () => {
+  it("renders 7-day schedule configuration with form controls", () => {
     const queryClient = new QueryClient()
 
     const html = renderToString(
@@ -67,7 +67,6 @@ describe("EmployeeShiftEditForm", () => {
       </QueryClientProvider>
     )
 
-    expect(html).toContain("Edit Weekly Work Schedule")
     expect(html).toContain("Monday")
     expect(html).toContain("Tuesday")
     expect(html).toContain("Wednesday")
@@ -77,6 +76,24 @@ describe("EmployeeShiftEditForm", () => {
     expect(html).toContain("Sunday")
     expect(html).toContain("In Office")
     expect(html).toContain("Remote (WFH)")
+    expect(html).not.toContain("Edit Weekly Work Schedule")
+  })
+
+  it("renders cancel and save buttons when hideHeaderActions is false", () => {
+    const queryClient = new QueryClient()
+
+    const html = renderToString(
+      <QueryClientProvider client={queryClient}>
+        <LocalsProvider>
+          <EmployeeShiftEditForm
+            employeeId="emp-123"
+            onBack={() => {}}
+            hideHeaderActions={false}
+          />
+        </LocalsProvider>
+      </QueryClientProvider>
+    )
+
     expect(html).toContain("Save")
     expect(html).toContain("Cancel")
   })

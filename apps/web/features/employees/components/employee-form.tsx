@@ -43,6 +43,8 @@ export interface EmployeeFormProps {
   onBack?: () => void
   onCancel?: () => void
   isSubmitting?: boolean
+  hideHeader?: boolean
+  formId?: string
 }
 
 function parsePhone(phone?: string): {
@@ -72,6 +74,8 @@ export function EmployeeForm({
   onBack,
   onCancel,
   isSubmitting = false,
+  hideHeader = false,
+  formId,
 }: EmployeeFormProps) {
   const { t } = useT()
   const employeeApi = useEmployeeApi()
@@ -363,61 +367,64 @@ export function EmployeeForm({
 
   return (
     <form
+      id={formId}
       noValidate
       onSubmit={handleSubmit(onFormSubmit)}
       className="flex flex-col flex-1 min-h-0 gap-6"
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-3">
+      {!hideHeader && (
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-3">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onBack}
+                className="h-9 w-9 p-0 text-text-muted hover:text-text shrink-0"
+                aria-label={t("employee.title")}
+                data-testid="employee-form-back"
+              >
+                <Icon name="CaretLeft" size="md" color="text-muted" />
+              </Button>
+              <Typography as="h1" variant="heading-20" color="text">
+                {title}
+              </Typography>
+            </div>
+            {description && (
+              <Typography
+                as="p"
+                variant="body-14"
+                color="text-muted"
+                className="pl-12"
+              >
+                {description}
+              </Typography>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
             <Button
               type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onBack}
-              className="h-9 w-9 p-0 text-text-muted hover:text-text shrink-0"
-              aria-label={t("employee.title")}
-              data-testid="employee-form-back"
+              variant="secondary"
+              onClick={handleReset}
+              disabled={isSubmitting}
+              data-testid="employee-form-cancel"
             >
-              <Icon name="CaretLeft" size="md" color="text-muted" />
+              {t("common.actions.cancel")}
             </Button>
-            <Typography as="h1" variant="heading-20" color="text">
-              {title}
-            </Typography>
-          </div>
-          {description && (
-            <Typography
-              as="p"
-              variant="body-14"
-              color="text-muted"
-              className="pl-12"
+            <Button
+              type="submit"
+              variant="primary"
+              loading={isSubmitting}
+              disabled={isSubmitting}
+              data-testid="employee-form-submit"
             >
-              {description}
-            </Typography>
-          )}
+              {isEdit ? t("common.actions.save") : t("common.actions.create")}
+            </Button>
+          </div>
         </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={handleReset}
-            disabled={isSubmitting}
-            data-testid="employee-form-cancel"
-          >
-            {t("common.actions.cancel")}
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            loading={isSubmitting}
-            disabled={isSubmitting}
-            data-testid="employee-form-submit"
-          >
-            {isEdit ? t("common.actions.save") : t("common.actions.create")}
-          </Button>
-        </div>
-      </div>
+      )}
 
       <div className="w-full bg-surface p-6 rounded-card space-y-6">
         {serverError && (
