@@ -4,6 +4,7 @@ export default [
   ...base,
   {
     files: ["src/components/*.tsx"],
+    ignores: ["src/components/*.stories.tsx", "src/components/*.test.tsx"],
     rules: {
       "no-restricted-imports": "off",
     },

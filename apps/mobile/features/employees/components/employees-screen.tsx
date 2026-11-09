@@ -114,7 +114,7 @@ export function EmployeesScreen({
             <>
               <Header.Action
                 icon="Filter"
-                accessibilityLabel={t("employee.filters.department")}
+                accessibilityLabel={t("employee.filters.title")}
                 onPress={() => setFilterOpen(true)}
                 testID="employees-filter-toggle"
               />

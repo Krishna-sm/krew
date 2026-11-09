@@ -10,7 +10,7 @@ import { Notice } from "@krew/ui-native/components/notice"
 import { Skeleton } from "@krew/ui-native/components/skeleton"
 import { Typography } from "@krew/ui-native/components/typography"
 import * as React from "react"
-import { Linking, ScrollView, View } from "react-native"
+import { ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useEmployeeDetail } from "../hooks/use-employee-detail"
 import type { EmployeeDetailScreenProps } from "../types"
@@ -47,7 +47,6 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
   const archivedAt = employee?.archivedAt
   const employeeRemark = employee?.remark
   const phoneNumber = employee?.phoneNumber
-  const email = employee?.email
   const phoneCountry = getCountryByPhone(phoneNumber)
 
   const archivedDateText = React.useMemo(() => {
@@ -67,25 +66,6 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
       ? `${archivedDateText} • ${t("employee.detail.remark")}: ${employeeRemark}`
       : archivedDateText
   }, [archivedDateText, employeeRemark, t])
-
-  const handlePhoneCall = React.useCallback(async () => {
-    if (!phoneNumber) return
-    const cleanPhone = phoneNumber.replace(/[^\d+]/g, "")
-    const url = `tel:${cleanPhone}`
-    const supported = await Linking.canOpenURL(url).catch(() => false)
-    if (supported) {
-      await Linking.openURL(url).catch(() => {})
-    }
-  }, [phoneNumber])
-
-  const handleEmailPress = React.useCallback(async () => {
-    if (!email) return
-    const url = `mailto:${email}`
-    const supported = await Linking.canOpenURL(url).catch(() => false)
-    if (supported) {
-      await Linking.openURL(url).catch(() => {})
-    }
-  }, [email])
 
   return (
     <View className="flex-1 bg-bg" testID="employee-detail-screen">
@@ -221,14 +201,7 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
               <Card.Title>{t("employee.detail.personalInfo")}</Card.Title>
             </Card.Header>
             <Card.Content className="gap-3">
-              <Button
-                variant="ghost"
-                accessibilityRole="link"
-                accessibilityLabel={`${t("employee.create.phoneLabel")}: ${employee.phoneNumber}`}
-                onPress={handlePhoneCall}
-                className="p-0 h-auto min-h-0 justify-start items-start"
-                testID="employee-detail-phone-btn"
-              >
+              <View>
                 <Typography variant="caption-12" color="text-muted">
                   {t("employee.create.phoneLabel")}
                 </Typography>
@@ -238,31 +211,24 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
                       {phoneCountry.flag}
                     </Typography>
                   ) : null}
-                  <Typography variant="body-14-medium" color="brand">
+                  <Typography variant="body-14-medium" color="text">
                     {employee.phoneNumber}
                   </Typography>
                 </View>
-              </Button>
+              </View>
 
-              <Button
-                variant="ghost"
-                accessibilityRole="link"
-                accessibilityLabel={`${t("employee.create.emailLabel")}: ${employee.email}`}
-                onPress={handleEmailPress}
-                className="p-0 h-auto min-h-0 justify-start items-start"
-                testID="employee-detail-email-btn"
-              >
+              <View>
                 <Typography variant="caption-12" color="text-muted">
                   {t("employee.create.emailLabel")}
                 </Typography>
                 <Typography
                   variant="body-14-medium"
-                  color="brand"
+                  color="text"
                   className="mt-0.5"
                 >
                   {employee.email}
                 </Typography>
-              </Button>
+              </View>
             </Card.Content>
           </Card>
 
