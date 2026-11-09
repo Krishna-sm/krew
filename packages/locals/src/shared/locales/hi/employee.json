@@ -22,13 +22,16 @@
     "moreOptions": "{{name}} के लिए और विकल्प"
   },
   "filters": {
+    "title": "फ़िल्टर",
     "department": "विभाग",
     "designation": "पदनाम",
     "role": "भूमिका",
     "allDepartments": "सभी विभाग",
     "allDesignations": "सभी पदनाम",
     "allRoles": "सभी भूमिकाएं",
-    "clear": "फ़िल्टर हटाएं"
+    "clear": "फ़िल्टर हटाएं",
+    "showMore": "+{{count}} और",
+    "showLess": "कम दिखाएं"
   },
   "pagination": {
     "showing": "{{total}} में से {{start}}–{{end}} प्रदर्शित"

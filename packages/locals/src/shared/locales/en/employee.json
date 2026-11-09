@@ -22,13 +22,16 @@
     "moreOptions": "More options for {{name}}"
   },
   "filters": {
+    "title": "Filter",
     "department": "Department",
     "designation": "Designation",
     "role": "Role",
     "allDepartments": "All Departments",
     "allDesignations": "All Designations",
     "allRoles": "All Roles",
-    "clear": "Clear filters"
+    "clear": "Clear filters",
+    "showMore": "+{{count}} More",
+    "showLess": "Show less"
   },
   "pagination": {
     "showing": "Showing {{start}}–{{end}} of {{total}}"

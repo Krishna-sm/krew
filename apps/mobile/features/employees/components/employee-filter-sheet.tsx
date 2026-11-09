@@ -1,5 +1,6 @@
-import { useDepartmentsQuery } from "@/features/departments"
+import { FilterChip, useDepartmentsQuery } from "@/features/departments"
 import { useDesignationsQuery } from "@/features/designations"
+import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
 import { useT } from "@krew/locals/client"
 import { BottomSheet } from "@krew/ui-native/components/bottom-sheet"
 import { Button } from "@krew/ui-native/components/button"
@@ -31,6 +32,10 @@ export function EmployeeFilterSheet({
   const [selectedDesig, setSelectedDesig] = React.useState<string | undefined>(
     designationId
   )
+  const [visibleDeptCount, setVisibleDeptCount] =
+    React.useState(DEFAULT_PAGE_SIZE)
+  const [visibleDesigCount, setVisibleDesigCount] =
+    React.useState(DEFAULT_PAGE_SIZE)
 
   const [prevOpen, setPrevOpen] = React.useState(open)
   if (open && !prevOpen) {
@@ -52,6 +57,41 @@ export function EmployeeFilterSheet({
     return (designationsQuery.data ?? []).filter((d) => !d.archivedAt)
   }, [designationsQuery.data])
 
+  // Ensure selected items remain visible if beyond initial page size
+  const effectiveDeptCount = React.useMemo(() => {
+    if (!selectedDept) return visibleDeptCount
+    const idx = departments.findIndex((d) => d.id === selectedDept)
+    if (idx < 0) return visibleDeptCount
+    return Math.max(
+      visibleDeptCount,
+      Math.ceil((idx + 1) / DEFAULT_PAGE_SIZE) * DEFAULT_PAGE_SIZE
+    )
+  }, [selectedDept, departments, visibleDeptCount])
+
+  const effectiveDesigCount = React.useMemo(() => {
+    if (!selectedDesig) return visibleDesigCount
+    const idx = designations.findIndex((d) => d.id === selectedDesig)
+    if (idx < 0) return visibleDesigCount
+    return Math.max(
+      visibleDesigCount,
+      Math.ceil((idx + 1) / DEFAULT_PAGE_SIZE) * DEFAULT_PAGE_SIZE
+    )
+  }, [selectedDesig, designations, visibleDesigCount])
+
+  const visibleDepartments = React.useMemo(
+    () => departments.slice(0, effectiveDeptCount),
+    [departments, effectiveDeptCount]
+  )
+  const hasMoreDepts = departments.length > effectiveDeptCount
+  const remainingDepts = departments.length - effectiveDeptCount
+
+  const visibleDesignations = React.useMemo(
+    () => designations.slice(0, effectiveDesigCount),
+    [designations, effectiveDesigCount]
+  )
+  const hasMoreDesigs = designations.length > effectiveDesigCount
+  const remainingDesigs = designations.length - effectiveDesigCount
+
   const handleApply = () => {
     onApply({
       departmentId: selectedDept,
@@ -63,6 +103,8 @@ export function EmployeeFilterSheet({
   const handleReset = () => {
     setSelectedDept(undefined)
     setSelectedDesig(undefined)
+    setVisibleDeptCount(DEFAULT_PAGE_SIZE)
+    setVisibleDesigCount(DEFAULT_PAGE_SIZE)
   }
 
   return (
@@ -72,9 +114,7 @@ export function EmployeeFilterSheet({
 
       <BottomSheet.Header>
         <View className="flex-1 pr-2">
-          <BottomSheet.Title>
-            {t("employee.filters.department")}
-          </BottomSheet.Title>
+          <BottomSheet.Title>{t("employee.filters.title")}</BottomSheet.Title>
         </View>
         <BottomSheet.CloseButton />
       </BottomSheet.Header>
@@ -82,10 +122,11 @@ export function EmployeeFilterSheet({
       <BottomSheet.Body>
         <ScrollView
           className="flex-1"
-          contentContainerStyle={{ gap: 16, paddingBottom: 16 }}
+          contentContainerStyle={{ gap: 20, paddingBottom: 16 }}
           showsVerticalScrollIndicator={false}
         >
-          <View className="gap-2">
+          {/* Department filter section */}
+          <View className="gap-2.5">
             <Typography
               variant="subhead-16"
               color="text"
@@ -93,60 +134,57 @@ export function EmployeeFilterSheet({
             >
               {t("employee.filters.department")}
             </Typography>
-            <View className="gap-1">
-              <Button
-                variant="ghost"
-                accessibilityRole="radio"
-                aria-selected={!selectedDept}
+            <View className="flex-row flex-wrap gap-2">
+              <FilterChip
+                label={t("employee.filters.allDepartments")}
+                selected={!selectedDept}
                 onPress={() => setSelectedDept(undefined)}
-                className={`h-11 w-full flex-row items-center justify-between px-3 rounded-button ${
-                  !selectedDept ? "bg-surface" : ""
-                }`}
                 testID="filter-dept-all"
-              >
-                <Typography
-                  variant={!selectedDept ? "body-14-medium" : "body-14"}
-                  color={!selectedDept ? "brand" : "text"}
-                >
-                  {t("employee.filters.allDepartments")}
-                </Typography>
-                {!selectedDept ? (
-                  <Icon name="Check" size={16} color="brand" />
-                ) : null}
-              </Button>
+              />
 
-              {departments.map((dept) => {
+              {visibleDepartments.map((dept) => {
                 const isSelected = dept.id === selectedDept
                 return (
-                  <Button
+                  <FilterChip
                     key={dept.id}
-                    variant="ghost"
-                    accessibilityRole="radio"
-                    aria-selected={isSelected}
+                    label={dept.name}
+                    selected={isSelected}
                     onPress={() =>
                       setSelectedDept(isSelected ? undefined : dept.id)
                     }
-                    className={`h-11 w-full flex-row items-center justify-between px-3 rounded-button ${
-                      isSelected ? "bg-surface" : ""
-                    }`}
                     testID={`filter-dept-${dept.id}`}
-                  >
-                    <Typography
-                      variant={isSelected ? "body-14-medium" : "body-14"}
-                      color={isSelected ? "brand" : "text"}
-                    >
-                      {dept.name}
-                    </Typography>
-                    {isSelected ? (
-                      <Icon name="Check" size={16} color="brand" />
-                    ) : null}
-                  </Button>
+                  />
                 )
               })}
+
+              {hasMoreDepts ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  accessibilityRole="togglebutton"
+                  aria-pressed={false}
+                  onPress={() =>
+                    setVisibleDeptCount(
+                      (prev) =>
+                        Math.max(prev, effectiveDeptCount) + DEFAULT_PAGE_SIZE
+                    )
+                  }
+                  className="h-8 flex-row items-center gap-1 rounded-chip border border-dashed border-border px-3 py-0 min-h-[32px]"
+                  testID="filter-dept-more"
+                >
+                  <Icon name="Plus" size={14} color="brand" />
+                  <Typography variant="caption-12-medium" color="brand">
+                    {t("employee.filters.showMore", {
+                      count: Math.min(DEFAULT_PAGE_SIZE, remainingDepts),
+                    })}
+                  </Typography>
+                </Button>
+              ) : null}
             </View>
           </View>
 
-          <View className="gap-2">
+          {/* Designation filter section */}
+          <View className="gap-2.5">
             <Typography
               variant="subhead-16"
               color="text"
@@ -154,56 +192,52 @@ export function EmployeeFilterSheet({
             >
               {t("employee.filters.designation")}
             </Typography>
-            <View className="gap-1">
-              <Button
-                variant="ghost"
-                accessibilityRole="radio"
-                aria-selected={!selectedDesig}
+            <View className="flex-row flex-wrap gap-2">
+              <FilterChip
+                label={t("employee.filters.allDesignations")}
+                selected={!selectedDesig}
                 onPress={() => setSelectedDesig(undefined)}
-                className={`h-11 w-full flex-row items-center justify-between px-3 rounded-button ${
-                  !selectedDesig ? "bg-surface" : ""
-                }`}
                 testID="filter-desig-all"
-              >
-                <Typography
-                  variant={!selectedDesig ? "body-14-medium" : "body-14"}
-                  color={!selectedDesig ? "brand" : "text"}
-                >
-                  {t("employee.filters.allDesignations")}
-                </Typography>
-                {!selectedDesig ? (
-                  <Icon name="Check" size={16} color="brand" />
-                ) : null}
-              </Button>
+              />
 
-              {designations.map((desig) => {
+              {visibleDesignations.map((desig) => {
                 const isSelected = desig.id === selectedDesig
                 return (
-                  <Button
+                  <FilterChip
                     key={desig.id}
-                    variant="ghost"
-                    accessibilityRole="radio"
-                    aria-selected={isSelected}
+                    label={desig.name}
+                    selected={isSelected}
                     onPress={() =>
                       setSelectedDesig(isSelected ? undefined : desig.id)
                     }
-                    className={`h-11 w-full flex-row items-center justify-between px-3 rounded-button ${
-                      isSelected ? "bg-surface" : ""
-                    }`}
                     testID={`filter-desig-${desig.id}`}
-                  >
-                    <Typography
-                      variant={isSelected ? "body-14-medium" : "body-14"}
-                      color={isSelected ? "brand" : "text"}
-                    >
-                      {desig.name}
-                    </Typography>
-                    {isSelected ? (
-                      <Icon name="Check" size={16} color="brand" />
-                    ) : null}
-                  </Button>
+                  />
                 )
               })}
+
+              {hasMoreDesigs ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  accessibilityRole="togglebutton"
+                  aria-pressed={false}
+                  onPress={() =>
+                    setVisibleDesigCount(
+                      (prev) =>
+                        Math.max(prev, effectiveDesigCount) + DEFAULT_PAGE_SIZE
+                    )
+                  }
+                  className="h-8 flex-row items-center gap-1 rounded-chip border border-dashed border-border px-3 py-0 min-h-[32px]"
+                  testID="filter-desig-more"
+                >
+                  <Icon name="Plus" size={14} color="brand" />
+                  <Typography variant="caption-12-medium" color="brand">
+                    {t("employee.filters.showMore", {
+                      count: Math.min(DEFAULT_PAGE_SIZE, remainingDesigs),
+                    })}
+                  </Typography>
+                </Button>
+              ) : null}
             </View>
           </View>
         </ScrollView>
