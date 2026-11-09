@@ -137,7 +137,6 @@ export function EmployeeFilterSheet({
           contentContainerStyle={{ gap: 20, paddingBottom: 16 }}
           showsVerticalScrollIndicator={false}
         >
-          {/* Status filter section */}
           <View className="gap-2.5">
             <Typography
               variant="subhead-16"
@@ -162,7 +161,6 @@ export function EmployeeFilterSheet({
             </View>
           </View>
 
-          {/* Department filter section */}
           <View className="gap-2.5">
             <Typography
               variant="subhead-16"
@@ -213,7 +211,6 @@ export function EmployeeFilterSheet({
             </View>
           </View>
 
-          {/* Designation filter section */}
           <View className="gap-2.5">
             <Typography
               variant="subhead-16"

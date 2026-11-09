@@ -25,7 +25,6 @@ function ChipDocumentationScreen() {
       className="flex-1 bg-bg p-4"
       contentContainerStyle={{ paddingBottom: 60 }}
     >
-      {/* Header */}
       <View className="mb-6">
         <Typography variant="display-28" color="text">
           Chip Primitive
@@ -37,7 +36,6 @@ function ChipDocumentationScreen() {
         </Typography>
       </View>
 
-      {/* Filter Chips (Single Select Group) */}
       <View className="mb-6 gap-2">
         <Typography variant="heading-20" color="text">
           Filter Chips (Toggleable)
@@ -57,7 +55,6 @@ function ChipDocumentationScreen() {
         </View>
       </View>
 
-      {/* Removable / Input Chips */}
       <View className="mb-6 gap-2">
         <Typography variant="heading-20" color="text">
           Removable / Applied Filter Chips
@@ -79,7 +76,6 @@ function ChipDocumentationScreen() {
         </View>
       </View>
 
-      {/* Action / Ghost Chips */}
       <View className="mb-6 gap-2">
         <Typography variant="heading-20" color="text">
           Ghost & Action Chips
@@ -103,7 +99,6 @@ function ChipDocumentationScreen() {
         </View>
       </View>
 
-      {/* Sizes */}
       <View className="mb-6 gap-2">
         <Typography variant="heading-20" color="text">
           Sizes (sm vs md)
@@ -114,7 +109,6 @@ function ChipDocumentationScreen() {
         </View>
       </View>
 
-      {/* Disabled */}
       <View className="mb-6 gap-2">
         <Typography variant="heading-20" color="text">
           Disabled State

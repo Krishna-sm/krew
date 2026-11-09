@@ -249,7 +249,6 @@ export interface SeedFiltersResult {
 export async function seedDepartmentsAndDesignations(
   db: Database
 ): Promise<SeedFiltersResult> {
-  // 1. Fetch existing departments to avoid name / code / slug conflicts
   const existingDepartments = await db
     .select({
       name: sql<string>`lower(${department.name})`,
@@ -293,14 +292,12 @@ export async function seedDepartmentsAndDesignations(
   })
 
   if (newDeptValues.length > 0) {
-    // Insert in chunks of 50
     for (let i = 0; i < newDeptValues.length; i += 50) {
       const chunk = newDeptValues.slice(i, i + 50)
       await db.insert(department).values(chunk).onConflictDoNothing()
     }
   }
 
-  // 2. Fetch existing designations to avoid name conflicts
   const existingDesignations = await db
     .select({
       name: sql<string>`lower(${designation.name})`,
@@ -332,7 +329,6 @@ export async function seedDepartmentsAndDesignations(
     }
   }
 
-  // 3. Get total counts
   const [deptCountRow] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(department)
