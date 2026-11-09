@@ -29,7 +29,6 @@
     "@krew/locals": "*",
     "@krew/ui-native": "*",
     "@krew/ui-shared": "*",
-    "@maplibre/maplibre-react-native": "11.5.1",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/datetimepicker": "9.2.1",
     "@react-native-community/netinfo": "catalog:native",
@@ -70,7 +69,6 @@
   "devDependencies": {
     "@krew/eslint-config": "*",
     "@krew/feature-auth": "*",
-    "@types/geojson": "^7946.0.0",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "babel-preset-expo": "~58.0.0",

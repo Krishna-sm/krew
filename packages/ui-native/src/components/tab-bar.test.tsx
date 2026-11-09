@@ -175,4 +175,39 @@ describe("TabBar (Native)", () => {
     expect(element.props.className).toContain("border")
     expect(element.props.className).not.toContain("shadow")
   })
+
+  it("returns null when items length is <= 1 (conditional render)", () => {
+    const onSelect = vi.fn()
+    const emptyElement = renderTabBar({
+      items: [],
+      activeKey: "home",
+      onSelect,
+    })
+    expect(emptyElement).toBeNull()
+
+    const singleElement = renderTabBar({
+      items: [mockItems[0]!],
+      activeKey: "home",
+      onSelect,
+    })
+    expect(singleElement).toBeNull()
+  })
+
+  it("supports tabItems prop and only renders when tabItems.length > 1", () => {
+    const onSelect = vi.fn()
+    const singleElement = renderTabBar({
+      tabItems: [mockItems[0]!],
+      activeKey: "home",
+      onSelect,
+    })
+    expect(singleElement).toBeNull()
+
+    const multiElement = renderTabBar({
+      tabItems: mockItems,
+      activeKey: "home",
+      onSelect,
+    })
+    expect(multiElement).not.toBeNull()
+    expect(multiElement?.props.testID).toBe("tab-bar")
+  })
 })
