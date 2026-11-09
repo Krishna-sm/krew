@@ -1,0 +1,304 @@
+"use client"
+
+import type { WeeklyScheduleDayInput } from "@krew/contracts-shift"
+import { useT } from "@krew/locals/client"
+import { Button } from "@krew/ui/components/button"
+import { Checkbox } from "@krew/ui/components/checkbox"
+import { Field } from "@krew/ui/components/field"
+import { Icon } from "@krew/ui/components/icon"
+import { Input } from "@krew/ui/components/input"
+import { Skeleton } from "@krew/ui/components/skeleton"
+import { toast } from "@krew/ui/components/toast"
+import { Typography } from "@krew/ui/components/typography"
+import * as React from "react"
+import { useUpdateWeeklyScheduleMutation, useWeeklyScheduleQuery } from "../api"
+
+export interface EmployeeShiftEditFormProps {
+  employeeId: string
+  onBack: () => void
+}
+
+function ShiftEditFormContent({
+  employeeId,
+  initialDays,
+  onBack,
+}: {
+  employeeId: string
+  initialDays: WeeklyScheduleDayInput[]
+  onBack: () => void
+}) {
+  const { t } = useT()
+  const updateMutation = useUpdateWeeklyScheduleMutation()
+
+  const [days, setDays] = React.useState<WeeklyScheduleDayInput[]>(initialDays)
+  const [error, setError] = React.useState<string | null>(null)
+
+  const handleDayChange = (
+    dayOfWeek: number,
+    patch: Partial<WeeklyScheduleDayInput>
+  ) => {
+    setDays((prev) =>
+      prev.map((d) => (d.dayOfWeek === dayOfWeek ? { ...d, ...patch } : d))
+    )
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+
+    for (const d of days) {
+      if (d.isWorkingDay && (!d.startTime || !d.endTime)) {
+        const dayLabel = t(
+          `employee.schedule.weekdays.${d.dayOfWeek}` as "employee.schedule.weekdays.0"
+        )
+        setError(
+          `${dayLabel}: ${t("employee.schedule.startTime")} / ${t("employee.schedule.endTime")}`
+        )
+        return
+      }
+    }
+
+    try {
+      await updateMutation.mutateAsync({
+        id: employeeId,
+        input: { days },
+      })
+      toast.success(t("employee.schedule.weeklyScheduleUpdated"))
+      onBack()
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to update weekly schedule"
+      )
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="rounded-card border border-border bg-surface p-6 space-y-4">
+        <div>
+          <Typography as="h2" variant="heading-20" color="text">
+            {t("employee.schedule.editWeeklyTitle")}
+          </Typography>
+          <Typography
+            as="p"
+            variant="caption-12"
+            color="text-muted"
+            className="mt-0.5"
+          >
+            {t("employee.schedule.editWeeklyDescription")}
+          </Typography>
+        </div>
+
+        {error && (
+          <div className="rounded-card border border-status-rejected-bg bg-status-rejected-bg/20 p-3 text-caption-12 text-status-rejected">
+            {error}
+          </div>
+        )}
+
+        <div className="divide-y divide-border">
+          {days.map((day) => {
+            const dayLabel = t(
+              `employee.schedule.weekdays.${day.dayOfWeek}` as "employee.schedule.weekdays.0"
+            )
+
+            return (
+              <div key={day.dayOfWeek} className="py-4 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <Checkbox
+                      checked={day.isWorkingDay}
+                      onCheckedChange={(checked) =>
+                        handleDayChange(day.dayOfWeek, {
+                          isWorkingDay: Boolean(checked),
+                        })
+                      }
+                      aria-label={dayLabel}
+                    />
+                    <Typography
+                      as="span"
+                      variant="body-14-medium"
+                      color="text"
+                      className="min-w-28"
+                    >
+                      {dayLabel}
+                    </Typography>
+                  </div>
+
+                  {day.isWorkingDay ? (
+                    <div className="flex items-center gap-2 pl-8 sm:pl-0">
+                      <Button
+                        type="button"
+                        variant={
+                          day.workMode === "IN_OFFICE" ? "primary" : "secondary"
+                        }
+                        size="sm"
+                        role="tab"
+                        aria-selected={day.workMode === "IN_OFFICE"}
+                        onClick={() =>
+                          handleDayChange(day.dayOfWeek, {
+                            workMode: "IN_OFFICE",
+                          })
+                        }
+                      >
+                        {t("employee.schedule.inOffice")}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant={
+                          day.workMode === "REMOTE_WFH"
+                            ? "primary"
+                            : "secondary"
+                        }
+                        size="sm"
+                        role="tab"
+                        aria-selected={day.workMode === "REMOTE_WFH"}
+                        onClick={() =>
+                          handleDayChange(day.dayOfWeek, {
+                            workMode: "REMOTE_WFH",
+                          })
+                        }
+                      >
+                        <Icon name="House" size="sm" />
+                        {t("employee.schedule.remoteWfh")}
+                      </Button>
+                    </div>
+                  ) : (
+                    <Typography
+                      as="span"
+                      variant="caption-12"
+                      color="text-muted"
+                      className="pl-8 sm:pl-0"
+                    >
+                      {t("employee.schedule.weekOff")}
+                    </Typography>
+                  )}
+                </div>
+
+                {day.isWorkingDay && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pl-8">
+                    <Field>
+                      <Field.Label>
+                        {t("employee.schedule.startTime")}
+                      </Field.Label>
+                      <Input
+                        type="time"
+                        value={day.startTime ? day.startTime.slice(0, 5) : ""}
+                        onChange={(e) =>
+                          handleDayChange(day.dayOfWeek, {
+                            startTime: `${e.target.value}:00`,
+                          })
+                        }
+                        required
+                      />
+                    </Field>
+                    <Field>
+                      <Field.Label>
+                        {t("employee.schedule.endTime")}
+                      </Field.Label>
+                      <Input
+                        type="time"
+                        value={day.endTime ? day.endTime.slice(0, 5) : ""}
+                        onChange={(e) =>
+                          handleDayChange(day.dayOfWeek, {
+                            endTime: `${e.target.value}:00`,
+                          })
+                        }
+                        required
+                      />
+                    </Field>
+                    <Field>
+                      <Field.Label>
+                        {t("employee.schedule.graceMinutes")}
+                      </Field.Label>
+                      <Input
+                        type="number"
+                        min={0}
+                        max={120}
+                        value={day.graceMinutes ?? ""}
+                        placeholder="15"
+                        onChange={(e) =>
+                          handleDayChange(day.dayOfWeek, {
+                            graceMinutes: e.target.value
+                              ? parseInt(e.target.value, 10)
+                              : 0,
+                          })
+                        }
+                      />
+                    </Field>
+                  </div>
+                )}
+
+                {day.dayOfWeek === 6 && (
+                  <div className="pl-8 pt-1 flex items-center gap-2">
+                    <Checkbox
+                      checked={
+                        day.alternateSaturdaysOff?.includes(2) &&
+                        day.alternateSaturdaysOff?.includes(4)
+                      }
+                      onCheckedChange={(checked) =>
+                        handleDayChange(6, {
+                          alternateSaturdaysOff: checked ? [2, 4] : [],
+                        })
+                      }
+                      aria-label={t("employee.schedule.alternateSaturdaysOff")}
+                    />
+                    <Typography
+                      as="span"
+                      variant="caption-12"
+                      color="text-muted"
+                    >
+                      {t("employee.schedule.alternateSaturdaysOff")}
+                    </Typography>
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-end gap-3">
+        <Button type="button" variant="ghost" size="sm" onClick={onBack}>
+          {t("common.actions.cancel")}
+        </Button>
+        <Button
+          type="submit"
+          variant="primary"
+          size="sm"
+          loading={updateMutation.isPending}
+          disabled={updateMutation.isPending}
+        >
+          {t("common.actions.save")}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+export function EmployeeShiftEditForm({
+  employeeId,
+  onBack,
+}: EmployeeShiftEditFormProps) {
+  const scheduleQuery = useWeeklyScheduleQuery(employeeId)
+
+  if (scheduleQuery.isLoading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-32 w-full" />
+      </div>
+    )
+  }
+
+  const days = scheduleQuery.data ?? []
+
+  return (
+    <ShiftEditFormContent
+      key={employeeId}
+      employeeId={employeeId}
+      initialDays={days}
+      onBack={onBack}
+    />
+  )
+}

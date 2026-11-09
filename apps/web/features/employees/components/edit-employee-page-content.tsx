@@ -4,13 +4,16 @@ import { HasPermission } from "@/lib/access-control"
 import type { CreateEmployeeInput } from "@krew/contracts-employee"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
+import { Icon } from "@krew/ui/components/icon"
 import { Notice } from "@krew/ui/components/notice"
 import { Skeleton } from "@krew/ui/components/skeleton"
+import { Tabs } from "@krew/ui/components/tabs"
 import { toast } from "@krew/ui/components/toast"
 import { Typography } from "@krew/ui/components/typography"
-import { useParams, useRouter } from "next/navigation"
+import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { useEmployeeQuery, useUpdateEmployeeMutation } from "../api"
 import { EmployeeForm } from "./employee-form"
+import { EmployeeShiftEditForm } from "./employee-shift-edit-form"
 
 export interface EditEmployeePageContentProps {
   id?: string
@@ -21,10 +24,21 @@ export function EditEmployeePageContent({
 }: EditEmployeePageContentProps = {}) {
   const { t } = useT()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const params = useParams<{ id?: string }>()
   const id = propId ?? params?.id ?? ""
+
+  const activeTab = searchParams?.get("activeTab") || "personal"
+
   const employeeQuery = useEmployeeQuery(id)
   const updateEmployeeMutation = useUpdateEmployeeMutation(id)
+
+  const handleTabChange = (nextTab: string | number) => {
+    const tabStr = String(nextTab)
+    const nextParams = new URLSearchParams(searchParams?.toString())
+    nextParams.set("activeTab", tabStr)
+    router.replace(`/employees/${id}/edit?${nextParams.toString()}`)
+  }
 
   const handleUpdate = async (data: CreateEmployeeInput) => {
     const res = await updateEmployeeMutation.mutateAsync({
@@ -60,7 +74,7 @@ export function EditEmployeePageContent({
         </div>
       }
     >
-      <div className="flex flex-col flex-1 min-h-0 p-6">
+      <div className="flex flex-col flex-1 min-h-0 overflow-y-auto p-6 space-y-6">
         {employeeQuery.isLoading ? (
           <div className="w-full space-y-4">
             <Skeleton className="h-10 w-full" />
@@ -77,23 +91,63 @@ export function EditEmployeePageContent({
             </Button>
           </div>
         ) : (
-          <EmployeeForm
-            title={t("employee.edit.title")}
-            description={t("employee.edit.description")}
-            defaultValues={{
-              id: employeeQuery.data.id,
-              name: employeeQuery.data.name,
-              phoneNumber: employeeQuery.data.phoneNumber,
-              email: employeeQuery.data.email,
-              departmentId: employeeQuery.data.departmentId ?? "",
-              designationId: employeeQuery.data.designationId ?? "",
-              roleId: employeeQuery.data.roleId,
-              image: employeeQuery.data.image ?? null,
-            }}
-            onSubmit={handleUpdate}
-            onBack={handleBack}
-            isSubmitting={updateEmployeeMutation.isPending}
-          />
+          <>
+            <div className="flex items-center gap-3">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={handleBack}
+                className="h-9 w-9 p-0 text-text-muted hover:text-text shrink-0"
+                aria-label={t("employee.title")}
+                data-testid="edit-employee-back"
+              >
+                <Icon name="CaretLeft" size="md" color="text-muted" />
+              </Button>
+              <Typography as="h1" variant="heading-20" color="text">
+                {employeeQuery.data.name}
+              </Typography>
+            </div>
+
+            <Tabs
+              value={activeTab}
+              onValueChange={handleTabChange}
+              variant="line"
+            >
+              <Tabs.List aria-label={t("employee.edit.title")}>
+                <Tabs.Tab value="personal">
+                  {t("employee.detail.personalInfo")}
+                </Tabs.Tab>
+                <Tabs.Tab value="shift">
+                  {t("employee.schedule.shiftTab")}
+                </Tabs.Tab>
+              </Tabs.List>
+
+              <Tabs.Panel value="personal" className="pt-4">
+                <EmployeeForm
+                  title={t("employee.edit.title")}
+                  description={t("employee.edit.description")}
+                  defaultValues={{
+                    id: employeeQuery.data.id,
+                    name: employeeQuery.data.name,
+                    phoneNumber: employeeQuery.data.phoneNumber,
+                    email: employeeQuery.data.email,
+                    departmentId: employeeQuery.data.departmentId ?? "",
+                    designationId: employeeQuery.data.designationId ?? "",
+                    roleId: employeeQuery.data.roleId,
+                    image: employeeQuery.data.image ?? null,
+                  }}
+                  onSubmit={handleUpdate}
+                  onBack={handleBack}
+                  isSubmitting={updateEmployeeMutation.isPending}
+                />
+              </Tabs.Panel>
+
+              <Tabs.Panel value="shift" className="pt-4">
+                <EmployeeShiftEditForm employeeId={id} onBack={handleBack} />
+              </Tabs.Panel>
+            </Tabs>
+          </>
         )}
       </div>
     </HasPermission>

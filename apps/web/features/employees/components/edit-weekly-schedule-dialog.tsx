@@ -1,0 +1,287 @@
+"use client"
+
+import type { WeeklyScheduleDayInput } from "@krew/contracts-shift"
+import { useT } from "@krew/locals/client"
+import { Button } from "@krew/ui/components/button"
+import { Checkbox } from "@krew/ui/components/checkbox"
+import { Field } from "@krew/ui/components/field"
+import { Input } from "@krew/ui/components/input"
+import { Modal } from "@krew/ui/components/modal"
+import { Typography } from "@krew/ui/components/typography"
+import * as React from "react"
+import { useUpdateWeeklyScheduleMutation } from "../api"
+
+export interface EditWeeklyScheduleDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  employeeId: string
+  initialSchedule: WeeklyScheduleDayInput[]
+}
+
+const DAY_NAMES = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+]
+
+function EditWeeklyScheduleDialogForm({
+  employeeId,
+  initialSchedule,
+  onClose,
+}: {
+  employeeId: string
+  initialSchedule: WeeklyScheduleDayInput[]
+  onClose: () => void
+}) {
+  const { t } = useT()
+  const updateMutation = useUpdateWeeklyScheduleMutation()
+
+  const [days, setDays] =
+    React.useState<WeeklyScheduleDayInput[]>(initialSchedule)
+  const [error, setError] = React.useState<string | null>(null)
+
+  const handleDayChange = (
+    dayOfWeek: number,
+    patch: Partial<WeeklyScheduleDayInput>
+  ) => {
+    setDays((prev) =>
+      prev.map((d) => (d.dayOfWeek === dayOfWeek ? { ...d, ...patch } : d))
+    )
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+
+    for (const d of days) {
+      if (d.isWorkingDay && (!d.startTime || !d.endTime)) {
+        setError(
+          `${DAY_NAMES[d.dayOfWeek]}: ${t("employee.schedule.startTime")} / ${t("employee.schedule.endTime")}`
+        )
+        return
+      }
+    }
+
+    try {
+      await updateMutation.mutateAsync({
+        id: employeeId,
+        input: { days },
+      })
+      onClose()
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to update weekly schedule"
+      )
+    }
+  }
+
+  return (
+    <>
+      <Modal.Header>
+        <Modal.Title>{t("employee.schedule.editWeeklyTitle")}</Modal.Title>
+        <Modal.Description>
+          {t("employee.schedule.editWeeklyDescription")}
+        </Modal.Description>
+        <Modal.CloseButton />
+      </Modal.Header>
+
+      <form onSubmit={handleSubmit}>
+        <Modal.Body className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
+          {error && (
+            <div className="rounded-card border border-status-rejected-bg bg-status-rejected-bg/20 p-3 text-caption-12 text-status-rejected">
+              {error}
+            </div>
+          )}
+
+          <div className="divide-y divide-border">
+            {days.map((day) => {
+              const dayName = DAY_NAMES[day.dayOfWeek]
+              return (
+                <div key={day.dayOfWeek} className="py-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <Checkbox
+                        checked={day.isWorkingDay}
+                        onCheckedChange={(checked) =>
+                          handleDayChange(day.dayOfWeek, {
+                            isWorkingDay: Boolean(checked),
+                            startTime: checked
+                              ? (day.startTime ?? "09:30:00")
+                              : null,
+                            endTime: checked
+                              ? (day.endTime ?? "18:30:00")
+                              : null,
+                          })
+                        }
+                        aria-label={`Toggle ${dayName}`}
+                      />
+                      <Typography
+                        as="span"
+                        variant="body-14-medium"
+                        color={day.isWorkingDay ? "text" : "text-muted"}
+                      >
+                        {dayName}
+                      </Typography>
+                    </div>
+
+                    {day.isWorkingDay ? (
+                      <div className="flex items-center gap-2">
+                        <Button
+                          type="button"
+                          variant={
+                            day.workMode === "IN_OFFICE"
+                              ? "primary"
+                              : "secondary"
+                          }
+                          size="sm"
+                          role="tab"
+                          aria-selected={day.workMode === "IN_OFFICE"}
+                          onClick={() =>
+                            handleDayChange(day.dayOfWeek, {
+                              workMode: "IN_OFFICE",
+                            })
+                          }
+                        >
+                          {t("employee.schedule.inOffice")}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant={
+                            day.workMode === "REMOTE_WFH"
+                              ? "primary"
+                              : "secondary"
+                          }
+                          size="sm"
+                          role="tab"
+                          aria-selected={day.workMode === "REMOTE_WFH"}
+                          onClick={() =>
+                            handleDayChange(day.dayOfWeek, {
+                              workMode: "REMOTE_WFH",
+                            })
+                          }
+                        >
+                          {t("employee.schedule.remoteWfh")}
+                        </Button>
+                      </div>
+                    ) : (
+                      <Typography
+                        as="span"
+                        variant="caption-12"
+                        color="text-muted"
+                      >
+                        {t("employee.schedule.weekOff")}
+                      </Typography>
+                    )}
+                  </div>
+
+                  {day.isWorkingDay && (
+                    <div className="grid grid-cols-2 gap-3 pl-8">
+                      <Field>
+                        <Field.Label>
+                          {t("employee.schedule.startTime")}
+                        </Field.Label>
+                        <Input
+                          type="time"
+                          value={day.startTime ? day.startTime.slice(0, 5) : ""}
+                          onChange={(e) =>
+                            handleDayChange(day.dayOfWeek, {
+                              startTime: `${e.target.value}:00`,
+                            })
+                          }
+                          required
+                        />
+                      </Field>
+                      <Field>
+                        <Field.Label>
+                          {t("employee.schedule.endTime")}
+                        </Field.Label>
+                        <Input
+                          type="time"
+                          value={day.endTime ? day.endTime.slice(0, 5) : ""}
+                          onChange={(e) =>
+                            handleDayChange(day.dayOfWeek, {
+                              endTime: `${e.target.value}:00`,
+                            })
+                          }
+                          required
+                        />
+                      </Field>
+                    </div>
+                  )}
+
+                  {day.dayOfWeek === 6 && (
+                    <div className="pl-8 pt-1 flex items-center gap-2">
+                      <Checkbox
+                        checked={
+                          day.alternateSaturdaysOff?.includes(2) &&
+                          day.alternateSaturdaysOff?.includes(4)
+                        }
+                        onCheckedChange={(checked) =>
+                          handleDayChange(6, {
+                            alternateSaturdaysOff: checked ? [2, 4] : [],
+                          })
+                        }
+                        aria-label={t(
+                          "employee.schedule.alternateSaturdaysOff"
+                        )}
+                      />
+                      <Typography
+                        as="span"
+                        variant="caption-12"
+                        color="text-muted"
+                      >
+                        {t("employee.schedule.alternateSaturdaysOff")}
+                      </Typography>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </Modal.Body>
+
+        <Modal.Footer className="flex items-center justify-end gap-2">
+          <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+            {t("common.actions.cancel")}
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            size="sm"
+            loading={updateMutation.isPending}
+            disabled={updateMutation.isPending}
+          >
+            {t("common.actions.save")}
+          </Button>
+        </Modal.Footer>
+      </form>
+    </>
+  )
+}
+
+export function EditWeeklyScheduleDialog({
+  open,
+  onOpenChange,
+  employeeId,
+  initialSchedule,
+}: EditWeeklyScheduleDialogProps) {
+  if (!open) return null
+
+  return (
+    <Modal open={open} onOpenChange={onOpenChange}>
+      <Modal.Backdrop />
+      <Modal.Content className="max-w-2xl">
+        <EditWeeklyScheduleDialogForm
+          key={employeeId}
+          employeeId={employeeId}
+          initialSchedule={initialSchedule}
+          onClose={() => onOpenChange(false)}
+        />
+      </Modal.Content>
+    </Modal>
+  )
+}

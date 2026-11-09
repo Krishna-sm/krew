@@ -11,6 +11,7 @@ import { createEmployeeRoutes } from "./controllers/employee"
 import { healthRoute } from "./controllers/health"
 import { createMeRoutes } from "./controllers/me"
 import { createRoleRoutes } from "./controllers/roles"
+import { createShiftRoutes } from "./controllers/shift"
 import { createAuthMiddleware } from "./middleware/auth"
 import { createErrorHandler } from "./middleware/error-handler"
 import { createRequestLogger } from "./middleware/request-logger"
@@ -27,6 +28,9 @@ import type { PublicEnv, UserEnv } from "./types"
  * Signed-in routes under `/api`, behind a session:
  * - `/me`: the signed-in user's profile
  * - `/departments`: department management
+ * - `/designations`: designation management
+ * - `/employees`: employee management
+ * - `/shifts`: employee shifts, weekly schedules, and calendar overrides
  * - `/roles`: roles and their policies
  * - `/app-releases`: the newest mobile build testers can install
  */
@@ -43,6 +47,7 @@ export const createApp = (options: {
     .route("/departments", createDepartmentRoutes(options.services))
     .route("/designations", createDesignationRoutes(options.services))
     .route("/employees", createEmployeeRoutes(options.services))
+    .route("/shifts", createShiftRoutes(options.services))
     .route("/roles", createRoleRoutes(options.services))
     .route("/app-releases", createAppReleaseRoutes(options.services))
 

@@ -6,6 +6,7 @@ import {
 } from "@krew/feature-app-release/server"
 import { createDepartmentModule } from "@krew/feature-department/server"
 import { createDesignationModule } from "@krew/feature-designation/server"
+import { createShiftModule } from "@krew/feature-shift/server"
 import { createUserModule } from "@krew/feature-user/server"
 import { traced } from "@krew/infra/o11y"
 
@@ -20,6 +21,7 @@ export const createServices = ({
   const userModule = createUserModule(db)
   const departmentModule = createDepartmentModule(db)
   const designationModule = createDesignationModule(db)
+  const shiftModule = createShiftModule(db)
   const accessControlModule = createAccessControlModule(db)
   const appReleaseModule = createAppReleaseModule(releaseProvider)
 
@@ -27,6 +29,7 @@ export const createServices = ({
     users: traced(userModule.users, "UserService"),
     departments: traced(departmentModule.departments, "DepartmentService"),
     designations: traced(designationModule.designations, "DesignationService"),
+    shifts: traced(shiftModule.shifts, "ShiftService"),
     policy: traced(accessControlModule.policy, "PolicyService"),
     roles: traced(accessControlModule.roles, "RoleService"),
     appReleases: traced(appReleaseModule.appReleases, "AppReleaseService"),

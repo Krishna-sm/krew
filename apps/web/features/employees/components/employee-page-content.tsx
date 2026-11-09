@@ -17,6 +17,7 @@ import {
   useUnarchiveEmployeeMutation,
 } from "../api"
 import { ArchiveEmployeeDialog } from "./archive-employee-dialog"
+import { BulkUpdateScheduleDialog } from "./bulk-update-schedule-dialog"
 import type { EmployeeStatusTab } from "./employee-filters"
 import { EmployeeListView } from "./employee-list-view"
 
@@ -31,6 +32,8 @@ export function EmployeePageContent() {
   const [page, setPage] = React.useState(1)
   const [archivingEmployee, setArchivingEmployee] =
     React.useState<EmployeeSummaryResponse | null>(null)
+  const [selectedUserIds, setSelectedUserIds] = React.useState<string[]>([])
+  const [bulkUpdateOpen, setBulkUpdateOpen] = React.useState(false)
   const pageSize = DEFAULT_PAGE_SIZE
 
   const archiveMutation = useArchiveEmployeeMutation()
@@ -111,7 +114,21 @@ export function EmployeePageContent() {
     setDesignationId(undefined)
     setRoleId(undefined)
     setStatus("active")
+    setSelectedUserIds([])
     setPage(1)
+  }
+
+  const handleToggleSelectUser = (id: string) => {
+    setSelectedUserIds((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+    )
+  }
+
+  const handleToggleSelectAll = () => {
+    const allIds = (employeesQuery.data?.items ?? []).map((e) => e.id)
+    setSelectedUserIds((prev) =>
+      allIds.length > 0 && allIds.every((id) => prev.includes(id)) ? [] : allIds
+    )
   }
 
   const handleArchiveConfirm = async (id: string, remark?: string) => {
@@ -179,8 +196,19 @@ export function EmployeePageContent() {
         departments={departmentOptions}
         designations={designationOptions}
         roles={roleOptions}
+        selectedUserIds={selectedUserIds}
+        onToggleSelectUser={handleToggleSelectUser}
+        onToggleSelectAll={handleToggleSelectAll}
+        onBulkUpdateSchedule={() => setBulkUpdateOpen(true)}
         onArchive={setArchivingEmployee}
         onUnarchive={handleUnarchive}
+      />
+
+      <BulkUpdateScheduleDialog
+        open={bulkUpdateOpen}
+        onOpenChange={setBulkUpdateOpen}
+        selectedUserIds={selectedUserIds}
+        onSuccess={() => setSelectedUserIds([])}
       />
 
       <ArchiveEmployeeDialog

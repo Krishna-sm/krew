@@ -6,6 +6,7 @@ import type { EmployeeSummaryResponse } from "@krew/contracts-employee"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
 import { Button } from "@krew/ui/components/button"
+import { Checkbox } from "@krew/ui/components/checkbox"
 import {
   DataTable,
   type Column,
@@ -21,6 +22,9 @@ export interface EmployeeTableProps {
   employees: EmployeeSummaryResponse[]
   mobileEmployees?: EmployeeSummaryResponse[]
   isLoading?: boolean
+  selectedUserIds?: string[]
+  onToggleSelectUser?: (id: string) => void
+  onToggleSelectAll?: () => void
   onEdit: (employee: EmployeeSummaryResponse) => void
   onViewDetails: (employee: EmployeeSummaryResponse) => void
   onArchive?: (employee: EmployeeSummaryResponse) => void
@@ -144,6 +148,9 @@ export function EmployeeTable({
   employees,
   mobileEmployees,
   isLoading = false,
+  selectedUserIds = [],
+  onToggleSelectUser,
+  onToggleSelectAll,
   onEdit,
   onViewDetails,
   onArchive,
@@ -154,6 +161,37 @@ export function EmployeeTable({
 
   const columns = React.useMemo<Column<EmployeeSummaryResponse>[]>(
     () => [
+      ...(onToggleSelectUser
+        ? [
+            {
+              id: "select",
+              header: (
+                <Checkbox
+                  checked={
+                    employees.length > 0 &&
+                    employees.every((e) => selectedUserIds.includes(e.id))
+                  }
+                  onCheckedChange={() => onToggleSelectAll?.()}
+                  aria-label="Select all"
+                />
+              ),
+              minWidth: 44,
+              skeleton: "checkbox" as const,
+              cell: (emp: EmployeeSummaryResponse) => (
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="flex items-center"
+                >
+                  <Checkbox
+                    checked={selectedUserIds.includes(emp.id)}
+                    onCheckedChange={() => onToggleSelectUser(emp.id)}
+                    aria-label={`Select ${emp.name}`}
+                  />
+                </div>
+              ),
+            },
+          ]
+        : []),
       {
         id: "employee",
         header: t("employee.table.employee"),
@@ -274,7 +312,17 @@ export function EmployeeTable({
         ),
       },
     ],
-    [t, onEdit, onViewDetails, onArchive, onUnarchive]
+    [
+      t,
+      employees,
+      selectedUserIds,
+      onToggleSelectUser,
+      onToggleSelectAll,
+      onEdit,
+      onViewDetails,
+      onArchive,
+      onUnarchive,
+    ]
   )
 
   const emptyState = (
@@ -444,6 +492,7 @@ export function EmployeeTable({
       mobile={renderMobileCard}
       loadMore={loadMore}
       onRowClick={onViewDetails}
+      rowSelected={(emp) => selectedUserIds.includes(emp.id)}
     />
   )
 }

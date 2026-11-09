@@ -23,6 +23,7 @@
     "@krew/contracts-department": "*",
     "@krew/contracts-designation": "*",
     "@krew/contracts-employee": "*",
+    "@krew/contracts-shift": "*",
     "@krew/db": "*",
     "@krew/email": "*",
     "@krew/env": "*",
@@ -31,6 +32,7 @@
     "@krew/feature-auth": "*",
     "@krew/feature-department": "*",
     "@krew/feature-designation": "*",
+    "@krew/feature-shift": "*",
     "@krew/feature-user": "*",
     "@krew/infra": "*",
     "hono": "catalog:"
