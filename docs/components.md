@@ -617,7 +617,8 @@ Styled with NativeWind `className`.
 
 **Source:** [`packages/ui-native/src/components/tab-bar.tsx`](../packages/ui-native/src/components/tab-bar.tsx)
 
-- Presentational bottom tab bar for Android (`items`, `activeKey`, `onSelect`, `onLongPress`, `bottomInset`).
+- Presentational bottom tab bar for Android (`items` / `tabItems`, `activeKey`, `onSelect`, `onLongPress`, `bottomInset`).
+- Conditionally renders only when `tabItems.length > 1` (returns `null` when `length <= 1`).
 - Items provide `key`, `label`, `icon({ active, color })`, and optional `badge`.
 - Centered floating pill bar with 1px border (`border-border`), no shadow, and safe area margin.
 - Smooth sliding indicator pill with fluid spring physics (`springs.fluid`) tracking the active tab.

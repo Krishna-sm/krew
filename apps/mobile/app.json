@@ -38,8 +38,7 @@
         {
           "locationWhenInUsePermission": "Krew uses your location to confirm where you are when you punch in."
         }
-      ],
-      "@maplibre/maplibre-react-native"
+      ]
     ],
     "scheme": "krew"
   }

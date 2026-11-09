@@ -25,7 +25,8 @@ export interface TabBarItem {
 }
 
 export interface TabBarProps extends ViewProps {
-  items: readonly TabBarItem[]
+  items?: readonly TabBarItem[]
+  tabItems?: readonly TabBarItem[]
   activeKey: string
   onSelect: (key: string) => void
   onLongPress?: (key: string) => void
@@ -130,6 +131,7 @@ function TabBarButton({
 
 export function TabBar({
   items,
+  tabItems: propTabItems,
   activeKey,
   onSelect,
   onLongPress,
@@ -139,6 +141,11 @@ export function TabBar({
   testID = "tab-bar",
   ...props
 }: TabBarProps) {
+  const tabItems = propTabItems ?? items ?? []
+  if (tabItems.length <= 1) {
+    return null
+  }
+
   const shouldReduceMotion = Boolean(useReducedMotion())
   const [layouts, setLayouts] = React.useState<
     Record<string, { x: number; width: number }>
@@ -200,7 +207,7 @@ export function TabBar({
         className="absolute bottom-1.5 top-1.5 rounded-chip bg-brand-soft"
         style={animatedIndicatorStyle}
       />
-      {items.map((item) => (
+      {tabItems.map((item) => (
         <TabBarButton
           key={item.key}
           item={item}

@@ -17,7 +17,17 @@ export function PlatformTabs({
   const insets = useSafeAreaInsets()
   const scheme = useColorScheme() === "dark" ? "dark" : "light"
 
-  if (Platform.OS === "ios" && useNativeIOS) {
+  const tabItems = routes.map((route) => ({
+    key: route.name,
+    label: t(route.labelKey),
+    icon: ({ color }: { active: boolean; color: ColorName }) => (
+      <Icon name={route.icon} size={20} color={color} />
+    ),
+  }))
+
+  const showTabs = tabItems.length > 1
+
+  if (Platform.OS === "ios" && useNativeIOS && showTabs) {
     const selected = colors["brand-text"][scheme]
     const muted = colors["text-muted"][scheme]
     return (
@@ -55,24 +65,20 @@ export function PlatformTabs({
         headerShown: false,
         tabBarHideOnKeyboard: true,
         sceneStyle: { backgroundColor: "transparent" },
-        tabBarStyle: {
-          position: "absolute",
-          backgroundColor: "transparent",
-          borderTopWidth: 0,
-          elevation: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-        },
+        tabBarStyle: showTabs
+          ? {
+              position: "absolute",
+              backgroundColor: "transparent",
+              borderTopWidth: 0,
+              elevation: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+            }
+          : { display: "none" },
       }}
       tabBar={(props) => {
-        const items = routes.map((route) => ({
-          key: route.name,
-          label: t(route.labelKey),
-          icon: ({ color }: { active: boolean; color: ColorName }) => (
-            <Icon name={route.icon} size={20} color={color} />
-          ),
-        }))
+        if (!showTabs) return null
 
         const activeKey =
           props.state.routes[props.state.index]?.name ?? routes[0]?.name
@@ -90,7 +96,8 @@ export function PlatformTabs({
             }}
           >
             <TabBar
-              items={items}
+              items={tabItems}
+              tabItems={tabItems}
               activeKey={activeKey}
               bottomInset={props.insets?.bottom ?? insets.bottom}
               onSelect={(key) => {
