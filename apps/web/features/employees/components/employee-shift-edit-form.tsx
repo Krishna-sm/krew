@@ -16,19 +16,29 @@ import { useUpdateWeeklyScheduleMutation, useWeeklyScheduleQuery } from "../api"
 export interface EmployeeShiftEditFormProps {
   employeeId: string
   onBack: () => void
+  formId?: string
+  hideHeaderActions?: boolean
+  updateMutation?: ReturnType<typeof useUpdateWeeklyScheduleMutation>
 }
 
 function ShiftEditFormContent({
   employeeId,
   initialDays,
   onBack,
+  formId = "shift-edit-form",
+  hideHeaderActions = true,
+  updateMutation: propUpdateMutation,
 }: {
   employeeId: string
   initialDays: WeeklyScheduleDayInput[]
   onBack: () => void
+  formId?: string
+  hideHeaderActions?: boolean
+  updateMutation?: ReturnType<typeof useUpdateWeeklyScheduleMutation>
 }) {
   const { t } = useT()
-  const updateMutation = useUpdateWeeklyScheduleMutation()
+  const fallbackMutation = useUpdateWeeklyScheduleMutation()
+  const updateMutation = propUpdateMutation ?? fallbackMutation
 
   const [days, setDays] = React.useState<WeeklyScheduleDayInput[]>(initialDays)
   const [error, setError] = React.useState<string | null>(null)
@@ -73,22 +83,8 @@ function ShiftEditFormContent({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form id={formId} onSubmit={handleSubmit} className="space-y-6">
       <div className="rounded-card border border-border bg-surface p-6 space-y-4">
-        <div>
-          <Typography as="h2" variant="heading-20" color="text">
-            {t("employee.schedule.editWeeklyTitle")}
-          </Typography>
-          <Typography
-            as="p"
-            variant="caption-12"
-            color="text-muted"
-            className="mt-0.5"
-          >
-            {t("employee.schedule.editWeeklyDescription")}
-          </Typography>
-        </div>
-
         {error && (
           <div className="rounded-card border border-status-rejected-bg bg-status-rejected-bg/20 p-3 text-caption-12 text-status-rejected">
             {error}
@@ -257,20 +253,22 @@ function ShiftEditFormContent({
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-3">
-        <Button type="button" variant="ghost" size="sm" onClick={onBack}>
-          {t("common.actions.cancel")}
-        </Button>
-        <Button
-          type="submit"
-          variant="primary"
-          size="sm"
-          loading={updateMutation.isPending}
-          disabled={updateMutation.isPending}
-        >
-          {t("common.actions.save")}
-        </Button>
-      </div>
+      {!hideHeaderActions && (
+        <div className="flex items-center justify-end gap-3">
+          <Button type="button" variant="ghost" size="sm" onClick={onBack}>
+            {t("common.actions.cancel")}
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            size="sm"
+            loading={updateMutation.isPending}
+            disabled={updateMutation.isPending}
+          >
+            {t("common.actions.save")}
+          </Button>
+        </div>
+      )}
     </form>
   )
 }
@@ -278,6 +276,9 @@ function ShiftEditFormContent({
 export function EmployeeShiftEditForm({
   employeeId,
   onBack,
+  formId = "shift-edit-form",
+  hideHeaderActions = true,
+  updateMutation,
 }: EmployeeShiftEditFormProps) {
   const scheduleQuery = useWeeklyScheduleQuery(employeeId)
 
@@ -299,6 +300,9 @@ export function EmployeeShiftEditForm({
       employeeId={employeeId}
       initialDays={days}
       onBack={onBack}
+      formId={formId}
+      hideHeaderActions={hideHeaderActions}
+      updateMutation={updateMutation}
     />
   )
 }

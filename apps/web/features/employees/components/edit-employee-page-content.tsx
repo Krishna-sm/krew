@@ -11,7 +11,11 @@ import { Tabs } from "@krew/ui/components/tabs"
 import { toast } from "@krew/ui/components/toast"
 import { Typography } from "@krew/ui/components/typography"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
-import { useEmployeeQuery, useUpdateEmployeeMutation } from "../api"
+import {
+  useEmployeeQuery,
+  useUpdateEmployeeMutation,
+  useUpdateWeeklyScheduleMutation,
+} from "../api"
 import { EmployeeForm } from "./employee-form"
 import { EmployeeShiftEditForm } from "./employee-shift-edit-form"
 
@@ -32,6 +36,14 @@ export function EditEmployeePageContent({
 
   const employeeQuery = useEmployeeQuery(id)
   const updateEmployeeMutation = useUpdateEmployeeMutation(id)
+  const updateWeeklyScheduleMutation = useUpdateWeeklyScheduleMutation()
+
+  const activeFormId =
+    activeTab === "shift" ? "employee-shift-form" : "employee-personal-form"
+  const isSubmitting =
+    activeTab === "shift"
+      ? updateWeeklyScheduleMutation.isPending
+      : updateEmployeeMutation.isPending
 
   const handleTabChange = (nextTab: string | number) => {
     const tabStr = String(nextTab)
@@ -56,6 +68,14 @@ export function EditEmployeePageContent({
 
   const handleBack = () => {
     router.push(id ? `/employees/${id}` : "/employees")
+  }
+
+  const handleSaveClick = (e: React.MouseEvent) => {
+    const form = document.getElementById(activeFormId) as HTMLFormElement | null
+    if (form && typeof form.requestSubmit === "function") {
+      e.preventDefault()
+      form.requestSubmit()
+    }
   }
 
   return (
@@ -92,21 +112,58 @@ export function EditEmployeePageContent({
           </div>
         ) : (
           <>
-            <div className="flex items-center gap-3">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleBack}
-                className="h-9 w-9 p-0 text-text-muted hover:text-text shrink-0"
-                aria-label={t("employee.title")}
-                data-testid="edit-employee-back"
-              >
-                <Icon name="CaretLeft" size="md" color="text-muted" />
-              </Button>
-              <Typography as="h1" variant="heading-20" color="text">
-                {employeeQuery.data.name}
-              </Typography>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-3">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleBack}
+                    className="h-9 w-9 p-0 text-text-muted hover:text-text shrink-0"
+                    aria-label={t("common.actions.back")}
+                    data-testid="edit-employee-back"
+                  >
+                    <Icon name="CaretLeft" size="md" color="text-muted" />
+                  </Button>
+                  <Typography as="h1" variant="heading-20" color="text">
+                    {employeeQuery.data.name}
+                  </Typography>
+                </div>
+                <Typography
+                  as="p"
+                  variant="body-14"
+                  color="text-muted"
+                  className="pl-12"
+                >
+                  {activeTab === "shift"
+                    ? t("employee.schedule.editWeeklyDescription")
+                    : t("employee.edit.description")}
+                </Typography>
+              </div>
+
+              <div className="flex items-center gap-3 shrink-0">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={handleBack}
+                  disabled={isSubmitting}
+                  data-testid="edit-employee-cancel"
+                >
+                  {t("common.actions.cancel")}
+                </Button>
+                <Button
+                  type="submit"
+                  form={activeFormId}
+                  onClick={handleSaveClick}
+                  variant="primary"
+                  loading={isSubmitting}
+                  disabled={isSubmitting}
+                  data-testid="edit-employee-save"
+                >
+                  {t("common.actions.save")}
+                </Button>
+              </div>
             </div>
 
             <Tabs
@@ -125,6 +182,8 @@ export function EditEmployeePageContent({
 
               <Tabs.Panel value="personal" className="pt-4">
                 <EmployeeForm
+                  formId="employee-personal-form"
+                  hideHeader
                   title={t("employee.edit.title")}
                   description={t("employee.edit.description")}
                   defaultValues={{
@@ -144,7 +203,12 @@ export function EditEmployeePageContent({
               </Tabs.Panel>
 
               <Tabs.Panel value="shift" className="pt-4">
-                <EmployeeShiftEditForm employeeId={id} onBack={handleBack} />
+                <EmployeeShiftEditForm
+                  formId="employee-shift-form"
+                  employeeId={id}
+                  onBack={handleBack}
+                  updateMutation={updateWeeklyScheduleMutation}
+                />
               </Tabs.Panel>
             </Tabs>
           </>
