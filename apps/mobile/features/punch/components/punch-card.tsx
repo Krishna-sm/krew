@@ -6,13 +6,7 @@ import { usePunchCard } from "../hooks/use-punch-card"
 import { PunchProgressRing } from "./punch-progress-ring"
 
 export interface PunchCardProps {
-  /**
-   * Optional custom test ID. Defaults to "punch-card".
-   */
   testID?: string
-  /**
-   * Optional injected punch card state for external coordination or testing.
-   */
   cardState?: ReturnType<typeof usePunchCard>
 }
 
@@ -43,7 +37,6 @@ export function PunchCard({
       testID={testID}
       className="rounded-sheet border border-border bg-surface p-5"
     >
-      {/* Date Header - using brand-strong token */}
       <Typography
         variant="heading-20"
         color="brand-strong"
@@ -53,13 +46,9 @@ export function PunchCard({
         {dateDisplay}
       </Typography>
 
-      {/* Main Content: Left (Timestamps + Button) & Right (Progress Ring) */}
       <View className="mt-4 flex-row items-center justify-between">
-        {/* Left Column: Timestamps and Action Button */}
         <View className="flex-1 pr-3 flex-col justify-between">
-          {/* Horizontal Timestamps Row */}
           <View className="mb-4 flex-row items-center justify-between">
-            {/* Punch In */}
             <View>
               <Typography variant="caption-12" color="text-muted">
                 {t("punch.punchInLabel")}
@@ -74,7 +63,6 @@ export function PunchCard({
               </Typography>
             </View>
 
-            {/* Punch Out */}
             <View>
               <Typography variant="caption-12" color="text-muted">
                 {t("punch.punchOutLabel")}
@@ -90,7 +78,6 @@ export function PunchCard({
             </View>
           </View>
 
-          {/* Action Button: using design system tokens (primary variant + rounded-sheet) */}
           <Button
             variant="primary"
             size="md"
@@ -106,7 +93,6 @@ export function PunchCard({
           </Button>
         </View>
 
-        {/* Right Column: Circular Progress Ring with centered hours */}
         <PunchProgressRing
           progress={progress}
           label={workedHoursDisplay}

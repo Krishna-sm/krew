@@ -68,11 +68,11 @@ describe("usePunchCard", () => {
   })
 
   it("formats punch time and date correctly", () => {
-    const testDate = new Date(2024, 1, 9, 9, 30) // 09 Feb 2024, 09:30 AM
+    const testDate = new Date(2024, 1, 9, 9, 30)
     expect(formatPunchTime(testDate)).toBe("09:30 am")
     expect(formatPunchDate(testDate)).toBe("09-02-2024")
 
-    const pmDate = new Date(2024, 1, 9, 15, 45) // 03:45 PM
+    const pmDate = new Date(2024, 1, 9, 15, 45)
     expect(formatPunchTime(pmDate)).toBe("03:45 pm")
   })
 
