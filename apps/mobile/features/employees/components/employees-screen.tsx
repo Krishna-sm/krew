@@ -8,7 +8,7 @@ import { Icon } from "@krew/ui-native/components/icon"
 import { Skeleton } from "@krew/ui-native/components/skeleton"
 import { Typography } from "@krew/ui-native/components/typography"
 import { router } from "expo-router"
-import { FlatList, RefreshControl, View } from "react-native"
+import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useEmployeesScreen } from "../hooks/use-employees-screen"
 import type { EmployeeSummaryResponse, EmployeesScreenProps } from "../types"
@@ -16,6 +16,7 @@ import { ArchiveEmployeeSheet } from "./archive-employee-sheet"
 import { CreateEmployeeSheet } from "./create-employee-sheet"
 import { EditEmployeeSheet } from "./edit-employee-sheet"
 import { EmployeeCard } from "./employee-card"
+import { EmployeeFilterSheet } from "./employee-filter-sheet"
 import { RestoreEmployeeAlert } from "./restore-employee-alert"
 
 export function EmployeesScreen({
@@ -37,6 +38,8 @@ export function EmployeesScreen({
     setArchiveOpen,
     restoreAlertOpen,
     setRestoreAlertOpen,
+    filterOpen,
+    setFilterOpen,
     selectedEmployee,
     statusTab,
     toggleStatusTab,
@@ -44,14 +47,21 @@ export function EmployeesScreen({
     setSearch,
     searchOpen,
     setSearchOpen,
+    departmentFilter,
+    designationFilter,
+    hasActiveFilters,
+    handleApplyFilters,
+    handleClearFilters,
     handleCloseSearch,
     handleCreatePress,
     handleEditPress,
     handleArchivePress,
     handleRestorePress,
+    handleEndReached,
     employees,
     isLoading,
     isFetching,
+    isFetchingNextPage,
     error,
     refetch,
   } = useEmployeesScreen({
@@ -101,23 +111,39 @@ export function EmployeesScreen({
 
         <Header.Actions>
           {!searchOpen ? (
-            <Header.Action
-              icon="Search"
-              accessibilityLabel={t("employee.searchPlaceholder")}
-              onPress={() => setSearchOpen(true)}
-              testID="employees-search-toggle"
-            />
+            <>
+              <Header.Action
+                icon="Filter"
+                accessibilityLabel={t("employee.filters.department")}
+                onPress={() => setFilterOpen(true)}
+                testID="employees-filter-toggle"
+              />
+              <Header.Action
+                icon="Search"
+                accessibilityLabel={t("employee.searchPlaceholder")}
+                onPress={() => setSearchOpen(true)}
+                testID="employees-search-toggle"
+              />
+            </>
           ) : null}
         </Header.Actions>
       </Header>
 
-      <View className="flex-row items-center px-4 py-2">
+      <View className="flex-row items-center gap-2 px-4 py-2">
         <FilterChip
           label={t("employee.status.archived")}
           selected={statusTab === "archived"}
           onPress={toggleStatusTab}
           testID="employees-filter-archived"
         />
+        {hasActiveFilters ? (
+          <FilterChip
+            label={t("employee.filters.clear")}
+            selected={true}
+            onPress={handleClearFilters}
+            testID="employees-filter-active"
+          />
+        ) : null}
       </View>
 
       {isLoading ? (
@@ -206,9 +232,18 @@ export function EmployeesScreen({
             paddingTop: 8,
             paddingBottom: insets.bottom + 96,
           }}
+          onEndReached={handleEndReached}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            isFetchingNextPage ? (
+              <View className="py-4 items-center justify-center">
+                <ActivityIndicator size="small" />
+              </View>
+            ) : undefined
+          }
           refreshControl={
             <RefreshControl
-              refreshing={isFetching && !isLoading}
+              refreshing={isFetching && !isLoading && !isFetchingNextPage}
               onRefresh={() => {
                 void refetch()
               }}
@@ -236,6 +271,14 @@ export function EmployeesScreen({
         open={createOpen}
         onOpenChange={setCreateOpen}
         onSuccess={() => void refetch()}
+      />
+
+      <EmployeeFilterSheet
+        open={filterOpen}
+        onOpenChange={setFilterOpen}
+        departmentId={departmentFilter}
+        designationId={designationFilter}
+        onApply={handleApplyFilters}
       />
 
       <ArchiveEmployeeSheet

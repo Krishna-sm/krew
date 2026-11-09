@@ -1,3 +1,6 @@
+import { useDepartmentsQuery } from "@/features/departments"
+import { useDesignationsQuery } from "@/features/designations"
+import { useRolesQuery } from "@/features/roles"
 import {
   employeeFormMessages,
   updateEmployeeSchema,
@@ -8,6 +11,7 @@ import { createZodResolver } from "@krew/infra/forms"
 import {
   COUNTRIES,
   getCountryByPhone,
+  isValidE164,
   normalizeToE164,
   parsePhone,
   toNationalNumber,
@@ -23,15 +27,31 @@ import { Input } from "@krew/ui-native/components/input"
 import { toast } from "@krew/ui-native/components/toast"
 import { Typography } from "@krew/ui-native/components/typography"
 import * as React from "react"
-import { Controller, useForm } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
 import { Keyboard, View } from "react-native"
-import { useUpdateEmployeeMutation } from "../api/employee-queries"
+import { z } from "zod"
+import { employeeApi } from "../api/employee-api"
+import {
+  useEmployeeQuery,
+  useUpdateEmployeeMutation,
+} from "../api/employee-queries"
 import type { EmployeeIdentity } from "../types"
 
 export interface EditEmployeeSheetProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  employee: (EmployeeIdentity & { phoneNumber?: string; email?: string }) | null
+  employee:
+    | (EmployeeIdentity & {
+        phoneNumber?: string
+        email?: string
+        departmentId?: string | null
+        designationId?: string | null
+        roleId?: string
+        department?: string | null
+        designation?: string | null
+        role?: string
+      })
+    | null
   onSuccess?: () => void
   onSubmit?: (id: string, input: UpdateEmployeeInput) => Promise<void> | void
   isSubmitting?: boolean
@@ -50,10 +70,66 @@ export function EditEmployeeSheet({
   const [serverError, setServerError] = React.useState<string | null>(null)
   const [internalSubmitting, setInternalSubmitting] = React.useState(false)
 
+  const [departmentPickerOpen, setDepartmentPickerOpen] = React.useState(false)
+  const [designationPickerOpen, setDesignationPickerOpen] =
+    React.useState(false)
+  const [rolePickerOpen, setRolePickerOpen] = React.useState(false)
+
+  const departmentsQuery = useDepartmentsQuery({ includeArchived: true })
+  const designationsQuery = useDesignationsQuery({ includeArchived: true })
+  const rolesQuery = useRolesQuery()
+
+  const employeeDetailQuery = useEmployeeQuery(
+    employee?.id ?? "",
+    Boolean(open && employee?.id && !employee?.departmentId)
+  )
+
+  const activeDepartments = React.useMemo(() => {
+    return (departmentsQuery.data ?? []).filter((d) => !d.archivedAt)
+  }, [departmentsQuery.data])
+
+  const activeDesignations = React.useMemo(() => {
+    return (designationsQuery.data ?? []).filter((d) => !d.archivedAt)
+  }, [designationsQuery.data])
+
+  const assignableRoles = React.useMemo(() => {
+    return (rolesQuery.data ?? []).filter((r) => !r.locked)
+  }, [rolesQuery.data])
+
+  const effectiveDepartmentId =
+    employee?.departmentId ??
+    employeeDetailQuery.data?.departmentId ??
+    activeDepartments.find((d) => d.name === employee?.department)?.id ??
+    ""
+  const effectiveDesignationId =
+    employee?.designationId ??
+    employeeDetailQuery.data?.designationId ??
+    activeDesignations.find((d) => d.name === employee?.designation)?.id ??
+    ""
+  const effectiveRoleId =
+    employee?.roleId ??
+    employeeDetailQuery.data?.roleId ??
+    assignableRoles.find((r) => r.name === employee?.role)?.id ??
+    ""
+
+  const formValues = React.useMemo(() => {
+    if (!employee) return undefined
+    return {
+      name: employee.name,
+      phoneNumber: employee.phoneNumber ?? "",
+      email: employee.email ?? "",
+      departmentId: effectiveDepartmentId || undefined,
+      designationId: effectiveDesignationId || undefined,
+      roleId: effectiveRoleId || undefined,
+    }
+  }, [employee, effectiveDepartmentId, effectiveDesignationId, effectiveRoleId])
+
   const {
     control,
     handleSubmit,
     setValue,
+    setError,
+    clearErrors,
     formState: { errors },
   } = useForm<UpdateEmployeeInput>({
     mode: "all",
@@ -61,17 +137,14 @@ export function EditEmployeeSheet({
       () => createZodResolver(updateEmployeeSchema, employeeFormMessages),
       []
     ),
-    values: employee
-      ? {
-          name: employee.name,
-          phoneNumber: employee.phoneNumber ?? "",
-          email: employee.email ?? "",
-        }
-      : undefined,
+    values: formValues,
     defaultValues: {
       name: employee?.name ?? "",
       phoneNumber: employee?.phoneNumber ?? "",
       email: employee?.email ?? "",
+      departmentId: effectiveDepartmentId || undefined,
+      designationId: effectiveDesignationId || undefined,
+      roleId: effectiveRoleId || undefined,
     },
   })
 
@@ -89,6 +162,18 @@ export function EditEmployeeSheet({
     setCountry(initialPhone.country)
     setNationalNumber(initialPhone.national)
   }
+
+  const selectedDepartmentId = useWatch({ control, name: "departmentId" })
+  const selectedDesignationId = useWatch({ control, name: "designationId" })
+  const selectedRoleId = useWatch({ control, name: "roleId" })
+
+  const selectedDepartment = activeDepartments.find(
+    (d) => d.id === selectedDepartmentId
+  )
+  const selectedDesignation = activeDesignations.find(
+    (d) => d.id === selectedDesignationId
+  )
+  const selectedRole = assignableRoles.find((r) => r.id === selectedRoleId)
 
   const handleCountryChange = React.useCallback(
     (nextCountry: SupportedCountryCode) => {
@@ -118,6 +203,83 @@ export function EditEmployeeSheet({
     },
     [country, setValue]
   )
+
+  const currentE164 = nationalNumber.trim()
+    ? normalizeToE164(nationalNumber, country)
+    : ""
+  const isPhoneValid = Boolean(currentE164 && isValidE164(currentE164))
+
+  React.useEffect(() => {
+    if (!open || !isPhoneValid || !employee) return
+    if (currentE164 === employee.phoneNumber) {
+      clearErrors("phoneNumber")
+      return
+    }
+
+    let cancelled = false
+    const timer = setTimeout(async () => {
+      try {
+        const res = await employeeApi.checkAvailability({
+          phoneNumber: currentE164,
+          excludeUserId: employee.id,
+        })
+        if (cancelled) return
+        if (!res.phoneAvailable) {
+          setError("phoneNumber", {
+            message: t("employee.create.phoneTaken"),
+          })
+        } else {
+          clearErrors("phoneNumber")
+        }
+      } catch {
+        // network error ignored
+      }
+    }, 350)
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [clearErrors, currentE164, employee, isPhoneValid, open, setError, t])
+
+  const watchedEmail = useWatch({ control, name: "email" })
+  const trimmedEmail = (watchedEmail ?? "").trim()
+  const isEmailValid = Boolean(
+    trimmedEmail && z.string().email().safeParse(trimmedEmail).success
+  )
+
+  React.useEffect(() => {
+    if (!open || !isEmailValid || !employee) return
+    if (trimmedEmail.toLowerCase() === employee.email?.toLowerCase()) {
+      clearErrors("email")
+      return
+    }
+
+    let cancelled = false
+    const timer = setTimeout(async () => {
+      try {
+        const res = await employeeApi.checkAvailability({
+          email: trimmedEmail.toLowerCase(),
+          excludeUserId: employee.id,
+        })
+        if (cancelled) return
+        if (!res.emailAvailable) {
+          setError("email", {
+            message: t("employee.create.emailTaken"),
+          })
+        } else {
+          clearErrors("email")
+        }
+      } catch {
+        // network error ignored
+      }
+    }, 350)
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [clearErrors, employee, isEmailValid, open, setError, t, trimmedEmail])
 
   const isBusy = isSubmitting || internalSubmitting || updateMutation.isPending
 
@@ -164,178 +326,436 @@ export function EditEmployeeSheet({
   if (!employee) return null
 
   return (
-    <BottomSheet
-      open={open}
-      onOpenChange={handleClose}
-      snapPoints={["65%"]}
-      dismissible={!isBusy}
-    >
-      <BottomSheet.Backdrop />
-      <BottomSheet.Handle />
+    <>
+      <BottomSheet
+        open={open}
+        onOpenChange={handleClose}
+        snapPoints={["85%"]}
+        dismissible={!isBusy}
+      >
+        <BottomSheet.Backdrop />
+        <BottomSheet.Handle />
 
-      <BottomSheet.Header>
-        <View className="flex-1 pr-2">
-          <BottomSheet.Title>{t("employee.edit.title")}</BottomSheet.Title>
-          <Typography
-            variant="caption-12"
-            color="text-muted"
-            className="mt-0.5"
-            numberOfLines={1}
-          >
-            {employee.name}
-          </Typography>
-        </View>
-        <BottomSheet.CloseButton />
-      </BottomSheet.Header>
-
-      <BottomSheet.Body>
-        <View className="gap-4 pb-2">
-          {serverError ? (
-            <View
-              className="flex-row items-center gap-2 rounded-card bg-status-rejected-bg p-3"
-              testID="edit-employee-server-error"
+        <BottomSheet.Header>
+          <View className="flex-1 pr-2">
+            <BottomSheet.Title>{t("employee.edit.title")}</BottomSheet.Title>
+            <Typography
+              variant="caption-12"
+              color="text-muted"
+              className="mt-0.5"
+              numberOfLines={1}
             >
-              <Icon name="WarningCircle" size={16} color="status-rejected" />
-              <Typography
-                variant="caption-12"
-                color="status-rejected"
-                className="flex-1"
+              {employee.name}
+            </Typography>
+          </View>
+          <BottomSheet.CloseButton />
+        </BottomSheet.Header>
+
+        <BottomSheet.Body>
+          <View className="gap-4 pb-2">
+            {serverError ? (
+              <View
+                className="flex-row items-center gap-2 rounded-card bg-status-rejected-bg p-3"
+                testID="edit-employee-server-error"
               >
-                {serverError}
-              </Typography>
-            </View>
-          ) : null}
-
-          <Controller
-            control={control}
-            name="name"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <Field invalid={Boolean(errors.name)}>
-                <Field.Label required>
-                  {t("employee.create.nameLabel")}
-                </Field.Label>
-                <Input
-                  value={value ?? ""}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  placeholder={t("employee.create.namePlaceholder")}
-                  autoCapitalize="words"
-                  autoComplete="name"
-                  testID="edit-employee-name-input"
-                />
-                {errors.name?.message ? (
-                  <Field.Error>{errors.name.message}</Field.Error>
-                ) : null}
-              </Field>
-            )}
-          />
-
-          <Controller
-            control={control}
-            name="phoneNumber"
-            render={() => (
-              <Field invalid={Boolean(errors.phoneNumber)}>
-                <Field.Label required>
-                  {t("employee.create.phoneLabel")}
-                </Field.Label>
-                <CountryPicker
-                  value={country}
-                  onValueChange={handleCountryChange}
+                <Icon name="WarningCircle" size={16} color="status-rejected" />
+                <Typography
+                  variant="caption-12"
+                  color="status-rejected"
+                  className="flex-1"
                 >
-                  <View className="flex-row items-center gap-2">
-                    <CountryPicker.Trigger
-                      variant="secondary"
-                      size="md"
-                      className="h-[48px] min-h-[48px] px-3 flex-row items-center gap-1.5"
-                      testID="edit-employee-country-trigger"
-                    >
-                      {({ selectedCountry }) => (
-                        <View className="flex-row items-center gap-1.5">
-                          <Typography variant="body-14">
-                            {selectedCountry?.flag}
-                          </Typography>
-                          <Typography variant="body-14-medium" color="text">
-                            {selectedCountry?.dial}
-                          </Typography>
-                          <Icon name="CaretDown" size={14} color="text-muted" />
-                        </View>
-                      )}
-                    </CountryPicker.Trigger>
+                  {serverError}
+                </Typography>
+              </View>
+            ) : null}
 
-                    <View className="flex-1">
-                      <Input
-                        value={nationalNumber}
-                        onChangeText={handlePhoneChange}
-                        placeholder={
-                          COUNTRIES[country]?.placeholder ?? "98765 43210"
-                        }
-                        keyboardType="phone-pad"
-                        autoComplete="tel-national"
-                        testID="edit-employee-phone-input"
-                      />
-                    </View>
-                  </View>
+            <Controller
+              control={control}
+              name="name"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <Field invalid={Boolean(errors.name)}>
+                  <Field.Label required>
+                    {t("employee.create.nameLabel")}
+                  </Field.Label>
+                  <Input
+                    value={value ?? ""}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    placeholder={t("employee.create.namePlaceholder")}
+                    autoCapitalize="words"
+                    autoComplete="name"
+                    testID="edit-employee-name-input"
+                  />
+                  {errors.name?.message ? (
+                    <Field.Error>{errors.name.message}</Field.Error>
+                  ) : null}
+                </Field>
+              )}
+            />
 
-                  <CountryPicker.Content
-                    title={t("employee.create.phoneLabel")}
+            <Controller
+              control={control}
+              name="phoneNumber"
+              render={() => (
+                <Field invalid={Boolean(errors.phoneNumber)}>
+                  <Field.Label required>
+                    {t("employee.create.phoneLabel")}
+                  </Field.Label>
+                  <CountryPicker
+                    value={country}
+                    onValueChange={handleCountryChange}
                   >
-                    <CountryPicker.List />
-                  </CountryPicker.Content>
-                </CountryPicker>
-                {errors.phoneNumber?.message ? (
-                  <Field.Error>{errors.phoneNumber.message}</Field.Error>
-                ) : null}
-              </Field>
-            )}
-          />
+                    <View className="flex-row items-center gap-2">
+                      <CountryPicker.Trigger
+                        variant="secondary"
+                        size="md"
+                        className="h-[48px] min-h-[48px] px-3 flex-row items-center gap-1.5"
+                        testID="edit-employee-country-trigger"
+                      >
+                        {({ selectedCountry }) => (
+                          <View className="flex-row items-center gap-1.5">
+                            <Typography variant="body-14">
+                              {selectedCountry?.flag}
+                            </Typography>
+                            <Typography variant="body-14-medium" color="text">
+                              {selectedCountry?.dial}
+                            </Typography>
+                            <Icon
+                              name="CaretDown"
+                              size={14}
+                              color="text-muted"
+                            />
+                          </View>
+                        )}
+                      </CountryPicker.Trigger>
 
-          <Controller
-            control={control}
-            name="email"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <Field invalid={Boolean(errors.email)}>
-                <Field.Label required>
-                  {t("employee.create.emailLabel")}
-                </Field.Label>
-                <Input
-                  value={value ?? ""}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  placeholder={t("employee.create.emailPlaceholder")}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoComplete="email"
-                  testID="edit-employee-email-input"
-                />
-                {errors.email?.message ? (
-                  <Field.Error>{errors.email.message}</Field.Error>
-                ) : null}
-              </Field>
-            )}
-          />
-        </View>
-      </BottomSheet.Body>
+                      <View className="flex-1">
+                        <Input
+                          value={nationalNumber}
+                          onChangeText={handlePhoneChange}
+                          placeholder={
+                            COUNTRIES[country]?.placeholder ?? "98765 43210"
+                          }
+                          keyboardType="phone-pad"
+                          autoComplete="tel-national"
+                          testID="edit-employee-phone-input"
+                        />
+                      </View>
+                    </View>
 
-      <BottomSheet.Footer className="border-t-0 border-transparent">
-        <Button
-          variant="secondary"
-          className="flex-1"
-          disabled={isBusy}
-          onPress={() => handleClose(false)}
-          testID="edit-employee-cancel-btn"
-        >
-          <Button.Label>{t("common.actions.cancel")}</Button.Label>
-        </Button>
-        <Button
-          variant="primary"
-          className="flex-1"
-          loading={isBusy}
-          onPress={() => void handleSubmit(onValidSubmit)()}
-          testID="edit-employee-submit-btn"
-        >
-          <Button.Label>{t("common.actions.save")}</Button.Label>
-        </Button>
-      </BottomSheet.Footer>
-    </BottomSheet>
+                    <CountryPicker.Content
+                      title={t("employee.create.phoneLabel")}
+                    >
+                      <CountryPicker.List />
+                    </CountryPicker.Content>
+                  </CountryPicker>
+                  {errors.phoneNumber?.message ? (
+                    <Field.Error>{errors.phoneNumber.message}</Field.Error>
+                  ) : null}
+                </Field>
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="email"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <Field invalid={Boolean(errors.email)}>
+                  <Field.Label required>
+                    {t("employee.create.emailLabel")}
+                  </Field.Label>
+                  <Input
+                    value={value ?? ""}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    placeholder={t("employee.create.emailPlaceholder")}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoComplete="email"
+                    testID="edit-employee-email-input"
+                  />
+                  {errors.email?.message ? (
+                    <Field.Error>{errors.email.message}</Field.Error>
+                  ) : null}
+                </Field>
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="departmentId"
+              render={() => (
+                <Field invalid={Boolean(errors.departmentId)}>
+                  <Field.Label required>
+                    {t("employee.create.departmentLabel")}
+                  </Field.Label>
+                  <Button
+                    variant="secondary"
+                    aria-selected={Boolean(selectedDepartment)}
+                    accessibilityLabel={
+                      selectedDepartment?.name ??
+                      t("employee.create.departmentPlaceholder")
+                    }
+                    onPress={() => setDepartmentPickerOpen(true)}
+                    className="h-[48px] min-h-[48px] w-full flex-row items-center justify-between px-4 rounded-button"
+                    testID="edit-employee-department-trigger"
+                  >
+                    <Typography
+                      variant="body-14"
+                      color={selectedDepartment ? "text" : "text-muted"}
+                    >
+                      {selectedDepartment?.name ??
+                        t("employee.create.departmentPlaceholder")}
+                    </Typography>
+                    <Icon name="CaretDown" size={16} color="text-muted" />
+                  </Button>
+                  {errors.departmentId?.message ? (
+                    <Field.Error>{errors.departmentId.message}</Field.Error>
+                  ) : null}
+                </Field>
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="designationId"
+              render={() => (
+                <Field invalid={Boolean(errors.designationId)}>
+                  <Field.Label required>
+                    {t("employee.create.designationLabel")}
+                  </Field.Label>
+                  <Button
+                    variant="secondary"
+                    aria-selected={Boolean(selectedDesignation)}
+                    accessibilityLabel={
+                      selectedDesignation?.name ??
+                      t("employee.create.designationPlaceholder")
+                    }
+                    onPress={() => setDesignationPickerOpen(true)}
+                    className="h-[48px] min-h-[48px] w-full flex-row items-center justify-between px-4 rounded-button"
+                    testID="edit-employee-designation-trigger"
+                  >
+                    <Typography
+                      variant="body-14"
+                      color={selectedDesignation ? "text" : "text-muted"}
+                    >
+                      {selectedDesignation?.name ??
+                        t("employee.create.designationPlaceholder")}
+                    </Typography>
+                    <Icon name="CaretDown" size={16} color="text-muted" />
+                  </Button>
+                  {errors.designationId?.message ? (
+                    <Field.Error>{errors.designationId.message}</Field.Error>
+                  ) : null}
+                </Field>
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="roleId"
+              render={() => (
+                <Field invalid={Boolean(errors.roleId)}>
+                  <Field.Label required>
+                    {t("employee.create.roleLabel")}
+                  </Field.Label>
+                  <Button
+                    variant="secondary"
+                    aria-selected={Boolean(selectedRole)}
+                    accessibilityLabel={
+                      selectedRole?.name ?? t("employee.create.rolePlaceholder")
+                    }
+                    onPress={() => setRolePickerOpen(true)}
+                    className="h-[48px] min-h-[48px] w-full flex-row items-center justify-between px-4 rounded-button"
+                    testID="edit-employee-role-trigger"
+                  >
+                    <Typography
+                      variant="body-14"
+                      color={selectedRole ? "text" : "text-muted"}
+                    >
+                      {selectedRole?.name ??
+                        t("employee.create.rolePlaceholder")}
+                    </Typography>
+                    <Icon name="CaretDown" size={16} color="text-muted" />
+                  </Button>
+                  {errors.roleId?.message ? (
+                    <Field.Error>{errors.roleId.message}</Field.Error>
+                  ) : null}
+                </Field>
+              )}
+            />
+          </View>
+        </BottomSheet.Body>
+
+        <BottomSheet.Footer className="border-t-0 border-transparent">
+          <Button
+            variant="secondary"
+            className="flex-1"
+            disabled={isBusy}
+            onPress={() => handleClose(false)}
+            testID="edit-employee-cancel-btn"
+          >
+            <Button.Label>{t("common.actions.cancel")}</Button.Label>
+          </Button>
+          <Button
+            variant="primary"
+            className="flex-1"
+            loading={isBusy}
+            onPress={() => void handleSubmit(onValidSubmit)()}
+            testID="edit-employee-submit-btn"
+          >
+            <Button.Label>{t("common.actions.save")}</Button.Label>
+          </Button>
+        </BottomSheet.Footer>
+      </BottomSheet>
+
+      <BottomSheet
+        open={departmentPickerOpen}
+        onOpenChange={setDepartmentPickerOpen}
+        snapPoints={["50%", "80%"]}
+      >
+        <BottomSheet.Backdrop />
+        <BottomSheet.Handle />
+        <BottomSheet.Header>
+          <BottomSheet.Title>
+            {t("employee.create.departmentLabel")}
+          </BottomSheet.Title>
+          <BottomSheet.CloseButton />
+        </BottomSheet.Header>
+        <BottomSheet.Body>
+          <View className="gap-1 py-1" testID="edit-department-picker-list">
+            {activeDepartments.map((dept) => {
+              const isSelected = dept.id === selectedDepartmentId
+              return (
+                <Button
+                  key={dept.id}
+                  variant="ghost"
+                  accessibilityRole="radio"
+                  aria-selected={isSelected}
+                  onPress={() => {
+                    setValue("departmentId", dept.id, {
+                      shouldValidate: true,
+                    })
+                    setDepartmentPickerOpen(false)
+                  }}
+                  className={`h-12 w-full flex-row items-center justify-between px-4 rounded-button ${
+                    isSelected ? "bg-surface" : ""
+                  }`}
+                  testID={`edit-dept-option-${dept.id}`}
+                >
+                  <Typography
+                    variant={isSelected ? "body-14-medium" : "body-14"}
+                    color={isSelected ? "brand" : "text"}
+                  >
+                    {dept.name}
+                  </Typography>
+                  {isSelected ? (
+                    <Icon name="Check" size={16} color="brand" />
+                  ) : null}
+                </Button>
+              )
+            })}
+          </View>
+        </BottomSheet.Body>
+      </BottomSheet>
+
+      <BottomSheet
+        open={designationPickerOpen}
+        onOpenChange={setDesignationPickerOpen}
+        snapPoints={["50%", "80%"]}
+      >
+        <BottomSheet.Backdrop />
+        <BottomSheet.Handle />
+        <BottomSheet.Header>
+          <BottomSheet.Title>
+            {t("employee.create.designationLabel")}
+          </BottomSheet.Title>
+          <BottomSheet.CloseButton />
+        </BottomSheet.Header>
+        <BottomSheet.Body>
+          <View className="gap-1 py-1" testID="edit-designation-picker-list">
+            {activeDesignations.map((desig) => {
+              const isSelected = desig.id === selectedDesignationId
+              return (
+                <Button
+                  key={desig.id}
+                  variant="ghost"
+                  accessibilityRole="radio"
+                  aria-selected={isSelected}
+                  onPress={() => {
+                    setValue("designationId", desig.id, {
+                      shouldValidate: true,
+                    })
+                    setDesignationPickerOpen(false)
+                  }}
+                  className={`h-12 w-full flex-row items-center justify-between px-4 rounded-button ${
+                    isSelected ? "bg-surface" : ""
+                  }`}
+                  testID={`edit-desig-option-${desig.id}`}
+                >
+                  <Typography
+                    variant={isSelected ? "body-14-medium" : "body-14"}
+                    color={isSelected ? "brand" : "text"}
+                  >
+                    {desig.name}
+                  </Typography>
+                  {isSelected ? (
+                    <Icon name="Check" size={16} color="brand" />
+                  ) : null}
+                </Button>
+              )
+            })}
+          </View>
+        </BottomSheet.Body>
+      </BottomSheet>
+
+      <BottomSheet
+        open={rolePickerOpen}
+        onOpenChange={setRolePickerOpen}
+        snapPoints={["50%", "80%"]}
+      >
+        <BottomSheet.Backdrop />
+        <BottomSheet.Handle />
+        <BottomSheet.Header>
+          <BottomSheet.Title>
+            {t("employee.create.roleLabel")}
+          </BottomSheet.Title>
+          <BottomSheet.CloseButton />
+        </BottomSheet.Header>
+        <BottomSheet.Body>
+          <View className="gap-1 py-1" testID="edit-role-picker-list">
+            {assignableRoles.map((r) => {
+              const isSelected = r.id === selectedRoleId
+              return (
+                <Button
+                  key={r.id}
+                  variant="ghost"
+                  accessibilityRole="radio"
+                  aria-selected={isSelected}
+                  onPress={() => {
+                    setValue("roleId", r.id, { shouldValidate: true })
+                    setRolePickerOpen(false)
+                  }}
+                  className={`h-12 w-full flex-row items-center justify-between px-4 rounded-button ${
+                    isSelected ? "bg-surface" : ""
+                  }`}
+                  testID={`edit-role-option-${r.id}`}
+                >
+                  <Typography
+                    variant={isSelected ? "body-14-medium" : "body-14"}
+                    color={isSelected ? "brand" : "text"}
+                  >
+                    {r.name}
+                  </Typography>
+                  {isSelected ? (
+                    <Icon name="Check" size={16} color="brand" />
+                  ) : null}
+                </Button>
+              )
+            })}
+          </View>
+        </BottomSheet.Body>
+      </BottomSheet>
+    </>
   )
 }

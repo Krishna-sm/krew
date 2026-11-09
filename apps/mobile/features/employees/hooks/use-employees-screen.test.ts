@@ -3,9 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { EmployeeSummaryResponse } from "../types"
 import { useEmployeesScreen } from "./use-employees-screen"
 
-const mockUseEmployeesQuery = vi.fn()
+const mockUseInfiniteEmployeesQuery = vi.fn()
 vi.mock("../api/employee-queries", () => ({
-  useEmployeesQuery: (filters: unknown) => mockUseEmployeesQuery(filters),
+  useEmployeesQuery: vi.fn(),
+  useInfiniteEmployeesQuery: (filters: unknown) =>
+    mockUseInfiniteEmployeesQuery(filters),
 }))
 
 const internals = (
@@ -51,10 +53,13 @@ describe("useEmployeesScreen", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     withHooks()
-    mockUseEmployeesQuery.mockReturnValue({
-      data: { items: [], totalCount: 0 },
+    mockUseInfiniteEmployeesQuery.mockReturnValue({
+      data: { pages: [{ items: [], totalCount: 0 }] },
       isLoading: false,
       isFetching: false,
+      isFetchingNextPage: false,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
       error: null,
       refetch: vi.fn(),
     })

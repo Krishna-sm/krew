@@ -2,7 +2,9 @@ import { apiClient, apiResponse, type ApiClient } from "@/lib/api-client"
 import type {
   ArchiveEmployeeInput,
   ArchiveEmployeeResponse,
+  CheckEmployeeAvailabilityQuery,
   CreateEmployeeInput,
+  EmployeeAvailabilityResponse,
   EmployeeListResponse,
   EmployeeResponse,
   GetEmployeesQuery,
@@ -53,6 +55,21 @@ export function createEmployeeApi(client: ApiClient = apiClient) {
           json: input,
         }),
         "create employee"
+      )
+    },
+
+    async checkAvailability(
+      query: CheckEmployeeAvailabilityQuery
+    ): Promise<EmployeeAvailabilityResponse> {
+      return apiResponse<EmployeeAvailabilityResponse>(
+        client.api.employees["check-availability"].$get({
+          query: {
+            email: query.email || undefined,
+            phoneNumber: query.phoneNumber || undefined,
+            excludeUserId: query.excludeUserId || undefined,
+          },
+        }),
+        "check employee availability"
       )
     },
 

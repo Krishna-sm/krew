@@ -10,7 +10,7 @@ import { Notice } from "@krew/ui-native/components/notice"
 import { Skeleton } from "@krew/ui-native/components/skeleton"
 import { Typography } from "@krew/ui-native/components/typography"
 import * as React from "react"
-import { ScrollView, View } from "react-native"
+import { Linking, ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useEmployeeDetail } from "../hooks/use-employee-detail"
 import type { EmployeeDetailScreenProps } from "../types"
@@ -46,7 +46,9 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
 
   const archivedAt = employee?.archivedAt
   const employeeRemark = employee?.remark
-  const phoneCountry = getCountryByPhone(employee?.phoneNumber)
+  const phoneNumber = employee?.phoneNumber
+  const email = employee?.email
+  const phoneCountry = getCountryByPhone(phoneNumber)
 
   const archivedDateText = React.useMemo(() => {
     if (!archivedAt) return ""
@@ -65,6 +67,25 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
       ? `${archivedDateText} • ${t("employee.detail.remark")}: ${employeeRemark}`
       : archivedDateText
   }, [archivedDateText, employeeRemark, t])
+
+  const handlePhoneCall = React.useCallback(async () => {
+    if (!phoneNumber) return
+    const cleanPhone = phoneNumber.replace(/[^\d+]/g, "")
+    const url = `tel:${cleanPhone}`
+    const supported = await Linking.canOpenURL(url).catch(() => false)
+    if (supported) {
+      await Linking.openURL(url).catch(() => {})
+    }
+  }, [phoneNumber])
+
+  const handleEmailPress = React.useCallback(async () => {
+    if (!email) return
+    const url = `mailto:${email}`
+    const supported = await Linking.canOpenURL(url).catch(() => false)
+    if (supported) {
+      await Linking.openURL(url).catch(() => {})
+    }
+  }, [email])
 
   return (
     <View className="flex-1 bg-bg" testID="employee-detail-screen">
@@ -200,7 +221,14 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
               <Card.Title>{t("employee.detail.personalInfo")}</Card.Title>
             </Card.Header>
             <Card.Content className="gap-3">
-              <View>
+              <Button
+                variant="ghost"
+                accessibilityRole="link"
+                accessibilityLabel={`${t("employee.create.phoneLabel")}: ${employee.phoneNumber}`}
+                onPress={handlePhoneCall}
+                className="p-0 h-auto min-h-0 justify-start items-start"
+                testID="employee-detail-phone-btn"
+              >
                 <Typography variant="caption-12" color="text-muted">
                   {t("employee.create.phoneLabel")}
                 </Typography>
@@ -210,23 +238,31 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
                       {phoneCountry.flag}
                     </Typography>
                   ) : null}
-                  <Typography variant="body-14-medium" color="text">
+                  <Typography variant="body-14-medium" color="brand">
                     {employee.phoneNumber}
                   </Typography>
                 </View>
-              </View>
-              <View>
+              </Button>
+
+              <Button
+                variant="ghost"
+                accessibilityRole="link"
+                accessibilityLabel={`${t("employee.create.emailLabel")}: ${employee.email}`}
+                onPress={handleEmailPress}
+                className="p-0 h-auto min-h-0 justify-start items-start"
+                testID="employee-detail-email-btn"
+              >
                 <Typography variant="caption-12" color="text-muted">
                   {t("employee.create.emailLabel")}
                 </Typography>
                 <Typography
                   variant="body-14-medium"
-                  color="text"
+                  color="brand"
                   className="mt-0.5"
                 >
                   {employee.email}
                 </Typography>
-              </View>
+              </Button>
             </Card.Content>
           </Card>
 

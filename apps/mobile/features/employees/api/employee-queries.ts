@@ -1,5 +1,10 @@
 import { toApiError } from "@krew/infra/api-error"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
 import type {
   ArchiveEmployeeInput,
   CreateEmployeeInput,
@@ -21,6 +26,27 @@ export function useEmployeesQuery(filters?: Partial<GetEmployeesQuery>) {
   return useQuery({
     queryKey: employeeKeys.list(filters),
     queryFn: () => employeeApi.getEmployees(filters),
+  })
+}
+
+export function useInfiniteEmployeesQuery(
+  filters?: Omit<Partial<GetEmployeesQuery>, "page">
+) {
+  return useInfiniteQuery({
+    queryKey: [...employeeKeys.list(filters), "infinite"] as const,
+    queryFn: ({ pageParam = 1 }) =>
+      employeeApi.getEmployees({
+        ...filters,
+        page: pageParam,
+        pageSize: filters?.pageSize ?? 20,
+      }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      if (lastPage.page < lastPage.totalPages) {
+        return lastPage.page + 1
+      }
+      return undefined
+    },
   })
 }
 

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { EmployeeSummaryResponse } from "../types"
 import { EmployeesScreen } from "./employees-screen"
 
-const mockUseEmployeesQuery = vi.fn()
+const mockUseInfiniteEmployeesQuery = vi.fn()
 
 const internals = (
   React as unknown as {
@@ -54,8 +54,31 @@ vi.mock("@/lib/access-control", () => ({
   }),
 }))
 
+vi.mock("@/features/departments", () => ({
+  useDepartmentsQuery: () => ({
+    data: [{ id: "dept-1", name: "Engineering", archivedAt: null }],
+    isLoading: false,
+  }),
+}))
+
+vi.mock("@/features/designations", () => ({
+  useDesignationsQuery: () => ({
+    data: [{ id: "desig-1", name: "Developer", archivedAt: null }],
+    isLoading: false,
+  }),
+}))
+
+vi.mock("@/features/roles", () => ({
+  useRolesQuery: () => ({
+    data: [{ id: "role-1", name: "Employee", locked: false }],
+    isLoading: false,
+  }),
+}))
+
 vi.mock("../api/employee-queries", () => ({
-  useEmployeesQuery: (filters: unknown) => mockUseEmployeesQuery(filters),
+  useEmployeesQuery: vi.fn(),
+  useInfiniteEmployeesQuery: (filters: unknown) =>
+    mockUseInfiniteEmployeesQuery(filters),
   useArchiveEmployeeMutation: () => ({
     mutateAsync: vi.fn(),
     isPending: false,
@@ -94,10 +117,13 @@ describe("EmployeesScreen", () => {
   })
 
   it("renders loading skeletons when isLoading is true", () => {
-    mockUseEmployeesQuery.mockReturnValue({
+    mockUseInfiniteEmployeesQuery.mockReturnValue({
       data: undefined,
       isLoading: true,
       isFetching: false,
+      isFetchingNextPage: false,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
       error: null,
       refetch: vi.fn(),
     })
@@ -108,10 +134,13 @@ describe("EmployeesScreen", () => {
   })
 
   it("renders empty state when employee list is empty", () => {
-    mockUseEmployeesQuery.mockReturnValue({
-      data: { items: [], totalCount: 0 },
+    mockUseInfiniteEmployeesQuery.mockReturnValue({
+      data: { pages: [{ items: [], totalCount: 0 }] },
       isLoading: false,
       isFetching: false,
+      isFetchingNextPage: false,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
       error: null,
       refetch: vi.fn(),
     })
@@ -121,10 +150,13 @@ describe("EmployeesScreen", () => {
   })
 
   it("renders list when employees are available", () => {
-    mockUseEmployeesQuery.mockReturnValue({
-      data: { items: [mockEmployee], totalCount: 1 },
+    mockUseInfiniteEmployeesQuery.mockReturnValue({
+      data: { pages: [{ items: [mockEmployee], totalCount: 1 }] },
       isLoading: false,
       isFetching: false,
+      isFetchingNextPage: false,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
       error: null,
       refetch: vi.fn(),
     })
