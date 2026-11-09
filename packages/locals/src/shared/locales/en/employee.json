@@ -23,14 +23,15 @@
   },
   "filters": {
     "title": "Filter",
+    "status": "Status",
     "department": "Department",
     "designation": "Designation",
     "role": "Role",
     "allDepartments": "All Departments",
     "allDesignations": "All Designations",
     "allRoles": "All Roles",
-    "clear": "Clear filters",
-    "showMore": "+{{count}} More",
+    "clear": "Clear Filter",
+    "showMore": "{{count}} More",
     "showLess": "Show less"
   },
   "pagination": {

@@ -1,5 +1,9 @@
+import { useDepartmentsQuery } from "@/features/departments"
+import { useDesignationsQuery } from "@/features/designations"
+import { useT } from "@krew/locals/client"
 import * as React from "react"
 import { useInfiniteEmployeesQuery } from "../api/employee-queries"
+import type { AppliedFilterItem } from "../components/applied-filter-chips"
 import type { EmployeeStatusTab, EmployeeSummaryResponse } from "../types"
 
 export interface UseEmployeesScreenOptions {
@@ -19,6 +23,8 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
     onRestorePress,
   } = options
 
+  const { t } = useT()
+
   const [createOpen, setCreateOpen] = React.useState(false)
   const [editOpen, setEditOpen] = React.useState(false)
   const [archiveOpen, setArchiveOpen] = React.useState(false)
@@ -37,6 +43,18 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
   const [designationFilter, setDesignationFilter] = React.useState<
     string | undefined
   >()
+
+  const departmentsQuery = useDepartmentsQuery({ includeArchived: true })
+  const designationsQuery = useDesignationsQuery({ includeArchived: true })
+
+  const departments = React.useMemo(
+    () => departmentsQuery.data ?? [],
+    [departmentsQuery.data]
+  )
+  const designations = React.useMemo(
+    () => designationsQuery.data ?? [],
+    [designationsQuery.data]
+  )
 
   const {
     data,
@@ -127,7 +145,14 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage])
 
   const handleApplyFilters = React.useCallback(
-    (filters: { departmentId?: string; designationId?: string }) => {
+    (filters: {
+      status?: EmployeeStatusTab
+      departmentId?: string
+      designationId?: string
+    }) => {
+      if (filters.status) {
+        setStatusTab(filters.status)
+      }
       setDepartmentFilter(filters.departmentId)
       setDesignationFilter(filters.designationId)
     },
@@ -135,11 +160,58 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
   )
 
   const handleClearFilters = React.useCallback(() => {
+    setStatusTab("active")
     setDepartmentFilter(undefined)
     setDesignationFilter(undefined)
   }, [])
 
-  const hasActiveFilters = Boolean(departmentFilter || designationFilter)
+  const appliedFilters: AppliedFilterItem[] = React.useMemo(() => {
+    const list: AppliedFilterItem[] = []
+
+    if (statusTab === "archived") {
+      list.push({
+        key: "status",
+        category: t("employee.table.status"),
+        values: [t("employee.status.archived")],
+        onRemove: () => setStatusTab("active"),
+      })
+    }
+
+    if (departmentFilter) {
+      const deptName =
+        departments.find((d) => d.id === departmentFilter)?.name ??
+        departmentFilter
+      list.push({
+        key: "department",
+        category: t("employee.table.department"),
+        values: [deptName],
+        onRemove: () => setDepartmentFilter(undefined),
+      })
+    }
+
+    if (designationFilter) {
+      const desigName =
+        designations.find((d) => d.id === designationFilter)?.name ??
+        designationFilter
+      list.push({
+        key: "designation",
+        category: t("employee.table.designation"),
+        values: [desigName],
+        onRemove: () => setDesignationFilter(undefined),
+      })
+    }
+
+    return list
+  }, [
+    statusTab,
+    departmentFilter,
+    designationFilter,
+    departments,
+    designations,
+    t,
+  ])
+
+  const hasActiveFilters = appliedFilters.length > 0
 
   return {
     createOpen,
@@ -163,6 +235,7 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
     departmentFilter,
     designationFilter,
     hasActiveFilters,
+    appliedFilters,
     handleApplyFilters,
     handleClearFilters,
     handleCloseSearch,

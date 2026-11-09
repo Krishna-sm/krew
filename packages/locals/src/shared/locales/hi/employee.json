@@ -23,6 +23,7 @@
   },
   "filters": {
     "title": "फ़िल्टर",
+    "status": "स्थिति",
     "department": "विभाग",
     "designation": "पदनाम",
     "role": "भूमिका",
@@ -30,7 +31,7 @@
     "allDesignations": "सभी पदनाम",
     "allRoles": "सभी भूमिकाएं",
     "clear": "फ़िल्टर हटाएं",
-    "showMore": "+{{count}} और",
+    "showMore": "{{count}} और",
     "showLess": "कम दिखाएं"
   },
   "pagination": {
