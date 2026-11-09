@@ -5,7 +5,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 ## Rules
 
 - Use these components. Never re-implement one in an app.
-- No raw `Text`, `Button`, `TouchableOpacity`, `TouchableHighlight` or `Pressable` from `react-native`, and no raw `<button>`, `<h1>`–`<h6>` or `<p>` on web, with or without a `className`. Use `Typography` and `Button`. ESLint enforces this in every workspace, including `packages/ui`, `packages/ui-native`, their stories and tests, and `apps/storybook`. Only the files that wrap a raw element are exempt, each listed by name in its package's `eslint.config.js`: `packages/ui/src/components/button/button.tsx`, and in `packages/ui-native/src/components/`: `typography.tsx`, `button.tsx`, `bottom-sheet.tsx`, `carousel.tsx`, `checkbox.tsx`, `date-picker.tsx`, `image.tsx`, `input.tsx`, `radio-group.tsx`, `switch.tsx`, `time-picker.tsx`, `toast.tsx`.
+- No raw `Text`, `Button`, `TouchableOpacity`, `TouchableHighlight` or `Pressable` from `react-native`, and no raw `<button>`, `<h1>`–`<h6>` or `<p>` on web, with or without a `className`. Use `Typography` and `Button`. ESLint enforces this in every workspace, including `packages/ui`, `packages/ui-native`, their stories and tests, and `apps/storybook`. Only the files that wrap a raw element are exempt, each listed by name in its package's `eslint.config.js`: `packages/ui/src/components/button/button.tsx`, and in `packages/ui-native/src/components/`: `typography.tsx`, `button.tsx`, `bottom-sheet.tsx`, `carousel.tsx`, `checkbox.tsx`, `chip.tsx`, `date-picker.tsx`, `image.tsx`, `input.tsx`, `radio-group.tsx`, `switch.tsx`, `time-picker.tsx`, `toast.tsx`.
 - No `Alert` from `react-native` on mobile (use `Alert` from `@krew/ui-native`), and no `window.alert`, `window.confirm`, or `window.prompt` on web (use `Alert` from `@krew/ui`). ESLint enforces this as an error across all workspaces.
 - `Image` is the only way to render an image. ESLint blocks `<img>`, `next/image`, `next/legacy/image`, `expo-image`, `Image` and `ImageBackground` from `react-native`, and `Animated.Image` / `Animated.createAnimatedComponent(Image)`. The exempt files are `packages/ui/src/components/image/image.tsx`, `packages/ui-native/src/components/image.tsx` and `apps/web/components/image.tsx`.
 - In `apps/web`, import `Image` from `@/components/image` and `Avatar` / `AvatarGroup` from `@/components/avatar`. They render through `next/image`. ESLint blocks importing these from `@krew/ui` anywhere else in `apps/web`.
@@ -24,6 +24,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Card            |       ✓        |            ✓             |
 | Carousel        |                |            ✓             |
 | Checkbox        |       ✓        |            ✓             |
+| Chip            |                |            ✓             |
 | CountryPicker   |       ✓        |            ✓             |
 | DatePicker      |       ✓        |            ✓             |
 | DocumentPicker  |       ✓        |                          |
@@ -468,6 +469,15 @@ Styled with NativeWind `className`.
 
 - Parts: `Checkbox.Indicator`, `Checkbox.Label`
 - `checked` / `defaultChecked` / `onCheckedChange` · `indeterminate` · `disabled`
+
+### Chip
+
+**Source:** [`packages/ui-native/src/components/chip.tsx`](../packages/ui-native/src/components/chip.tsx)
+
+- Parts: `Chip.Label`, `Chip.Icon`, `Chip.CloseButton`
+- `variant`: `filter` | `input` | `ghost` | `outline` · `size`: `sm` | `md` (default `md`)
+- Props on root: `label` · `selected` · `icon` · `onPress` · `onRemove` · `removeAccessibilityLabel` · `disabled`
+- Used for interactive selection pills, applied filter tags with dismiss buttons, and compact action chips.
 
 ### CountryPicker
 

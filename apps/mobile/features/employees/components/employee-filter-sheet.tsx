@@ -1,31 +1,40 @@
-import { FilterChip, useDepartmentsQuery } from "@/features/departments"
+import { useDepartmentsQuery } from "@/features/departments"
 import { useDesignationsQuery } from "@/features/designations"
 import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
 import { useT } from "@krew/locals/client"
 import { BottomSheet } from "@krew/ui-native/components/bottom-sheet"
 import { Button } from "@krew/ui-native/components/button"
-import { Icon } from "@krew/ui-native/components/icon"
+import { Chip } from "@krew/ui-native/components/chip"
 import { Typography } from "@krew/ui-native/components/typography"
 import * as React from "react"
 import { ScrollView, View } from "react-native"
+import type { EmployeeStatusTab } from "../types"
 
 export interface EmployeeFilterSheetProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  status?: EmployeeStatusTab
   departmentId?: string
   designationId?: string
-  onApply: (filters: { departmentId?: string; designationId?: string }) => void
+  onApply: (filters: {
+    status?: EmployeeStatusTab
+    departmentId?: string
+    designationId?: string
+  }) => void
 }
 
 export function EmployeeFilterSheet({
   open,
   onOpenChange,
+  status = "active",
   departmentId,
   designationId,
   onApply,
 }: EmployeeFilterSheetProps) {
   const { t } = useT()
 
+  const [selectedStatus, setSelectedStatus] =
+    React.useState<EmployeeStatusTab>(status)
   const [selectedDept, setSelectedDept] = React.useState<string | undefined>(
     departmentId
   )
@@ -40,6 +49,7 @@ export function EmployeeFilterSheet({
   const [prevOpen, setPrevOpen] = React.useState(open)
   if (open && !prevOpen) {
     setPrevOpen(true)
+    setSelectedStatus(status)
     setSelectedDept(departmentId)
     setSelectedDesig(designationId)
   } else if (!open && prevOpen) {
@@ -94,6 +104,7 @@ export function EmployeeFilterSheet({
 
   const handleApply = () => {
     onApply({
+      status: selectedStatus,
       departmentId: selectedDept,
       designationId: selectedDesig,
     })
@@ -101,6 +112,7 @@ export function EmployeeFilterSheet({
   }
 
   const handleReset = () => {
+    setSelectedStatus("active")
     setSelectedDept(undefined)
     setSelectedDesig(undefined)
     setVisibleDeptCount(DEFAULT_PAGE_SIZE)
@@ -125,6 +137,31 @@ export function EmployeeFilterSheet({
           contentContainerStyle={{ gap: 20, paddingBottom: 16 }}
           showsVerticalScrollIndicator={false}
         >
+          {/* Status filter section */}
+          <View className="gap-2.5">
+            <Typography
+              variant="subhead-16"
+              color="text"
+              className="font-medium"
+            >
+              {t("employee.filters.status")}
+            </Typography>
+            <View className="flex-row flex-wrap gap-2">
+              <Chip
+                label={t("employee.status.active")}
+                selected={selectedStatus === "active"}
+                onPress={() => setSelectedStatus("active")}
+                testID="filter-status-active"
+              />
+              <Chip
+                label={t("employee.status.archived")}
+                selected={selectedStatus === "archived"}
+                onPress={() => setSelectedStatus("archived")}
+                testID="filter-status-archived"
+              />
+            </View>
+          </View>
+
           {/* Department filter section */}
           <View className="gap-2.5">
             <Typography
@@ -135,7 +172,7 @@ export function EmployeeFilterSheet({
               {t("employee.filters.department")}
             </Typography>
             <View className="flex-row flex-wrap gap-2">
-              <FilterChip
+              <Chip
                 label={t("employee.filters.allDepartments")}
                 selected={!selectedDept}
                 onPress={() => setSelectedDept(undefined)}
@@ -145,7 +182,7 @@ export function EmployeeFilterSheet({
               {visibleDepartments.map((dept) => {
                 const isSelected = dept.id === selectedDept
                 return (
-                  <FilterChip
+                  <Chip
                     key={dept.id}
                     label={dept.name}
                     selected={isSelected}
@@ -158,27 +195,20 @@ export function EmployeeFilterSheet({
               })}
 
               {hasMoreDepts ? (
-                <Button
+                <Chip
                   variant="ghost"
-                  size="sm"
-                  accessibilityRole="togglebutton"
-                  aria-pressed={false}
+                  icon="Plus"
+                  label={t("employee.filters.showMore", {
+                    count: Math.min(DEFAULT_PAGE_SIZE, remainingDepts),
+                  })}
                   onPress={() =>
                     setVisibleDeptCount(
                       (prev) =>
                         Math.max(prev, effectiveDeptCount) + DEFAULT_PAGE_SIZE
                     )
                   }
-                  className="h-8 flex-row items-center gap-1 rounded-chip border border-dashed border-border px-3 py-0 min-h-[32px]"
                   testID="filter-dept-more"
-                >
-                  <Icon name="Plus" size={14} color="brand" />
-                  <Typography variant="caption-12-medium" color="brand">
-                    {t("employee.filters.showMore", {
-                      count: Math.min(DEFAULT_PAGE_SIZE, remainingDepts),
-                    })}
-                  </Typography>
-                </Button>
+                />
               ) : null}
             </View>
           </View>
@@ -193,7 +223,7 @@ export function EmployeeFilterSheet({
               {t("employee.filters.designation")}
             </Typography>
             <View className="flex-row flex-wrap gap-2">
-              <FilterChip
+              <Chip
                 label={t("employee.filters.allDesignations")}
                 selected={!selectedDesig}
                 onPress={() => setSelectedDesig(undefined)}
@@ -203,7 +233,7 @@ export function EmployeeFilterSheet({
               {visibleDesignations.map((desig) => {
                 const isSelected = desig.id === selectedDesig
                 return (
-                  <FilterChip
+                  <Chip
                     key={desig.id}
                     label={desig.name}
                     selected={isSelected}
@@ -216,27 +246,20 @@ export function EmployeeFilterSheet({
               })}
 
               {hasMoreDesigs ? (
-                <Button
+                <Chip
                   variant="ghost"
-                  size="sm"
-                  accessibilityRole="togglebutton"
-                  aria-pressed={false}
+                  icon="Plus"
+                  label={t("employee.filters.showMore", {
+                    count: Math.min(DEFAULT_PAGE_SIZE, remainingDesigs),
+                  })}
                   onPress={() =>
                     setVisibleDesigCount(
                       (prev) =>
                         Math.max(prev, effectiveDesigCount) + DEFAULT_PAGE_SIZE
                     )
                   }
-                  className="h-8 flex-row items-center gap-1 rounded-chip border border-dashed border-border px-3 py-0 min-h-[32px]"
                   testID="filter-desig-more"
-                >
-                  <Icon name="Plus" size={14} color="brand" />
-                  <Typography variant="caption-12-medium" color="brand">
-                    {t("employee.filters.showMore", {
-                      count: Math.min(DEFAULT_PAGE_SIZE, remainingDesigs),
-                    })}
-                  </Typography>
-                </Button>
+                />
               ) : null}
             </View>
           </View>

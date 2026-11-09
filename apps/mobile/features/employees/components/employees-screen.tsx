@@ -1,4 +1,3 @@
-import { FilterChip } from "@/features/departments/components/filter-chip"
 import { FloatingActionButton } from "@/features/departments/components/floating-action-button"
 import { HasPermission } from "@/lib/access-control"
 import { useT } from "@krew/locals/client"
@@ -12,6 +11,7 @@ import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useEmployeesScreen } from "../hooks/use-employees-screen"
 import type { EmployeeSummaryResponse, EmployeesScreenProps } from "../types"
+import { AppliedFilterChips } from "./applied-filter-chips"
 import { ArchiveEmployeeSheet } from "./archive-employee-sheet"
 import { CreateEmployeeSheet } from "./create-employee-sheet"
 import { EditEmployeeSheet } from "./edit-employee-sheet"
@@ -42,7 +42,6 @@ export function EmployeesScreen({
     setFilterOpen,
     selectedEmployee,
     statusTab,
-    toggleStatusTab,
     search,
     setSearch,
     searchOpen,
@@ -50,6 +49,7 @@ export function EmployeesScreen({
     departmentFilter,
     designationFilter,
     hasActiveFilters,
+    appliedFilters,
     handleApplyFilters,
     handleClearFilters,
     handleCloseSearch,
@@ -114,6 +114,7 @@ export function EmployeesScreen({
             <>
               <Header.Action
                 icon="Filter"
+                badge={hasActiveFilters}
                 accessibilityLabel={t("employee.filters.title")}
                 onPress={() => setFilterOpen(true)}
                 testID="employees-filter-toggle"
@@ -129,22 +130,10 @@ export function EmployeesScreen({
         </Header.Actions>
       </Header>
 
-      <View className="flex-row items-center gap-2 px-4 py-2">
-        <FilterChip
-          label={t("employee.status.archived")}
-          selected={statusTab === "archived"}
-          onPress={toggleStatusTab}
-          testID="employees-filter-archived"
-        />
-        {hasActiveFilters ? (
-          <FilterChip
-            label={t("employee.filters.clear")}
-            selected={true}
-            onPress={handleClearFilters}
-            testID="employees-filter-active"
-          />
-        ) : null}
-      </View>
+      <AppliedFilterChips
+        items={appliedFilters}
+        onClearAll={handleClearFilters}
+      />
 
       {isLoading ? (
         <View className="px-4 py-3 gap-3" testID="employees-loading-skeletons">
@@ -276,6 +265,7 @@ export function EmployeesScreen({
       <EmployeeFilterSheet
         open={filterOpen}
         onOpenChange={setFilterOpen}
+        status={statusTab}
         departmentId={departmentFilter}
         designationId={designationFilter}
         onApply={handleApplyFilters}

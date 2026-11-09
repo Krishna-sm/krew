@@ -109,6 +109,7 @@ describe("EmployeeFilterSheet", () => {
 
     const element = EmployeeFilterSheet({
       open: true,
+      status: "archived",
       departmentId: "dept-35",
       onOpenChange: vi.fn(),
       onApply: vi.fn(),

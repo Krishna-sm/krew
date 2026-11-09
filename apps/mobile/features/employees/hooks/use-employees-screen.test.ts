@@ -3,6 +3,26 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { EmployeeSummaryResponse } from "../types"
 import { useEmployeesScreen } from "./use-employees-screen"
 
+vi.mock("@/features/departments", () => ({
+  useDepartmentsQuery: () => ({
+    data: [{ id: "dept-1", name: "Engineering", archivedAt: null }],
+    isLoading: false,
+  }),
+}))
+
+vi.mock("@/features/designations", () => ({
+  useDesignationsQuery: () => ({
+    data: [{ id: "desig-1", name: "Developer", archivedAt: null }],
+    isLoading: false,
+  }),
+}))
+
+vi.mock("@krew/locals/client", () => ({
+  useT: () => ({
+    t: (key: string) => key,
+  }),
+}))
+
 const mockUseInfiniteEmployeesQuery = vi.fn()
 vi.mock("../api/employee-queries", () => ({
   useEmployeesQuery: vi.fn(),
@@ -118,5 +138,19 @@ describe("useEmployeesScreen", () => {
 
     hook.handleRestorePress(mockEmployee)
     expect(onRestore).toHaveBeenCalledWith(mockEmployee)
+  })
+
+  it("handles filter apply and clear", () => {
+    const hook = useEmployeesScreen()
+    expect(hook.hasActiveFilters).toBe(false)
+    expect(hook.appliedFilters).toHaveLength(0)
+
+    hook.handleApplyFilters({
+      status: "archived",
+      departmentId: "dept-1",
+      designationId: "desig-1",
+    })
+
+    hook.handleClearFilters()
   })
 })
