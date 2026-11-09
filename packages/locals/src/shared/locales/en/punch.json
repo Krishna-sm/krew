@@ -1,7 +1,18 @@
 {
   "title": "Punch",
+  "punchIn": "Punch In",
+  "punchOut": "Punch Out",
+  "punchInLabel": "Punch In :",
+  "punchOutLabel": "Punch Out :",
+  "hours": "{{count}} Hrs",
+  "success": {
+    "punchedIn": "Punched in successfully",
+    "punchedOut": "Punched out successfully"
+  },
   "errors": {
     "locationUnavailable": "Couldn't get your location",
-    "locationUnavailableDescription": "Move to an open area and try again."
+    "locationUnavailableDescription": "Move to an open area and try again.",
+    "networkOffline": "No internet connection",
+    "networkOfflineDescription": "Connect to the internet to punch in or out."
   }
 }

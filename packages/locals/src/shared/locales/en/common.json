@@ -22,6 +22,8 @@
     "signIn": "Sign in",
     "signOut": "Sign out",
     "punch": "Punch",
+    "punchIn": "Punch In",
+    "punchOut": "Punch Out",
     "allow": "Allow",
     "openSettings": "Open settings",
     "turnOn": "Turn on",
