@@ -1,9 +1,11 @@
 "use client"
 
 import { HasPermission } from "@/lib/access-control"
-import type {
-  ResolvedDaySchedule,
-  WeeklyScheduleDayInput,
+import {
+  DAY_TYPE,
+  WORK_MODE,
+  type ResolvedDaySchedule,
+  type WeeklyScheduleDayInput,
 } from "@krew/contracts-shift"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
@@ -134,11 +136,13 @@ export function EmployeeScheduleSection({
                   {day.isWorkingDay ? (
                     <Badge
                       variant={
-                        day.workMode === "IN_OFFICE" ? "neutral" : "success"
+                        day.workMode === WORK_MODE.IN_OFFICE
+                          ? "neutral"
+                          : "success"
                       }
                     >
                       <Badge.Label>
-                        {day.workMode === "IN_OFFICE"
+                        {day.workMode === WORK_MODE.IN_OFFICE
                           ? t("employee.schedule.inOffice")
                           : t("employee.schedule.remoteWfh")}
                       </Badge.Label>
@@ -296,7 +300,7 @@ export function EmployeeScheduleSection({
                       </div>
 
                       <div>
-                        {day.dayType === "HOLIDAY" ? (
+                        {day.dayType === DAY_TYPE.HOLIDAY ? (
                           <Badge variant="warning">
                             <Badge.Label>
                               {day.overrideReason ??
@@ -306,13 +310,13 @@ export function EmployeeScheduleSection({
                         ) : day.isWorkingDay ? (
                           <Badge
                             variant={
-                              day.workMode === "IN_OFFICE"
+                              day.workMode === WORK_MODE.IN_OFFICE
                                 ? "neutral"
                                 : "success"
                             }
                           >
                             <Badge.Label>
-                              {day.workMode === "IN_OFFICE"
+                              {day.workMode === WORK_MODE.IN_OFFICE
                                 ? t("employee.schedule.office")
                                 : t("employee.schedule.wfh")}
                             </Badge.Label>
