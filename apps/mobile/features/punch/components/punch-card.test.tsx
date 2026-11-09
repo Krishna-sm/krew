@@ -59,17 +59,14 @@ function findButtonInCard(element: TestElement): TestElement | undefined {
   const rootChildren = React.Children.toArray(
     element.props.children
   ) as TestElement[]
-  // Second child is the main content row
   const mainContent = rootChildren[1]
   const contentChildren = React.Children.toArray(
     mainContent?.props.children
   ) as TestElement[]
-  // First child of main content is the left column
   const leftColumn = contentChildren[0]
   const leftChildren = React.Children.toArray(
     leftColumn?.props.children
   ) as TestElement[]
-  // Second child of left column is the Button
   return leftChildren[1]
 }
 
@@ -115,7 +112,7 @@ describe("PunchCard", () => {
     const rootChildren = React.Children.toArray(
       element.props.children
     ) as TestElement[]
-    expect(rootChildren.length).toBe(2) // Date and Main Content Row
+    expect(rootChildren.length).toBe(2)
 
     const button = findButtonInCard(element)
     expect(button?.props.testID).toBe("punch-card-action-button")

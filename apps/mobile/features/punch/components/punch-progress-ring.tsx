@@ -4,25 +4,10 @@ import { StyleSheet, useColorScheme, View } from "react-native"
 import Svg, { Circle } from "react-native-svg"
 
 export interface PunchProgressRingProps {
-  /**
-   * Progress value between 0 and 1.
-   */
   progress: number
-  /**
-   * Center label text, e.g. "6 Hrs".
-   */
   label: string
-  /**
-   * Outer diameter of the ring in dp. Defaults to 92.
-   */
   size?: number
-  /**
-   * Width of the circular stroke in dp. Defaults to 7.
-   */
   strokeWidth?: number
-  /**
-   * Test identifier for accessibility and automated tests.
-   */
   testID?: string
 }
 
@@ -42,7 +27,6 @@ export function PunchProgressRing({
   const clampedProgress = Math.min(Math.max(progress, 0), 1)
   const strokeDashoffset = circumference * (1 - clampedProgress)
 
-  // Tokens: border token for background track, brand-strong token for active progress
   const trackColor = isDark ? colors.border.dark : colors.border.light
   const progressColor = isDark
     ? colors["brand-strong"].dark
@@ -72,7 +56,6 @@ export function PunchProgressRing({
         viewBox={`0 0 ${size} ${size}`}
         style={StyleSheet.absoluteFill}
       >
-        {/* Background track circle: thin token border guide line matching reference */}
         <Circle
           cx={center}
           cy={center}
@@ -81,7 +64,6 @@ export function PunchProgressRing({
           strokeWidth={2.5}
           fill="none"
         />
-        {/* Active progress arc: thick brand-strong arc with flat butt ends matching reference */}
         <Circle
           cx={center}
           cy={center}

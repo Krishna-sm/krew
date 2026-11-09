@@ -37,8 +37,6 @@ export function usePunchCard(options?: UsePunchCardOptions) {
   const { isOnline } = useNetworkStatus()
   const locationGate = useLocationGate()
 
-  // In-memory state defaults matching the design mockup:
-  // Punched in at 09:30 am, pending punch-out, 6 Hrs accumulated (0.75 of 8 hr shift)
   const [status, setStatus] = React.useState<PunchStatus>(
     options?.initialStatus ?? "punched_in"
   )
@@ -60,7 +58,6 @@ export function usePunchCard(options?: UsePunchCardOptions) {
   const [isPunching, setIsPunching] = React.useState<boolean>(false)
 
   const handlePunch = React.useCallback(async () => {
-    // 1. Verify network connection
     if (!isOnline) {
       toast.error(t("punch.errors.networkOffline"), {
         description: t("punch.errors.networkOfflineDescription"),
@@ -68,30 +65,25 @@ export function usePunchCard(options?: UsePunchCardOptions) {
       return
     }
 
-    // 2. Verify geolocation access & capture current coordinates
     setIsPunching(true)
     try {
       await locationGate.ensure(async () => {
         try {
-          const coordinates = await getCurrentCoordinates()
-          console.log("[punch] coordinates acquired:", coordinates)
+          await getCurrentCoordinates()
 
           if (status === "punched_in") {
-            const now = new Date()
-            setPunchOutTime(formatPunchTime(now))
+            setPunchOutTime(formatPunchTime(new Date()))
             setStatus("punched_out")
             toast.success(t("punch.success.punchedOut"))
           } else {
-            const now = new Date()
-            setPunchInTime(formatPunchTime(now))
+            setPunchInTime(formatPunchTime(new Date()))
             setPunchOutTime("--/--")
             setWorkedHoursDisplay("0 Hrs")
             setProgress(0)
             setStatus("punched_in")
             toast.success(t("punch.success.punchedIn"))
           }
-        } catch (error) {
-          console.warn("[punch] coordinate fetch error:", error)
+        } catch {
           toast.error(t("punch.errors.locationUnavailable"), {
             description: t("punch.errors.locationUnavailableDescription"),
           })
