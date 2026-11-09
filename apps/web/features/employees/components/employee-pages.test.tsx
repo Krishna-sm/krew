@@ -24,10 +24,12 @@ const mockRoles = [
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
     push: vi.fn(),
+    replace: vi.fn(),
   }),
   useParams: () => ({
     id: "emp-123",
   }),
+  useSearchParams: () => new URLSearchParams(),
 }))
 
 vi.mock("@/features/departments/api", () => ({
@@ -206,10 +208,11 @@ describe("EditEmployeePageContent", () => {
     )
   }
 
-  it("renders Edit Employee page and pre-populates existing data", () => {
+  it("renders Edit Employee page and pre-populates existing data with tabs", () => {
     const html = renderEditPage({ employeeData: mockEmployeeData })
-    expect(html).toContain("Edit Employee")
     expect(html).toContain("Existing Employee")
+    expect(html).toContain("Personal Information")
+    expect(html).toContain("Shift &amp; Schedule")
     expect(html).toContain("+919876543211")
     expect(html).toContain("existing@krew.test")
     expect(html).toContain("Save")

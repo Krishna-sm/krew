@@ -11,9 +11,11 @@ import { withPolicy } from "../middleware/policy"
 import { validate } from "../middleware/validate"
 import type { Services } from "../services"
 import type { UserEnv } from "../types"
+import { createShiftRoutes } from "./shift"
 
 export const createEmployeeRoutes = (services: Services) =>
   new Hono<UserEnv>()
+    .route("/", createShiftRoutes(services))
     .get(
       "/",
       withPolicy("employees", "view"),

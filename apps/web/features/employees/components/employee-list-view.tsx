@@ -36,6 +36,10 @@ export interface EmployeeListViewProps {
   departments: Array<{ id: string; name: string }>
   designations: Array<{ id: string; name: string }>
   roles: Array<{ id: string; name: string }>
+  selectedUserIds?: string[]
+  onToggleSelectUser?: (id: string) => void
+  onToggleSelectAll?: () => void
+  onBulkUpdateSchedule?: () => void
   onViewDetails?: (employee: EmployeeSummaryResponse) => void
   onEditEmployee?: (employee: EmployeeSummaryResponse) => void
   onArchive?: (employee: EmployeeSummaryResponse) => void
@@ -65,6 +69,10 @@ export function EmployeeListView({
   departments,
   designations,
   roles,
+  selectedUserIds = [],
+  onToggleSelectUser,
+  onToggleSelectAll,
+  onBulkUpdateSchedule,
   onViewDetails,
   onEditEmployee,
   onArchive,
@@ -108,18 +116,35 @@ export function EmployeeListView({
           </Typography>
         </div>
 
-        <HasPermission resource="employees" action="create" fallback={null}>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => router.push("/employees/add")}
-            className="h-10 px-4 font-medium whitespace-nowrap"
-            data-testid="create-employee-btn"
-          >
-            <Icon name="Plus" size="sm" color="surface" />
-            {t("common.actions.create")}
-          </Button>
-        </HasPermission>
+        <div className="flex items-center gap-2">
+          {selectedUserIds.length > 0 && onBulkUpdateSchedule && (
+            <HasPermission resource="employees" action="edit" fallback={null}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={onBulkUpdateSchedule}
+                className="h-10 px-4 font-medium whitespace-nowrap"
+                data-testid="bulk-schedule-btn"
+              >
+                <Icon name="CalendarBlank" size="sm" />
+                {t("common.actions.edit")}
+              </Button>
+            </HasPermission>
+          )}
+
+          <HasPermission resource="employees" action="create" fallback={null}>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => router.push("/employees/add")}
+              className="h-10 px-4 font-medium whitespace-nowrap"
+              data-testid="create-employee-btn"
+            >
+              <Icon name="Plus" size="sm" color="surface" />
+              {t("common.actions.create")}
+            </Button>
+          </HasPermission>
+        </div>
       </div>
 
       <EmployeeFilters
@@ -144,6 +169,9 @@ export function EmployeeListView({
           employees={employees}
           mobileEmployees={mobileEmployees}
           isLoading={isLoading}
+          selectedUserIds={selectedUserIds}
+          onToggleSelectUser={onToggleSelectUser}
+          onToggleSelectAll={onToggleSelectAll}
           onEdit={handleEdit}
           onViewDetails={handleViewDetails}
           onArchive={onArchive}

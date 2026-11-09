@@ -23,6 +23,7 @@ import {
   useUnarchiveEmployeeMutation,
 } from "../api"
 import { ArchiveEmployeeDialog } from "./archive-employee-dialog"
+import { EmployeeScheduleSection } from "./employee-schedule-section"
 
 export interface EmployeeDetailPageContentProps {
   id?: string
@@ -136,7 +137,7 @@ export function EmployeeDetailPageContent({
         </div>
       }
     >
-      <div className="flex flex-col flex-1 min-h-0 p-6 gap-6 w-full">
+      <div className="flex flex-col flex-1 min-h-0 overflow-y-auto p-6 gap-6 w-full">
         {employeeQuery.isLoading ? (
           <div className="w-full space-y-4">
             <Skeleton className="h-10 w-48" />
@@ -471,6 +472,8 @@ export function EmployeeDetailPageContent({
                 </div>
               </div>
             </div>
+
+            <EmployeeScheduleSection employeeId={employeeQuery.data.id} />
 
             <ArchiveEmployeeDialog
               open={showArchiveDialog}

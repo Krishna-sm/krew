@@ -1,0 +1,29 @@
+{
+  "name": "@krew/feature-shift",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./server": "./server/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@krew/contracts-shift": "*",
+    "@krew/db": "*",
+    "@krew/infra": "*",
+    "drizzle-orm": "catalog:"
+  },
+  "devDependencies": {
+    "@krew/env": "*",
+    "@krew/eslint-config": "*",
+    "@krew/typescript-config": "*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

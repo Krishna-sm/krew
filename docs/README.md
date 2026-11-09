@@ -18,6 +18,7 @@
 | **[git-labels.md](./git-labels.md)**                           | When a PR needs an issue, every label: when to apply it, who applies it, what it triggers                                      |
 | **[phone-login-flow-design.md](./phone-login-flow-design.md)** | Phone login + OTP design exploration: 5 visual variants, screen anatomy, states. Reference for the phone login epic            |
 | **[phone-login-demo.html](./phone-login-demo.html)**           | Clickable HTML demo of the phone login flow: country picker, OTP boxes, resend timer, errors                                   |
+| **[shift-and-calendar-spec.md](./shift-and-calendar-spec.md)** | Employee Shift & Calendar architecture: week-off policies, effective dates, calendar overrides, and data model                 |
 
 ## Git LFS
 
