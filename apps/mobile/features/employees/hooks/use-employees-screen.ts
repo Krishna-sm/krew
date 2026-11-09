@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useEmployeesQuery } from "../api/employee-queries"
+import { useInfiniteEmployeesQuery } from "../api/employee-queries"
 import type { EmployeeStatusTab, EmployeeSummaryResponse } from "../types"
 
 export interface UseEmployeesScreenOptions {
@@ -23,6 +23,7 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
   const [editOpen, setEditOpen] = React.useState(false)
   const [archiveOpen, setArchiveOpen] = React.useState(false)
   const [restoreAlertOpen, setRestoreAlertOpen] = React.useState(false)
+  const [filterOpen, setFilterOpen] = React.useState(false)
   const [selectedEmployee, setSelectedEmployee] =
     React.useState<EmployeeSummaryResponse | null>(null)
 
@@ -30,12 +31,34 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
   const [search, setSearch] = React.useState("")
   const [searchOpen, setSearchOpen] = React.useState(false)
 
-  const { data, isLoading, isFetching, error, refetch } = useEmployeesQuery({
+  const [departmentFilter, setDepartmentFilter] = React.useState<
+    string | undefined
+  >()
+  const [designationFilter, setDesignationFilter] = React.useState<
+    string | undefined
+  >()
+
+  const {
+    data,
+    isLoading,
+    isFetching,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+    error,
+    refetch,
+  } = useInfiniteEmployeesQuery({
     status: statusTab,
     search: search.trim() || undefined,
+    departmentId: departmentFilter,
+    designationId: designationFilter,
   })
 
-  const employees = data?.items ?? []
+  const employees = React.useMemo(() => {
+    return data?.pages.flatMap((page) => page.items) ?? []
+  }, [data?.pages])
+
+  const totalCount = data?.pages[0]?.totalCount ?? 0
 
   const handleCloseSearch = React.useCallback(() => {
     setSearchOpen(false)
@@ -97,6 +120,27 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
     [onRestorePress]
   )
 
+  const handleEndReached = React.useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      void fetchNextPage()
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
+
+  const handleApplyFilters = React.useCallback(
+    (filters: { departmentId?: string; designationId?: string }) => {
+      setDepartmentFilter(filters.departmentId)
+      setDesignationFilter(filters.designationId)
+    },
+    []
+  )
+
+  const handleClearFilters = React.useCallback(() => {
+    setDepartmentFilter(undefined)
+    setDesignationFilter(undefined)
+  }, [])
+
+  const hasActiveFilters = Boolean(departmentFilter || designationFilter)
+
   return {
     createOpen,
     setCreateOpen,
@@ -106,6 +150,8 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
     setArchiveOpen,
     restoreAlertOpen,
     setRestoreAlertOpen,
+    filterOpen,
+    setFilterOpen,
     selectedEmployee,
     setSelectedEmployee,
     statusTab,
@@ -114,16 +160,23 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
     setSearch,
     searchOpen,
     setSearchOpen,
+    departmentFilter,
+    designationFilter,
+    hasActiveFilters,
+    handleApplyFilters,
+    handleClearFilters,
     handleCloseSearch,
     handleCreatePress,
     handleEmployeePress,
     handleEditPress,
     handleArchivePress,
     handleRestorePress,
+    handleEndReached,
     employees,
-    totalCount: data?.totalCount ?? 0,
+    totalCount,
     isLoading,
     isFetching,
+    isFetchingNextPage,
     error,
     refetch,
   }

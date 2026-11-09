@@ -12,6 +12,7 @@ import { createZodResolver } from "@krew/infra/forms"
 import {
   COUNTRIES,
   getCountryByPhone,
+  isValidE164,
   normalizeToE164,
   toNationalNumber,
   type SupportedCountryCode,
@@ -28,6 +29,8 @@ import { Typography } from "@krew/ui-native/components/typography"
 import * as React from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { Keyboard, View } from "react-native"
+import { z } from "zod"
+import { employeeApi } from "../api/employee-api"
 import { useCreateEmployeeMutation } from "../api/employee-queries"
 
 export interface CreateEmployeeSheetProps {
@@ -86,6 +89,8 @@ export function CreateEmployeeSheet({
     handleSubmit,
     reset,
     setValue,
+    setError,
+    clearErrors,
     formState: { errors },
   } = useForm<CreateEmployeeInput>({
     mode: "all",
@@ -109,6 +114,73 @@ export function CreateEmployeeSheet({
       setValue("roleId", defaultRoleId)
     }
   }, [defaultRoleId, setValue])
+
+  const currentE164 = nationalNumber.trim()
+    ? normalizeToE164(nationalNumber, country)
+    : ""
+  const isPhoneValid = Boolean(currentE164 && isValidE164(currentE164))
+
+  React.useEffect(() => {
+    if (!open || !isPhoneValid) return
+
+    let cancelled = false
+    const timer = setTimeout(async () => {
+      try {
+        const res = await employeeApi.checkAvailability({
+          phoneNumber: currentE164,
+        })
+        if (cancelled) return
+        if (!res.phoneAvailable) {
+          setError("phoneNumber", {
+            message: t("employee.create.phoneTaken"),
+          })
+        } else {
+          clearErrors("phoneNumber")
+        }
+      } catch {
+        // network error ignored
+      }
+    }, 350)
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [clearErrors, currentE164, isPhoneValid, open, setError, t])
+
+  const watchedEmail = useWatch({ control, name: "email" })
+  const trimmedEmail = (watchedEmail ?? "").trim()
+  const isEmailValid = Boolean(
+    trimmedEmail && z.email().safeParse(trimmedEmail).success
+  )
+
+  React.useEffect(() => {
+    if (!open || !isEmailValid) return
+
+    let cancelled = false
+    const timer = setTimeout(async () => {
+      try {
+        const res = await employeeApi.checkAvailability({
+          email: trimmedEmail.toLowerCase(),
+        })
+        if (cancelled) return
+        if (!res.emailAvailable) {
+          setError("email", {
+            message: t("employee.create.emailTaken"),
+          })
+        } else {
+          clearErrors("email")
+        }
+      } catch {
+        // network error ignored
+      }
+    }, 350)
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [clearErrors, isEmailValid, open, setError, t, trimmedEmail])
 
   const selectedDepartmentId = useWatch({ control, name: "departmentId" })
   const selectedDesignationId = useWatch({ control, name: "designationId" })

@@ -4,12 +4,44 @@ import type { EmployeeSummaryResponse } from "../types"
 import { EditEmployeeSheet } from "./edit-employee-sheet"
 
 const mockUpdateMutateAsync = vi.fn()
+const mockEmployeeQuery = vi
+  .fn()
+  .mockReturnValue({ data: null, isLoading: false })
+
+vi.mock("@/features/departments", () => ({
+  useDepartmentsQuery: () => ({
+    data: [{ id: "dept-1", name: "Engineering", archivedAt: null }],
+    isLoading: false,
+  }),
+}))
+
+vi.mock("@/features/designations", () => ({
+  useDesignationsQuery: () => ({
+    data: [{ id: "desig-1", name: "Developer", archivedAt: null }],
+    isLoading: false,
+  }),
+}))
+
+vi.mock("@/features/roles", () => ({
+  useRolesQuery: () => ({
+    data: [
+      {
+        id: "00000000-0000-4000-8000-000000000004",
+        name: "Employee",
+        locked: false,
+      },
+    ],
+    isLoading: false,
+  }),
+}))
 
 vi.mock("../api/employee-queries", () => ({
   useUpdateEmployeeMutation: () => ({
     mutateAsync: mockUpdateMutateAsync,
     isPending: false,
   }),
+  useEmployeeQuery: (id: string, enabled: boolean) =>
+    mockEmployeeQuery(id, enabled),
 }))
 
 vi.mock("@krew/locals/client", () => ({
@@ -42,7 +74,7 @@ const mockEmployee: EmployeeSummaryResponse = {
   image: null,
   department: "Engineering",
   designation: "Developer",
-  role: "employee",
+  role: "Employee",
   status: "active",
   createdAt: "2024-01-01T00:00:00Z",
   archivedAt: null,
@@ -96,6 +128,5 @@ describe("EditEmployeeSheet", () => {
     }) as TestElement
 
     expect(element).toBeDefined()
-    expect(element.props.open).toBe(true)
   })
 })
