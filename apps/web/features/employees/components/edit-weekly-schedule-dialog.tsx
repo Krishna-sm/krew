@@ -1,6 +1,6 @@
 "use client"
 
-import type { WeeklyScheduleDayInput } from "@krew/contracts-shift"
+import { WORK_MODE, type WeeklyScheduleDayInput } from "@krew/contracts-shift"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Checkbox } from "@krew/ui/components/checkbox"
@@ -91,7 +91,7 @@ function EditWeeklyScheduleDialogForm({
         <Modal.CloseButton />
       </Modal.Header>
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <Modal.Body className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
           {error && (
             <div className="rounded-card border border-status-rejected-bg bg-status-rejected-bg/20 p-3 text-caption-12 text-status-rejected">
@@ -147,13 +147,13 @@ function EditWeeklyScheduleDialogForm({
                             className="w-full sm:w-auto"
                           >
                             <Tabs.Tab
-                              value="IN_OFFICE"
+                              value={WORK_MODE.IN_OFFICE}
                               className="flex-1 sm:flex-initial"
                             >
                               {t("employee.schedule.inOffice")}
                             </Tabs.Tab>
                             <Tabs.Tab
-                              value="REMOTE_WFH"
+                              value={WORK_MODE.REMOTE_WFH}
                               className="flex-1 sm:flex-initial"
                             >
                               <Icon name="House" size="sm" />
@@ -176,7 +176,7 @@ function EditWeeklyScheduleDialogForm({
                   {day.isWorkingDay && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:pl-8">
                       <Field>
-                        <Field.Label>
+                        <Field.Label required>
                           {t("employee.schedule.startTime")}
                         </Field.Label>
                         <TimePicker
@@ -192,7 +192,7 @@ function EditWeeklyScheduleDialogForm({
                         />
                       </Field>
                       <Field>
-                        <Field.Label>
+                        <Field.Label required>
                           {t("employee.schedule.endTime")}
                         </Field.Label>
                         <TimePicker

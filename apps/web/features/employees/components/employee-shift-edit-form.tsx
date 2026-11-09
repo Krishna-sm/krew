@@ -1,6 +1,10 @@
 "use client"
 
-import type { WeeklyScheduleDayInput } from "@krew/contracts-shift"
+import {
+  WORK_MODE,
+  type WeeklyScheduleDayInput,
+  type WorkMode,
+} from "@krew/contracts-shift"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Checkbox } from "@krew/ui/components/checkbox"
@@ -96,7 +100,7 @@ function ShiftEditFormContent({
   }
 
   return (
-    <form id={formId} onSubmit={handleSubmit} className="space-y-6">
+    <form id={formId} onSubmit={handleSubmit} noValidate className="space-y-6">
       <div className="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-4">
         {error && (
           <div className="rounded-card border border-status-rejected-bg bg-status-rejected-bg/20 p-3 text-caption-12 text-status-rejected">
@@ -140,7 +144,7 @@ function ShiftEditFormContent({
                         value={day.workMode}
                         onValueChange={(val) =>
                           handleDayChange(day.dayOfWeek, {
-                            workMode: val as "IN_OFFICE" | "REMOTE_WFH",
+                            workMode: val as WorkMode,
                           })
                         }
                         className="w-full sm:w-auto"
@@ -150,13 +154,13 @@ function ShiftEditFormContent({
                           className="w-full sm:w-auto flex"
                         >
                           <Tabs.Tab
-                            value="IN_OFFICE"
+                            value={WORK_MODE.IN_OFFICE}
                             className="flex-1 sm:flex-initial"
                           >
                             {t("employee.schedule.inOffice")}
                           </Tabs.Tab>
                           <Tabs.Tab
-                            value="REMOTE_WFH"
+                            value={WORK_MODE.REMOTE_WFH}
                             className="flex-1 sm:flex-initial"
                           >
                             <Icon name="House" size="sm" />
@@ -180,7 +184,7 @@ function ShiftEditFormContent({
                 {day.isWorkingDay && (
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:pl-8">
                     <Field>
-                      <Field.Label>
+                      <Field.Label required>
                         {t("employee.schedule.startTime")}
                       </Field.Label>
                       <TimePicker
@@ -195,7 +199,7 @@ function ShiftEditFormContent({
                       />
                     </Field>
                     <Field>
-                      <Field.Label>
+                      <Field.Label required>
                         {t("employee.schedule.endTime")}
                       </Field.Label>
                       <TimePicker
@@ -210,7 +214,7 @@ function ShiftEditFormContent({
                       />
                     </Field>
                     <Field>
-                      <Field.Label>
+                      <Field.Label optional>
                         {t("employee.schedule.graceMinutes")}
                       </Field.Label>
                       <Input
