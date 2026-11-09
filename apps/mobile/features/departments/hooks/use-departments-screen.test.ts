@@ -8,6 +8,12 @@ vi.mock("../api/department-queries", () => ({
   useDepartmentsQuery: (filters: unknown) => mockUseDepartmentsQuery(filters),
 }))
 
+vi.mock("@krew/locals/client", () => ({
+  useT: () => ({
+    t: (key: string) => key,
+  }),
+}))
+
 const internals = (
   React as unknown as {
     __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE?: {
@@ -68,11 +74,14 @@ describe("useDepartmentsScreen", () => {
     expect(hook.editOpen).toBe(false)
     expect(hook.archiveOpen).toBe(false)
     expect(hook.restoreAlertOpen).toBe(false)
+    expect(hook.filterOpen).toBe(false)
     expect(hook.selectedDepartment).toBeNull()
     expect(hook.statusTab).toBe("active")
     expect(hook.search).toBe("")
     expect(hook.searchOpen).toBe(false)
     expect(hook.departments).toEqual([])
+    expect(hook.hasActiveFilters).toBe(false)
+    expect(hook.appliedFilters).toEqual([])
   })
 
   it("handleCloseSearch resets search query and closes search", () => {
@@ -133,5 +142,54 @@ describe("useDepartmentsScreen", () => {
 
     hook.handleRestorePress(mockDepartment)
     expect(onRestore).toHaveBeenCalledWith(mockDepartment)
+  })
+
+  it("handleApplyFilters sets statusTab and handleClearFilters resets to active", () => {
+    let currentStatus = "active"
+    const setStatusTab = vi.fn((val: string) => {
+      currentStatus = val
+    })
+
+    if (internals) {
+      internals.H = {
+        useRef: <T>(val: T) => ({ current: val }),
+        useState: (init: unknown) => {
+          if (init === "active") return [currentStatus, setStatusTab]
+          return [init, vi.fn()]
+        },
+        useEffect: () => {},
+        useCallback: <T>(fn: T) => fn,
+        useMemo: <T>(fn: () => T) => fn(),
+        useContext: () => null,
+      }
+    }
+
+    const hook = useDepartmentsScreen()
+    hook.handleApplyFilters({ status: "archived" })
+    expect(setStatusTab).toHaveBeenCalledWith("archived")
+
+    hook.handleClearFilters()
+    expect(setStatusTab).toHaveBeenCalledWith("active")
+  })
+
+  it("produces appliedFilters when status is archived", () => {
+    if (internals) {
+      internals.H = {
+        useRef: <T>(val: T) => ({ current: val }),
+        useState: (init: unknown) => {
+          if (init === "active") return ["archived", vi.fn()]
+          return [init, vi.fn()]
+        },
+        useEffect: () => {},
+        useCallback: <T>(fn: T) => fn,
+        useMemo: <T>(fn: () => T) => fn(),
+        useContext: () => null,
+      }
+    }
+
+    const hook = useDepartmentsScreen()
+    expect(hook.hasActiveFilters).toBe(true)
+    expect(hook.appliedFilters.length).toBe(1)
+    expect(hook.appliedFilters[0]!.key).toBe("status")
   })
 })

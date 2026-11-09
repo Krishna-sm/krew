@@ -1,5 +1,7 @@
+import { useT } from "@krew/locals/client"
 import * as React from "react"
 import { useDepartmentsQuery } from "../api/department-queries"
+import type { AppliedFilterItem } from "../components/applied-filter-chips"
 import type { DepartmentStatusTab, DepartmentSummaryResponse } from "../types"
 
 export interface UseDepartmentsScreenOptions {
@@ -15,10 +17,13 @@ export function useDepartmentsScreen(
 ) {
   const { onCreatePress, onEditPress, onArchivePress, onRestorePress } = options
 
+  const { t } = useT()
+
   const [createOpen, setCreateOpen] = React.useState(false)
   const [editOpen, setEditOpen] = React.useState(false)
   const [archiveOpen, setArchiveOpen] = React.useState(false)
   const [restoreAlertOpen, setRestoreAlertOpen] = React.useState(false)
+  const [filterOpen, setFilterOpen] = React.useState(false)
   const [selectedDepartment, setSelectedDepartment] =
     React.useState<DepartmentSummaryResponse | null>(null)
 
@@ -92,6 +97,36 @@ export function useDepartmentsScreen(
     [onRestorePress]
   )
 
+  const handleApplyFilters = React.useCallback(
+    (filters: { status?: DepartmentStatusTab }) => {
+      if (filters.status) {
+        setStatusTab(filters.status)
+      }
+    },
+    []
+  )
+
+  const handleClearFilters = React.useCallback(() => {
+    setStatusTab("active")
+  }, [])
+
+  const appliedFilters: AppliedFilterItem[] = React.useMemo(() => {
+    const list: AppliedFilterItem[] = []
+
+    if (statusTab === "archived") {
+      list.push({
+        key: "status",
+        category: t("department.table.status"),
+        values: [t("department.status.archived")],
+        onRemove: () => setStatusTab("active"),
+      })
+    }
+
+    return list
+  }, [statusTab, t])
+
+  const hasActiveFilters = appliedFilters.length > 0
+
   return {
     createOpen,
     setCreateOpen,
@@ -101,6 +136,8 @@ export function useDepartmentsScreen(
     setArchiveOpen,
     restoreAlertOpen,
     setRestoreAlertOpen,
+    filterOpen,
+    setFilterOpen,
     selectedDepartment,
     setSelectedDepartment,
     statusTab,
@@ -110,6 +147,10 @@ export function useDepartmentsScreen(
     setSearch,
     searchOpen,
     setSearchOpen,
+    hasActiveFilters,
+    appliedFilters,
+    handleApplyFilters,
+    handleClearFilters,
     handleCloseSearch,
     handleCreatePress,
     handleEditPress,

@@ -6,6 +6,11 @@
     "active": "Active",
     "archived": "Archived"
   },
+  "filters": {
+    "title": "Filter",
+    "status": "Status",
+    "clear": "Clear Filter"
+  },
   "table": {
     "name": "Department",
     "code": "Code",

@@ -34,7 +34,7 @@ export function DepartmentActionMenu({
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 w-8 min-h-0 p-0 -mr-2 -my-1 rounded-chip items-center justify-center"
+            className="h-8 w-8 min-h-0 p-0 rounded-chip items-center justify-center"
             accessibilityLabel={t("department.table.actions")}
             testID={testID}
             onPress={(e) => {

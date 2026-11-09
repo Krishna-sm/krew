@@ -17,3 +17,26 @@ export type {
   DepartmentSummaryResponse,
   UpdateDepartmentInput,
 }
+
+export interface DepartmentsScreenProps {
+  onCreatePress?: () => void
+  onDepartmentPress?: (department: DepartmentSummaryResponse) => void
+  onEditPress?: (department: DepartmentSummaryResponse) => void
+  onArchivePress?: (department: DepartmentSummaryResponse) => void
+  onRestorePress?: (department: DepartmentSummaryResponse) => void
+}
+
+export interface DepartmentCardProps {
+  department: DepartmentSummaryResponse
+  onPress?: (department: DepartmentSummaryResponse) => void
+  onEditPress?: (department: DepartmentSummaryResponse) => void
+  onArchivePress?: (department: DepartmentSummaryResponse) => void
+  onRestorePress?: (department: DepartmentSummaryResponse) => void
+}
+
+export interface DepartmentFilterSheetProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  status?: DepartmentStatusTab
+  onApply: (filters: { status?: DepartmentStatusTab }) => void
+}
