@@ -133,7 +133,6 @@ function ChipLabel({
     </Typography>
   )
 }
-ChipLabel.__chipSubcomponent = "label" as const
 
 export interface ChipIconProps {
   name: IconName
@@ -164,7 +163,6 @@ function ChipIcon({
     />
   )
 }
-ChipIcon.__chipSubcomponent = "icon" as const
 
 export interface ChipCloseButtonProps extends ViewProps {
   onPress?: (event: GestureResponderEvent) => void
@@ -215,7 +213,6 @@ function ChipCloseButton({
     </Pressable>
   )
 }
-ChipCloseButton.__chipSubcomponent = "closeButton" as const
 
 export interface ChipProps extends Omit<PressableProps, "children" | "style"> {
   label?: string

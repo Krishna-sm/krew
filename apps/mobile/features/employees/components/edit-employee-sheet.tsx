@@ -231,9 +231,7 @@ export function EditEmployeeSheet({
         } else {
           clearErrors("phoneNumber")
         }
-      } catch {
-        // network error ignored
-      }
+      } catch {}
     }, 350)
 
     return () => {
@@ -270,9 +268,7 @@ export function EditEmployeeSheet({
         } else {
           clearErrors("email")
         }
-      } catch {
-        // network error ignored
-      }
+      } catch {}
     }, 350)
 
     return () => {
