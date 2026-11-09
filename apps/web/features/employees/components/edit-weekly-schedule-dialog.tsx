@@ -1,6 +1,7 @@
 "use client"
 
 import { WORK_MODE, type WeeklyScheduleDayInput } from "@krew/contracts-shift"
+import { getErrorMessage } from "@krew/infra/api-error"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Checkbox } from "@krew/ui/components/checkbox"
@@ -74,10 +75,8 @@ function EditWeeklyScheduleDialogForm({
         input: { days },
       })
       onClose()
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to update weekly schedule"
-      )
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "Failed to update weekly schedule"))
     }
   }
 
