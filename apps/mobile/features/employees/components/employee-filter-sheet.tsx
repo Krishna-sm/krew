@@ -67,7 +67,6 @@ export function EmployeeFilterSheet({
     return (designationsQuery.data ?? []).filter((d) => !d.archivedAt)
   }, [designationsQuery.data])
 
-  // Ensure selected items remain visible if beyond initial page size
   const effectiveDeptCount = React.useMemo(() => {
     if (!selectedDept) return visibleDeptCount
     const idx = departments.findIndex((d) => d.id === selectedDept)
