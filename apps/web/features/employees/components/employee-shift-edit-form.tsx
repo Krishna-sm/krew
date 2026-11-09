@@ -8,6 +8,8 @@ import { Field } from "@krew/ui/components/field"
 import { Icon } from "@krew/ui/components/icon"
 import { Input } from "@krew/ui/components/input"
 import { Skeleton } from "@krew/ui/components/skeleton"
+import { Tabs } from "@krew/ui/components/tabs"
+import { TimePicker } from "@krew/ui/components/time-picker"
 import { toast } from "@krew/ui/components/toast"
 import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
@@ -19,6 +21,7 @@ export interface EmployeeShiftEditFormProps {
   formId?: string
   hideHeaderActions?: boolean
   updateMutation?: ReturnType<typeof useUpdateWeeklyScheduleMutation>
+  onDirtyChange?: (isDirty: boolean) => void
 }
 
 function ShiftEditFormContent({
@@ -28,6 +31,7 @@ function ShiftEditFormContent({
   formId = "shift-edit-form",
   hideHeaderActions = true,
   updateMutation: propUpdateMutation,
+  onDirtyChange,
 }: {
   employeeId: string
   initialDays: WeeklyScheduleDayInput[]
@@ -35,6 +39,7 @@ function ShiftEditFormContent({
   formId?: string
   hideHeaderActions?: boolean
   updateMutation?: ReturnType<typeof useUpdateWeeklyScheduleMutation>
+  onDirtyChange?: (isDirty: boolean) => void
 }) {
   const { t } = useT()
   const fallbackMutation = useUpdateWeeklyScheduleMutation()
@@ -42,6 +47,14 @@ function ShiftEditFormContent({
 
   const [days, setDays] = React.useState<WeeklyScheduleDayInput[]>(initialDays)
   const [error, setError] = React.useState<string | null>(null)
+
+  const isDirty = React.useMemo(() => {
+    return JSON.stringify(days) !== JSON.stringify(initialDays)
+  }, [days, initialDays])
+
+  React.useEffect(() => {
+    onDirtyChange?.(isDirty)
+  }, [isDirty, onDirtyChange])
 
   const handleDayChange = (
     dayOfWeek: number,
@@ -84,7 +97,7 @@ function ShiftEditFormContent({
 
   return (
     <form id={formId} onSubmit={handleSubmit} className="space-y-6">
-      <div className="rounded-card border border-border bg-surface p-6 space-y-4">
+      <div className="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-4">
         {error && (
           <div className="rounded-card border border-status-rejected-bg bg-status-rejected-bg/20 p-3 text-caption-12 text-status-rejected">
             {error}
@@ -121,42 +134,36 @@ function ShiftEditFormContent({
                   </div>
 
                   {day.isWorkingDay ? (
-                    <div className="flex items-center gap-2 pl-8 sm:pl-0">
-                      <Button
-                        type="button"
-                        variant={
-                          day.workMode === "IN_OFFICE" ? "primary" : "secondary"
-                        }
-                        size="sm"
-                        role="tab"
-                        aria-selected={day.workMode === "IN_OFFICE"}
-                        onClick={() =>
+                    <div className="w-full sm:w-auto">
+                      <Tabs
+                        variant="switcher"
+                        value={day.workMode}
+                        onValueChange={(val) =>
                           handleDayChange(day.dayOfWeek, {
-                            workMode: "IN_OFFICE",
+                            workMode: val as "IN_OFFICE" | "REMOTE_WFH",
                           })
                         }
+                        className="w-full sm:w-auto"
                       >
-                        {t("employee.schedule.inOffice")}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant={
-                          day.workMode === "REMOTE_WFH"
-                            ? "primary"
-                            : "secondary"
-                        }
-                        size="sm"
-                        role="tab"
-                        aria-selected={day.workMode === "REMOTE_WFH"}
-                        onClick={() =>
-                          handleDayChange(day.dayOfWeek, {
-                            workMode: "REMOTE_WFH",
-                          })
-                        }
-                      >
-                        <Icon name="House" size="sm" />
-                        {t("employee.schedule.remoteWfh")}
-                      </Button>
+                        <Tabs.List
+                          aria-label={t("employee.schedule.workMode")}
+                          className="w-full sm:w-auto flex"
+                        >
+                          <Tabs.Tab
+                            value="IN_OFFICE"
+                            className="flex-1 sm:flex-initial"
+                          >
+                            {t("employee.schedule.inOffice")}
+                          </Tabs.Tab>
+                          <Tabs.Tab
+                            value="REMOTE_WFH"
+                            className="flex-1 sm:flex-initial"
+                          >
+                            <Icon name="House" size="sm" />
+                            {t("employee.schedule.remoteWfh")}
+                          </Tabs.Tab>
+                        </Tabs.List>
+                      </Tabs>
                     </div>
                   ) : (
                     <Typography
@@ -171,35 +178,35 @@ function ShiftEditFormContent({
                 </div>
 
                 {day.isWorkingDay && (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pl-8">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:pl-8">
                     <Field>
                       <Field.Label>
                         {t("employee.schedule.startTime")}
                       </Field.Label>
-                      <Input
-                        type="time"
-                        value={day.startTime ? day.startTime.slice(0, 5) : ""}
-                        onChange={(e) =>
+                      <TimePicker
+                        value={day.startTime ? day.startTime.slice(0, 5) : null}
+                        onValueChange={(val) =>
                           handleDayChange(day.dayOfWeek, {
-                            startTime: `${e.target.value}:00`,
+                            startTime: val ? `${val}:00` : "",
                           })
                         }
-                        required
+                        placeholder={t("employee.schedule.startTime")}
+                        aria-label={`${dayLabel} ${t("employee.schedule.startTime")}`}
                       />
                     </Field>
                     <Field>
                       <Field.Label>
                         {t("employee.schedule.endTime")}
                       </Field.Label>
-                      <Input
-                        type="time"
-                        value={day.endTime ? day.endTime.slice(0, 5) : ""}
-                        onChange={(e) =>
+                      <TimePicker
+                        value={day.endTime ? day.endTime.slice(0, 5) : null}
+                        onValueChange={(val) =>
                           handleDayChange(day.dayOfWeek, {
-                            endTime: `${e.target.value}:00`,
+                            endTime: val ? `${val}:00` : "",
                           })
                         }
-                        required
+                        placeholder={t("employee.schedule.endTime")}
+                        aria-label={`${dayLabel} ${t("employee.schedule.endTime")}`}
                       />
                     </Field>
                     <Field>
@@ -225,7 +232,7 @@ function ShiftEditFormContent({
                 )}
 
                 {day.dayOfWeek === 6 && (
-                  <div className="pl-8 pt-1 flex items-center gap-2">
+                  <div className="sm:pl-8 pt-1 flex items-center gap-2">
                     <Checkbox
                       checked={
                         day.alternateSaturdaysOff?.includes(2) &&
@@ -279,6 +286,7 @@ export function EmployeeShiftEditForm({
   formId = "shift-edit-form",
   hideHeaderActions = true,
   updateMutation,
+  onDirtyChange,
 }: EmployeeShiftEditFormProps) {
   const scheduleQuery = useWeeklyScheduleQuery(employeeId)
 
@@ -303,6 +311,7 @@ export function EmployeeShiftEditForm({
       formId={formId}
       hideHeaderActions={hideHeaderActions}
       updateMutation={updateMutation}
+      onDirtyChange={onDirtyChange}
     />
   )
 }

@@ -5,8 +5,10 @@ import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Checkbox } from "@krew/ui/components/checkbox"
 import { Field } from "@krew/ui/components/field"
-import { Input } from "@krew/ui/components/input"
+import { Icon } from "@krew/ui/components/icon"
 import { Modal } from "@krew/ui/components/modal"
+import { Tabs } from "@krew/ui/components/tabs"
+import { TimePicker } from "@krew/ui/components/time-picker"
 import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
 import { useUpdateWeeklyScheduleMutation } from "../api"
@@ -130,42 +132,35 @@ function EditWeeklyScheduleDialogForm({
 
                     {day.isWorkingDay ? (
                       <div className="flex items-center gap-2">
-                        <Button
-                          type="button"
-                          variant={
-                            day.workMode === "IN_OFFICE"
-                              ? "primary"
-                              : "secondary"
-                          }
-                          size="sm"
-                          role="tab"
-                          aria-selected={day.workMode === "IN_OFFICE"}
-                          onClick={() =>
+                        <Tabs
+                          variant="switcher"
+                          value={day.workMode}
+                          onValueChange={(val) =>
                             handleDayChange(day.dayOfWeek, {
-                              workMode: "IN_OFFICE",
+                              workMode: val as "IN_OFFICE" | "REMOTE_WFH",
                             })
                           }
+                          className="w-full sm:w-auto"
                         >
-                          {t("employee.schedule.inOffice")}
-                        </Button>
-                        <Button
-                          type="button"
-                          variant={
-                            day.workMode === "REMOTE_WFH"
-                              ? "primary"
-                              : "secondary"
-                          }
-                          size="sm"
-                          role="tab"
-                          aria-selected={day.workMode === "REMOTE_WFH"}
-                          onClick={() =>
-                            handleDayChange(day.dayOfWeek, {
-                              workMode: "REMOTE_WFH",
-                            })
-                          }
-                        >
-                          {t("employee.schedule.remoteWfh")}
-                        </Button>
+                          <Tabs.List
+                            aria-label={t("employee.schedule.workMode")}
+                            className="w-full sm:w-auto"
+                          >
+                            <Tabs.Tab
+                              value="IN_OFFICE"
+                              className="flex-1 sm:flex-initial"
+                            >
+                              {t("employee.schedule.inOffice")}
+                            </Tabs.Tab>
+                            <Tabs.Tab
+                              value="REMOTE_WFH"
+                              className="flex-1 sm:flex-initial"
+                            >
+                              <Icon name="House" size="sm" />
+                              {t("employee.schedule.remoteWfh")}
+                            </Tabs.Tab>
+                          </Tabs.List>
+                        </Tabs>
                       </div>
                     ) : (
                       <Typography
@@ -179,42 +174,42 @@ function EditWeeklyScheduleDialogForm({
                   </div>
 
                   {day.isWorkingDay && (
-                    <div className="grid grid-cols-2 gap-3 pl-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:pl-8">
                       <Field>
                         <Field.Label>
                           {t("employee.schedule.startTime")}
                         </Field.Label>
-                        <Input
-                          type="time"
-                          value={day.startTime ? day.startTime.slice(0, 5) : ""}
-                          onChange={(e) =>
+                        <TimePicker
+                          value={
+                            day.startTime ? day.startTime.slice(0, 5) : null
+                          }
+                          onValueChange={(val) =>
                             handleDayChange(day.dayOfWeek, {
-                              startTime: `${e.target.value}:00`,
+                              startTime: val ? `${val}:00` : "",
                             })
                           }
-                          required
+                          placeholder={t("employee.schedule.startTime")}
                         />
                       </Field>
                       <Field>
                         <Field.Label>
                           {t("employee.schedule.endTime")}
                         </Field.Label>
-                        <Input
-                          type="time"
-                          value={day.endTime ? day.endTime.slice(0, 5) : ""}
-                          onChange={(e) =>
+                        <TimePicker
+                          value={day.endTime ? day.endTime.slice(0, 5) : null}
+                          onValueChange={(val) =>
                             handleDayChange(day.dayOfWeek, {
-                              endTime: `${e.target.value}:00`,
+                              endTime: val ? `${val}:00` : "",
                             })
                           }
-                          required
+                          placeholder={t("employee.schedule.endTime")}
                         />
                       </Field>
                     </div>
                   )}
 
                   {day.dayOfWeek === 6 && (
-                    <div className="pl-8 pt-1 flex items-center gap-2">
+                    <div className="sm:pl-8 pt-1 flex items-center gap-2">
                       <Checkbox
                         checked={
                           day.alternateSaturdaysOff?.includes(2) &&
@@ -244,8 +239,14 @@ function EditWeeklyScheduleDialogForm({
           </div>
         </Modal.Body>
 
-        <Modal.Footer className="flex items-center justify-end gap-2">
-          <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+        <Modal.Footer className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onClose}
+            className="w-full sm:w-auto"
+          >
             {t("common.actions.cancel")}
           </Button>
           <Button
@@ -254,6 +255,7 @@ function EditWeeklyScheduleDialogForm({
             size="sm"
             loading={updateMutation.isPending}
             disabled={updateMutation.isPending}
+            className="w-full sm:w-auto"
           >
             {t("common.actions.save")}
           </Button>

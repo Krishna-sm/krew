@@ -157,6 +157,11 @@
     "nextMonth": "अगला महीना",
     "timeRange": "{{start}} – {{end}}",
     "shiftTab": "शिफ्ट और अनुसूची",
-    "weeklyScheduleUpdated": "साप्ताहिक अनुसूची सफलतापूर्वक अपडेट की गई।"
+    "weeklyScheduleUpdated": "साप्ताहिक अनुसूची सफलतापूर्वक अपडेट की गई।",
+    "confirmSaveTitle": "बदलाव सहेजें?",
+    "confirmSaveDescription": "क्या आप अपडेट किए गए शेड्यूल को सहेजना चाहते हैं?",
+    "unsavedChangesTitle": "असहेजे गए बदलाव",
+    "unsavedChangesDescription": "आपके पास असहेजे गए बदलाव हैं। क्या आप उन्हें रद्द करके टैब बदलना चाहते हैं?",
+    "discardChanges": "बदलाव रद्द करें"
   }
 }

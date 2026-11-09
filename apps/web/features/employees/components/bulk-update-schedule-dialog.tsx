@@ -4,9 +4,12 @@ import type { WorkMode } from "@krew/contracts-shift"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Field } from "@krew/ui/components/field"
+import { Icon } from "@krew/ui/components/icon"
 import { Input } from "@krew/ui/components/input"
 import { Modal } from "@krew/ui/components/modal"
 import { Select, SelectOption } from "@krew/ui/components/select"
+import { Tabs } from "@krew/ui/components/tabs"
+import { TimePicker } from "@krew/ui/components/time-picker"
 import * as React from "react"
 import { useBulkUpdateSchedulesMutation } from "../api"
 
@@ -130,53 +133,48 @@ export function BulkUpdateScheduleDialog({
 
             <Field>
               <Field.Label>{t("employee.schedule.updateType")}</Field.Label>
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant={updateType === "TIMING" ? "primary" : "secondary"}
-                  size="sm"
-                  role="tab"
-                  aria-selected={updateType === "TIMING"}
-                  onClick={() => setUpdateType("TIMING")}
-                  className="flex-1"
-                >
-                  {t("employee.schedule.shiftTimings")}
-                </Button>
-                <Button
-                  type="button"
-                  variant={updateType === "WORK_MODE" ? "primary" : "secondary"}
-                  size="sm"
-                  role="tab"
-                  aria-selected={updateType === "WORK_MODE"}
-                  onClick={() => setUpdateType("WORK_MODE")}
-                  className="flex-1"
-                >
-                  {t("employee.schedule.workMode")}
-                </Button>
-              </div>
+              <Tabs
+                variant="switcher"
+                value={updateType}
+                onValueChange={(val) =>
+                  setUpdateType(val as "TIMING" | "WORK_MODE")
+                }
+                className="w-full"
+              >
+                <Tabs.List className="w-full flex">
+                  <Tabs.Tab value="TIMING" className="flex-1">
+                    {t("employee.schedule.shiftTimings")}
+                  </Tabs.Tab>
+                  <Tabs.Tab value="WORK_MODE" className="flex-1">
+                    {t("employee.schedule.workMode")}
+                  </Tabs.Tab>
+                </Tabs.List>
+              </Tabs>
             </Field>
 
             {updateType === "TIMING" ? (
               <>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field>
                     <Field.Label>
                       {t("employee.schedule.startTime")}
                     </Field.Label>
-                    <Input
-                      type="time"
-                      value={startTime}
-                      onChange={(e) => setStartTime(e.target.value)}
-                      required
+                    <TimePicker
+                      value={startTime ? startTime.slice(0, 5) : null}
+                      onValueChange={(val) =>
+                        setStartTime(val ? `${val}:00` : "")
+                      }
+                      placeholder={t("employee.schedule.startTime")}
                     />
                   </Field>
                   <Field>
                     <Field.Label>{t("employee.schedule.endTime")}</Field.Label>
-                    <Input
-                      type="time"
-                      value={endTime}
-                      onChange={(e) => setEndTime(e.target.value)}
-                      required
+                    <TimePicker
+                      value={endTime ? endTime.slice(0, 5) : null}
+                      onValueChange={(val) =>
+                        setEndTime(val ? `${val}:00` : "")
+                      }
+                      placeholder={t("employee.schedule.endTime")}
                     />
                   </Field>
                 </div>
@@ -222,49 +220,36 @@ export function BulkUpdateScheduleDialog({
                   <Field.Label>
                     {t("employee.schedule.newWorkMode")}
                   </Field.Label>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      type="button"
-                      variant={
-                        selectedWorkMode === "IN_OFFICE"
-                          ? "primary"
-                          : "secondary"
-                      }
-                      size="sm"
-                      role="tab"
-                      aria-selected={selectedWorkMode === "IN_OFFICE"}
-                      onClick={() => setSelectedWorkMode("IN_OFFICE")}
-                      className="flex-1"
-                    >
-                      {t("employee.schedule.inOffice")}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant={
-                        selectedWorkMode === "REMOTE_WFH"
-                          ? "primary"
-                          : "secondary"
-                      }
-                      size="sm"
-                      role="tab"
-                      aria-selected={selectedWorkMode === "REMOTE_WFH"}
-                      onClick={() => setSelectedWorkMode("REMOTE_WFH")}
-                      className="flex-1"
-                    >
-                      {t("employee.schedule.remoteWfh")}
-                    </Button>
-                  </div>
+                  <Tabs
+                    variant="switcher"
+                    value={selectedWorkMode}
+                    onValueChange={(val) =>
+                      setSelectedWorkMode(val as WorkMode)
+                    }
+                    className="w-full"
+                  >
+                    <Tabs.List className="w-full flex">
+                      <Tabs.Tab value="IN_OFFICE" className="flex-1">
+                        {t("employee.schedule.inOffice")}
+                      </Tabs.Tab>
+                      <Tabs.Tab value="REMOTE_WFH" className="flex-1">
+                        <Icon name="House" size="sm" />
+                        {t("employee.schedule.remoteWfh")}
+                      </Tabs.Tab>
+                    </Tabs.List>
+                  </Tabs>
                 </Field>
               </>
             )}
           </Modal.Body>
 
-          <Modal.Footer className="flex items-center justify-end gap-2">
+          <Modal.Footer className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={() => handleClose(false)}
+              className="w-full sm:w-auto"
             >
               {t("common.actions.cancel")}
             </Button>
@@ -274,6 +259,7 @@ export function BulkUpdateScheduleDialog({
               size="sm"
               loading={bulkMutation.isPending}
               disabled={bulkMutation.isPending}
+              className="w-full sm:w-auto"
             >
               {t("common.actions.apply")}
             </Button>
