@@ -21,6 +21,9 @@ export interface UsePermissionsResult {
   rules: RuleSet | undefined
   hasPermission: <R extends Resource>(resource: R, action: Action<R>) => boolean
   isLoading: boolean
+  isFetching: boolean
+  isRefetching: boolean
+  refetch: () => Promise<unknown>
   error: Error | null
 }
 
@@ -51,7 +54,8 @@ export function createAccessControlClient(
   })
 
   function usePermissions(): UsePermissionsResult {
-    const { data, isLoading, error } = useQuery(meQuery)
+    const { data, isLoading, isFetching, isRefetching, refetch, error } =
+      useQuery(meQuery)
 
     const hasPermission = React.useCallback(
       <R extends Resource>(resource: R, action: Action<R>): boolean => {
@@ -74,6 +78,9 @@ export function createAccessControlClient(
       rules: data?.rules,
       hasPermission,
       isLoading,
+      isFetching,
+      isRefetching,
+      refetch,
       error: (error as Error | null) ?? null,
     }
   }

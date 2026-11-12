@@ -13,7 +13,7 @@ vi.mock("../hooks/use-punch-card", () => ({
   usePunchCard: () => ({
     status: "punched_in",
     punchInTime: "09:30 am",
-    punchOutTime: "--/--",
+    punchOutTime: "-- / --",
     workedHoursDisplay: "6 Hrs",
     progress: 0.75,
     dateDisplay: "09-02-2024",
@@ -84,7 +84,7 @@ describe("PunchCard", () => {
   const defaultMockState: ReturnType<typeof usePunchCard> = {
     status: "punched_in",
     punchInTime: "09:30 am",
-    punchOutTime: "--/--",
+    punchOutTime: "-- / --",
     workedHoursDisplay: "6 Hrs",
     progress: 0.75,
     dateDisplay: "09-02-2024",

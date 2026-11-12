@@ -44,7 +44,7 @@ export function usePunchCard(options?: UsePunchCardOptions) {
     options?.initialPunchIn ?? "09:30 am"
   )
   const [punchOutTime, setPunchOutTime] = React.useState<string | null>(
-    options?.initialPunchOut ?? "--/--"
+    options?.initialPunchOut ?? "-- / --"
   )
   const [workedHoursDisplay, setWorkedHoursDisplay] = React.useState<string>(
     options?.initialHours ?? "6 Hrs"
@@ -77,7 +77,7 @@ export function usePunchCard(options?: UsePunchCardOptions) {
             toast.success(t("punch.success.punchedOut"))
           } else {
             setPunchInTime(formatPunchTime(new Date()))
-            setPunchOutTime("--/--")
+            setPunchOutTime("-- / --")
             setWorkedHoursDisplay("0 Hrs")
             setProgress(0)
             setStatus("punched_in")
