@@ -3,7 +3,20 @@
   "version": "0.0.0",
   "type": "module",
   "private": true,
+  "main": "./dist/ts-plugin.cjs",
+  "exports": {
+    ".": {
+      "require": "./dist/ts-plugin.cjs",
+      "import": "./src/index.ts"
+    },
+    "./ts-plugin": {
+      "require": "./dist/ts-plugin.cjs",
+      "import": "./src/ts-plugin/index.ts"
+    }
+  },
   "scripts": {
+    "build": "bun run scripts/build.ts",
+    "prepare": "bun run build",
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

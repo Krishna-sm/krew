@@ -4,23 +4,23 @@ Bun + Turborepo monorepo for an internal HR and attendance app. Product, archite
 
 ## Layout
 
-| Path                         | What it is                                                                                       |
-| :--------------------------- | :----------------------------------------------------------------------------------------------- |
-| `apps/api`                   | Hono API: Bun locally and in Docker, Node serverless on Vercel (read `apps/api/AGENTS.md` first) |
-| `apps/web`                   | Next.js admin panel (read `apps/web/AGENTS.md` first)                                            |
-| `apps/mobile`                | Expo app (read `apps/mobile/AGENTS.md` first)                                                    |
-| `apps/storybook`             | Web Storybook for `@krew/ui`                                                                     |
-| `packages/ui`                | `@krew/ui`: web components                                                                       |
-| `packages/ui-native`         | `@krew/ui-native`: React Native components                                                       |
-| `packages/ui-shared`         | `@krew/ui-shared`: design tokens and logic both UI packages share, per subpath                   |
-| `packages/email`             | `@krew/email`: React Email templates and the Nodemailer SMTP sender (read its README)            |
-| `packages/env`               | `@krew/env`: zod env schemas per app                                                             |
-| `packages/locals`            | `@krew/locals`: type-safe i18n for web, mobile, and api (read `packages/locals/README.md`)       |
-| `packages/db`                | `@krew/db`: Drizzle schema and client                                                            |
-| `packages/infra`             | `@krew/infra`: domain errors, validation, forms, and o11y (read `docs/infra.md` first)           |
-| `packages/deploy`            | `@krew/deploy`: Vercel deploy, preview cleanup and smoke tests                                   |
-| `packages/devtools`          | `@krew/devtools`: local debugging CLIs for logs and the database (see Debugging below)           |
-| `packages/typescript-config` | Shared tsconfig bases                                                                            |
+| Path                         | What it is                                                                                                 |
+| :--------------------------- | :--------------------------------------------------------------------------------------------------------- |
+| `apps/api`                   | Hono API: Bun locally and in Docker, Node serverless on Vercel (read `apps/api/AGENTS.md` first)           |
+| `apps/web`                   | Next.js admin panel (read `apps/web/AGENTS.md` first)                                                      |
+| `apps/mobile`                | Expo app (read `apps/mobile/AGENTS.md` first)                                                              |
+| `apps/storybook`             | Web Storybook for `@krew/ui`                                                                               |
+| `packages/ui`                | `@krew/ui`: web components                                                                                 |
+| `packages/ui-native`         | `@krew/ui-native`: React Native components                                                                 |
+| `packages/ui-shared`         | `@krew/ui-shared`: design tokens and logic both UI packages share, per subpath                             |
+| `packages/email`             | `@krew/email`: React Email templates and the Nodemailer SMTP sender (read its README)                      |
+| `packages/env`               | `@krew/env`: zod env schemas per app                                                                       |
+| `packages/locals`            | `@krew/locals`: type-safe i18n for web, mobile, and api (read `packages/locals/README.md`)                 |
+| `packages/db`                | `@krew/db`: Drizzle schema and client                                                                      |
+| `packages/infra`             | `@krew/infra`: domain errors, validation, forms, and o11y (read `docs/infra.md` first)                     |
+| `packages/deploy`            | `@krew/deploy`: Vercel deploy, preview cleanup and smoke tests                                             |
+| `packages/devtools`          | `@krew/devtools`: TS Language Server plugin for `@krew/locals`, local debugging CLIs (see Debugging below) |
+| `packages/typescript-config` | Shared tsconfig bases                                                                                      |
 
 ## Commands
 

@@ -5,6 +5,7 @@
     "": {
       "name": "krew",
       "devDependencies": {
+        "@krew/devtools": "*",
         "husky": "^9.1.7",
         "lint-staged": "^17.3.0",
         "oxlint": "catalog:",
