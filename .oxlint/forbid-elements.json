@@ -1,0 +1,70 @@
+{
+  "$schema": "../node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    "react/forbid-elements": [
+      "error",
+      {
+        "forbid": [
+          {
+            "element": "button",
+            "message": "Import and use Button from '@krew/ui/components/button' instead of raw <button> elements."
+          },
+          {
+            "element": "h1",
+            "message": "Use <Typography> from '@krew/ui/components/typography' instead of raw <h1>-<h6> or <p> elements."
+          },
+          {
+            "element": "h2",
+            "message": "Use <Typography> from '@krew/ui/components/typography' instead of raw <h1>-<h6> or <p> elements."
+          },
+          {
+            "element": "h3",
+            "message": "Use <Typography> from '@krew/ui/components/typography' instead of raw <h1>-<h6> or <p> elements."
+          },
+          {
+            "element": "h4",
+            "message": "Use <Typography> from '@krew/ui/components/typography' instead of raw <h1>-<h6> or <p> elements."
+          },
+          {
+            "element": "h5",
+            "message": "Use <Typography> from '@krew/ui/components/typography' instead of raw <h1>-<h6> or <p> elements."
+          },
+          {
+            "element": "h6",
+            "message": "Use <Typography> from '@krew/ui/components/typography' instead of raw <h1>-<h6> or <p> elements."
+          },
+          {
+            "element": "p",
+            "message": "Use <Typography> from '@krew/ui/components/typography' instead of raw <h1>-<h6> or <p> elements."
+          },
+          {
+            "element": "img",
+            "message": "Use Image from '@krew/ui/components/image', or from '@/components/image' in apps/web."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/packages/ui-native/src/components/*.tsx",
+        "**/packages/ui-native/src/components/**/*.tsx"
+      ],
+      "rules": {
+        "react/forbid-elements": "off"
+      }
+    },
+    {
+      "files": [
+        "**/packages/ui/src/components/button/button.tsx",
+        "**/packages/ui/src/components/image/image.tsx",
+        "**/apps/web/components/image.tsx",
+        "**/apps/storybook/stories/mocks/next-image.tsx"
+      ],
+      "rules": {
+        "react/forbid-elements": "off"
+      }
+    }
+  ]
+}

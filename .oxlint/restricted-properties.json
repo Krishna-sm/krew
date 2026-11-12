@@ -1,0 +1,23 @@
+{
+  "$schema": "../node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    "no-restricted-properties": [
+      "error",
+      {
+        "object": "React",
+        "property": "forwardRef",
+        "message": "React.forwardRef is deprecated in React 19. Accept ref directly as a component prop."
+      },
+      {
+        "object": "ReactNative",
+        "property": "Alert",
+        "message": "Import Alert from '@krew/ui-native/components/alert' instead of Alert from 'react-native'."
+      },
+      {
+        "object": "RN",
+        "property": "Alert",
+        "message": "Import Alert from '@krew/ui-native/components/alert' instead of Alert from 'react-native'."
+      }
+    ]
+  }
+}

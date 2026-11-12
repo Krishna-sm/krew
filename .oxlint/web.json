@@ -1,0 +1,133 @@
+{
+  "$schema": "../node_modules/oxlint/configuration_schema.json",
+  "overrides": [
+    {
+      "files": ["**/apps/web/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react-native",
+                "importNames": ["Text"],
+                "message": "Import Typography from '@krew/ui-native/components/typography' instead of raw Text from 'react-native'."
+              },
+              {
+                "name": "react-native",
+                "importNames": [
+                  "Button",
+                  "TouchableOpacity",
+                  "TouchableHighlight",
+                  "Pressable"
+                ],
+                "message": "Import Button from '@krew/ui-native/components/button' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'."
+              },
+              {
+                "name": "react-native",
+                "importNames": ["Alert"],
+                "message": "Import Alert from '@krew/ui-native/components/alert' instead of Alert from 'react-native'."
+              },
+              {
+                "name": "react-native",
+                "importNames": ["Image", "ImageBackground"],
+                "message": "Use Image from '@krew/ui-native/components/image'."
+              },
+              {
+                "name": "expo-image",
+                "message": "Use Image from '@krew/ui-native/components/image'."
+              },
+              {
+                "name": "next/image",
+                "message": "Use Image from '@/components/image'. Only apps/web/components/image.tsx imports next/image."
+              },
+              {
+                "name": "next/legacy/image",
+                "message": "Use Image from '@/components/image'. Only apps/web/components/image.tsx imports next/image."
+              },
+              {
+                "name": "@krew/ui/components/image",
+                "message": "Import Image from '@/components/image', which loads through next/image."
+              },
+              {
+                "name": "@krew/ui/components/avatar",
+                "message": "Import Avatar/AvatarGroup from '@/components/avatar', which loads through next/image."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@krew/ui", "@krew/ui-native", "@krew/ui-shared"],
+                "message": "Import from the specific subpath (e.g. '@krew/ui/components/button') instead of the package root."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/apps/web/components/image.tsx"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": ["**/apps/web/components/avatar.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react-native",
+                "importNames": ["Text"],
+                "message": "Import Typography from '@krew/ui-native/components/typography' instead of raw Text from 'react-native'."
+              },
+              {
+                "name": "react-native",
+                "importNames": [
+                  "Button",
+                  "TouchableOpacity",
+                  "TouchableHighlight",
+                  "Pressable"
+                ],
+                "message": "Import Button from '@krew/ui-native/components/button' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'."
+              },
+              {
+                "name": "react-native",
+                "importNames": ["Alert"],
+                "message": "Import Alert from '@krew/ui-native/components/alert' instead of Alert from 'react-native'."
+              },
+              {
+                "name": "react-native",
+                "importNames": ["Image", "ImageBackground"],
+                "message": "Use Image from '@krew/ui-native/components/image'."
+              },
+              {
+                "name": "expo-image",
+                "message": "Use Image from '@krew/ui-native/components/image'."
+              },
+              {
+                "name": "next/image",
+                "message": "Use Image from '@/components/image'. Only apps/web/components/image.tsx imports next/image."
+              },
+              {
+                "name": "next/legacy/image",
+                "message": "Use Image from '@/components/image'. Only apps/web/components/image.tsx imports next/image."
+              },
+              {
+                "name": "@krew/ui/components/image",
+                "message": "Import Image from '@/components/image', which loads through next/image."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@krew/ui", "@krew/ui-native", "@krew/ui-shared"],
+                "message": "Import from the specific subpath (e.g. '@krew/ui/components/button') instead of the package root."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
