@@ -239,7 +239,7 @@ Each row is a sub-issue of #143. A PR that finishes one ticks its checks here.
   - `PUT /api/roles/:id/policies` on the locked role returns 403 `ROLE_LOCKED`, and an unknown role returns 404 `ROLE_NOT_FOUND`.
   - An unknown resource, action or predicate returns 400.
   - A valid `PUT` changes the very next request's answer, so no stale cache survives the write.
-- [x] No route or service compares a role name. An ESLint rule bans comparing a value with `"super_admin"`, `"admin"`, `"manager"` or `"employee"` (`===`, `!==`, `switch`/`case`, `[...].includes`) in `src/**` and `server/**`, outside seeds and tests.
+- [x] No route or service compares a role name. An architectural lint rule bans comparing a value with `"super_admin"`, `"admin"`, `"manager"` or `"employee"` (`===`, `!==`, `switch`/`case`, `[...].includes`) in `src/**` and `server/**`, outside seeds and tests.
 - [x] This page's status line and the map are updated.
 
 ### 3 — Shared client

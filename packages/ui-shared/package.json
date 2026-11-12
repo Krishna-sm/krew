@@ -8,15 +8,14 @@
   },
   "scripts": {
     "generate:tokens": "bun src/tokens/generate.ts",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "devDependencies": {
-    "@krew/eslint-config": "*",
     "@krew/typescript-config": "*",
     "@types/node": "catalog:",
-    "eslint": "catalog:",
+    "oxlint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

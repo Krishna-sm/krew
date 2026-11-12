@@ -49,7 +49,7 @@ export interface UseDesignationFormReturn {
 }
 
 export function useDesignationForm({
-  open,
+  open: _open,
   onOpenChange,
   designation,
   onSubmit,

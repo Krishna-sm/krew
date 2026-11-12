@@ -23,7 +23,7 @@ Do not start until I approve the plan.
 1. **Use each tool's own installer or CLI.** Do not hand-write what a generator produces. Use `bunx create-next-app`, `bunx create-expo-app`, `bun create hono`, `bunx storybook@latest init`, `bunx shadcn@latest init`, the NativeWind install steps from its docs, `bunx drizzle-kit`, and `bunx husky init`. Hand-write only what no CLI generates: workspace wiring, turbo.json, compose file, workflows, env schemas.
 2. **Scaffold and setup only.** Do not create any UI component, screen, feature, contract, table, route (except `/health`) or story.
 3. **Strip generator demo content.** Remove the Next.js demo page and its assets, Expo's example tabs and screens, Hono's hello-world, and Storybook's example `stories/` folder. Leave empty entry points (one route that renders nothing meaningful, e.g. a blank page) so the apps build.
-4. **No slop.** No placeholder comments ("// TODO: add logic"), no unused exports, no wrapper functions that just pass through, no `any`, no `@ts-ignore`, no `eslint-disable`, no try/catch that swallows errors, no default values that hide a missing env var, no `SKIP_*` flags that bypass validation outside CI build steps.
+4. **No slop.** No placeholder comments ("// TODO: add logic"), no unused exports, no wrapper functions that just pass through, no `any`, no `@ts-ignore`, no `oxlint-disable`, no try/catch that swallows errors, no default values that hide a missing env var, no `SKIP_*` flags that bypass validation outside CI build steps.
 5. **Pin versions.** Use exact or caret versions as the CLI writes them. Pin Docker image tags; never use `latest`.
 6. **Package manager is Bun.** Root `devEngines.packageManager` pins the Bun version (same pattern as the CRM `package.json`). `bun.lock` is committed. Never use npm, yarn or pnpm.
 7. **Tailwind everywhere:** Tailwind v4 on web and Storybook, NativeWind on mobile. No CSS modules, no styled-components, no StyleSheet-only styling.
@@ -57,7 +57,6 @@ packages/
   contracts/    Workspace glob only (packages/contracts/*). Empty for now.
   features/     Workspace glob only (packages/features/*). Empty for now.
   typescript-config/  Shared tsconfig bases (as in the CRM).
-  eslint-config/      Shared flat ESLint config (as in the CRM).
 ```
 
 Root `workspaces`: `apps/*`, `packages/*`, `packages/contracts/*`, `packages/features/*`.

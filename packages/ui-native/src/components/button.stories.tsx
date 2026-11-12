@@ -71,11 +71,11 @@ function ButtonDocumentationScreen() {
 
           <View className="gap-1">
             <Typography variant="body-14-medium" color="brand-text">
-              3. ESLint Enforced
+              3. Linter Enforced
             </Typography>
             <Typography variant="caption-12" color="text-muted">
               Raw Button, TouchableOpacity, TouchableHighlight, and Pressable
-              from &apos;react-native&apos; are restricted by ESLint, mandating
+              from &apos;react-native&apos; are restricted by Oxlint, mandating
               the use of this standardized primitive.
             </Typography>
           </View>

@@ -50,7 +50,7 @@ export interface UseDepartmentFormReturn {
 }
 
 export function useDepartmentForm({
-  open,
+  open: _open,
   onOpenChange,
   department,
   onSubmit,

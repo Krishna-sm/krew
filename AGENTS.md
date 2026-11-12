@@ -20,7 +20,6 @@ Bun + Turborepo monorepo for an internal HR and attendance app. Product, archite
 | `packages/infra`             | `@krew/infra`: domain errors, validation, forms, and o11y (read `docs/infra.md` first)           |
 | `packages/deploy`            | `@krew/deploy`: Vercel deploy, preview cleanup and smoke tests                                   |
 | `packages/devtools`          | `@krew/devtools`: local debugging CLIs for logs and the database (see Debugging below)           |
-| `packages/eslint-config`     | Shared lint rules, including the restricted UI imports                                           |
 | `packages/typescript-config` | Shared tsconfig bases                                                                            |
 
 ## Commands

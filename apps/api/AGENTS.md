@@ -16,7 +16,7 @@ Business logic lives in a feature package (`packages/features/<name>/server`), n
 
 ## Rules
 
-- Validate every input with `validate(target, schema)` from `src/middleware/validate.ts` and read it with `c.req.valid(target)`. Never `parse`/`safeParse` in a controller or a feature service. Guard every route with `withPolicy(resource, action)` from `src/middleware/policy.ts`; never compare a role name (ESLint enforces it). See [docs/infra.md](../../docs/infra.md#route-validation-appsapi).
+- Validate every input with `validate(target, schema)` from `src/middleware/validate.ts` and read it with `c.req.valid(target)`. Never `parse`/`safeParse` in a controller or a feature service. Guard every route with `withPolicy(resource, action)` from `src/middleware/policy.ts`; never compare a role name (lint enforces it). See [docs/infra.md](../../docs/infra.md#route-validation-appsapi).
 - Each route's response shape is a strict schema in its `@krew/contracts-*` package. A `.test-d.ts` beside the controller pins request and response types to the contract, and the controller tests parse each response with its schema.
 - Throw typed `DomainError` subclasses (`NotFoundError`, `ValidationError`, `ConflictError`, `AuthenticationError`, `AuthorizationError`) from `@krew/infra/errors`.
 - Map domain errors to HTTP responses with `mapDomainErrorToHttp`. Never return ad-hoc error shapes.

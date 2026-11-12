@@ -103,7 +103,7 @@ export const Documentation: Story = {
           </div>
           <div className="rounded-card border border-border bg-surface p-4">
             <Typography variant="body-14-medium" color="brand-text">
-              3. ESLint Enforced
+              3. Linter Enforced
             </Typography>
             <Typography
               variant="caption-12"
@@ -111,8 +111,7 @@ export const Documentation: Story = {
               className="mt-1"
             >
               Raw <code>&lt;button&gt;</code> HTML elements are restricted via{" "}
-              <code>@krew/eslint-config/next-js</code> to mandate design-system
-              compliance across screens.
+              Oxlint to mandate design-system compliance across screens.
             </Typography>
           </div>
         </div>

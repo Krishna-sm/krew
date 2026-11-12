@@ -8,11 +8,11 @@ Read this before writing backend routes, database updates, validation logic, for
 
 - **Use domain errors:** Throw typed `DomainError` subclasses (`NotFoundError`, `ValidationError`, `ConflictError`, `AuthenticationError`, `AuthorizationError`) in domain/service logic. Never throw generic `Error` or return ad-hoc error shapes.
 - **Standard HTTP error mapping:** Use `mapDomainErrorToHttp` to convert domain errors into standardized `{ status, code, message, details? }` responses in API routes or global error handlers.
-- **Route input and output:** Validate every request input at the route with `validate(target, schema)` and read it with `c.req.valid(target)`. Controllers and feature services never call `parse`/`safeParse`; ESLint enforces it. Each route's response shape is a schema in its `@krew/contracts-*` package. See [Route validation](#route-validation-appsapi).
+- **Route input and output:** Validate every request input at the route with `validate(target, schema)` and read it with `c.req.valid(target)`. Controllers and feature services never call `parse`/`safeParse`; architectural lint rules enforce it. Each route's response shape is a schema in its `@krew/contracts-*` package. See [Route validation](#route-validation-appsapi).
 - **Query array parameters:** Use `commaSeparatedArray` when parsing comma-delimited strings from query parameters (e.g. `?status=pending,approved`) into typed Zod arrays.
 - **Database updates:** Use `buildRowPatch(before, after)` when updating rows in Drizzle via `.set(patch)`. It skips unchanged fields and updates modified JSON/array columns atomically.
 - **Form validation:** Use `createZodResolver(schema, messages)` for form validation requiring exhaustive, typed error messages validated against the schema AST.
-- **Structured logging:** Use `createLogger` from `@krew/infra/o11y`. ESLint and architecture guidelines prohibit raw `console.log`.
+- **Structured logging:** Use `createLogger` from `@krew/infra/o11y`. Lint and architecture guidelines prohibit raw `console.log`.
 
 ---
 
