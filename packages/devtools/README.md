@@ -28,6 +28,8 @@ Registered automatically in `packages/typescript-config/base.json`:
 }
 ```
 
+tsserver loads plugins with Node10 resolution, which ignores `package.json` `exports`. `ts-plugin/package.json` points that subpath at `dist/ts-plugin.cjs`, so keep it. `bun install` builds `dist/` through `prepare`. Run `bun run build` here after you change the plugin, then **TypeScript: Restart TS Server**. VS Code must use the workspace TypeScript version.
+
 ### 2. Database Inspection
 
 ```sh
