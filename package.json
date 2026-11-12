@@ -48,7 +48,8 @@
     "turbo": "^2.10.3",
     "typescript": "catalog:",
     "zod": "catalog:",
-    "oxlint": "catalog:"
+    "oxlint": "catalog:",
+    "@krew/devtools": "*"
   },
   "engines": {
     "node": ">=18"

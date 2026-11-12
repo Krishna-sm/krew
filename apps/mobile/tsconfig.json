@@ -4,6 +4,11 @@
     "strict": true,
     "paths": {
       "@/*": ["./*"]
-    }
+    },
+    "plugins": [
+      {
+        "name": "@krew/devtools/ts-plugin"
+      }
+    ]
   }
 }
