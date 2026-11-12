@@ -144,7 +144,7 @@ Old app builds keep running on phones. The API exposes `GET /api/app-config` →
 
 All shared dependencies across workspaces are centralized in the root `package.json` using **Bun workspace catalogs**.
 
-- **Default Catalog (`workspaces.catalog`)**: Contains shared dependencies used across web, api, storybook, and core packages (`react`, `react-dom`, `@types/*`, `typescript`, `zod`, `vitest`, `eslint`, `tailwindcss`, `storybook`, `playwright`, etc.). Workspaces reference these with `"dependency": "catalog:"`.
+- **Default Catalog (`workspaces.catalog`)**: Contains shared dependencies used across web, api, storybook, and core packages (`react`, `react-dom`, `@types/*`, `typescript`, `zod`, `vitest`, `oxlint`, `tailwindcss`, `storybook`, `playwright`, etc.). Workspaces reference these with `"dependency": "catalog:"`.
 - **Native Catalog (`workspaces.catalogs.native`)**: Contains Expo SDK 58-pinned and React Native dependencies (`react-native`, `react-native-svg`, `nativewind`, and mobile `tailwindcss: 3.4.17` required by NativeWind v4, along with Expo-pinned `typescript`). Workspaces reference these with `"dependency": "catalog:native"`.
 - **Peer Dependencies**: Package peer dependencies (e.g. `react >=18`, `zod`, `react-native-svg >= 12.0.0`) remain as semver ranges, not catalog references.
 - **Internal Packages**: Internal packages (`@krew/*`) stay as `*` / `workspace:*`.

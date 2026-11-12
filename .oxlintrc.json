@@ -1,0 +1,325 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["unicorn", "typescript", "oxc", "react"],
+  "rules": {
+    "no-unused-vars": [
+      "error",
+      {
+        "ignoreRestSiblings": true,
+        "argsIgnorePattern": "^_"
+      }
+    ],
+    "typescript/no-unused-vars": "off",
+    "no-alert": "error",
+    "react/immutability": "off",
+    "react/static-components": "off",
+    "react/refs": "off",
+    "react/purity": "off",
+    "react/set-state-in-effect": "off",
+    "react-hooks/exhaustive-deps": "off",
+    "vitest/require-mock-type-parameters": "off",
+    "vitest/expect-expect": "off",
+    "no-restricted-properties": [
+      "error",
+      {
+        "object": "React",
+        "property": "forwardRef",
+        "message": "React.forwardRef is deprecated in React 19. Accept ref directly as a component prop."
+      },
+      {
+        "object": "ReactNative",
+        "property": "Alert",
+        "message": "Import Alert from '@krew/ui-native/components/alert' instead of Alert from 'react-native'."
+      },
+      {
+        "object": "RN",
+        "property": "Alert",
+        "message": "Import Alert from '@krew/ui-native/components/alert' instead of Alert from 'react-native'."
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "react-native",
+            "importNames": ["Text"],
+            "message": "Import Typography from '@krew/ui-native/components/typography' instead of raw Text from 'react-native'."
+          },
+          {
+            "name": "react-native",
+            "importNames": [
+              "Button",
+              "TouchableOpacity",
+              "TouchableHighlight",
+              "Pressable"
+            ],
+            "message": "Import Button from '@krew/ui-native/components/button' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'."
+          },
+          {
+            "name": "react-native",
+            "importNames": ["Alert"],
+            "message": "Import Alert from '@krew/ui-native/components/alert' instead of Alert from 'react-native'."
+          },
+          {
+            "name": "react-native",
+            "importNames": ["Image", "ImageBackground"],
+            "message": "Use Image from '@krew/ui-native/components/image'."
+          },
+          {
+            "name": "expo-image",
+            "message": "Use Image from '@krew/ui-native/components/image'."
+          },
+          {
+            "name": "next/image",
+            "message": "Use Image from '@krew/ui/components/image', or from '@/components/image' in apps/web. Only apps/web/components/image.tsx imports next/image."
+          },
+          {
+            "name": "next/legacy/image",
+            "message": "Use Image from '@krew/ui/components/image', or from '@/components/image' in apps/web. Only apps/web/components/image.tsx imports next/image."
+          }
+        ],
+        "patterns": [
+          {
+            "group": ["@krew/ui", "@krew/ui-native", "@krew/ui-shared"],
+            "message": "Import from the specific subpath (e.g. '@krew/ui/components/button') instead of the package root."
+          }
+        ]
+      }
+    ],
+    "react/forbid-elements": [
+      "error",
+      {
+        "forbid": [
+          {
+            "element": "button",
+            "message": "Import and use Button from '@krew/ui/components/button' instead of raw <button> elements."
+          },
+          {
+            "element": "h1",
+            "message": "Use <Typography> from '@krew/ui/components/typography' instead of raw <h1>-<h6> or <p> elements."
+          },
+          {
+            "element": "h2",
+            "message": "Use <Typography> from '@krew/ui/components/typography' instead of raw <h1>-<h6> or <p> elements."
+          },
+          {
+            "element": "h3",
+            "message": "Use <Typography> from '@krew/ui/components/typography' instead of raw <h1>-<h6> or <p> elements."
+          },
+          {
+            "element": "h4",
+            "message": "Use <Typography> from '@krew/ui/components/typography' instead of raw <h1>-<h6> or <p> elements."
+          },
+          {
+            "element": "h5",
+            "message": "Use <Typography> from '@krew/ui/components/typography' instead of raw <h1>-<h6> or <p> elements."
+          },
+          {
+            "element": "h6",
+            "message": "Use <Typography> from '@krew/ui/components/typography' instead of raw <h1>-<h6> or <p> elements."
+          },
+          {
+            "element": "p",
+            "message": "Use <Typography> from '@krew/ui/components/typography' instead of raw <h1>-<h6> or <p> elements."
+          },
+          {
+            "element": "img",
+            "message": "Use Image from '@krew/ui/components/image', or from '@/components/image' in apps/web."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.test-d.ts"],
+      "rules": {
+        "no-unsafe-optional-chaining": "off"
+      }
+    },
+    {
+      "files": [
+        "**/packages/ui-native/src/components/*.tsx",
+        "**/packages/ui-native/src/components/**/*.tsx"
+      ],
+      "rules": {
+        "no-restricted-imports": "off",
+        "react/forbid-elements": "off"
+      }
+    },
+    {
+      "files": [
+        "**/packages/ui/src/components/button/button.tsx",
+        "**/packages/ui/src/components/image/image.tsx",
+        "**/apps/web/components/image.tsx",
+        "**/apps/storybook/stories/mocks/next-image.tsx"
+      ],
+      "rules": {
+        "react/forbid-elements": "off"
+      }
+    },
+    {
+      "files": ["**/apps/web/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react-native",
+                "importNames": ["Text"],
+                "message": "Import Typography from '@krew/ui-native/components/typography' instead of raw Text from 'react-native'."
+              },
+              {
+                "name": "react-native",
+                "importNames": [
+                  "Button",
+                  "TouchableOpacity",
+                  "TouchableHighlight",
+                  "Pressable"
+                ],
+                "message": "Import Button from '@krew/ui-native/components/button' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'."
+              },
+              {
+                "name": "react-native",
+                "importNames": ["Alert"],
+                "message": "Import Alert from '@krew/ui-native/components/alert' instead of Alert from 'react-native'."
+              },
+              {
+                "name": "react-native",
+                "importNames": ["Image", "ImageBackground"],
+                "message": "Use Image from '@krew/ui-native/components/image'."
+              },
+              {
+                "name": "expo-image",
+                "message": "Use Image from '@krew/ui-native/components/image'."
+              },
+              {
+                "name": "next/image",
+                "message": "Use Image from '@/components/image'. Only apps/web/components/image.tsx imports next/image."
+              },
+              {
+                "name": "next/legacy/image",
+                "message": "Use Image from '@/components/image'. Only apps/web/components/image.tsx imports next/image."
+              },
+              {
+                "name": "@krew/ui/components/image",
+                "message": "Import Image from '@/components/image', which loads through next/image."
+              },
+              {
+                "name": "@krew/ui/components/avatar",
+                "message": "Import Avatar/AvatarGroup from '@/components/avatar', which loads through next/image."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@krew/ui", "@krew/ui-native", "@krew/ui-shared"],
+                "message": "Import from the specific subpath (e.g. '@krew/ui/components/button') instead of the package root."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/apps/web/components/image.tsx"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": ["**/apps/web/components/avatar.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react-native",
+                "importNames": ["Text"],
+                "message": "Import Typography from '@krew/ui-native/components/typography' instead of raw Text from 'react-native'."
+              },
+              {
+                "name": "react-native",
+                "importNames": [
+                  "Button",
+                  "TouchableOpacity",
+                  "TouchableHighlight",
+                  "Pressable"
+                ],
+                "message": "Import Button from '@krew/ui-native/components/button' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'."
+              },
+              {
+                "name": "react-native",
+                "importNames": ["Alert"],
+                "message": "Import Alert from '@krew/ui-native/components/alert' instead of Alert from 'react-native'."
+              },
+              {
+                "name": "react-native",
+                "importNames": ["Image", "ImageBackground"],
+                "message": "Use Image from '@krew/ui-native/components/image'."
+              },
+              {
+                "name": "expo-image",
+                "message": "Use Image from '@krew/ui-native/components/image'."
+              },
+              {
+                "name": "next/image",
+                "message": "Use Image from '@/components/image'. Only apps/web/components/image.tsx imports next/image."
+              },
+              {
+                "name": "next/legacy/image",
+                "message": "Use Image from '@/components/image'. Only apps/web/components/image.tsx imports next/image."
+              },
+              {
+                "name": "@krew/ui/components/image",
+                "message": "Import Image from '@/components/image', which loads through next/image."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@krew/ui", "@krew/ui-native", "@krew/ui-shared"],
+                "message": "Import from the specific subpath (e.g. '@krew/ui/components/button') instead of the package root."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/packages/features/access-control/client/**/*.{ts,tsx}",
+        "**/client/**/*.{ts,tsx}"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react-dom",
+                "message": "@krew/feature-access-control/client is UI-agnostic and must not import react-dom."
+              },
+              {
+                "name": "react-native",
+                "message": "@krew/feature-access-control/client is UI-agnostic and must not import react-native."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@krew/ui",
+                  "@krew/ui/*",
+                  "@krew/ui-native",
+                  "@krew/ui-native/*"
+                ],
+                "message": "@krew/feature-access-control/client is UI-agnostic and must not import @krew/ui or @krew/ui-native."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

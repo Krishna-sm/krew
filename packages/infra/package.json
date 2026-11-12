@@ -14,7 +14,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "lint": "eslint . --max-warnings 0",
+    "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -35,11 +35,10 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@krew/eslint-config": "*",
     "@krew/typescript-config": "*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
-    "eslint": "catalog:",
+    "oxlint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

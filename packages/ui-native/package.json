@@ -10,7 +10,7 @@
     "./preset": "./src/tailwind-preset.cjs"
   },
   "scripts": {
-    "lint": "eslint . --max-warnings 0",
+    "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -30,15 +30,14 @@
   },
   "devDependencies": {
     "@gorhom/bottom-sheet": "catalog:native",
-    "@krew/eslint-config": "*",
     "@krew/typescript-config": "*",
     "@storybook/react-native": "catalog:native",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
-    "eslint": "catalog:",
     "expo-haptics": "catalog:native",
     "expo-image": "catalog:native",
     "nativewind": "catalog:native",
+    "oxlint": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:native",
     "react-native-gesture-handler": "catalog:native",

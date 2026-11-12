@@ -11,7 +11,7 @@
     "./mobile": "./src/mobile.ts"
   },
   "scripts": {
-    "lint": "eslint . --max-warnings 0",
+    "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -23,10 +23,9 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@krew/eslint-config": "*",
     "@krew/typescript-config": "*",
     "@types/node": "catalog:",
-    "eslint": "catalog:",
+    "oxlint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
     "zod": "catalog:"

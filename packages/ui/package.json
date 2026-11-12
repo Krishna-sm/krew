@@ -11,7 +11,7 @@
     "./globals.css": "./src/styles/globals.css"
   },
   "scripts": {
-    "lint": "eslint . --max-warnings 0",
+    "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -31,7 +31,6 @@
   },
   "devDependencies": {
     "@hookform/resolvers": "catalog:",
-    "@krew/eslint-config": "*",
     "@krew/typescript-config": "*",
     "@storybook/addon-docs": "catalog:",
     "@storybook/react-vite": "catalog:",
@@ -39,9 +38,8 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "eslint": "catalog:",
-    "eslint-plugin-storybook": "catalog:",
     "happy-dom": "^21.0.4",
+    "oxlint": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-hook-form": "catalog:",

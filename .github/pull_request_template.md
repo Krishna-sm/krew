@@ -49,7 +49,7 @@ For a test run, include the failing/passing test or command in a code block belo
 - [ ] `bun run lint` passes
 - [ ] `bun run typecheck` passes
 - [ ] `bun run test` passes
-- [ ] No placeholder components, no `any`, no `@ts-ignore`, no `eslint-disable`
+- [ ] No placeholder components, no `any`, no `@ts-ignore`, no `oxlint-disable`
 
 ## Assumptions
 

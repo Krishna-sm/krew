@@ -9,7 +9,7 @@
   },
   "scripts": {
     "preview": "email dev --dir src/templates --port 3030",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -22,13 +22,12 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@krew/eslint-config": "*",
     "@krew/typescript-config": "*",
     "@react-email/ui": "^6.11.6",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "eslint": "catalog:",
+    "oxlint": "catalog:",
     "react-email": "^6.11.6",
     "smtp-server": "^3.21.3",
     "typescript": "catalog:",
