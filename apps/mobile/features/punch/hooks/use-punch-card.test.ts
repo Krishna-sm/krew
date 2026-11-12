@@ -81,7 +81,7 @@ describe("usePunchCard", () => {
 
     expect(result.status).toBe("punched_in")
     expect(result.punchInTime).toBe("09:30 am")
-    expect(result.punchOutTime).toBe("--/--")
+    expect(result.punchOutTime).toBe("-- / --")
     expect(result.workedHoursDisplay).toBe("6 Hrs")
     expect(result.progress).toBe(0.75)
     expect(result.dateDisplay).toBe("09-02-2024")

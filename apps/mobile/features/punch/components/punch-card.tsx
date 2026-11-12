@@ -10,6 +10,11 @@ export interface PunchCardProps {
   cardState?: ReturnType<typeof usePunchCard>
 }
 
+const normalizePunchTime = (time: string | null | undefined): string => {
+  if (!time || time === "--/--") return "-- / --"
+  return time
+}
+
 export function PunchCard({
   testID = "punch-card",
   cardState: externalCardState,
@@ -48,7 +53,7 @@ export function PunchCard({
 
       <View className="mt-4 flex-row items-center justify-between">
         <View className="flex-1 pr-3 flex-col justify-between">
-          <View className="mb-4 flex-row items-center justify-between">
+          <View className="mb-4 flex-row items-center justify-between gap-4">
             <View>
               <Typography variant="caption-12" color="text-muted">
                 {t("punch.punchInLabel")}
@@ -56,10 +61,10 @@ export function PunchCard({
               <Typography
                 variant="heading-20"
                 color="text"
-                className="mt-0.5 font-semibold"
+                className="mt-1 font-semibold"
                 testID={`${testID}-punch-in-time`}
               >
-                {punchInTime ?? "--/--"}
+                {normalizePunchTime(punchInTime)}
               </Typography>
             </View>
 
@@ -70,10 +75,10 @@ export function PunchCard({
               <Typography
                 variant="heading-20"
                 color="text"
-                className="mt-0.5 font-semibold"
+                className="mt-1 font-semibold"
                 testID={`${testID}-punch-out-time`}
               >
-                {punchOutTime ?? "--/--"}
+                {normalizePunchTime(punchOutTime)}
               </Typography>
             </View>
           </View>

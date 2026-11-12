@@ -89,10 +89,18 @@ describe("Quick Actions", () => {
   })
 
   describe("QuickActionsSection", () => {
-    it("returns null while permissions are loading", () => {
+    it("renders skeleton placeholder while permissions are loading", () => {
       mockIsLoading = true
       const element = QuickActionsSection({})
-      expect(element).toBeNull()
+      expect(element).not.toBeNull()
+      expect(element?.props?.testID).toBe("quick-actions-skeleton")
+    })
+
+    it("renders skeleton placeholder when loading prop is true", () => {
+      mockIsLoading = false
+      const element = QuickActionsSection({ loading: true })
+      expect(element).not.toBeNull()
+      expect(element?.props?.testID).toBe("quick-actions-skeleton")
     })
 
     it("returns null if no action is permitted", () => {

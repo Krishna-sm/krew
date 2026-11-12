@@ -2,6 +2,7 @@ import { TAB_ROUTES } from "@/components/navigation/tab-routes"
 import { LocationPermissionSheet } from "@/features/permissions"
 import { PunchCard, usePunchCard } from "@/features/punch"
 import { QuickActionsSection } from "@/features/quick-actions"
+import { usePermissions } from "@/lib/access-control"
 import { authClient } from "@/lib/auth-client"
 import { useT } from "@krew/locals/client"
 import { Avatar } from "@krew/ui-native/components/avatar"
@@ -9,7 +10,8 @@ import { Header } from "@krew/ui-native/components/header"
 import { Icon } from "@krew/ui-native/components/icon"
 import { Typography } from "@krew/ui-native/components/typography"
 import { router } from "expo-router"
-import { ScrollView, View } from "react-native"
+import * as React from "react"
+import { RefreshControl, ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 export default function MainHomeRoute() {
@@ -17,6 +19,17 @@ export default function MainHomeRoute() {
   const insets = useSafeAreaInsets()
   const { data: session } = authClient.useSession()
   const punchCard = usePunchCard()
+  const { refetch: refetchPermissions } = usePermissions()
+  const [refreshing, setRefreshing] = React.useState(false)
+
+  const handleRefresh = React.useCallback(async () => {
+    setRefreshing(true)
+    try {
+      await refetchPermissions()
+    } finally {
+      setRefreshing(false)
+    }
+  }, [refetchPermissions])
 
   const userName = session?.user?.name
   const employeeId = session?.user?.id
@@ -25,12 +38,7 @@ export default function MainHomeRoute() {
 
   return (
     <View testID="main-home-screen" className="flex-1 bg-bg">
-      <Header
-        topInset={insets.top}
-        background="none"
-        className="bg-bg"
-        style={{ paddingHorizontal: 20 }}
-      >
+      <Header topInset={insets.top} background="none" className="bg-bg">
         <Header.Content>
           <View className="flex-col justify-center">
             <Typography
@@ -76,7 +84,7 @@ export default function MainHomeRoute() {
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
-          paddingHorizontal: 20,
+          paddingHorizontal: 16,
           paddingTop: 16,
           paddingBottom:
             TAB_ROUTES.length > 1
@@ -84,6 +92,13 @@ export default function MainHomeRoute() {
               : Math.max(insets.bottom, 16) + 16,
         }}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            testID="home-refresh-control"
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+          />
+        }
       >
         <PunchCard cardState={punchCard} />
 

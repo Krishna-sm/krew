@@ -28,7 +28,7 @@ export function QuickActionTile({ action, onPress }: QuickActionTileProps) {
       onPress={handlePress}
       accessibilityRole="link"
       testID={`quick-action-${action.id}`}
-      className="h-28 w-[47%] flex-col items-center justify-center gap-2 rounded-card p-3 shadow-none"
+      className="h-28 w-[48%] flex-col items-center justify-center gap-2 rounded-card p-3 shadow-none"
     >
       <View className="h-10 w-10 items-center justify-center rounded-chip bg-brand-soft">
         <Icon name={action.icon} size={20} color="brand-text" />

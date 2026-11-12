@@ -1,5 +1,6 @@
 import { HasPermission, usePermissions } from "@/lib/access-control"
 import { useT } from "@krew/locals/client"
+import { Skeleton } from "@krew/ui-native/components/skeleton"
 import { Typography } from "@krew/ui-native/components/typography"
 import { View } from "react-native"
 import { QUICK_ACTIONS } from "../quick-actions-registry"
@@ -9,17 +10,36 @@ import { QuickActionTile } from "./quick-action-tile"
 export interface QuickActionsSectionProps {
   actions?: readonly QuickActionConfig[]
   onActionPress?: (action: QuickActionConfig) => void
+  loading?: boolean
 }
 
 export function QuickActionsSection({
   actions = QUICK_ACTIONS,
   onActionPress,
+  loading: externalLoading,
 }: QuickActionsSectionProps) {
   const { t } = useT()
-  const { hasPermission, isLoading } = usePermissions()
+  const { hasPermission, isLoading: permissionsLoading } = usePermissions()
+  const isLoading = externalLoading ?? permissionsLoading
 
   if (isLoading) {
-    return null
+    const skeletonCount = actions.length || 3
+    return (
+      <View testID="quick-actions-skeleton" className="mt-8 gap-3">
+        <Skeleton variant="text" width={140} height={24} className="rounded" />
+        <View className="flex-row flex-wrap gap-3">
+          {Array.from({ length: skeletonCount }).map((_, i) => (
+            <Skeleton
+              key={i}
+              variant="rectangular"
+              height={112}
+              className="w-[48%] rounded-card"
+              testID={`quick-action-skeleton-${i}`}
+            />
+          ))}
+        </View>
+      </View>
+    )
   }
 
   const allowedActions = actions.filter((action) =>
