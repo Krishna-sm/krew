@@ -208,3 +208,18 @@ describe("TypeScript Language Service Plugin (@krew/devtools/ts-plugin)", () => 
     })
   })
 })
+
+describe("tsserver plugin resolution", () => {
+  it("resolves the plugin name from tsconfig the way tsserver does", () => {
+    // tsserver loads plugins with Node10 resolution, which ignores package.json "exports"
+    const { resolveJSModule } = ts as unknown as {
+      resolveJSModule: (name: string, dir: string, host: ts.System) => string
+    }
+    const resolved = resolveJSModule(
+      "@krew/devtools/ts-plugin",
+      path.resolve(__dirname, "../../../.."),
+      ts.sys
+    )
+    expect(resolved).toBe(path.resolve(__dirname, "../../dist/ts-plugin.cjs"))
+  })
+})
