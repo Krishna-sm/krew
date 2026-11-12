@@ -1,0 +1,39 @@
+{
+  "$schema": "../node_modules/oxlint/configuration_schema.json",
+  "overrides": [
+    {
+      "files": [
+        "**/packages/features/access-control/client/**/*.{ts,tsx}",
+        "**/client/**/*.{ts,tsx}"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react-dom",
+                "message": "@krew/feature-access-control/client is UI-agnostic and must not import react-dom."
+              },
+              {
+                "name": "react-native",
+                "message": "@krew/feature-access-control/client is UI-agnostic and must not import react-native."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@krew/ui",
+                  "@krew/ui/*",
+                  "@krew/ui-native",
+                  "@krew/ui-native/*"
+                ],
+                "message": "@krew/feature-access-control/client is UI-agnostic and must not import @krew/ui or @krew/ui-native."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
