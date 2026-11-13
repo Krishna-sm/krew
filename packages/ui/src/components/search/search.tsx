@@ -43,6 +43,7 @@ export function Search({
       <InputGroup.Input
         type="search"
         value={value}
+        disabled={disabled}
         onKeyDown={handleKeyDown}
         className={cn(
           "text-subhead-16 font-normal [&::-webkit-search-cancel-button]:appearance-none",
