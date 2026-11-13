@@ -1,20 +1,13 @@
+import { AppLoadingSkeleton } from "@/components/app-loading-skeleton"
 import { AppUpdateHost } from "@/features/app-update"
 import { authClient } from "@/lib/auth-client"
 import { Redirect, Stack } from "expo-router"
-import { ActivityIndicator, View } from "react-native"
 
 export default function MainLayout() {
   const { data: session, isPending } = authClient.useSession()
 
   if (isPending) {
-    return (
-      <View
-        testID="main-loading-indicator"
-        className="flex-1 items-center justify-center bg-bg"
-      >
-        <ActivityIndicator size="large" />
-      </View>
-    )
+    return <AppLoadingSkeleton testID="main-loading-skeleton" />
   }
 
   if (!session) {
