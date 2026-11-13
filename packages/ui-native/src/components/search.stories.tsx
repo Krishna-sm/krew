@@ -10,9 +10,10 @@ function ControlledSearch(props: Partial<SearchProps>) {
   return (
     <View className="bg-bg p-4">
       <Search
-        placeholder="Search employees..."
+        placeholder="Search employees"
         accessibilityLabel="Search employees"
         clearLabel="Clear search"
+        resultsLabel={`Search results for "${value.trim()}"`}
         {...props}
         value={value}
         onChangeText={setValue}

@@ -608,7 +608,9 @@ Styled with NativeWind `className`.
 - Pill-shaped (`rounded-chip`) `InputGroup` with a leading `Search` icon and 16pt text. A list screen renders it in its body, below the header, and owns the query.
 - `value` · `onChangeText` · `onClear` · `clearLabel` (all required), plus every `InputGroup.Input` prop (`placeholder`, `accessibilityLabel`, `disabled`, ...).
 - The ✕ clear button shows only while `value` is not empty and the field is enabled. Pass `clearLabel={t("common.search.clear")}`.
-- `testID` (default `search`); the field is `<testID>-input`, ✕ is `<testID>-clear`.
+- Optional `resultsLabel` shows below the field while the query is not blank, announced politely to screen readers. Pass `t("common.search.resultsFor", { query })`.
+- Placeholder: `t("common.search.placeholder", { resource: t("<namespace>.pluralName") })`, the same text for every list.
+- `testID` (default `search`); the group is `<testID>-group`, the field `<testID>-input`, ✕ `<testID>-clear`, the results label `<testID>-results`.
 
 ### Skeleton
 

@@ -67,6 +67,10 @@ export function RolesScreen({
     />
   )
 
+  const searchPlaceholder = t("common.search.placeholder", {
+    resource: t("role.pluralName"),
+  })
+
   return (
     <View className="flex-1 bg-bg" testID="roles-screen">
       <Header topInset={insets.top} background="none">
@@ -91,9 +95,10 @@ export function RolesScreen({
           value={search}
           onChangeText={setSearch}
           onClear={() => setSearch("")}
-          placeholder={t("role.searchPlaceholder")}
-          accessibilityLabel={t("role.searchPlaceholder")}
+          placeholder={searchPlaceholder}
+          accessibilityLabel={searchPlaceholder}
           clearLabel={t("common.search.clear")}
+          resultsLabel={t("common.search.resultsFor", { query: search.trim() })}
           testID="roles-search"
         />
       </View>

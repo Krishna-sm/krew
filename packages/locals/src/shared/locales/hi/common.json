@@ -41,7 +41,9 @@
     "disabled": "निष्क्रिय"
   },
   "search": {
-    "clear": "खोज साफ़ करें"
+    "clear": "खोज साफ़ करें",
+    "placeholder": "{{resource}} खोजें",
+    "resultsFor": "\"{{query}}\" के लिए खोज परिणाम"
   },
   "language": {
     "english": "अंग्रेज़ी",

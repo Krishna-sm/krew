@@ -27,23 +27,34 @@ function renderSearch(props: Partial<SearchProps> = {}) {
     clearLabel: "Clear search",
     ...props,
   }) as TestElement
-  const parts = React.Children.toArray(root.props.children) as TestElement[]
+  const [group, results] = React.Children.toArray(
+    root.props.children
+  ) as TestElement[]
+  if (!group) throw new Error("Search: no InputGroup")
+  const parts = React.Children.toArray(group.props.children) as TestElement[]
   const part = (index: number) => {
     const found = parts[index]
     if (!found) throw new Error(`Search: no child at ${index}`)
     return found
   }
-  return { root, prefix: part(0), input: part(1), suffix: parts[2] }
+  return {
+    root,
+    group,
+    prefix: part(0),
+    input: part(1),
+    suffix: parts[2],
+    results,
+  }
 }
 
 describe("Search (Native)", () => {
   it("renders a pill InputGroup with a search icon prefix", () => {
-    const { root, prefix } = renderSearch({ wrapperClassName: "mt-2" })
+    const { root, group, prefix } = renderSearch({ wrapperClassName: "mt-2" })
 
-    expect(root.type).toBe(InputGroup)
     expect(root.props.testID).toBe("search")
-    expect(root.props.className).toContain("rounded-chip")
     expect(root.props.className).toContain("mt-2")
+    expect(group.type).toBe(InputGroup)
+    expect(group.props.className).toContain("rounded-chip")
     expect((prefix.props.children as TestElement).props.name).toBe("Search")
   })
 
@@ -87,9 +98,28 @@ describe("Search (Native)", () => {
   })
 
   it("disables the group and hides the clear button when disabled", () => {
-    const { root, suffix } = renderSearch({ value: "ana", disabled: true })
+    const { group, suffix } = renderSearch({ value: "ana", disabled: true })
 
-    expect(root.props.disabled).toBe(true)
+    expect(group.props.disabled).toBe(true)
     expect(suffix).toBeUndefined()
+  })
+
+  it("shows the results label below the field once the query is not blank", () => {
+    const { results } = renderSearch({
+      value: "ana",
+      resultsLabel: 'Search results for "ana"',
+    })
+
+    expect(results?.props.testID).toBe("search-results")
+    expect(results?.props.children).toBe('Search results for "ana"')
+  })
+
+  it("hides the results label while the query is blank", () => {
+    const { results } = renderSearch({
+      value: "  ",
+      resultsLabel: 'Search results for ""',
+    })
+
+    expect(results).toBeUndefined()
   })
 })
