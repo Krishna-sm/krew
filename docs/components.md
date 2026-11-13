@@ -40,6 +40,7 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Pagination      |       ✓        |                          |
 | Popover         |       ✓        |                          |
 | RadioGroup      |       ✓        |            ✓             |
+| Search          |                |            ✓             |
 | Select          |       ✓        |                          |
 | Skeleton        |       ✓        |            ✓             |
 | Switch          |       ✓        |            ✓             |
@@ -526,12 +527,12 @@ Styled with NativeWind `className`.
 
 **Source:** [`packages/ui-native/src/components/header.tsx`](../packages/ui-native/src/components/header.tsx)
 
-- Compound screen navigation bar: `Header`, `Header.BackButton`, `Header.Content`, `Header.Title`, `Header.Search`, `Header.Actions`, `Header.Action`.
+- Compound screen navigation bar: `Header`, `Header.BackButton`, `Header.Content`, `Header.Title`, `Header.Actions`, `Header.Action`.
 - Fixed 52px content height with `topInset` safe-area support, `background`: `"surface"` (default with 1px `border-border`) or `"none"` (transparent).
-- Composes design system primitives: `Button` for back/action buttons and search close, `InputGroup` for search input, and `Typography` for titles.
-- `Header.BackButton`: touch target $\ge 44 \times 44\text{ pt}$, defaults to `accessibilityLabel="Back"`. Automatically hides when search is active in the header.
+- Composes design system primitives: `Button` for back/action buttons and `Typography` for titles.
+- `Header.BackButton`: touch target $\ge 44 \times 44\text{ pt}$, defaults to `accessibilityLabel="Back"`.
 - `Header.Title`: Geist semibold (`heading-20`) with truncation; `alignment`: `"left"` (default) or `"center"`; optional `subtitle` in `caption-12`.
-- `Header.Search`: borderless integrated search input with leading `Search` icon and visible trailing `X` close button.
+- No search slot: a list screen renders `Search` in its body, below the header.
 - `Header.Action`: action button with required `accessibilityLabel`, supporting icon names, custom elements, and notification `badge` dots/counts.
 
 ### Icon
@@ -599,6 +600,15 @@ Styled with NativeWind `className`.
 
 - Parts: `RadioGroup.Item` (`value` required), `RadioGroup.Indicator`, `RadioGroup.Label`
 - `value` / `defaultValue` / `onValueChange` · `orientation`
+
+### Search
+
+**Source:** [`packages/ui-native/src/components/search.tsx`](../packages/ui-native/src/components/search.tsx)
+
+- Pill-shaped (`rounded-chip`) `InputGroup` with a leading `Search` icon and 16pt text. A list screen renders it in its body, below the header, and owns the query.
+- `value` · `onChangeText` · `onClear` · `clearLabel` (all required), plus every `InputGroup.Input` prop (`placeholder`, `accessibilityLabel`, `disabled`, ...).
+- The ✕ clear button shows only while `value` is not empty and the field is enabled. Pass `clearLabel={t("common.search.clear")}`.
+- `testID` (default `search`); the field is `<testID>-input`, ✕ is `<testID>-clear`.
 
 ### Skeleton
 

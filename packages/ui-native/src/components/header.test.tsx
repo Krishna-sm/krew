@@ -2,14 +2,8 @@ import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { Button } from "./button"
-import {
-  Header,
-  HeaderBannerContext,
-  HeaderBannerProvider,
-  HeaderContext,
-} from "./header"
+import { Header, HeaderBannerContext, HeaderBannerProvider } from "./header"
 import { Icon } from "./icon"
-import { InputGroup } from "./input"
 import { Typography } from "./typography"
 
 const internals = (
@@ -20,7 +14,6 @@ const internals = (
   }
 ).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE
 
-let activeContext: { hasSearch: boolean } | null = null
 let activeBannerContext: React.ReactNode = null
 
 function withHooks() {
@@ -35,7 +28,7 @@ function withHooks() {
       useCallback: <T,>(fn: T) => fn,
       useMemo: <T,>(fn: () => T) => fn(),
       useContext: (ctx: unknown) =>
-        ctx === HeaderBannerContext ? activeBannerContext : activeContext,
+        ctx === HeaderBannerContext ? activeBannerContext : null,
     }
   }
 }
@@ -71,15 +64,6 @@ function render(node: React.ReactNode): TestElement {
 
   const props = element.props as Record<string, unknown>
 
-  if (element.type === HeaderContext.Provider) {
-    const prev = activeContext
-    activeContext = (element.props as { value: { hasSearch: boolean } }).value
-    const child = (element.props as { children: React.ReactNode }).children
-    const res = render(child)
-    activeContext = prev
-    return res
-  }
-
   if (
     element.type === HeaderBannerProvider ||
     element.type === HeaderBannerContext.Provider
@@ -95,8 +79,7 @@ function render(node: React.ReactNode): TestElement {
   if (
     element.type === Typography ||
     element.type === Icon ||
-    element.type === Button ||
-    element.type === InputGroup
+    element.type === Button
   ) {
     return element as TestElement
   }
@@ -133,7 +116,6 @@ function findByTestId(node: TestElement, testID: string): TestElement | null {
 }
 
 beforeEach(() => {
-  activeContext = null
   withHooks()
   vi.clearAllMocks()
 })
@@ -214,61 +196,6 @@ describe("Header (Native)", () => {
     expect(leftTypography.props.className).toContain("text-left")
   })
 
-  it("renders Header.Search without visible border and with visible cross icon", () => {
-    const handleChange = vi.fn()
-    const handleClose = vi.fn()
-
-    const searchNode = Header.Search({
-      value: "John",
-      onChangeText: handleChange,
-      placeholder: "Search employees...",
-      onClose: handleClose,
-    }) as TestElement
-
-    expect(searchNode.type).toBe(InputGroup)
-    expect(searchNode.props.testID).toBe("header-search")
-    expect(searchNode.props.className).toContain("border-0")
-    expect(searchNode.props.className).toContain("border-transparent")
-    expect(
-      (searchNode.props.style as { borderWidth: number }).borderWidth
-    ).toBe(0)
-
-    const children = React.Children.toArray(
-      searchNode.props.children
-    ) as TestElement[]
-    expect(children.length).toBe(3)
-
-    const prefix = children[0] as TestElement
-    const searchIcon = prefix.props.children as TestElement
-    expect(searchIcon.props.name).toBe("Search")
-    expect(searchIcon.props.testID).toBe("header-search-icon")
-
-    const suffixNode = children[2] as TestElement
-    const closeButton = suffixNode.props.children as TestElement
-    expect(closeButton.type).toBe(Button)
-
-    const crossIcon = closeButton.props.children as TestElement
-    expect(crossIcon.props.name).toBe("X")
-    expect(crossIcon.props.color).toBe("text")
-
-    closeButton.props.onPress?.()
-    expect(handleClose).toHaveBeenCalledTimes(1)
-  })
-
-  it("hides Header.BackButton automatically when search is visible", () => {
-    const searchHeader = render(
-      <Header>
-        <Header.BackButton onPress={vi.fn()} />
-        <Header.Content>
-          <Header.Search value="" onChangeText={vi.fn()} />
-        </Header.Content>
-      </Header>
-    )
-
-    expect(findByTestId(searchHeader, "header-back-button")).toBeNull()
-    expect(findByTestId(searchHeader, "header-search")).toBeDefined()
-  })
-
   it("renders Header.Action using Button with icon and badge variants", () => {
     const handlePress = vi.fn()
     const actionNode = Header.Action({
@@ -305,37 +232,20 @@ describe("Header (Native)", () => {
 
   it("supports the user's exact compound namespace API", () => {
     const goBack = vi.fn()
-    const searchOpen = false
 
     const header = render(
       <Header background="surface">
         <Header.BackButton onPress={goBack} />
         <Header.Content>
-          {searchOpen ? (
-            <Header.Search
-              value=""
-              onChangeText={vi.fn()}
-              placeholder="Search..."
-              onClose={vi.fn()}
-            />
-          ) : (
-            <Header.Title alignment="left">Employees</Header.Title>
-          )}
+          <Header.Title alignment="left">Employees</Header.Title>
         </Header.Content>
-        {!searchOpen && (
-          <Header.Actions>
-            <Header.Action
-              icon="Search"
-              accessibilityLabel="Search"
-              onPress={vi.fn()}
-            />
-            <Header.Action
-              icon="Bell"
-              accessibilityLabel="Notifications"
-              onPress={vi.fn()}
-            />
-          </Header.Actions>
-        )}
+        <Header.Actions>
+          <Header.Action
+            icon="Bell"
+            accessibilityLabel="Notifications"
+            onPress={vi.fn()}
+          />
+        </Header.Actions>
       </Header>
     )
 

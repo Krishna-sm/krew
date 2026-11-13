@@ -2,6 +2,7 @@ import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
 import { Header } from "@krew/ui-native/components/header"
 import { Icon } from "@krew/ui-native/components/icon"
+import { Search } from "@krew/ui-native/components/search"
 import { Skeleton } from "@krew/ui-native/components/skeleton"
 import { Typography } from "@krew/ui-native/components/typography"
 import { router } from "expo-router"
@@ -55,13 +56,10 @@ export function DepartmentsScreen({
     statusTab,
     search,
     setSearch,
-    searchOpen,
-    setSearchOpen,
     hasActiveFilters,
     appliedFilters,
     handleApplyFilters,
     handleClearFilters,
-    handleCloseSearch,
     handleCreatePress,
     handleEditPress,
     handleArchivePress,
@@ -95,57 +93,46 @@ export function DepartmentsScreen({
   const hasFilters = hasActiveFilters || hasSearch
   const isZeroRecordsUnfiltered =
     !isLoading && !error && departments.length === 0 && !hasFilters
-  const showHeaderActions = !searchOpen && !error && !isZeroRecordsUnfiltered
+  const showToolbar = !error && !isZeroRecordsUnfiltered
 
   return (
     <View testID="departments-screen" className="flex-1 bg-bg">
       <Header topInset={insets.top} background="none">
         <Header.BackButton
-          onPress={() => {
-            if (searchOpen) {
-              handleCloseSearch()
-            } else {
-              router.back()
-            }
-          }}
+          onPress={() => router.back()}
           testID="departments-back-button"
         />
 
         <Header.Content>
-          {searchOpen ? (
-            <Header.Search
-              value={search}
-              onChangeText={setSearch}
-              placeholder={t("department.searchPlaceholder")}
-              onClose={handleCloseSearch}
-              autoFocus
-              testID="departments-search-input"
-            />
-          ) : (
-            <Header.Title>{t("department.title")}</Header.Title>
-          )}
+          <Header.Title>{t("department.title")}</Header.Title>
         </Header.Content>
 
         <Header.Actions>
-          {showHeaderActions ? (
-            <>
-              <Header.Action
-                icon="Filter"
-                badge={hasActiveFilters}
-                accessibilityLabel={t("department.filters.title")}
-                onPress={() => setFilterOpen(true)}
-                testID="departments-filter-toggle"
-              />
-              <Header.Action
-                icon="Search"
-                accessibilityLabel={t("department.searchPlaceholder")}
-                onPress={() => setSearchOpen(true)}
-                testID="departments-search-toggle"
-              />
-            </>
+          {showToolbar ? (
+            <Header.Action
+              icon="Filter"
+              badge={hasActiveFilters}
+              accessibilityLabel={t("department.filters.title")}
+              onPress={() => setFilterOpen(true)}
+              testID="departments-filter-toggle"
+            />
           ) : null}
         </Header.Actions>
       </Header>
+
+      {showToolbar ? (
+        <View className="px-4 pb-2">
+          <Search
+            value={search}
+            onChangeText={setSearch}
+            onClear={() => setSearch("")}
+            placeholder={t("department.searchPlaceholder")}
+            accessibilityLabel={t("department.searchPlaceholder")}
+            clearLabel={t("common.search.clear")}
+            testID="departments-search"
+          />
+        </View>
+      ) : null}
 
       {!error && (
         <AppliedFilterChips

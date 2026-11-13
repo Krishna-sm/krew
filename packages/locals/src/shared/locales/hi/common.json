@@ -40,6 +40,9 @@
     "enabled": "सक्रिय",
     "disabled": "निष्क्रिय"
   },
+  "search": {
+    "clear": "खोज साफ़ करें"
+  },
   "language": {
     "english": "अंग्रेज़ी",
     "hindi": "हिंदी"

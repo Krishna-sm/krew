@@ -40,6 +40,9 @@
     "enabled": "Enabled",
     "disabled": "Disabled"
   },
+  "search": {
+    "clear": "Clear search"
+  },
   "language": {
     "english": "English",
     "hindi": "Hindi"

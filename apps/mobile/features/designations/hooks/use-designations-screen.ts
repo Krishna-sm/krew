@@ -39,7 +39,6 @@ export function useDesignationsScreen(
   const [statusTab, setStatusTab] =
     React.useState<DesignationStatusTab>("active")
   const [search, setSearch] = React.useState("")
-  const [searchOpen, setSearchOpen] = React.useState(false)
 
   const {
     data: designations = [],
@@ -65,11 +64,6 @@ export function useDesignationsScreen(
     },
     enabled
   )
-
-  const handleCloseSearch = React.useCallback(() => {
-    setSearchOpen(false)
-    setSearch("")
-  }, [])
 
   const handleCreatePress = React.useCallback(() => {
     if (onCreatePress) {
@@ -149,9 +143,6 @@ export function useDesignationsScreen(
     toggleStatusTab,
     search,
     setSearch,
-    searchOpen,
-    setSearchOpen,
-    handleCloseSearch,
     handleCreatePress,
     handleEditPress,
     handleArchivePress,

@@ -2,6 +2,7 @@ import type { RoleSummaryResponse } from "@krew/contracts-access-control"
 import { useT } from "@krew/locals/client"
 import { EmptyState } from "@krew/ui-native/components/empty-state"
 import { Header } from "@krew/ui-native/components/header"
+import { Search } from "@krew/ui-native/components/search"
 import { Skeleton } from "@krew/ui-native/components/skeleton"
 import { router } from "expo-router"
 import { FlatList, RefreshControl, View } from "react-native"
@@ -33,9 +34,6 @@ export function RolesScreen({
     refetch,
     search,
     setSearch,
-    searchOpen,
-    setSearchOpen,
-    handleCloseSearch,
     selectedRole,
     createOpen,
     setCreateOpen,
@@ -74,9 +72,7 @@ export function RolesScreen({
       <Header topInset={insets.top} background="none">
         <Header.BackButton
           onPress={() => {
-            if (searchOpen) {
-              handleCloseSearch()
-            } else if (router.canGoBack()) {
+            if (router.canGoBack()) {
               router.back()
             } else {
               router.replace("/(main)/(tabs)/home")
@@ -86,31 +82,21 @@ export function RolesScreen({
         />
 
         <Header.Content>
-          {searchOpen ? (
-            <Header.Search
-              value={search}
-              onChangeText={setSearch}
-              placeholder={t("role.searchPlaceholder")}
-              onClose={handleCloseSearch}
-              autoFocus
-              testID="roles-search-input"
-            />
-          ) : (
-            <Header.Title>{t("role.title")}</Header.Title>
-          )}
+          <Header.Title>{t("role.title")}</Header.Title>
         </Header.Content>
-
-        <Header.Actions>
-          {!searchOpen ? (
-            <Header.Action
-              icon="Search"
-              accessibilityLabel={t("role.searchPlaceholder")}
-              onPress={() => setSearchOpen(true)}
-              testID="roles-search-toggle-button"
-            />
-          ) : null}
-        </Header.Actions>
       </Header>
+
+      <View className="px-4">
+        <Search
+          value={search}
+          onChangeText={setSearch}
+          onClear={() => setSearch("")}
+          placeholder={t("role.searchPlaceholder")}
+          accessibilityLabel={t("role.searchPlaceholder")}
+          clearLabel={t("common.search.clear")}
+          testID="roles-search"
+        />
+      </View>
 
       {isLoading && roles.length === 0 ? (
         <View className="gap-3 p-4">

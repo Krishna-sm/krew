@@ -60,7 +60,7 @@ describe("useDesignationsScreen", () => {
     })
   })
 
-  it("initializes with active status tab, closed search, and empty designations", () => {
+  it("initializes with active status tab, empty search, and empty designations", () => {
     const hook = useDesignationsScreen()
 
     expect(hook.createOpen).toBe(false)
@@ -70,7 +70,6 @@ describe("useDesignationsScreen", () => {
     expect(hook.selectedDesignation).toBeNull()
     expect(hook.statusTab).toBe("active")
     expect(hook.search).toBe("")
-    expect(hook.searchOpen).toBe(false)
     expect(hook.designations).toEqual([])
   })
 

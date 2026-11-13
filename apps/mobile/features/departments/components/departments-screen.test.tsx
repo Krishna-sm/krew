@@ -210,7 +210,7 @@ describe("DepartmentsScreen", () => {
     expect(appliedChips).not.toBeNull()
   })
 
-  it("hides search and filter header actions when error is present", () => {
+  it("hides the search and filter actions when error is present", () => {
     mockUseDepartmentsQuery.mockReturnValue({
       data: [],
       isLoading: false,
@@ -222,10 +222,10 @@ describe("DepartmentsScreen", () => {
     const screen = DepartmentsScreen({}) as TestElement
     expect(findByTestId(screen, "departments-error-state")).not.toBeNull()
     expect(findByTestId(screen, "departments-filter-toggle")).toBeNull()
-    expect(findByTestId(screen, "departments-search-toggle")).toBeNull()
+    expect(findByTestId(screen, "departments-search")).toBeNull()
   })
 
-  it("hides search and filter header actions when list has 0 records and no filters", () => {
+  it("hides the search and filter actions when list has 0 records and no filters", () => {
     mockUseDepartmentsQuery.mockReturnValue({
       data: [],
       isLoading: false,
@@ -237,7 +237,7 @@ describe("DepartmentsScreen", () => {
     const screen = DepartmentsScreen({}) as TestElement
     expect(findByTestId(screen, "departments-empty-state")).not.toBeNull()
     expect(findByTestId(screen, "departments-filter-toggle")).toBeNull()
-    expect(findByTestId(screen, "departments-search-toggle")).toBeNull()
+    expect(findByTestId(screen, "departments-search")).toBeNull()
   })
 
   it("renders FloatingActionButton for create when permission granted", () => {
