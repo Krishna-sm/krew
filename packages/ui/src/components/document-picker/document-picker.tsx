@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useDropzone, type Accept, type FileRejection } from "react-dropzone"
+
 import { useField } from "../../hooks/use-field"
 import { cn } from "../../lib/utils"
 import { Button } from "../button"
@@ -98,10 +99,10 @@ export function DocumentPicker({
         )}
         data-testid="document-picker-preview"
       >
-        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md border border-border bg-surface-muted">
+        <div className="bg-surface-muted relative h-16 w-16 shrink-0 overflow-hidden rounded-md border border-border">
           <Image src={value} alt="Uploaded preview" fill fit="cover" />
         </div>
-        <div className="flex flex-1 flex-col justify-center min-w-0">
+        <div className="flex min-w-0 flex-1 flex-col justify-center">
           <Typography
             as="span"
             variant="body-14-medium"
@@ -136,13 +137,13 @@ export function DocumentPicker({
       {...getRootProps()}
       id={controlId}
       className={cn(
-        "flex flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed p-6 text-center transition-colors cursor-pointer select-none",
+        "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed p-6 text-center transition-colors select-none",
         isDragActive && !isDragReject && "border-brand bg-brand/5",
         isDragReject && "border-status-rejected bg-status-rejected/5",
         !isDragActive &&
           (isInvalid
             ? "border-status-rejected bg-status-rejected/5 hover:border-status-rejected"
-            : "border-border bg-surface hover:border-brand/50 hover:bg-surface-muted/30"),
+            : "hover:bg-surface-muted/30 border-border bg-surface hover:border-brand/50"),
         isDisabled && "cursor-not-allowed opacity-50",
         className
       )}
@@ -150,7 +151,7 @@ export function DocumentPicker({
       aria-label={ariaLabel}
     >
       <input {...getInputProps({ name })} />
-      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-muted text-text-muted">
+      <div className="bg-surface-muted flex h-10 w-10 items-center justify-center rounded-full text-text-muted">
         <Icon name="Plus" size="md" color="text-muted" />
       </div>
       <div className="flex flex-col gap-0.5">

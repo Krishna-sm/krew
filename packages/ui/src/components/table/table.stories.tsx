@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, within } from "storybook/test"
+
 import { Badge } from "../badge"
 import { Button } from "../button"
 import { Typography } from "../typography"

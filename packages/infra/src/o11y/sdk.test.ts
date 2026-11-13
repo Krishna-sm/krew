@@ -1,7 +1,9 @@
-import { logs, metrics, trace } from "@opentelemetry/api"
 import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
+
+import { logs, metrics, trace } from "@opentelemetry/api"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
+
 import { startO11y } from "./sdk"
 
 let server: Server

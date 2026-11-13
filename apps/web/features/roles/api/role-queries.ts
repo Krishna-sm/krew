@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query"
+
 import { createRoleApi, type RoleApi } from "./role-api"
 
 export const rolesQueryKey = ["roles"] as const

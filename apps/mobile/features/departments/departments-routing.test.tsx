@@ -1,7 +1,8 @@
-import DepartmentSlugRoute from "@/app/(main)/departments/[slug]"
-import DepartmentsRoute from "@/app/(main)/departments/index"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import DepartmentSlugRoute from "@/app/(main)/departments/[slug]"
+import DepartmentsRoute from "@/app/(main)/departments/index"
 
 let mockParams: Record<string, string> = { slug: "engineering" }
 

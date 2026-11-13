@@ -1,9 +1,3 @@
-import {
-  FilterChip,
-  FloatingActionButton,
-  useDepartmentBySlugQuery,
-} from "@/features/departments"
-import { HasPermission } from "@/lib/access-control"
 import type { DesignationSummaryResponse } from "@krew/contracts-designation"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui-native/components/badge"
@@ -16,6 +10,14 @@ import { Typography } from "@krew/ui-native/components/typography"
 import { router } from "expo-router"
 import { FlatList, RefreshControl, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+
+import {
+  FilterChip,
+  FloatingActionButton,
+  useDepartmentBySlugQuery,
+} from "@/features/departments"
+import { HasPermission } from "@/lib/access-control"
+
 import { useDesignationsScreen } from "../hooks/use-designations-screen"
 import { ArchiveDesignationSheet } from "./archive-designation-sheet"
 import { CreateDesignationSheet } from "./create-designation-sheet"
@@ -101,14 +103,14 @@ export function DesignationsScreen({
     return (
       <View
         testID={`designation-item-${item.id}`}
-        className="w-full flex-col items-stretch justify-start rounded-card p-4 bg-surface shadow-none mb-3"
+        className="mb-3 w-full flex-col items-stretch justify-start rounded-card bg-surface p-4 shadow-none"
       >
         <View className="w-full flex-row items-center justify-between">
           <Typography
             variant="subhead-16"
             color="text"
             numberOfLines={1}
-            className="flex-1 font-semibold capitalize pr-2"
+            className="flex-1 pr-2 font-semibold capitalize"
           >
             {item.name}
           </Typography>
@@ -117,7 +119,7 @@ export function DesignationsScreen({
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 w-8 min-h-0 p-0 -mr-2 -my-1 rounded-chip items-center justify-center"
+              className="-my-1 -mr-2 h-8 min-h-0 w-8 items-center justify-center rounded-chip p-0"
               accessibilityLabel={t("designation.actions.unarchive")}
               testID={`designation-restore-${item.id}`}
               onPress={() => handleRestorePress(item)}
@@ -135,7 +137,7 @@ export function DesignationsScreen({
           )}
         </View>
 
-        <View className="w-full mt-2 flex-row items-center justify-between">
+        <View className="mt-2 w-full flex-row items-center justify-between">
           <View className="flex-1 pr-2">
             {item.description ? (
               <Typography
@@ -168,7 +170,7 @@ export function DesignationsScreen({
             <Header.Title>{t("department.title")}</Header.Title>
           </Header.Content>
         </Header>
-        <View className="flex-1 p-4 gap-3">
+        <View className="flex-1 gap-3 p-4">
           <Skeleton className="h-20 w-full rounded-card" />
           <Skeleton className="h-20 w-full rounded-card" />
           <Skeleton className="h-20 w-full rounded-card" />
@@ -259,12 +261,12 @@ export function DesignationsScreen({
       {isLoading ? (
         <View
           testID="designations-loading-skeletons"
-          className="flex-1 p-4 gap-3"
+          className="flex-1 gap-3 p-4"
         >
           {[1, 2, 3, 4].map((i) => (
             <View
               key={i}
-              className="p-4 rounded-card border border-border bg-surface gap-3"
+              className="gap-3 rounded-card border border-border bg-surface p-4"
             >
               <Skeleton className="h-5 w-3/4 rounded-md" />
               <Skeleton className="h-3 w-1/2 rounded-md" />
@@ -278,7 +280,7 @@ export function DesignationsScreen({
       ) : error ? (
         <View
           testID="designations-error-state"
-          className="flex-1 items-center justify-center p-6 gap-3"
+          className="flex-1 items-center justify-center gap-3 p-6"
         >
           <Icon name="WarningCircle" size={32} color="status-rejected" />
           <Typography
@@ -302,19 +304,19 @@ export function DesignationsScreen({
       ) : designations.length === 0 ? (
         <View
           testID="designations-empty-state"
-          className="flex-1 items-center justify-center p-6 gap-2"
+          className="flex-1 items-center justify-center gap-2 p-6"
         >
           <Typography
             variant="subhead-16"
             color="text"
-            className="font-semibold text-center"
+            className="text-center font-semibold"
           >
             {t("designation.empty.title")}
           </Typography>
           <Typography
             variant="caption-12"
             color="text-muted"
-            className="text-center max-w-[280px]"
+            className="max-w-[280px] text-center"
           >
             {t("designation.empty.description")}
           </Typography>

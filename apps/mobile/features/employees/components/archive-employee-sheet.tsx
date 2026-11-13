@@ -1,4 +1,3 @@
-import { authClient } from "@/lib/auth-client"
 import { useT } from "@krew/locals/client"
 import { Alert } from "@krew/ui-native/components/alert"
 import { BottomSheet } from "@krew/ui-native/components/bottom-sheet"
@@ -10,6 +9,9 @@ import { toast } from "@krew/ui-native/components/toast"
 import { Typography } from "@krew/ui-native/components/typography"
 import * as React from "react"
 import { Keyboard, View } from "react-native"
+
+import { authClient } from "@/lib/auth-client"
+
 import { useArchiveEmployeeMutation } from "../api/employee-queries"
 import type { ArchiveEmployeeSheetProps } from "../types"
 

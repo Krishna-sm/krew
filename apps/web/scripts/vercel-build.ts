@@ -1,8 +1,9 @@
-import { buildArgs, parseDeployTarget, readVercelEnv } from "@krew/deploy"
-import { createWebEnv } from "@krew/env/web"
 import { spawnSync } from "node:child_process"
 import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
+
+import { buildArgs, parseDeployTarget, readVercelEnv } from "@krew/deploy"
+import { createWebEnv } from "@krew/env/web"
 
 const target = parseDeployTarget()
 const { VERCEL_ORG_ID, VERCEL_PROJECT_ID } = readVercelEnv()

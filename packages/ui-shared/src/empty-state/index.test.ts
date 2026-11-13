@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { EMPTY_STATE_MEDIA, EmptyStateMedia } from "./index"
 
 describe("EmptyStateMedia", () => {

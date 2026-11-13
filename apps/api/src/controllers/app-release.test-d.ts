@@ -4,6 +4,7 @@ import type {
 } from "@krew/contracts-app-release"
 import type { hc, InferRequestType, InferResponseType } from "hono/client"
 import { expectTypeOf } from "vitest"
+
 import type { createAppReleaseRoutes } from "./app-release"
 
 type Client = ReturnType<typeof hc<ReturnType<typeof createAppReleaseRoutes>>>

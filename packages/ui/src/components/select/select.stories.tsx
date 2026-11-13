@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 import { expect, userEvent, waitFor, within } from "storybook/test"
+
 import { Badge } from "../badge"
 import { Button } from "../button"
 import { Card } from "../card"
@@ -76,7 +77,7 @@ export const Documentation: Story = {
           </Typography>
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-card border border-border bg-surface p-4 space-y-2">
+          <div className="space-y-2 rounded-card border border-border bg-surface p-4">
             <Typography as="h3" variant="subhead-16" color="text">
               1. Select (Trigger &amp; Popup Root)
             </Typography>
@@ -94,7 +95,7 @@ export const Documentation: Story = {
             </Typography>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-2">
+          <div className="space-y-2 rounded-card border border-border bg-surface p-4">
             <Typography as="h3" variant="subhead-16" color="text">
               2. SelectOption (List Item)
             </Typography>
@@ -545,7 +546,7 @@ export const CustomRenderValue: Story = {
         <SelectOption value="active" label="Active Account">
           <div className="flex items-center gap-2">
             <span
-              className="h-2.5 w-2.5 rounded-full bg-status-success"
+              className="bg-status-success h-2.5 w-2.5 rounded-full"
               aria-hidden="true"
             />
             <Typography as="span" variant="body-14">
@@ -556,7 +557,7 @@ export const CustomRenderValue: Story = {
         <SelectOption value="pending" label="Pending Verification">
           <div className="flex items-center gap-2">
             <span
-              className="h-2.5 w-2.5 rounded-full bg-status-warning"
+              className="bg-status-warning h-2.5 w-2.5 rounded-full"
               aria-hidden="true"
             />
             <Typography as="span" variant="body-14">

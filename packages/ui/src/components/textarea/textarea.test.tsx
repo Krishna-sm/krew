@@ -1,5 +1,6 @@
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Textarea } from "./textarea"
 
 describe("Textarea (Web)", () => {
@@ -8,7 +9,7 @@ describe("Textarea (Web)", () => {
       <Textarea placeholder="Enter description" name="description" />
     )
 
-    expect(html).toContain("min-h-[100px]")
+    expect(html).toContain("min-h-25")
     expect(html).toContain("rounded-button")
     expect(html).toContain("border-border")
     expect(html).toContain("bg-surface")

@@ -1,12 +1,13 @@
+import type { Locale } from "@krew/locals"
+import { useT } from "@krew/locals/client"
+import { router } from "expo-router"
+import * as React from "react"
+
 import { authGateway } from "@/features/auth/lib/auth-gateway"
 import { SettingsScreen } from "@/features/settings"
 import { LanguageSheet } from "@/features/settings/components/language-sheet"
 import { useDarkThemeSwitch } from "@/features/theme/hooks/use-dark-theme-switch"
 import { authClient } from "@/lib/auth-client"
-import type { Locale } from "@krew/locals"
-import { useT } from "@krew/locals/client"
-import { router } from "expo-router"
-import * as React from "react"
 
 export default function SettingsRoute() {
   const { t, locale, setLocale } = useT()

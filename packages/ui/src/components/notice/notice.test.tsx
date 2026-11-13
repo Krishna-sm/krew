@@ -1,6 +1,7 @@
 import { NOTICE_VARIANTS } from "@krew/ui-shared/notice"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Notice, NOTICE_BACKGROUND_CLASSES } from "./notice"
 
 describe("Notice (Web)", () => {

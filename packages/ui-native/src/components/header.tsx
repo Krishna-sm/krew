@@ -6,6 +6,7 @@ import {
   type ViewProps,
   type ViewStyle,
 } from "react-native"
+
 import { Button } from "./button"
 import { Icon, type IconName } from "./icon"
 import { InputGroup } from "./input"
@@ -316,7 +317,7 @@ function HeaderSearch({
             onPress={onClose}
             accessibilityLabel={closeAccessibilityLabel}
             testID="header-search-close-button"
-            className="h-8 w-8 p-0 rounded-button"
+            className="h-8 w-8 rounded-button p-0"
           >
             <Icon name="X" size={18} color="text" />
           </Button>
@@ -407,7 +408,7 @@ function HeaderAction({
       {typeof badge !== "boolean" && badge !== undefined && (
         <View
           testID="header-action-badge-count"
-          className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 items-center justify-center rounded-chip bg-status-rejected"
+          className="absolute top-0.5 right-0.5 h-4 min-w-[16px] items-center justify-center rounded-chip bg-status-rejected px-1"
         >
           <Typography variant="caption-12-medium" color="surface">
             {typeof badge === "number" && badge > 9 ? "9+" : String(badge)}

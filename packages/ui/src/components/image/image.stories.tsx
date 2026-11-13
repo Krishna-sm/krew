@@ -2,6 +2,7 @@ import type { ImageRadius } from "@krew/ui-shared/image"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import type * as React from "react"
 import { expect, userEvent, waitFor, within } from "storybook/test"
+
 import { Button } from "../button"
 import { Skeleton } from "../skeleton"
 import { Typography } from "../typography"
@@ -255,7 +256,7 @@ export const LazyList: Story = {
       role="region"
       aria-label="Photos"
       tabIndex={0}
-      className="h-[480px] w-80 space-y-3 overflow-y-auto rounded-card border border-border bg-surface p-3 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none"
+      className="h-120 w-80 space-y-3 overflow-y-auto rounded-card border border-border bg-surface p-3 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none"
       data-testid="lazy-list"
     >
       {Array.from({ length: 50 }, (_, index) => (

@@ -2,6 +2,7 @@ import type { ButtonVariant } from "@krew/ui-shared/button"
 import type { EmptyStateMedia } from "@krew/ui-shared/empty-state"
 import * as React from "react"
 import { View, type ViewProps } from "react-native"
+
 import {
   FourOhFourIllustration,
   KudosHeartIllustration,
@@ -82,7 +83,7 @@ export function EmptyState({
         <Typography
           variant="body-14"
           color="text-muted"
-          className="mt-1 text-center max-w-xs"
+          className="mt-1 max-w-xs text-center"
         >
           {description}
         </Typography>

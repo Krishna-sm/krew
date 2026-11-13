@@ -1,5 +1,6 @@
 import { asc, eq } from "drizzle-orm"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
+
 import { createTestDatabase, type TestDatabase } from "../testing"
 import { department } from "./department"
 import { designation, DESIGNATION_IDS } from "./designation"

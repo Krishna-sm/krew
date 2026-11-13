@@ -2,6 +2,7 @@ import type { Auth } from "@krew/feature-auth/server"
 import { AuthenticationError } from "@krew/infra/errors"
 import { addTraceAttribute } from "@krew/infra/o11y"
 import type { MiddlewareHandler } from "hono"
+
 import type { Services } from "../services"
 import type { UserEnv } from "../types"
 

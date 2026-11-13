@@ -14,6 +14,7 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated"
+
 import { Typography } from "./typography"
 
 export interface TabBarItem {
@@ -204,7 +205,7 @@ export function TabBar({
       <Animated.View
         testID="tab-bar-indicator"
         pointerEvents="none"
-        className="absolute bottom-1.5 top-1.5 rounded-chip bg-brand-soft"
+        className="absolute top-1.5 bottom-1.5 rounded-chip bg-brand-soft"
         style={animatedIndicatorStyle}
       />
       {tabItems.map((item) => (

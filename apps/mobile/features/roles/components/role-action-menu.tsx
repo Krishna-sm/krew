@@ -1,10 +1,11 @@
-import { HasPermission } from "@/lib/access-control"
 import type { RoleSummaryResponse } from "@krew/contracts-access-control"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
 import { Icon } from "@krew/ui-native/components/icon"
 import { Menu } from "@krew/ui-native/components/menu"
 import * as React from "react"
+
+import { HasPermission } from "@/lib/access-control"
 
 export interface RoleActionMenuProps {
   role: RoleSummaryResponse | null

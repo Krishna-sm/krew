@@ -13,6 +13,7 @@ import { Badge } from "@krew/ui/components/badge"
 import { Button } from "@krew/ui/components/button"
 import { Skeleton } from "@krew/ui/components/skeleton"
 import { Typography } from "@krew/ui/components/typography"
+
 import type { ChangedCell } from "../hooks"
 import { CreateRoleModal } from "./create-role-modal"
 import { DeleteRoleDialog } from "./delete-role-dialog"
@@ -88,9 +89,9 @@ export function RolesView({
 
   if (isLoading && roles.length === 0) {
     return (
-      <div className="flex flex-1 flex-col p-6 gap-6">
+      <div className="flex flex-1 flex-col gap-6 p-6">
         <Skeleton variant="rectangular" height={40} className="w-1/3" />
-        <div className="flex flex-1 flex-col md:flex-row gap-6">
+        <div className="flex flex-1 flex-col gap-6 md:flex-row">
           <Skeleton variant="rectangular" className="h-64 w-full md:w-72" />
           <Skeleton variant="rectangular" className="h-96 flex-1" />
         </div>
@@ -101,7 +102,7 @@ export function RolesView({
   const currentRules = selectedRole ? getRoleRules(selectedRole.id) : {}
 
   return (
-    <div className="relative flex flex-1 flex-col min-h-0 bg-transparent">
+    <div className="relative flex min-h-0 flex-1 flex-col bg-transparent">
       <RolesHeader
         canEditRoles={canEditRoles}
         onCreateRole={

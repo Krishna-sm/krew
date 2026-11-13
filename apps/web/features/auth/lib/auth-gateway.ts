@@ -1,7 +1,10 @@
 export type SendCodeResult = "sent" | "rate-limited" | "unavailable"
 
 export type VerifyCodeResult =
-  "verified" | "invalid-code" | "too-many-attempts" | "unavailable"
+  | "verified"
+  | "invalid-code"
+  | "too-many-attempts"
+  | "unavailable"
 
 export interface AuthGateway {
   sendCode(phoneNumber: string): Promise<SendCodeResult>

@@ -3,6 +3,7 @@ import {
   noReleaseProvider,
 } from "@krew/feature-app-release/server"
 import { describe, expect, it } from "vitest"
+
 import { createReleaseProvider } from "./release-provider"
 
 const serviceAccount = {

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
 import { View } from "react-native"
+
 import { FallenDotIllustration } from "../illustration"
 import { Alert, type AlertProps } from "./alert"
 import { Button } from "./button"

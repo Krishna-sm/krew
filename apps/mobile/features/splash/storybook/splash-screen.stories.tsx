@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
+
 import { SplashScreen } from "../components/splash-screen"
 
 const meta = {

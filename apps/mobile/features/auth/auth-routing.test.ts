@@ -1,8 +1,9 @@
-import MainLayout from "@/app/(main)/_layout"
-import { AppUpdateHost } from "@/features/app-update"
 import { Redirect, Stack } from "expo-router"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import MainLayout from "@/app/(main)/_layout"
+import { AppUpdateHost } from "@/features/app-update"
 
 vi.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 44, bottom: 34, left: 0, right: 0 }),

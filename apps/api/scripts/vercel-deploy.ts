@@ -1,3 +1,5 @@
+import { join } from "node:path"
+
 import {
   assertNoSecrets,
   assertProjectName,
@@ -9,7 +11,6 @@ import {
 import { createApiEnv } from "@krew/env/api"
 import { createDbEnv } from "@krew/env/db"
 import { createInfraEnv } from "@krew/env/infra"
-import { join } from "node:path"
 
 const RUNTIME_KEYS = [
   "DATABASE_URL",

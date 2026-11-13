@@ -2,6 +2,7 @@
 
 import { LocalsProvider } from "@krew/locals/client"
 import * as React from "react"
+
 import { useDepartmentsFeature } from "../hooks"
 import { DepartmentListView } from "./department-list-view"
 
@@ -9,7 +10,7 @@ function DepartmentPageInner() {
   const feature = useDepartmentsFeature()
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       <DepartmentListView
         departments={feature.desktopDepartments}
         mobileDepartments={feature.mobileDepartments}

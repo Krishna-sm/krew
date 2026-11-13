@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, fn, userEvent, within } from "storybook/test"
+
 import { Icon } from "../icon"
 import { Typography } from "../typography"
 import { Button } from "./button"
@@ -125,7 +126,7 @@ export const Documentation: Story = {
           </Typography>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Primary
             </Typography>
@@ -141,7 +142,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Secondary
             </Typography>
@@ -157,7 +158,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Ghost
             </Typography>
@@ -174,7 +175,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Destructive
             </Typography>
@@ -201,7 +202,7 @@ export const Documentation: Story = {
           </Typography>
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="rounded-card border border-border bg-surface p-4 space-y-2">
+          <div className="space-y-2 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Small (sm)
             </Typography>
@@ -217,7 +218,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-2">
+          <div className="space-y-2 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Medium (md)
             </Typography>
@@ -233,7 +234,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-2">
+          <div className="space-y-2 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Large (lg)
             </Typography>

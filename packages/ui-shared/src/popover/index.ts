@@ -21,7 +21,8 @@ export const OPPOSITE_SIDES = {
 } as const satisfies Record<PopoverSide, PopoverSide>
 
 export type PopoverPlacement =
-  PopoverSide | `${PopoverSide}-${Exclude<PopoverAlign, "center">}`
+  | PopoverSide
+  | `${PopoverSide}-${Exclude<PopoverAlign, "center">}`
 
 export const POPOVER_PLACEMENTS = POPOVER_SIDES.flatMap((side) => [
   side,

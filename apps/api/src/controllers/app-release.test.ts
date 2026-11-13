@@ -5,6 +5,7 @@ import {
 import { ROLE_IDS } from "@krew/db/schema"
 import { DomainError } from "@krew/infra/errors"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
+
 import { createTestApp, type TestApp } from "../testing"
 
 const release: AppRelease = {

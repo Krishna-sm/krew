@@ -14,6 +14,7 @@ import {
   ATTR_SERVICE_VERSION,
 } from "@opentelemetry/semantic-conventions"
 import type pino from "pino"
+
 import { createLogger } from "./logger"
 
 export interface O11yOptions {

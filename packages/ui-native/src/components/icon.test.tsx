@@ -1,6 +1,7 @@
 import { ICON_SIZES, type IconSize } from "@krew/ui-shared/icon"
 import { colors } from "@krew/ui-shared/tokens"
 import { describe, expect, it } from "vitest"
+
 import { Icon, ICON_REGISTRY, type IconName } from "./icon"
 
 describe("Icon (Native)", () => {

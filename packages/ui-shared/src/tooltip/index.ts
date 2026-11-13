@@ -27,7 +27,8 @@ export const OPPOSITE_SIDES = {
 } as const satisfies Record<TooltipSide, TooltipSide>
 
 export type TooltipPlacement =
-  TooltipSide | `${TooltipSide}-${Exclude<TooltipAlign, "center">}`
+  | TooltipSide
+  | `${TooltipSide}-${Exclude<TooltipAlign, "center">}`
 
 export const TOOLTIP_PLACEMENTS = TOOLTIP_SIDES.flatMap((side) => [
   side,

@@ -1,5 +1,6 @@
 import { imageLoadReducer } from "@krew/ui-shared/image"
 import { describe, expect, it } from "vitest"
+
 import { initialImageState } from "./image-state"
 
 describe("image load state machine", () => {

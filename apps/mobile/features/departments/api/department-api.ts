@@ -1,4 +1,3 @@
-import { apiClient, apiResponse, type ApiClient } from "@/lib/api-client"
 import type {
   ArchiveDepartmentInput,
   ArchiveDepartmentResponse,
@@ -13,6 +12,8 @@ import type {
   UpdateDepartmentInput,
 } from "@krew/contracts-department"
 import type { DesignationSummaryResponse } from "@krew/contracts-designation"
+
+import { apiClient, apiResponse, type ApiClient } from "@/lib/api-client"
 
 export function createDepartmentApi(client: ApiClient = apiClient) {
   return {

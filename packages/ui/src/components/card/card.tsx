@@ -5,6 +5,7 @@ import {
   type CardVariant,
 } from "@krew/ui-shared/card"
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 import {
   Typography,
@@ -47,7 +48,7 @@ function CardTitle({
       as={as}
       variant={variant}
       color={color}
-      className={cn("tracking-tight font-semibold", className)}
+      className={cn("font-semibold tracking-tight", className)}
       {...props}
     >
       {children}
@@ -127,7 +128,7 @@ function CardRoot({
     <div
       ref={ref}
       className={cn(
-        "rounded-card border transition-colors flex flex-col gap-3",
+        "flex flex-col gap-3 rounded-card border transition-colors",
         CARD_VARIANT_CLASSES[variant],
         CARD_PADDING_CLASSES[padding],
         className

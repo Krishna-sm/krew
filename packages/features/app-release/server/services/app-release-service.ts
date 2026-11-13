@@ -1,4 +1,5 @@
 import type { AppPlatform, AppRelease } from "@krew/contracts-app-release"
+
 import type { ReleaseProvider } from "../providers/release-provider"
 
 const CACHE_TTL_MS = 5 * 60_000

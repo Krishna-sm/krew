@@ -3,6 +3,7 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 import { Switch } from "./switch"
 
 declare global {
@@ -27,7 +28,7 @@ describe("Switch (Web - SSR)", () => {
 
     expect(html).toContain('role="switch"')
     expect(html).toContain('aria-checked="true"')
-    expect(html).toContain("data-[checked]:bg-brand-strong")
+    expect(html).toContain("data-checked:bg-brand-strong")
     expect(html).toContain("data-checked")
   })
 
@@ -35,8 +36,8 @@ describe("Switch (Web - SSR)", () => {
     const html = renderToString(<Switch disabled />)
 
     expect(html).toContain('aria-disabled="true"')
-    expect(html).toContain("data-[disabled]:opacity-50")
-    expect(html).toContain("data-[disabled]:cursor-not-allowed")
+    expect(html).toContain("data-disabled:opacity-50")
+    expect(html).toContain("data-disabled:cursor-not-allowed")
     expect(html).toContain("data-disabled")
     expect(html).toContain('tabindex="-1"')
   })

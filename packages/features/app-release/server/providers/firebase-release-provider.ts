@@ -2,6 +2,7 @@ import type { AppPlatform, AppRelease } from "@krew/contracts-app-release"
 import { DomainError } from "@krew/infra/errors"
 import { importPKCS8, SignJWT } from "jose"
 import { z } from "zod"
+
 import type { ReleaseProvider } from "./release-provider"
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token"

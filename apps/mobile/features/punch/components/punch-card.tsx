@@ -2,6 +2,7 @@ import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
 import { Typography } from "@krew/ui-native/components/typography"
 import { View } from "react-native"
+
 import { usePunchCard } from "../hooks/use-punch-card"
 import { PunchProgressRing } from "./punch-progress-ring"
 
@@ -47,7 +48,7 @@ export function PunchCard({
       </Typography>
 
       <View className="mt-4 flex-row items-center justify-between">
-        <View className="flex-1 pr-3 flex-col justify-between">
+        <View className="flex-1 flex-col justify-between pr-3">
           <View className="mb-4 flex-row items-center justify-between gap-4">
             <View>
               <Typography variant="caption-12" color="text-muted">
@@ -84,7 +85,7 @@ export function PunchCard({
             loading={isBusy}
             disabled={!isOnline || isBusy}
             onPress={handlePunch}
-            className="rounded-sheet w-full"
+            className="w-full rounded-sheet"
             testID={`${testID}-action-button`}
           >
             {isPunchedIn

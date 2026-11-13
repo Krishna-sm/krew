@@ -1,8 +1,9 @@
-import { apiClient, apiResponse, type ApiClient } from "@/lib/api-client"
 import type {
   AppPlatform,
   LatestReleaseResponse,
 } from "@krew/contracts-app-release"
+
+import { apiClient, apiResponse, type ApiClient } from "@/lib/api-client"
 
 export function createAppReleaseApi(client: ApiClient = apiClient) {
   return {

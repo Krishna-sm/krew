@@ -1,6 +1,7 @@
 import { DomainError } from "@krew/infra/errors"
 import { exportPKCS8, generateKeyPair, jwtVerify, type CryptoKey } from "jose"
 import { beforeAll, describe, expect, it } from "vitest"
+
 import { FirebaseReleaseProvider } from "./firebase-release-provider"
 
 const CLIENT_EMAIL = "releases@krew-dev.iam.gserviceaccount.com"

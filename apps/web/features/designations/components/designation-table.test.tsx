@@ -5,6 +5,7 @@ import { LocalsProvider } from "@krew/locals/client"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { DesignationTable } from "./designation-table"
 
 describe("DesignationTable", () => {

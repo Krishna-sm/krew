@@ -5,6 +5,7 @@ import type { EmailMessage, EmailSender } from "@krew/email"
 import { DomainError } from "@krew/infra/errors"
 import { eq } from "drizzle-orm"
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
+
 import { createAuth, OTP, type Auth } from "./auth"
 import { createEmailOtpSender } from "./otp-sender"
 

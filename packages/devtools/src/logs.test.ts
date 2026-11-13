@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { formatRecord, matchesFilter, parseLogLine } from "./logs"
 
 const line = (record: object) => JSON.stringify(record)

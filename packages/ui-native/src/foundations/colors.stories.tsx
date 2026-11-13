@@ -6,6 +6,7 @@ import {
 } from "@krew/ui-shared/tokens"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { ScrollView, View } from "react-native"
+
 import { Typography } from "../components/typography"
 
 const COLOR_BG_CLASSES: Record<ColorName, string> = {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { renderEmail } from "./templates"
 
 const props = { name: "Asha Rao", code: "482913", expiresInMinutes: 10 }

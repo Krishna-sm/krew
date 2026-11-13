@@ -3,6 +3,7 @@ import { DEFAULT_SUPER_ADMIN, seedSuperAdmin } from "@krew/db/seed/super-admin"
 import { createTestDatabase, type TestDatabase } from "@krew/db/testing"
 import { eq } from "drizzle-orm"
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
+
 import { createAuth, OTP, type Auth } from "./auth"
 import type { OtpMessage } from "./otp-sender"
 

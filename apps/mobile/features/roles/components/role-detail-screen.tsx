@@ -10,6 +10,7 @@ import { Switch } from "@krew/ui-native/components/switch"
 import { Typography } from "@krew/ui-native/components/typography"
 import { ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+
 import { useRoleDetail } from "../hooks/use-role-detail"
 import type { RoleDetailScreenProps } from "../types"
 import { DeleteRoleAlert } from "./delete-role-alert"
@@ -79,7 +80,7 @@ export function RoleDetailScreen(props: RoleDetailScreenProps) {
       </Header>
 
       {isLoading && !role ? (
-        <View className="p-4 gap-4">
+        <View className="gap-4 p-4">
           <Skeleton className="h-16 w-full rounded-card" />
           <Skeleton className="h-48 w-full rounded-card" />
           <Skeleton className="h-48 w-full rounded-card" />

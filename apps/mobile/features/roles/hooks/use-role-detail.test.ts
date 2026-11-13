@@ -1,6 +1,7 @@
 import type { RoleSummaryResponse } from "@krew/contracts-access-control"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
 import { useRoleDetail } from "./use-role-detail"
 
 const mockUseRolesQuery = vi.fn()

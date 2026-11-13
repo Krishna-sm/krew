@@ -4,6 +4,7 @@ import { focusManager, onlineManager, QueryClient } from "@tanstack/react-query"
 import { nativeApplicationVersion } from "expo-application"
 import Constants from "expo-constants"
 import { AppState, type AppStateStatus, Platform } from "react-native"
+
 import {
   getIsOnline,
   subscribeNetworkState,

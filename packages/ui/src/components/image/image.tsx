@@ -6,6 +6,7 @@ import {
   type ImageRadius,
 } from "@krew/ui-shared/image"
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 import { Icon } from "../icon"
 import { Skeleton } from "../skeleton"
@@ -35,7 +36,8 @@ export type ImageProps = ImageLayout & {
   priority?: boolean
   placeholder?: React.ReactNode
   errorFallback?:
-    React.ReactNode | ((context: { retry: () => void }) => React.ReactNode)
+    | React.ReactNode
+    | ((context: { retry: () => void }) => React.ReactNode)
   onLoad?: () => void
   onError?: (error: unknown) => void
   className?: string

@@ -1,8 +1,10 @@
 "use client"
 
-import { authClient } from "@/lib/use-auth"
 import { normalizeToE164 } from "@krew/infra/phoneNumber"
 import { useRouter } from "next/navigation"
+
+import { authClient } from "@/lib/use-auth"
+
 import { useAuthFlow } from "../context/auth-flow-context"
 import { createAuthGateway } from "../lib/auth-gateway"
 import { LoginScreen } from "./login-screen"

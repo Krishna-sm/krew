@@ -6,6 +6,7 @@ import {
 import { Image as ExpoImage } from "expo-image"
 import * as React from "react"
 import { StyleSheet, View } from "react-native"
+
 import { useReducedMotion } from "../hooks/use-reduced-motion"
 import { Icon } from "./icon"
 import { hasImageSource, initialImageState } from "./image-state"
@@ -26,7 +27,8 @@ export type ImageProps = ImageLayout & {
   priority?: boolean
   placeholder?: React.ReactNode
   errorFallback?:
-    React.ReactNode | ((context: { retry: () => void }) => React.ReactNode)
+    | React.ReactNode
+    | ((context: { retry: () => void }) => React.ReactNode)
   onLoad?: () => void
   onError?: (error: unknown) => void
   recyclingKey?: string

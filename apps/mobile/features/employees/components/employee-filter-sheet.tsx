@@ -1,5 +1,3 @@
-import { useDepartmentsQuery } from "@/features/departments"
-import { useDesignationsQuery } from "@/features/designations"
 import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
 import { useT } from "@krew/locals/client"
 import { BottomSheet } from "@krew/ui-native/components/bottom-sheet"
@@ -8,6 +6,10 @@ import { Chip } from "@krew/ui-native/components/chip"
 import { Typography } from "@krew/ui-native/components/typography"
 import * as React from "react"
 import { ScrollView, View } from "react-native"
+
+import { useDepartmentsQuery } from "@/features/departments"
+import { useDesignationsQuery } from "@/features/designations"
+
 import type { EmployeeStatusTab } from "../types"
 
 export interface EmployeeFilterSheetProps {

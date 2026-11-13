@@ -6,6 +6,7 @@ import type {
   UpdateDesignationInput,
 } from "@krew/contracts-designation"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+
 import { designationApi } from "./designation-api"
 
 export const designationKeys = {

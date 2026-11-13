@@ -2,6 +2,7 @@ import { appendFile, readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { text } from "node:stream/consumers"
 import { parseArgs } from "node:util"
+
 import {
   closedIssueNumbers,
   GATE_STEPS,

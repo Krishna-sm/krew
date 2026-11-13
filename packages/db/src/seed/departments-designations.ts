@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm"
+
 import type { Database } from "../index"
 import { department } from "../schema/department"
 import { designation } from "../schema/designation"

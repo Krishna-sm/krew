@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { CHIP_SIZES, CHIP_VARIANTS } from "./index"
 
 describe("Chip shared types and constants", () => {

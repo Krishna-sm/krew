@@ -11,6 +11,7 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core"
+
 import { commonColumns } from "../utils/common"
 import { user } from "./user"
 

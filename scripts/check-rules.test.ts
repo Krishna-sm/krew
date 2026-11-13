@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { lintSource } from "./check-rules"
 
 describe("Architectural AST Rules (check-rules)", () => {

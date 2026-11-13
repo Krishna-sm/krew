@@ -1,11 +1,6 @@
 "use client"
 
 import {
-  useDepartmentDesignationsQuery,
-  useDepartmentsQuery,
-} from "@/features/departments/api"
-import { rolesQuery } from "@/features/roles/api"
-import {
   createEmployeeSchema,
   DEFAULT_EMPLOYEE_ROLE_ID,
   employeeFormMessages,
@@ -35,6 +30,13 @@ import { useQuery } from "@tanstack/react-query"
 import * as React from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { z } from "zod"
+
+import {
+  useDepartmentDesignationsQuery,
+  useDepartmentsQuery,
+} from "@/features/departments/api"
+import { rolesQuery } from "@/features/roles/api"
+
 import { useEmployeeApi } from "../api/employee-api"
 
 export interface EmployeeFormProps {
@@ -390,7 +392,7 @@ export function EmployeeForm({
       id={formId}
       noValidate
       onSubmit={handleSubmit(onFormSubmit)}
-      className="flex flex-col flex-1 min-h-0 gap-6"
+      className="flex min-h-0 flex-1 flex-col gap-6"
     >
       {!hideHeader && (
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -401,7 +403,7 @@ export function EmployeeForm({
                 variant="ghost"
                 size="sm"
                 onClick={onBack}
-                className="h-9 w-9 p-0 text-text-muted hover:text-text shrink-0"
+                className="h-9 w-9 shrink-0 p-0 text-text-muted hover:text-text"
                 aria-label={t("employee.title")}
                 data-testid="employee-form-back"
               >
@@ -423,7 +425,7 @@ export function EmployeeForm({
             )}
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex shrink-0 items-center gap-3">
             <Button
               type="button"
               variant="secondary"
@@ -446,11 +448,11 @@ export function EmployeeForm({
         </div>
       )}
 
-      <div className="w-full bg-surface p-6 rounded-card space-y-6">
+      <div className="w-full space-y-6 rounded-card bg-surface p-6">
         {serverError && (
           <div
             role="alert"
-            className="flex items-center gap-2 rounded-card bg-status-rejected/10 p-3 text-body-14 text-status-rejected border border-status-rejected/20"
+            className="flex items-center gap-2 rounded-card border border-status-rejected/20 bg-status-rejected/10 p-3 text-body-14 text-status-rejected"
           >
             <Icon name="WarningCircle" size="sm" color="status-rejected" />
             <Typography

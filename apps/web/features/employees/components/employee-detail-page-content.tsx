@@ -1,10 +1,5 @@
 "use client"
 
-import { Avatar } from "@/components/avatar"
-import { useDepartmentsQuery } from "@/features/departments/api"
-import { useDesignationsQuery } from "@/features/designations/api"
-import { rolesQuery } from "@/features/roles/api"
-import { HasPermission } from "@/lib/access-control"
 import { formatDisplayDate } from "@krew/infra/date"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
@@ -18,6 +13,13 @@ import { Typography } from "@krew/ui/components/typography"
 import { useQuery } from "@tanstack/react-query"
 import { useParams, useRouter } from "next/navigation"
 import * as React from "react"
+
+import { Avatar } from "@/components/avatar"
+import { useDepartmentsQuery } from "@/features/departments/api"
+import { useDesignationsQuery } from "@/features/designations/api"
+import { rolesQuery } from "@/features/roles/api"
+import { HasPermission } from "@/lib/access-control"
+
 import {
   useArchiveEmployeeMutation,
   useEmployeeQuery,
@@ -132,7 +134,7 @@ export function EmployeeDetailPageContent({
         </div>
       }
     >
-      <div className="flex flex-col flex-1 min-h-0 overflow-y-auto p-6 gap-6 w-full">
+      <div className="flex min-h-0 w-full flex-1 flex-col gap-6 overflow-y-auto p-6">
         {employeeQuery.isLoading ? (
           <div className="w-full space-y-4">
             <Skeleton className="h-10 w-48" />
@@ -140,7 +142,7 @@ export function EmployeeDetailPageContent({
             <Skeleton className="h-60 w-full" />
           </div>
         ) : employeeQuery.isError || !employeeQuery.data ? (
-          <div className="flex flex-col flex-1 min-h-0 items-center justify-center p-6">
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-6">
             <EmptyState
               variant="transparent"
               media="not-found"
@@ -163,7 +165,7 @@ export function EmployeeDetailPageContent({
                   variant="ghost"
                   size="sm"
                   onClick={handleBack}
-                  className="h-9 w-9 p-0 text-text-muted hover:text-text shrink-0"
+                  className="h-9 w-9 shrink-0 p-0 text-text-muted hover:text-text"
                   aria-label={t("employee.title")}
                   data-testid="employee-detail-back"
                 >
@@ -174,7 +176,7 @@ export function EmployeeDetailPageContent({
                 </Typography>
               </div>
 
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex shrink-0 items-center gap-3">
                 {employeeQuery.data.archivedAt ? (
                   <HasPermission
                     resource="employees"
@@ -239,7 +241,7 @@ export function EmployeeDetailPageContent({
                 name={employeeQuery.data.name}
                 size="lg"
               />
-              <div className="flex flex-col min-w-0 gap-1">
+              <div className="flex min-w-0 flex-col gap-1">
                 <Typography
                   as="h2"
                   variant="heading-20"
@@ -256,7 +258,7 @@ export function EmployeeDetailPageContent({
                 >
                   {employeeQuery.data.email}
                 </Typography>
-                <div className="flex items-center gap-2 mt-2">
+                <div className="mt-2 flex items-center gap-2">
                   <Badge
                     variant={
                       employeeQuery.data.archivedAt ? "neutral" : "success"
@@ -279,7 +281,7 @@ export function EmployeeDetailPageContent({
             </div>
 
             {employeeQuery.data.archivedAt && (
-              <div className="rounded-card border border-status-rejected-bg bg-status-rejected-bg/20 p-4 space-y-2">
+              <div className="space-y-2 rounded-card border border-status-rejected-bg bg-status-rejected-bg/20 p-4">
                 <div className="flex items-center gap-2">
                   <Icon name="XCircle" size="sm" color="status-rejected" />
                   <Typography
@@ -301,13 +303,13 @@ export function EmployeeDetailPageContent({
               </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="rounded-card border border-border bg-surface p-6 space-y-4">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="space-y-4 rounded-card border border-border bg-surface p-6">
                 <Typography
                   as="h3"
                   variant="caption-12-medium"
                   color="text-muted"
-                  className="uppercase tracking-wider"
+                  className="tracking-wider uppercase"
                 >
                   {t("employee.detail.personalInfo")}
                 </Typography>
@@ -326,7 +328,7 @@ export function EmployeeDetailPageContent({
                       as="span"
                       variant="body-14-medium"
                       color="text"
-                      className="block mt-0.5"
+                      className="mt-0.5 block"
                     >
                       {employeeQuery.data.name}
                     </Typography>
@@ -345,7 +347,7 @@ export function EmployeeDetailPageContent({
                       as="span"
                       variant="body-14"
                       color="text"
-                      className="block mt-0.5"
+                      className="mt-0.5 block"
                     >
                       {employeeQuery.data.phoneNumber}
                     </Typography>
@@ -364,7 +366,7 @@ export function EmployeeDetailPageContent({
                       as="span"
                       variant="body-14"
                       color="text"
-                      className="block mt-0.5"
+                      className="mt-0.5 block"
                     >
                       {employeeQuery.data.email}
                     </Typography>
@@ -372,12 +374,12 @@ export function EmployeeDetailPageContent({
                 </div>
               </div>
 
-              <div className="rounded-card border border-border bg-surface p-6 space-y-4">
+              <div className="space-y-4 rounded-card border border-border bg-surface p-6">
                 <Typography
                   as="h3"
                   variant="caption-12-medium"
                   color="text-muted"
-                  className="uppercase tracking-wider"
+                  className="tracking-wider uppercase"
                 >
                   {t("employee.detail.workInfo")}
                 </Typography>
@@ -396,7 +398,7 @@ export function EmployeeDetailPageContent({
                       as="span"
                       variant="body-14-medium"
                       color="text"
-                      className="block mt-0.5"
+                      className="mt-0.5 block"
                     >
                       {departmentName ?? t("employee.table.noDepartment")}
                     </Typography>
@@ -415,7 +417,7 @@ export function EmployeeDetailPageContent({
                       as="span"
                       variant="body-14-medium"
                       color="text"
-                      className="block mt-0.5"
+                      className="mt-0.5 block"
                     >
                       {designationName ?? t("employee.table.noDesignation")}
                     </Typography>
@@ -434,7 +436,7 @@ export function EmployeeDetailPageContent({
                       as="span"
                       variant="body-14"
                       color="text"
-                      className="block mt-0.5"
+                      className="mt-0.5 block"
                     >
                       {roleName ?? employeeQuery.data.roleId}
                     </Typography>
@@ -453,7 +455,7 @@ export function EmployeeDetailPageContent({
                       as="span"
                       variant="body-14"
                       color="text"
-                      className="block mt-0.5"
+                      className="mt-0.5 block"
                     >
                       {formatDisplayDate(employeeQuery.data.createdAt)}
                     </Typography>

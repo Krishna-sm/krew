@@ -1,5 +1,6 @@
 import type { Logger } from "@krew/infra/o11y"
 import type { MiddlewareHandler } from "hono"
+
 import type { PublicEnv } from "../types"
 
 /** One log line per request, written once the error handler has set the status. */

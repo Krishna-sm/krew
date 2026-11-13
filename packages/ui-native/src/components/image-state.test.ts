@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { hasImageSource, initialImageState } from "./image-state"
 
 const none = new Set<string>()

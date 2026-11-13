@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
+
 import {
   CLOSED_GATE,
   type LocationAccess,

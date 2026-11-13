@@ -133,7 +133,7 @@ export function ArchiveDesignationDialog({
   return (
     <Modal open={open} onOpenChange={handleClose}>
       <Modal.Backdrop />
-      <Modal.Content className="sm:w-[32rem] sm:min-w-lg sm:max-w-xl">
+      <Modal.Content className="sm:w-lg sm:max-w-xl sm:min-w-lg">
         <Modal.Header>
           <div className="flex items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-button bg-status-rejected-bg text-status-rejected">

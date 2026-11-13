@@ -1,6 +1,5 @@
 "use client"
 
-import { usePermissions } from "@/lib/access-control"
 import {
   ACTIONS,
   RESOURCES,
@@ -18,6 +17,9 @@ import { useT } from "@krew/locals/client"
 import { toast } from "@krew/ui/components/toast"
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import * as React from "react"
+
+import { usePermissions } from "@/lib/access-control"
+
 import {
   createRoleApi,
   rolePoliciesQuery,

@@ -1,3 +1,12 @@
+import {
+  formatPhoneNumber,
+  normalizeToE164,
+  type SupportedCountryCode,
+} from "@krew/infra/phoneNumber"
+import { toast } from "@krew/ui-native/components/toast"
+import { router, useLocalSearchParams } from "expo-router"
+import * as React from "react"
+
 import { VerifyOtpScreen } from "@/features/auth/components/verify-otp-screen"
 import {
   AUTH_SUCCESS_MESSAGES,
@@ -12,14 +21,6 @@ import {
   useNetworkStatus,
 } from "@/features/network"
 import { authClient } from "@/lib/auth-client"
-import {
-  formatPhoneNumber,
-  normalizeToE164,
-  type SupportedCountryCode,
-} from "@krew/infra/phoneNumber"
-import { toast } from "@krew/ui-native/components/toast"
-import { router, useLocalSearchParams } from "expo-router"
-import * as React from "react"
 
 export default function VerifyOtpRoute() {
   const { isOnline, status, retry } = useNetworkStatus()

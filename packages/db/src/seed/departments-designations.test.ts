@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import {
   RAW_DEPARTMENT_NAMES,
   RAW_DESIGNATION_NAMES,

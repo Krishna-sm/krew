@@ -2,6 +2,7 @@ import type { BadgeVariant } from "@krew/ui-shared/badge"
 import type { IconSize } from "@krew/ui-shared/icon"
 import type { ColorName } from "@krew/ui-shared/tokens"
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 import { Icon, type IconName } from "../icon"
 import { Typography } from "../typography"
@@ -55,7 +56,7 @@ function BadgeDot({ className, ...props }: BadgeDotProps) {
   return (
     <span
       className={cn(
-        "h-1.5 w-1.5 rounded-full shrink-0",
+        "h-1.5 w-1.5 shrink-0 rounded-full",
         context.dotClass,
         className
       )}
@@ -80,7 +81,7 @@ function BadgeLabel({ className, children, ...props }: BadgeLabelProps) {
       as="span"
       variant="caption-12-medium"
       color={context.textColor}
-      className={cn("truncate font-medium leading-none", className)}
+      className={cn("truncate leading-none font-medium", className)}
       {...props}
     >
       {children}
@@ -133,7 +134,7 @@ function BadgeRoot({
       <span
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-center gap-1.5 h-6 px-2 py-0.5 rounded-chip select-none",
+          "inline-flex h-6 items-center justify-center gap-1.5 rounded-chip px-2 py-0.5 select-none",
           BADGE_VARIANT_CLASSES[variant],
           className
         )}

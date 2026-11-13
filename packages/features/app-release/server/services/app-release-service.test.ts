@@ -1,5 +1,6 @@
 import type { AppRelease } from "@krew/contracts-app-release"
 import { describe, expect, it } from "vitest"
+
 import type { ReleaseProvider } from "../providers/release-provider"
 import { AppReleaseService } from "./app-release-service"
 

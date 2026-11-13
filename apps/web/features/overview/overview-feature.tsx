@@ -158,9 +158,9 @@ const RECENT_ACTIVITIES: ActivityItem[] = [
 
 export function OverviewFeature() {
   return (
-    <div className="flex flex-col flex-1 min-h-0 overflow-visible md:overflow-hidden">
+    <div className="flex min-h-0 flex-1 flex-col overflow-visible md:overflow-hidden">
       {/* Feature Header */}
-      <div className="shrink-0 px-5 sm:px-6 py-4 sm:py-5 border-b border-border/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-surface z-10">
+      <div className="z-10 flex shrink-0 flex-col gap-3 border-b border-border/70 bg-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
         <div className="flex flex-col gap-0.5">
           <Typography
             as="h1"
@@ -175,7 +175,7 @@ export function OverviewFeature() {
           </Typography>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex shrink-0 items-center gap-2.5">
           <Button variant="ghost" size="sm">
             {HEADER_STRINGS.exportReport}
           </Button>
@@ -186,7 +186,7 @@ export function OverviewFeature() {
       {/* Feature Content: Scrolls naturally on mobile, isolated scroll container on desktop */}
       <div
         tabIndex={0}
-        className="flex-1 min-h-0 overflow-visible md:overflow-y-auto p-4 sm:p-6 outline-none focus-visible:ring-1 focus-visible:ring-brand/30 space-y-6"
+        className="min-h-0 flex-1 space-y-6 overflow-visible p-4 outline-none focus-visible:ring-1 focus-visible:ring-brand/30 sm:p-6 md:overflow-y-auto"
       >
         {/* Metric Summary Cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -219,7 +219,7 @@ export function OverviewFeature() {
                   className="flex items-center justify-between py-3.5 first:pt-0 last:pb-0"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex size-9 items-center justify-center rounded-full bg-brand-soft text-brand-text font-medium text-caption-12">
+                    <div className="flex size-9 items-center justify-center rounded-full bg-brand-soft text-caption-12 font-medium text-brand-text">
                       {item.initial}
                     </div>
                     <div className="flex flex-col">

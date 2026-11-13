@@ -28,7 +28,7 @@ Run from the repo root. Use `bun`/`bunx`, never npm or yarn.
 
 ```sh
 bun install
-bun run format:check          # prettier
+bun run format:check          # oxfmt
 bun run check:deps            # shared versions go through the Bun catalog
 bun run check:components-doc  # every component has a docs/components.md section; web ones also a story, .mdx and test (pre-commit runs it)
 bun run lint

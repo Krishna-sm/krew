@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { getOppositeSide, parsePlacement, toPlacement } from "./index"
 
 describe("popover shared utilities", () => {

@@ -13,6 +13,7 @@ import { Icon } from "@krew/ui/components/icon"
 import { Popover } from "@krew/ui/components/popover"
 import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
+
 import { Avatar } from "../../../components/avatar"
 
 export interface DepartmentTableProps {
@@ -63,7 +64,7 @@ function DepartmentRowActions({
         <Popover.Positioner side="bottom" align="end" sideOffset={4}>
           <Popover.Popup
             showPlacement={false}
-            className="z-50 min-w-36 rounded-button border border-border bg-surface p-1 shadow-lg outline-none flex flex-col gap-0.5"
+            className="z-50 flex min-w-36 flex-col gap-0.5 rounded-button border border-border bg-surface p-1 shadow-lg outline-none"
           >
             <Button
               variant="ghost"
@@ -72,7 +73,7 @@ function DepartmentRowActions({
                 setOpen(false)
                 onEdit(department)
               }}
-              className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-text hover:bg-bg rounded-[8px]"
+              className="flex h-9 w-full items-center justify-start gap-2 rounded-lg px-3 text-caption-12-medium text-text hover:bg-bg"
             >
               <Icon name="PencilSimple" size="sm" color="text-muted" />
               {t("common.actions.edit")}
@@ -86,7 +87,7 @@ function DepartmentRowActions({
                   setOpen(false)
                   onTransferMembers(department)
                 }}
-                className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-text hover:bg-bg rounded-[8px]"
+                className="flex h-9 w-full items-center justify-start gap-2 rounded-lg px-3 text-caption-12-medium text-text hover:bg-bg"
               >
                 <Icon name="UsersThree" size="sm" color="text-muted" />
                 {t("common.actions.transfer")}
@@ -100,7 +101,7 @@ function DepartmentRowActions({
                 setOpen(false)
                 onArchive(department)
               }}
-              className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-status-rejected hover:bg-status-rejected-bg rounded-[8px]"
+              className="flex h-9 w-full items-center justify-start gap-2 rounded-lg px-3 text-caption-12-medium text-status-rejected hover:bg-status-rejected-bg"
             >
               <Icon name="XCircle" size="sm" className="text-status-rejected" />
               {t("common.actions.archive")}
@@ -213,7 +214,7 @@ export function DepartmentTable({
                   e.stopPropagation()
                   onViewMembers(dept)
                 }}
-                className="h-auto px-1.5 py-0.5 text-body-14 text-text hover:text-brand-text font-medium"
+                className="h-auto px-1.5 py-0.5 text-body-14 font-medium text-text hover:text-brand-text"
               >
                 {dept.memberCount}
               </Button>
@@ -298,25 +299,25 @@ export function DepartmentTable({
       return (
         <div
           onClick={() => handleRowClick(dept)}
-          className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-xs cursor-pointer hover:border-brand-border"
+          className="hover:border-brand-border flex cursor-pointer flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-xs"
         >
           {/* Top row: Name, code, status, and 3-dot (if active) */}
           <div className="flex items-start justify-between gap-2">
             <div className="flex flex-col gap-0.5">
               <Typography
                 variant="body-14-medium"
-                className="text-text font-semibold capitalize"
+                className="font-semibold text-text capitalize"
               >
                 {dept.name}
               </Typography>
               <Typography
                 variant="caption-12"
-                className="text-text-muted font-mono"
+                className="font-mono text-text-muted"
               >
                 {dept.code}
               </Typography>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex shrink-0 items-center gap-2">
               {isArchived ? (
                 <Badge variant="neutral">
                   <Badge.Dot />
@@ -341,7 +342,7 @@ export function DepartmentTable({
           </div>
 
           {/* Middle: Lead & Members count without text */}
-          <div className="flex items-center justify-between text-body-14 text-text py-2 border-y border-border/60">
+          <div className="flex items-center justify-between border-y border-border/60 py-2 text-body-14 text-text">
             <div>
               {dept.lead ? (
                 <div className="flex items-center gap-2">
@@ -369,7 +370,7 @@ export function DepartmentTable({
               </Typography>
               <Typography
                 variant="caption-12-medium"
-                className="text-text font-semibold"
+                className="font-semibold text-text"
               >
                 {dept.memberCount}
               </Typography>
@@ -400,8 +401,8 @@ export function DepartmentTable({
   )
 
   const emptyState = (
-    <div className="flex flex-col items-center justify-center gap-2 py-12 rounded-card border border-border bg-surface">
-      <div className="flex size-12 items-center justify-center rounded-button bg-bg text-text-muted border border-border">
+    <div className="flex flex-col items-center justify-center gap-2 rounded-card border border-border bg-surface py-12">
+      <div className="flex size-12 items-center justify-center rounded-button border border-border bg-bg text-text-muted">
         <Icon name="UsersThree" size="md" color="text-muted" />
       </div>
       <Typography as="span" variant="body-14-medium" color="text">

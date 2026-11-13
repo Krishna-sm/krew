@@ -12,6 +12,7 @@ import {
   View,
   type ViewStyle,
 } from "react-native"
+
 import { useReducedMotion } from "../hooks/use-reduced-motion"
 import { useScreenReaderEnabled } from "../hooks/use-screen-reader-enabled"
 import {

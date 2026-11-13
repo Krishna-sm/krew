@@ -6,6 +6,7 @@ import {
   View,
   type ViewProps,
 } from "react-native"
+
 import { Typography } from "./typography"
 
 export interface RadioGroupProps<T extends string = string> extends ViewProps {

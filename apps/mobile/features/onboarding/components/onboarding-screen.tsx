@@ -1,4 +1,3 @@
-import { BRAND } from "@/lib/brand"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
 import { Carousel } from "@krew/ui-native/components/carousel"
@@ -11,6 +10,9 @@ import {
 } from "@krew/ui-native/illustration"
 import { View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+
+import { BRAND } from "@/lib/brand"
+
 import type { OnboardingScreenProps, OnboardingSlide } from "../types"
 
 export const ONBOARDING_AUTO_PLAY_MS = 4000

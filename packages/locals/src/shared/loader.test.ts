@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest"
+
 import { globalResourceCache } from "./cache"
 import { loadNamespace, preloadNamespaces } from "./loader"
 import type { Locale } from "./locales"

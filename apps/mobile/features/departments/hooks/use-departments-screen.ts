@@ -1,5 +1,6 @@
 import { useT } from "@krew/locals/client"
 import * as React from "react"
+
 import { useDepartmentsQuery } from "../api/department-queries"
 import type { AppliedFilterItem } from "../components/applied-filter-chips"
 import type { DepartmentStatusTab, DepartmentSummaryResponse } from "../types"

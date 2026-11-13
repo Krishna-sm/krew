@@ -1,5 +1,6 @@
 import { join } from "node:path"
 import { parseArgs } from "node:util"
+
 import { openDatabase } from "../database"
 import {
   compareMigrations,

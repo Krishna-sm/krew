@@ -6,6 +6,7 @@ import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { APIError, createAuthMiddleware } from "better-auth/api"
 import { phoneNumber } from "better-auth/plugins"
+
 import { findActiveUserByPhone } from "./active-user"
 import type { OtpSender } from "./otp-sender"
 

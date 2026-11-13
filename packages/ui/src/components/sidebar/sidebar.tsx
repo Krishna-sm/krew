@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 import { Button } from "../button"
 import { Icon } from "../icon"
@@ -171,7 +172,7 @@ function SidebarRoot({ className, children, ...props }: SidebarProps) {
         data-collapsed={collapsed ? "" : undefined}
         aria-label="Sidebar"
         className={cn(
-          "hidden md:flex flex-col shrink-0 h-full bg-surface border-r border-border transition-all duration-200 ease-in-out select-none overflow-hidden",
+          "hidden h-full shrink-0 flex-col overflow-hidden border-r border-border bg-surface transition-all duration-200 ease-in-out select-none md:flex",
           collapsed ? "w-16" : "w-64",
           className
         )}
@@ -185,10 +186,10 @@ function SidebarRoot({ className, children, ...props }: SidebarProps) {
         data-sidebar="mobile-drawer"
         data-mobile-open={mobileOpen ? "" : undefined}
         className={cn(
-          "md:hidden fixed inset-0 z-50 transition-opacity duration-200",
+          "fixed inset-0 z-50 transition-opacity duration-200 md:hidden",
           mobileOpen
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0"
         )}
       >
         {/* Backdrop using design system standard overlay pattern (bg-overlay/45, no blur) */}
@@ -203,7 +204,7 @@ function SidebarRoot({ className, children, ...props }: SidebarProps) {
         <aside
           aria-label="Mobile Navigation"
           className={cn(
-            "relative z-10 flex flex-col w-72 max-w-[85vw] h-full bg-surface border-r border-border shadow-2xl transition-transform duration-200 ease-in-out",
+            "relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-border bg-surface shadow-2xl transition-transform duration-200 ease-in-out",
             mobileOpen ? "translate-x-0" : "-translate-x-full"
           )}
         >
@@ -228,7 +229,7 @@ function SidebarHeader({ className, children, ...props }: SidebarHeaderProps) {
     <div
       data-sidebar="header"
       className={cn(
-        "h-14 sm:h-16 shrink-0 border-b border-border flex items-center transition-all duration-200",
+        "flex h-14 shrink-0 items-center border-b border-border transition-all duration-200 sm:h-16",
         collapsed ? "justify-center px-1" : "justify-between px-3.5",
         className
       )}
@@ -249,7 +250,7 @@ function SidebarNav({ className, children, ...props }: SidebarNavProps) {
     <nav
       data-sidebar="nav"
       className={cn(
-        "flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-1.5 focus:outline-none",
+        "min-h-0 flex-1 space-y-1.5 overflow-y-auto px-3 py-3 focus:outline-none",
         className
       )}
       {...props}
@@ -288,10 +289,10 @@ function SidebarItem({
       aria-current={active ? "page" : undefined}
       title={typeof label === "string" ? label : undefined}
       className={cn(
-        "group relative flex w-full h-auto items-center gap-3 rounded-lg py-2 text-left font-normal transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+        "group relative flex h-auto w-full items-center gap-3 rounded-lg py-2 text-left font-normal transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
         collapsed ? "justify-center px-2" : "px-3",
         active
-          ? "bg-brand-soft text-brand-text font-semibold hover:bg-brand-soft hover:text-brand-text"
+          ? "bg-brand-soft font-semibold text-brand-text hover:bg-brand-soft hover:text-brand-text"
           : "text-text-muted hover:bg-bg hover:text-text",
         className
       )}
@@ -301,7 +302,7 @@ function SidebarItem({
         <Typography
           as="span"
           className={cn(
-            "shrink-0 transition-colors flex items-center justify-center",
+            "flex shrink-0 items-center justify-center transition-colors",
             active ? "text-brand-text" : "text-text-muted group-hover:text-text"
           )}
           aria-hidden="true"
@@ -313,13 +314,13 @@ function SidebarItem({
         <Typography
           as="span"
           variant="body-14"
-          className="flex-1 truncate tracking-tight text-left"
+          className="flex-1 truncate text-left tracking-tight"
         >
           {label}
         </Typography>
       )}
       {!collapsed && badge && (
-        <Typography as="span" className="shrink-0 flex items-center">
+        <Typography as="span" className="flex shrink-0 items-center">
           {badge}
         </Typography>
       )}
@@ -370,10 +371,10 @@ function SidebarGroup({
         title={typeof label === "string" ? label : undefined}
         onClick={toggle}
         className={cn(
-          "group relative flex w-full h-auto items-center gap-3 rounded-lg py-2 text-left font-normal transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+          "group relative flex h-auto w-full items-center gap-3 rounded-lg py-2 text-left font-normal transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
           collapsed ? "justify-center px-2" : "px-3",
           active
-            ? "bg-brand-soft text-brand-text font-semibold hover:bg-brand-soft hover:text-brand-text"
+            ? "bg-brand-soft font-semibold text-brand-text hover:bg-brand-soft hover:text-brand-text"
             : "text-text-muted hover:bg-bg hover:text-text"
         )}
       >
@@ -381,7 +382,7 @@ function SidebarGroup({
           <Typography
             as="span"
             className={cn(
-              "shrink-0 transition-colors flex items-center justify-center",
+              "flex shrink-0 items-center justify-center transition-colors",
               active
                 ? "text-brand-text"
                 : "text-text-muted group-hover:text-text"
@@ -396,7 +397,7 @@ function SidebarGroup({
             <Typography
               as="span"
               variant="body-14"
-              className="flex-1 truncate tracking-tight text-left"
+              className="flex-1 truncate text-left tracking-tight"
             >
               {label}
             </Typography>
@@ -417,7 +418,7 @@ function SidebarGroup({
       {!collapsed && isOpen && (
         <div
           data-sidebar="group-content"
-          className="relative ml-4 pl-3 border-l border-border/70 space-y-1 py-1"
+          className="relative ml-4 space-y-1 border-l border-border/70 py-1 pl-3"
         >
           {children}
         </div>
@@ -450,9 +451,9 @@ function SidebarSubItem({
       data-active={active ? "" : undefined}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group flex w-full h-auto items-center justify-between rounded-md px-2.5 py-1.5 text-left font-normal transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+        "group flex h-auto w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left font-normal transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
         active
-          ? "bg-brand-soft/80 text-brand-text font-medium hover:bg-brand-soft hover:text-brand-text"
+          ? "bg-brand-soft/80 font-medium text-brand-text hover:bg-brand-soft hover:text-brand-text"
           : "text-text-muted hover:bg-bg hover:text-text",
         className
       )}
@@ -462,7 +463,7 @@ function SidebarSubItem({
         {label}
       </Typography>
       {badge && (
-        <Typography as="span" className="shrink-0 flex items-center">
+        <Typography as="span" className="flex shrink-0 items-center">
           {badge}
         </Typography>
       )}
@@ -482,7 +483,7 @@ function SidebarFooter({ className, children, ...props }: SidebarFooterProps) {
     <div
       data-sidebar="footer"
       className={cn(
-        "shrink-0 border-t border-border p-3 flex items-center transition-all duration-200",
+        "flex shrink-0 items-center border-t border-border p-3 transition-all duration-200",
         collapsed ? "justify-center px-1" : "justify-between",
         className
       )}
@@ -549,7 +550,7 @@ function SidebarTrigger({
         aria-label="Open navigation menu"
         onClick={toggleMobileOpen}
         className={cn(
-          "md:hidden size-8 p-0 text-text-muted hover:text-text",
+          "size-8 p-0 text-text-muted hover:text-text md:hidden",
           className
         )}
         {...props}
@@ -570,7 +571,7 @@ function SidebarTrigger({
         aria-label="Open navigation menu"
         onClick={toggleMobileOpen}
         className={cn(
-          "md:hidden size-8 p-0 text-text-muted hover:text-text",
+          "size-8 p-0 text-text-muted hover:text-text md:hidden",
           className
         )}
         {...props}
@@ -587,7 +588,7 @@ function SidebarTrigger({
         title="Collapse sidebar (⌘B)"
         onClick={toggleCollapsed}
         className={cn(
-          "hidden md:inline-flex size-8 p-0 text-text-muted hover:text-text",
+          "hidden size-8 p-0 text-text-muted hover:text-text md:inline-flex",
           collapsed && "md:hidden",
           className
         )}
@@ -622,7 +623,7 @@ function SidebarMobileTrigger({
       aria-label="Open navigation menu"
       onClick={toggleMobileOpen}
       className={cn(
-        "md:hidden size-8 p-0 text-text-muted hover:text-text",
+        "size-8 p-0 text-text-muted hover:text-text md:hidden",
         className
       )}
       {...props}
@@ -678,7 +679,7 @@ function SidebarBrand({
         id={id}
         style={style}
         className={cn(
-          "group relative flex size-9 p-0 items-center justify-center rounded-xl transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-brand/40 select-none",
+          "group relative flex size-9 items-center justify-center rounded-xl p-0 transition-all duration-150 outline-none select-none focus-visible:ring-2 focus-visible:ring-brand/40",
           className
         )}
       >
@@ -689,7 +690,7 @@ function SidebarBrand({
         {/* On desktop hover: swaps to the collapse/expand icon! */}
         <div
           data-testid="sidebar-collapsed-hover-icon"
-          className="absolute inset-0 flex items-center justify-center rounded-xl bg-bg border border-border text-text shadow-xs opacity-0 group-hover:opacity-100 transition-opacity duration-150"
+          className="absolute inset-0 flex items-center justify-center rounded-xl border border-border bg-bg text-text opacity-0 shadow-xs transition-opacity duration-150 group-hover:opacity-100"
         >
           <Icon name="SidebarSimple" size="sm" aria-hidden={true} />
         </div>
@@ -713,14 +714,14 @@ function SidebarBrand({
         <div className="flex shrink-0 items-center justify-center">{logo}</div>
       )}
       {(title || subtitle) && (
-        <div className="flex flex-col min-w-0">
+        <div className="flex min-w-0 flex-col">
           {title && (
             <div className="flex items-center truncate">
               {typeof title === "string" ? (
                 <Typography
                   variant="body-14-medium"
                   color="text"
-                  className="font-semibold truncate tracking-tight"
+                  className="truncate font-semibold tracking-tight"
                 >
                   {title}
                 </Typography>

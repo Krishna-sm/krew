@@ -6,6 +6,7 @@ import { Tabs } from "expo-router"
 import { NativeTabs } from "expo-router/native-tabs"
 import { Platform, useColorScheme, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+
 import type { PlatformTabsProps } from "./tab-routes"
 
 export function PlatformTabs({

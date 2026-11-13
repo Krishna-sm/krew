@@ -1,4 +1,3 @@
-import { apiClient, apiResponse, type ApiClient } from "@/lib/api-client"
 import type {
   ArchiveDesignationInput,
   ArchiveDesignationResponse,
@@ -11,6 +10,8 @@ import type {
   UnarchiveDesignationResponse,
   UpdateDesignationInput,
 } from "@krew/contracts-designation"
+
+import { apiClient, apiResponse, type ApiClient } from "@/lib/api-client"
 
 export function createDesignationApi(client: ApiClient = apiClient) {
   return {

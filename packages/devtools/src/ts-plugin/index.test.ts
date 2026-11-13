@@ -1,6 +1,8 @@
 import path from "node:path"
+
 import ts from "typescript"
 import { describe, expect, it } from "vitest"
+
 import {
   DIAGNOSTIC_CODE_MISSING_PARAM,
   DIAGNOSTIC_CODE_UNKNOWN_KEY,

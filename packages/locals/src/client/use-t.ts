@@ -1,4 +1,5 @@
 import { useContext } from "react"
+
 import { LocalsContext, type LocalsContextValue } from "./locals-provider"
 
 export function useT(): LocalsContextValue {

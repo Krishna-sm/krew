@@ -11,6 +11,7 @@ import { Modal } from "@krew/ui/components/modal"
 import { Select, SelectOption } from "@krew/ui/components/select"
 import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
+
 import { Avatar } from "../../../components/avatar"
 
 export interface TransferMembersModalProps {
@@ -73,7 +74,7 @@ export function TransferMembersModal({
   return (
     <Modal open={open} onOpenChange={handleClose}>
       <Modal.Backdrop />
-      <Modal.Content className="sm:w-[32rem] sm:min-w-lg sm:max-w-xl">
+      <Modal.Content className="sm:w-lg sm:max-w-xl sm:min-w-lg">
         <Modal.Header>
           <Modal.Title>{t("department.transfer.title")}</Modal.Title>
           <Modal.Description>
@@ -119,7 +120,7 @@ export function TransferMembersModal({
                 count: members.length,
               })}
             </Typography>
-            <div className="max-h-40 overflow-y-auto rounded-button border border-border bg-bg/50 divide-y divide-border p-1">
+            <div className="max-h-40 divide-y divide-border overflow-y-auto rounded-button border border-border bg-bg/50 p-1">
               {members.length === 0 ? (
                 <div className="p-3 text-center text-caption-12 text-text-muted">
                   {t("department.transfer.loadingMembers")}
@@ -131,7 +132,7 @@ export function TransferMembersModal({
                     className="flex items-center gap-2.5 px-3 py-2"
                   >
                     <Avatar name={member.name} src={member.image} size="xs" />
-                    <div className="flex flex-col min-w-0">
+                    <div className="flex min-w-0 flex-col">
                       <Typography
                         as="span"
                         variant="caption-12-medium"

@@ -1,6 +1,7 @@
 import type { BadgeVariant } from "@krew/ui-shared/badge"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Badge, BADGE_DOT_CLASSES, BADGE_VARIANT_CLASSES } from "./badge"
 
 describe("Badge (Web)", () => {

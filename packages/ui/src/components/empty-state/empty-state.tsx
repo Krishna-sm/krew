@@ -1,6 +1,7 @@
 import type { ButtonVariant } from "@krew/ui-shared/button"
 import type { EmptyStateMedia } from "@krew/ui-shared/empty-state"
 import * as React from "react"
+
 import {
   ErrorIllustration,
   KudosHeartIllustration,
@@ -63,7 +64,7 @@ export function EmptyState({
     <>
       {media ? (
         <div
-          className="w-48 mx-auto flex items-center justify-center"
+          className="mx-auto flex w-48 items-center justify-center"
           aria-hidden="true"
         >
           {renderMediaNode(media)}
@@ -115,7 +116,7 @@ export function EmptyState({
       <div
         data-testid={testID}
         className={cn(
-          "w-full py-10 bg-transparent border-0 flex flex-col items-center justify-center text-center",
+          "flex w-full flex-col items-center justify-center border-0 bg-transparent py-10 text-center",
           className
         )}
         {...props}
@@ -129,7 +130,7 @@ export function EmptyState({
     <Card
       data-testid={testID}
       className={cn(
-        "w-full py-10 border border-border bg-surface rounded-card flex flex-col items-center justify-center text-center shadow-none",
+        "flex w-full flex-col items-center justify-center rounded-card border border-border bg-surface py-10 text-center shadow-none",
         className
       )}
       {...props}

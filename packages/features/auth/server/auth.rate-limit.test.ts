@@ -1,6 +1,7 @@
 import { DEFAULT_SUPER_ADMIN, seedSuperAdmin } from "@krew/db/seed/super-admin"
 import { createTestDatabase, type TestDatabase } from "@krew/db/testing"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
+
 import type { Auth } from "./auth"
 
 // better-auth reads NODE_ENV once at import and only rate-limits in production.

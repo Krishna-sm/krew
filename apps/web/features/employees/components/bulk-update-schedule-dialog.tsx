@@ -15,6 +15,7 @@ import { Select, SelectOption } from "@krew/ui/components/select"
 import { Tabs } from "@krew/ui/components/tabs"
 import { TimePicker } from "@krew/ui/components/time-picker"
 import { Controller } from "react-hook-form"
+
 import { useBulkScheduleUpdate } from "../hooks"
 
 export interface BulkUpdateScheduleDialogProps {
@@ -110,7 +111,7 @@ export function BulkUpdateScheduleDialog({
                     }}
                     className="w-full"
                   >
-                    <Tabs.List className="w-full flex">
+                    <Tabs.List className="flex w-full">
                       <Tabs.Tab
                         value={SCHEDULE_UPDATE_TYPE.TIMING}
                         className="flex-1"
@@ -134,7 +135,7 @@ export function BulkUpdateScheduleDialog({
 
             {updateType === SCHEDULE_UPDATE_TYPE.TIMING ? (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Controller
                     control={control}
                     name="startTime"
@@ -264,7 +265,7 @@ export function BulkUpdateScheduleDialog({
                         }}
                         className="w-full"
                       >
-                        <Tabs.List className="w-full flex">
+                        <Tabs.List className="flex w-full">
                           <Tabs.Tab
                             value={WORK_MODE.IN_OFFICE}
                             className="flex-1"
@@ -292,7 +293,7 @@ export function BulkUpdateScheduleDialog({
             )}
           </Modal.Body>
 
-          <Modal.Footer className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2">
+          <Modal.Footer className="flex flex-col-reverse items-center justify-end gap-2 sm:flex-row">
             <Button
               type="button"
               variant="ghost"

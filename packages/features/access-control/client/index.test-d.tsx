@@ -1,5 +1,6 @@
 import type { MeResponse } from "@krew/contracts-access-control"
 import { expectTypeOf } from "vitest"
+
 import {
   createAccessControlClient,
   type AccessControlClient,

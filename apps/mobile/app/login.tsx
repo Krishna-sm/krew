@@ -1,3 +1,8 @@
+import { normalizeToE164 } from "@krew/infra/phoneNumber"
+import { toast } from "@krew/ui-native/components/toast"
+import { router } from "expo-router"
+import * as React from "react"
+
 import { LoginScreen } from "@/features/auth/components/login-screen"
 import {
   AUTH_SUCCESS_MESSAGES,
@@ -12,10 +17,6 @@ import {
   useNetworkStatus,
 } from "@/features/network"
 import { authClient } from "@/lib/auth-client"
-import { normalizeToE164 } from "@krew/infra/phoneNumber"
-import { toast } from "@krew/ui-native/components/toast"
-import { router } from "expo-router"
-import * as React from "react"
 
 export default function LoginRoute() {
   const { isOnline, status, retry } = useNetworkStatus()

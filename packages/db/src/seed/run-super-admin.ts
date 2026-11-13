@@ -1,4 +1,5 @@
 import { createDbEnv } from "@krew/env/db"
+
 import { createDb } from "../index"
 import { seedSuperAdmin, superAdminFromEnv } from "./super-admin"
 

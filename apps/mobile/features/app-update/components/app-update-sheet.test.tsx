@@ -2,6 +2,7 @@ import type { AppRelease } from "@krew/contracts-app-release"
 import type { AlertProps } from "@krew/ui-native/components/alert"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
+
 import { AppUpdateSheet } from "./app-update-sheet"
 
 vi.mock("@krew/locals/client", () => ({

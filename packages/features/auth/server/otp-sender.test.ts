@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
+
 import { consoleOtpSender } from "./otp-sender"
 
 afterEach(() => {

@@ -12,6 +12,7 @@ import {
   type ViewStyle,
 } from "react-native"
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg"
+
 import { useReducedMotion } from "../hooks/use-reduced-motion"
 
 export interface SkeletonProps {

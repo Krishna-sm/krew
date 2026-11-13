@@ -1,5 +1,6 @@
 import { rulesFromRows } from "@krew/contracts-access-control"
 import { AuthenticationError } from "@krew/infra/errors"
+
 import type { Actor } from "../dtos/actor"
 import type { IAccessControlRepository } from "../repositories/access-control-repository"
 

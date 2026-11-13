@@ -9,6 +9,7 @@ import { InputOTPGroup, InputOTPSlot } from "@krew/ui/components/otp-input"
 import { Typography } from "@krew/ui/components/typography"
 import { useEffect, useRef, useState } from "react"
 import { Controller, useForm } from "react-hook-form"
+
 import { useSecondsLeft } from "../hooks/use-seconds-left"
 import type { SendCodeResult, VerifyCodeResult } from "../lib/auth-gateway"
 import { codeFormResolver } from "../lib/forms"
@@ -94,7 +95,7 @@ export function VerifyOtpScreen({
         </Typography>
         <Typography as="p" variant="body-14" color="text-muted">
           {t("auth.otp.codeSentTo", { count: OTP_CODE_LENGTH })}
-          <span className="inline-flex items-center gap-0.5 whitespace-nowrap align-middle">
+          <span className="inline-flex items-center gap-0.5 align-middle whitespace-nowrap">
             <Typography as="span" variant="body-14-medium" color="text">
               {phoneNumber}
             </Typography>

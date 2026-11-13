@@ -1,6 +1,7 @@
 import { Radio as BaseRadio } from "@base-ui/react/radio"
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group"
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 import { Typography } from "../typography"
 
@@ -170,9 +171,9 @@ export function RadioGroupIndicator({
       aria-labelledby={item.labelId}
       className={cn(
         "relative flex size-5 shrink-0 items-center justify-center rounded-full border border-border bg-surface transition-colors",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
-        "data-[checked]:border-brand-strong data-[checked]:bg-brand-strong",
-        "data-[disabled]:cursor-not-allowed data-[disabled]:border-border data-[disabled]:bg-border data-[disabled]:opacity-50",
+        "focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none",
+        "data-checked:border-brand-strong data-checked:bg-brand-strong",
+        "data-disabled:cursor-not-allowed data-disabled:border-border data-disabled:bg-border data-disabled:opacity-50",
         className
       )}
       {...props}
@@ -199,7 +200,7 @@ export function RadioGroupLabel({
   return (
     <span
       id={item?.labelId}
-      className={cn("inline-flex select-none items-center", className)}
+      className={cn("inline-flex items-center select-none", className)}
       {...props}
     >
       <Typography

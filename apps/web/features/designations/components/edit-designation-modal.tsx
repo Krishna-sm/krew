@@ -102,7 +102,7 @@ export function EditDesignationModal({
   return (
     <Modal open={open} onOpenChange={handleClose}>
       <Modal.Backdrop />
-      <Modal.Content className="sm:w-[32rem] sm:min-w-lg sm:max-w-xl">
+      <Modal.Content className="sm:w-lg sm:max-w-xl sm:min-w-lg">
         <Modal.Header>
           <Modal.Title>{t("designation.edit.title")}</Modal.Title>
           <Modal.Description>

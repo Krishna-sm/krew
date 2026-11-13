@@ -1,6 +1,7 @@
 import iconSvgUrl from "@krew/brand/krew-icon.svg"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, userEvent, within } from "storybook/test"
+
 import { Badge } from "../badge"
 import { Icon } from "../icon"
 import { Image } from "../image"
@@ -20,7 +21,7 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   render: () => (
-    <div className="h-[600px] w-full flex bg-bg text-text">
+    <div className="flex h-150 w-full bg-bg text-text">
       <SidebarProvider defaultCollapsed={false}>
         <Sidebar>
           <Sidebar.Header>
@@ -88,7 +89,7 @@ export const Default: Story = {
 
 export const Collapsed: Story = {
   render: () => (
-    <div className="h-[600px] w-full flex bg-bg text-text">
+    <div className="flex h-150 w-full bg-bg text-text">
       <SidebarProvider defaultCollapsed={true}>
         <Sidebar>
           <Sidebar.Header>
@@ -156,7 +157,7 @@ export const Collapsed: Story = {
 
 export const MobileDrawerOpen: Story = {
   render: () => (
-    <div className="h-[600px] w-full flex bg-bg text-text">
+    <div className="flex h-150 w-full bg-bg text-text">
       <SidebarProvider defaultMobileOpen={true}>
         <Sidebar>
           <Sidebar.Header>
@@ -220,7 +221,7 @@ export const MobileDrawerOpen: Story = {
 
 export const MobileTriggerToggle: Story = {
   render: () => (
-    <div className="h-[600px] w-full flex flex-col bg-bg text-text p-4">
+    <div className="flex h-150 w-full flex-col bg-bg p-4 text-text">
       <SidebarProvider defaultMobileOpen={false}>
         <div className="flex items-center gap-3">
           <Sidebar.Trigger />

@@ -1,9 +1,11 @@
 "use client"
 
-import { authClient } from "@/lib/use-auth"
 import { formatPhoneNumber } from "@krew/infra/phoneNumber"
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
+
+import { authClient } from "@/lib/use-auth"
+
 import { useAuthFlow } from "../context/auth-flow-context"
 import { createAuthGateway } from "../lib/auth-gateway"
 import { VerifyOtpScreen } from "./verify-otp-screen"

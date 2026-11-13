@@ -184,6 +184,7 @@ erDiagram
 
 ```typescript
 import { boolean, integer, pgTable, time, varchar } from "drizzle-orm/pg-core"
+
 import { commonColumns } from "../utils/common"
 
 export const shift = pgTable("shift", {
@@ -209,6 +210,7 @@ export const shift = pgTable("shift", {
 
 ```typescript
 import { boolean, jsonb, pgTable, text, varchar } from "drizzle-orm/pg-core"
+
 import { commonColumns } from "../utils/common"
 
 export const workCalendarPolicy = pgTable("work_calendar_policy", {
@@ -232,6 +234,7 @@ export const workCalendarPolicy = pgTable("work_calendar_policy", {
 
 ```typescript
 import { date, pgTable, text, uuid } from "drizzle-orm/pg-core"
+
 import { commonColumns } from "../utils/common"
 import { shift } from "./shift"
 import { user } from "./user"
@@ -254,6 +257,7 @@ export const employeeShiftAssignment = pgTable("employee_shift_assignment", {
 
 ```typescript
 import { date, pgTable, text, uuid, varchar } from "drizzle-orm/pg-core"
+
 import { commonColumns } from "../utils/common"
 import { shift } from "./shift"
 import { user } from "./user"

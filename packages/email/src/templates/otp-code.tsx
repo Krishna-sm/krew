@@ -1,6 +1,7 @@
 /** @jsxImportSource react */
 import { colors } from "@krew/ui-shared/tokens"
 import { Heading, Text } from "@react-email/components"
+
 import { EmailLayout } from "../layout"
 import type { OtpCodeProps } from "../types"
 

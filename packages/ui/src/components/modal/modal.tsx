@@ -1,5 +1,6 @@
 import { Dialog } from "@base-ui/react/dialog"
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 import { Icon } from "../icon"
 import { Typography } from "../typography"
@@ -103,7 +104,7 @@ function ModalContent({ className, children, ...props }: ModalContentProps) {
           ref={popupRef}
           aria-modal="true"
           className={cn(
-            "flex max-h-[85dvh] w-full flex-col overflow-hidden wrap-anywhere rounded-t-sheet border border-border bg-surface pb-[env(safe-area-inset-bottom)] text-text outline-none transition-[opacity,translate,scale,transform] duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:max-sm:data-ending-style:translate-y-full motion-safe:max-sm:data-starting-style:translate-y-full motion-reduce:transition-opacity sm:max-h-[calc(100dvh-2rem)] sm:max-w-lg sm:rounded-sheet sm:pb-0 sm:data-ending-style:scale-[0.98] sm:data-starting-style:scale-[0.98]",
+            "flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-sheet border border-border bg-surface pb-[env(safe-area-inset-bottom)] wrap-anywhere text-text transition-[opacity,translate,scale,transform] duration-200 ease-out outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-opacity motion-safe:max-sm:data-ending-style:translate-y-full motion-safe:max-sm:data-starting-style:translate-y-full sm:max-h-[calc(100dvh-2rem)] sm:max-w-lg sm:rounded-sheet sm:pb-0 sm:data-ending-style:scale-[0.98] sm:data-starting-style:scale-[0.98]",
             className
           )}
           {...props}
@@ -257,7 +258,7 @@ function ModalCloseButton({
     <Dialog.Close
       aria-label={ariaLabel}
       className={cn(
-        "absolute top-2 right-4 inline-flex size-8 items-center justify-center rounded-chip border border-border bg-bg text-text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:top-4",
+        "absolute top-2 right-4 inline-flex size-8 items-center justify-center rounded-chip border border-border bg-bg text-text-muted transition-colors hover:text-text focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none sm:top-4",
         className
       )}
       {...props}
@@ -302,7 +303,7 @@ function ModalBody({ className, children, ...props }: ModalBodyProps) {
       ref={bodyRef}
       tabIndex={overflowing ? 0 : undefined}
       className={cn(
-        "min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset",
+        "min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-2 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none focus-visible:ring-inset",
         className
       )}
       {...props}

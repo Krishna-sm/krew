@@ -1,4 +1,5 @@
 import type { Database } from "@krew/db"
+
 import { DrizzleDepartmentRepository } from "./repositories/drizzle-department-repository"
 import { DepartmentService } from "./services/department-service"
 

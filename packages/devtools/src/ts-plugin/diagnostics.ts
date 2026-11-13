@@ -1,4 +1,5 @@
 import type ts from "typescript"
+
 import type { LocalesRegistry } from "./types"
 
 export const DIAGNOSTIC_CODE_UNKNOWN_KEY = 90001

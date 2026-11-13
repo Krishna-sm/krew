@@ -1,6 +1,7 @@
 import { focusManager, onlineManager, QueryClient } from "@tanstack/react-query"
 import { AppState } from "react-native"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 import { setMockIsOnline } from "../features/network/network-state"
 import {
   _resetListenersConfiguredForTesting,

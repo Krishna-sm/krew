@@ -1,4 +1,3 @@
-import { apiClient, apiResponse, type ApiClient } from "@/lib/api"
 import type {
   ArchiveEmployeeInput,
   ArchiveEmployeeResponse,
@@ -12,6 +11,8 @@ import type {
   UpdateEmployeeInput,
 } from "@krew/contracts-employee"
 import * as React from "react"
+
+import { apiClient, apiResponse, type ApiClient } from "@/lib/api"
 
 export function createEmployeeApi(client: ApiClient = apiClient) {
   return {

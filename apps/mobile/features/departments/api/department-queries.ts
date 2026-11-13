@@ -7,6 +7,7 @@ import type {
 } from "@krew/contracts-department"
 import { toApiError } from "@krew/infra/api-error"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+
 import { departmentApi } from "./department-api"
 
 export const departmentKeys = {

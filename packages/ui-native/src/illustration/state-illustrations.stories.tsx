@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
 import { View } from "react-native"
+
 import { KudosHeartIllustration } from "./empty"
 import { LocationIllustration } from "./location"
 import {

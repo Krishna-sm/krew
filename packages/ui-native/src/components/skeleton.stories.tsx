@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { ScrollView, View } from "react-native"
+
 import { Skeleton } from "./skeleton"
 import { Typography } from "./typography"
 
@@ -80,7 +81,7 @@ function SkeletonDocumentationScreen() {
 
         <View className="gap-4">
           {/* Text variant */}
-          <View className="rounded-card border border-border bg-surface p-4 gap-2">
+          <View className="gap-2 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Text Variant (Lines Placeholder)
             </Typography>
@@ -95,7 +96,7 @@ function SkeletonDocumentationScreen() {
           </View>
 
           {/* Circular variant */}
-          <View className="rounded-card border border-border bg-surface p-4 gap-2">
+          <View className="gap-2 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Circular Variant (Avatars / Icons)
             </Typography>
@@ -111,7 +112,7 @@ function SkeletonDocumentationScreen() {
           </View>
 
           {/* Rectangular variant */}
-          <View className="rounded-card border border-border bg-surface p-4 gap-2">
+          <View className="gap-2 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Rectangular Variant (Cards / Hero Containers)
             </Typography>
@@ -133,7 +134,7 @@ function SkeletonDocumentationScreen() {
           </Typography>
         </View>
 
-        <View className="rounded-card border border-border bg-surface p-4 gap-3">
+        <View className="gap-3 rounded-card border border-border bg-surface p-4">
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-3">
               <Skeleton variant="circular" width={40} height={40} />

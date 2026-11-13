@@ -1,5 +1,9 @@
 export type LocationPermissionStatus =
-  "granted" | "undetermined" | "denied" | "blocked" | "services-off"
+  | "granted"
+  | "undetermined"
+  | "denied"
+  | "blocked"
+  | "services-off"
 
 export type MissingLocationStatus = Exclude<LocationPermissionStatus, "granted">
 
@@ -26,7 +30,8 @@ export function toLocationPermissionStatus(
 export type GrantedAction = () => void | Promise<void>
 
 export type LocationGateState =
-  { sheet: "closed" } | { sheet: "open"; pending: GrantedAction }
+  | { sheet: "closed" }
+  | { sheet: "open"; pending: GrantedAction }
 
 export type LocationGateEvent =
   | { type: "missing"; onGranted: GrantedAction }

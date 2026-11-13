@@ -1,5 +1,7 @@
-import { runHook } from "@/test/run-hook"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { runHook } from "@/test/run-hook"
+
 import { useStartRoute } from "./use-start-route"
 
 const mocks = vi.hoisted(() => ({

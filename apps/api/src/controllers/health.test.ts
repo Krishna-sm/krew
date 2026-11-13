@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { healthRoute } from "./health"
 
 describe("GET /health", () => {

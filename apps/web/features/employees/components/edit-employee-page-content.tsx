@@ -1,6 +1,5 @@
 "use client"
 
-import { HasPermission } from "@/lib/access-control"
 import type { CreateEmployeeInput } from "@krew/contracts-employee"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
@@ -13,6 +12,9 @@ import { toast } from "@krew/ui/components/toast"
 import { Typography } from "@krew/ui/components/typography"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import * as React from "react"
+
+import { HasPermission } from "@/lib/access-control"
+
 import {
   useEmployeeQuery,
   useUpdateEmployeeMutation,
@@ -134,7 +136,7 @@ export function EditEmployeePageContent({
         </div>
       }
     >
-      <div className="flex flex-col flex-1 min-h-0 overflow-y-auto p-6 space-y-6">
+      <div className="flex min-h-0 flex-1 flex-col space-y-6 overflow-y-auto p-6">
         {employeeQuery.isLoading ? (
           <div className="w-full space-y-4">
             <Skeleton className="h-10 w-full" />
@@ -142,7 +144,7 @@ export function EditEmployeePageContent({
             <Skeleton className="h-10 w-full" />
           </div>
         ) : employeeQuery.isError || !employeeQuery.data ? (
-          <div className="flex flex-col gap-4 max-w-md p-6 bg-surface rounded-card">
+          <div className="flex max-w-md flex-col gap-4 rounded-card bg-surface p-6">
             <Typography as="p" variant="body-14" color="text-muted">
               {t("employee.edit.notFound")}
             </Typography>
@@ -160,7 +162,7 @@ export function EditEmployeePageContent({
                     variant="ghost"
                     size="sm"
                     onClick={handleBack}
-                    className="h-9 w-9 p-0 text-text-muted hover:text-text shrink-0"
+                    className="h-9 w-9 shrink-0 p-0 text-text-muted hover:text-text"
                     aria-label={t("common.actions.back")}
                     data-testid="edit-employee-back"
                   >
@@ -182,7 +184,7 @@ export function EditEmployeePageContent({
                 </Typography>
               </div>
 
-              <div className="flex items-center gap-3 w-full sm:w-auto shrink-0 justify-end">
+              <div className="flex w-full shrink-0 items-center justify-end gap-3 sm:w-auto">
                 <Button
                   type="button"
                   variant="secondary"
@@ -269,7 +271,7 @@ export function EditEmployeePageContent({
                   </Modal.Description>
                   <Modal.CloseButton />
                 </Modal.Header>
-                <Modal.Footer className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-4">
+                <Modal.Footer className="flex flex-col-reverse items-center justify-end gap-2 pt-4 sm:flex-row">
                   <Button
                     type="button"
                     variant="secondary"
@@ -305,7 +307,7 @@ export function EditEmployeePageContent({
                   </Modal.Description>
                   <Modal.CloseButton />
                 </Modal.Header>
-                <Modal.Footer className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-4">
+                <Modal.Footer className="flex flex-col-reverse items-center justify-end gap-2 pt-4 sm:flex-row">
                   <Button
                     type="button"
                     variant="destructive"

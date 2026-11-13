@@ -1,4 +1,3 @@
-import { BRAND } from "@/lib/brand"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
 import { Header } from "@krew/ui-native/components/header"
@@ -7,6 +6,9 @@ import { Typography } from "@krew/ui-native/components/typography"
 import { nativeApplicationVersion, nativeBuildVersion } from "expo-application"
 import { ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+
+import { BRAND } from "@/lib/brand"
+
 import { formatAppVersion } from "../lib/app-version"
 import type { SettingsScreenProps } from "../types"
 import { ProfileHero } from "./profile-hero"

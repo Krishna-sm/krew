@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 import { expect } from "storybook/test"
+
 import { Field } from "../field"
 import { InputOTPGroup, InputOTPSlot } from "./otp-input"
 

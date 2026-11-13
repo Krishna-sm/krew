@@ -1,9 +1,11 @@
-import { useNetworkStatus } from "@/features/network"
-import { useLocationGate } from "@/features/permissions"
 import { formatDisplayDate, formatDisplayTime } from "@krew/infra/date"
 import { useT } from "@krew/locals/client"
 import { toast } from "@krew/ui-native/components/toast"
 import * as React from "react"
+
+import { useNetworkStatus } from "@/features/network"
+import { useLocationGate } from "@/features/permissions"
+
 import { getCurrentCoordinates } from "../current-coordinates"
 
 export type PunchStatus = "punched_in" | "punched_out"

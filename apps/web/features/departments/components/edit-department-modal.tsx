@@ -92,7 +92,7 @@ export function EditDepartmentModal({
   return (
     <Modal open={open} onOpenChange={handleClose}>
       <Modal.Backdrop />
-      <Modal.Content className="sm:w-[32rem] sm:min-w-lg sm:max-w-xl">
+      <Modal.Content className="sm:w-lg sm:max-w-xl sm:min-w-lg">
         <Modal.Header>
           <Modal.Title>{t("department.edit.title")}</Modal.Title>
           <Modal.Description>
@@ -142,7 +142,7 @@ export function EditDepartmentModal({
                 placeholder={t("department.edit.codePlaceholder")}
                 maxLength={10}
                 showCount
-                className="uppercase font-mono"
+                className="font-mono uppercase"
                 {...register("code", {
                   onChange: (e) => {
                     clearErrors("code")

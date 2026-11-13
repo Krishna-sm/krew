@@ -1,6 +1,7 @@
 import * as React from "react"
 import { TextInput } from "react-native"
 import { afterEach, describe, expect, it, vi } from "vitest"
+
 import { internal } from "../__mocks__/gorhom-bottom-sheet"
 import { Button } from "./button"
 import { Icon } from "./icon"

@@ -1,8 +1,10 @@
-import { ThemeScript } from "@/lib/theme"
 import { locales } from "@krew/locals"
 import { LocalsProvider } from "@krew/locals/client"
 import type { Metadata } from "next"
 import type React from "react"
+
+import { ThemeScript } from "@/lib/theme"
+
 import "./globals.css"
 import { Providers } from "./providers"
 
@@ -21,7 +23,7 @@ export default function RootLayout({
       <head>
         <ThemeScript />
       </head>
-      <body className="antialiased bg-bg text-text" suppressHydrationWarning>
+      <body className="bg-bg text-text antialiased" suppressHydrationWarning>
         <Providers>
           <LocalsProvider>{children}</LocalsProvider>
         </Providers>

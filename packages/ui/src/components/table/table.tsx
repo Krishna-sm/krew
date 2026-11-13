@@ -1,5 +1,6 @@
 import type { TableAlign, TableDensity } from "@krew/ui-shared/table"
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 
 interface TableContextValue {
@@ -30,7 +31,7 @@ export function TableRoot({
     <TableContext.Provider value={contextValue}>
       <div
         className={cn(
-          "w-full rounded-card bg-surface overflow-hidden",
+          "w-full overflow-hidden rounded-card bg-surface",
           bordered && "border border-border",
           containerClassName
         )}
@@ -130,7 +131,7 @@ export function TableHead({
   return (
     <th
       className={cn(
-        "h-11 px-4 text-caption-12-medium text-text-muted font-medium select-none whitespace-nowrap align-middle",
+        "h-11 px-4 align-middle text-caption-12-medium font-medium whitespace-nowrap text-text-muted select-none",
         ALIGN_CLASSES[align],
         className
       )}
@@ -156,7 +157,7 @@ export function TableCell({
   return (
     <td
       className={cn(
-        "text-text align-middle",
+        "align-middle text-text",
         DENSITY_PADDING[density],
         ALIGN_CLASSES[align],
         className
@@ -178,7 +179,7 @@ export function TableFooter({
   return (
     <tfoot
       className={cn(
-        "border-t border-border bg-bg text-caption-12-medium text-text-muted font-medium",
+        "border-t border-border bg-bg text-caption-12-medium font-medium text-text-muted",
         className
       )}
       {...props}
@@ -202,7 +203,7 @@ export function TableEmpty({
     <tr>
       <td
         colSpan={colSpan}
-        className={cn("py-14 px-4 text-center text-text-muted", className)}
+        className={cn("px-4 py-14 text-center text-text-muted", className)}
         {...props}
       >
         {children}

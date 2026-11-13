@@ -24,6 +24,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated"
 import { scheduleOnRN } from "react-native-worklets"
+
 import { useScreenReaderEnabled } from "../hooks/use-screen-reader-enabled"
 import {
   edgeOffset,

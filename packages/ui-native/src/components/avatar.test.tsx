@@ -1,6 +1,7 @@
 import { AVATAR_SIZES, type AvatarSize } from "@krew/ui-shared/avatar"
 import * as React from "react"
 import { afterEach, describe, expect, it } from "vitest"
+
 import { Avatar, AvatarGroup } from "./avatar"
 
 const internals = (

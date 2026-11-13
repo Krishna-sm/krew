@@ -2,6 +2,7 @@ import { COLOR_TEXT_CLASSES } from "@krew/ui-shared/color"
 import { ICON_SIZES, type IconSize } from "@krew/ui-shared/icon"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Icon, ICON_REGISTRY, type IconName } from "./icon"
 
 describe("Icon (Web)", () => {

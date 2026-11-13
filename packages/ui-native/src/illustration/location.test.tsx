@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { LocationIllustration } from "./location"
 
 type Node = { type: unknown; props: Record<string, unknown> }

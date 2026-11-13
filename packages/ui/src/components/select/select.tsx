@@ -1,5 +1,6 @@
 import { Select as BaseSelect } from "@base-ui/react/select"
 import * as React from "react"
+
 import { useField } from "../../hooks/use-field"
 import { cn } from "../../lib/utils"
 import { Icon } from "../icon"
@@ -25,14 +26,14 @@ export function SelectOption({
       label={label}
       disabled={disabled}
       className={cn(
-        "relative flex h-10 w-full cursor-pointer select-none items-center rounded-button px-3 text-body-14 text-text outline-none transition-colors",
+        "relative flex h-10 w-full cursor-pointer items-center rounded-button px-3 text-body-14 text-text transition-colors outline-none select-none",
         "data-highlighted:bg-brand-soft data-highlighted:text-brand-text",
         "data-selected:font-medium data-selected:text-brand-text",
         "data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className
       )}
     >
-      <BaseSelect.ItemText className="flex flex-1 items-center min-w-0">
+      <BaseSelect.ItemText className="flex min-w-0 flex-1 items-center">
         {children}
       </BaseSelect.ItemText>
       <BaseSelect.ItemIndicator className="ml-auto shrink-0 pl-2 text-brand">
@@ -133,7 +134,7 @@ export function Select({
             "group relative flex h-12 w-full cursor-pointer flex-row items-center justify-between gap-2 rounded-button border border-border bg-surface px-4 text-left font-sans text-body-14 text-text transition-colors",
             !isDisabled && !isInvalid && "hover:border-text-muted/40",
             !isDisabled &&
-              "focus-visible:border-brand focus-visible:outline-none focus-visible:ring-[0.5px] focus-visible:ring-brand",
+              "focus-visible:border-brand focus-visible:ring-[0.5px] focus-visible:ring-brand focus-visible:outline-none",
             isInvalid &&
               "border-status-rejected ring-[0.5px] ring-status-rejected",
             isDisabled && "cursor-not-allowed bg-bg opacity-50",

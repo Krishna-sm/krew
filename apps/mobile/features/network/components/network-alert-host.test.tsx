@@ -1,6 +1,8 @@
-import { runHook } from "@/test/run-hook"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { runHook } from "@/test/run-hook"
+
 import { NetworkAlertHost } from "./network-alert-host"
 
 interface TestProps {

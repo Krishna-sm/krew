@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { createSyncTranslator } from "./create-translator"
 import type { TranslationKey } from "./types"
 

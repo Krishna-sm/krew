@@ -1,4 +1,5 @@
 import type { CreateDepartmentInput } from "@krew/contracts-department"
+
 import { DepartmentFormSheet } from "./department-form-sheet"
 
 export interface CreateDepartmentSheetProps {

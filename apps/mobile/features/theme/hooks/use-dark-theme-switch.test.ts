@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
 import { useDarkThemeSwitch } from "./use-dark-theme-switch"
 
 const mocks = vi.hoisted(() => ({

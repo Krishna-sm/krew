@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, screen, userEvent, waitFor, within } from "storybook/test"
+
 import { Button } from "../button"
 import { toast, Toaster } from "./toast"
 import { showOne, toasterMeta, visibleToasts } from "./toast.fixtures"
@@ -34,7 +35,7 @@ export const LongContent: Story = {
     const item = await showOne("Show long toast")
     const title = within(item).getByText(/could not be synced/)
     const description = within(item).getByText(/We tried three times/)
-    await expect(title).toHaveClass("break-words")
+    await expect(title).toHaveClass("wrap-break-word")
     await expect(title).not.toHaveClass("truncate")
     await expect(getComputedStyle(description).webkitLineClamp).toBe("2")
     await expect(item.scrollWidth).toBeLessThanOrEqual(item.clientWidth)

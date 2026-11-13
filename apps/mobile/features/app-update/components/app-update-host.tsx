@@ -1,5 +1,6 @@
 import { openURL } from "expo-linking"
 import { Platform } from "react-native"
+
 import { useAppUpdate } from "../hooks/use-app-update"
 import { AppUpdateSheet } from "./app-update-sheet"
 

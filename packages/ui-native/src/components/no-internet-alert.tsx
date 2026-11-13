@@ -1,6 +1,7 @@
 import type { ConnectionStatus } from "@krew/ui-shared/state-illustration"
 import * as React from "react"
 import { View, type StyleProp, type ViewStyle } from "react-native"
+
 import { NoInternetIllustration } from "../illustration/no-internet"
 import { Alert, type AlertAction } from "./alert"
 

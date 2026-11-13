@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
 import { ScrollView, View } from "react-native"
+
 import { BRAND } from "../../../../apps/mobile/lib/brand"
 import { Button } from "../components/button"
 import { Image } from "../components/image"
@@ -218,7 +219,7 @@ function BrandScreen() {
 
         <View className="gap-3">
           {/* Surface Card */}
-          <View className="rounded-card border border-border bg-bg p-4 flex-row items-center justify-between">
+          <View className="flex-row items-center justify-between rounded-card border border-border bg-bg p-4">
             <View className="flex-1">
               <Typography variant="body-14-medium" color="text">
                 App Surface (color/surface, color/bg)
@@ -231,13 +232,13 @@ function BrandScreen() {
                 Standard container background with theme-adaptive text
               </Typography>
             </View>
-            <View className="h-10 w-10 items-center justify-center rounded-button bg-brand-soft border border-brand/30">
+            <View className="h-10 w-10 items-center justify-center rounded-button border border-brand/30 bg-brand-soft">
               <View className="h-4 w-4 rounded-full bg-brand" />
             </View>
           </View>
 
           {/* Brand Strong Card */}
-          <View className="rounded-card bg-brand-strong p-4 flex-row items-center justify-between">
+          <View className="flex-row items-center justify-between rounded-card bg-brand-strong p-4">
             <View className="flex-1">
               <Typography variant="body-14-medium" color="surface">
                 Brand Strong (#0F5C43)
@@ -250,7 +251,7 @@ function BrandScreen() {
                 Primary icon canvas and hero brand surface
               </Typography>
             </View>
-            <View className="h-10 w-10 items-center justify-center rounded-button bg-white/10 border border-white/20">
+            <View className="h-10 w-10 items-center justify-center rounded-button border border-white/20 bg-white/10">
               <View className="h-4 w-4 rounded-full bg-brand" />
             </View>
           </View>

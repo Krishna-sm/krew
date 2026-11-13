@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { loaders } from "./loaders"
 import { defaultLocale, isSupportedLocale, locales } from "./locales"
 import { isSupportedNamespace, namespaces } from "./namespaces"

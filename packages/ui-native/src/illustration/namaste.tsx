@@ -1,5 +1,7 @@
 import { illustration } from "@krew/ui-shared/tokens"
 import { Circle } from "react-native-svg"
+
+import { NAMASTE_GREETINGS } from "../internal/illustration"
 import {
   Art,
   IllustrationRoot,
@@ -9,8 +11,6 @@ import {
   useIllustrationColors,
   type IllustrationProps,
 } from "./kit"
-
-import { NAMASTE_GREETINGS } from "../internal/illustration"
 
 export function NamasteIllustration({
   testID = "illustration-namaste",

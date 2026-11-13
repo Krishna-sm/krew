@@ -1,6 +1,7 @@
 import { EMPTY_STATE_MEDIA } from "@krew/ui-shared/empty-state"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { View } from "react-native"
+
 import { EmptyState } from "./empty-state"
 
 const meta: Meta<typeof EmptyState> = {
@@ -28,7 +29,7 @@ const meta: Meta<typeof EmptyState> = {
   },
   decorators: [
     (Story) => (
-      <View className="flex-1 bg-bg p-4 justify-center">
+      <View className="flex-1 justify-center bg-bg p-4">
         <Story />
       </View>
     ),

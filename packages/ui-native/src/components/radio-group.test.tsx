@@ -1,5 +1,6 @@
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
+
 import { RadioGroup } from "./radio-group"
 
 type TestElement = React.ReactElement<{

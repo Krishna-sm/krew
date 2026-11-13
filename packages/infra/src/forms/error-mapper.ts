@@ -1,4 +1,5 @@
 import type { z } from "zod"
+
 import type { ExhaustiveMessages } from "./types"
 
 type CheckDef = {
@@ -65,7 +66,8 @@ export function validateMessagesAgainstSchemaAST<
     if (!fieldSchema) continue
 
     const fieldMessages = (messages as Record<string, unknown>)[fieldName] as
-      Record<string, string> | undefined
+      | Record<string, string>
+      | undefined
 
     if (!fieldMessages || typeof fieldMessages !== "object") {
       throw new Error(
@@ -136,7 +138,8 @@ export function createErrorMapper<
 
     const fieldKey = String(issue.path[0])
     const fieldMessages = (messages as Record<string, unknown>)[fieldKey] as
-      Record<string, string> | undefined
+      | Record<string, string>
+      | undefined
 
     if (!fieldMessages) {
       throw new Error(

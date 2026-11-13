@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
 import { View } from "react-native"
+
 import { Badge } from "./badge"
 import { BottomSheet } from "./bottom-sheet"
 import { ATTENDANCE_BADGE, makeEmployees } from "./bottom-sheet.fixtures"

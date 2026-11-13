@@ -11,18 +11,20 @@
     "distribute:android": "bun packages/deploy/src/cli/distribute-android.ts",
     "distribute:android:ui": "bun packages/deploy/src/cli/distribute-android.ts --storybook",
     "build": "NODE_ENV=production bun --env-file=.env turbo run build",
-    "lint": "turbo run lint && bun scripts/check-rules.ts",
+    "lint": "turbo run lint && bun scripts/check-rules.ts && bun run check:canonical",
     "typecheck": "bun --env-file=.env turbo run typecheck",
     "test": "bun --env-file=.env turbo run test",
     "locals:check": "bun run packages/locals/src/server/check-locales.ts",
     "check:deps": "bun scripts/check-catalog.ts",
     "check:components-doc": "bun scripts/check-components-doc.ts",
+    "check:canonical": "bun scripts/check-canonical.ts",
+    "fix:canonical": "bun scripts/check-canonical.ts --fix",
     "verify": "bun packages/deploy/src/cli/verify.ts",
     "push": "bun packages/deploy/src/cli/verify.ts --if-needed && git push",
     "env:pull": "bun packages/deploy/src/cli/env-pull.ts",
     "deploy": "bun packages/deploy/src/cli/deploy.ts",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
     "preinstall": "bun -e 'const want = require(\"./package.json\").devEngines.packageManager.version; if (Bun.semver.order(Bun.version, want) < 0) { console.error(\"bun >=\" + want + \" required, this is \" + Bun.version + \" — run `bun upgrade`\"); process.exit(1) }'",
     "prepare": "husky",
     "db:up": "docker compose up -d --wait",
@@ -39,18 +41,16 @@
     "logs:prod": "vercel logs --project krew-api --environment production --no-branch --expand"
   },
   "devDependencies": {
+    "@krew/devtools": "*",
+    "@laststance/tailwind-suggest-canonical-classes": "catalog:",
     "husky": "^9.1.7",
     "lint-staged": "^17.3.0",
-    "prettier": "^3.7.4",
-    "prettier-plugin-organize-imports": "^4.3.0",
-    "prettier-plugin-tailwindcss": "^0.8.1",
-    "prettier-plugin-tailwindcss-canonical-classes": "^0.1.5",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
     "tailwindcss": "catalog:",
     "turbo": "^2.10.3",
     "typescript": "catalog:",
-    "zod": "catalog:",
-    "oxlint": "catalog:",
-    "@krew/devtools": "*"
+    "zod": "catalog:"
   },
   "engines": {
     "node": ">=18"
@@ -71,6 +71,7 @@
     "catalog": {
       "@better-auth/expo": "^1.7.12",
       "@hookform/resolvers": "^6.0.0",
+      "@laststance/tailwind-suggest-canonical-classes": "^0.1.2",
       "@opentelemetry/api": "^1.10.0",
       "@playwright/test": "^1.64.1",
       "@storybook/addon-docs": "^10.4.6",
@@ -86,6 +87,7 @@
       "drizzle-orm": "^0.45.2",
       "hono": "^4.13.13",
       "lucide-react": "^1.61.0",
+      "oxfmt": "^0.78.0",
       "oxlint": "^1.93.0",
       "playwright": "^1.64.1",
       "postgres": "^3.4.5",
@@ -123,8 +125,11 @@
     }
   },
   "lint-staged": {
+    "{apps/web,packages/ui}/**/*.{tsx,jsx}": [
+      "tailwind-suggest-canonical-classes --css packages/ui/src/styles/globals.css"
+    ],
     "**/*.{js,ts,tsx,css,md,json}": [
-      "prettier --write"
+      "oxfmt --write"
     ],
     "**/package.json": [
       "bun run check:deps"

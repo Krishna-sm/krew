@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+
 import { defaultLocale, locales } from "../shared/locales"
 import { namespaces } from "../shared/namespaces"
 

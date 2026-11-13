@@ -6,6 +6,7 @@ import {
 } from "@krew/ui-shared/avatar"
 import * as React from "react"
 import { View } from "react-native"
+
 import { Icon } from "./icon"
 import { Image, type ImageSource } from "./image"
 import { Typography, type TypographyVariant } from "./typography"

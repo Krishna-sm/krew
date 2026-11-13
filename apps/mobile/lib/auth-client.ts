@@ -6,6 +6,7 @@ import {
 } from "better-auth/client/plugins"
 import { createAuthClient } from "better-auth/react"
 import * as SecureStore from "expo-secure-store"
+
 import { mobileEnv } from "../env"
 
 export const authClient = createAuthClient({

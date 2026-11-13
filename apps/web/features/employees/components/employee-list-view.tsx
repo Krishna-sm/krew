@@ -1,6 +1,5 @@
 "use client"
 
-import { HasPermission } from "@/lib/access-control"
 import type { EmployeeSummaryResponse } from "@krew/contracts-employee"
 import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
 import { useT } from "@krew/locals/client"
@@ -10,6 +9,9 @@ import { Icon } from "@krew/ui/components/icon"
 import { Typography } from "@krew/ui/components/typography"
 import { useRouter } from "next/navigation"
 import * as React from "react"
+
+import { HasPermission } from "@/lib/access-control"
+
 import { EmployeeFilters, type EmployeeStatusTab } from "./employee-filters"
 import { EmployeePagination } from "./employee-pagination"
 import { EmployeeTable } from "./employee-table"
@@ -105,7 +107,7 @@ export function EmployeeListView({
   )
 
   return (
-    <div className="flex flex-col gap-6 w-full p-6">
+    <div className="flex w-full flex-col gap-6 p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
           <Typography as="h1" variant="heading-20" color="text">
@@ -180,7 +182,7 @@ export function EmployeeListView({
         />
 
         {totalCount > 0 && (
-          <div className="max-sm:hidden w-full">
+          <div className="w-full max-sm:hidden">
             <EmployeePagination
               page={page}
               pageSize={pageSize}

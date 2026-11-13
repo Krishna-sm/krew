@@ -5,6 +5,7 @@ import { Chip } from "@krew/ui-native/components/chip"
 import { Typography } from "@krew/ui-native/components/typography"
 import * as React from "react"
 import { ScrollView, View } from "react-native"
+
 import type { DepartmentFilterSheetProps, DepartmentStatusTab } from "../types"
 
 export function DepartmentFilterSheet({

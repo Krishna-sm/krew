@@ -1,5 +1,6 @@
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
 import { AppLoadingSkeleton } from "./app-loading-skeleton"
 
 vi.mock("react-native-safe-area-context", () => ({

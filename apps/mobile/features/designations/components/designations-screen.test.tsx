@@ -2,6 +2,7 @@ import type { DesignationSummaryResponse } from "@krew/contracts-designation"
 import { router } from "expo-router"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
 import { DesignationsScreen } from "./designations-screen"
 
 const mockUseDesignationsQuery = vi.fn()

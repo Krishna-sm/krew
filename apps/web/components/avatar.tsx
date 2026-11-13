@@ -6,6 +6,7 @@ import {
   type AvatarGroupProps,
   type AvatarProps,
 } from "@krew/ui/components/avatar"
+
 import { NextImageProvider } from "./image"
 
 export function Avatar(props: AvatarProps) {

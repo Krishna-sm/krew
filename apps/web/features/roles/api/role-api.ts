@@ -1,4 +1,3 @@
-import { apiClient, apiResponse, type ApiClient } from "@/lib/api"
 import type {
   CreateRoleInput,
   DeleteRoleResponse,
@@ -8,6 +7,8 @@ import type {
   RuleSet,
   UpdateRoleInput,
 } from "@krew/contracts-access-control"
+
+import { apiClient, apiResponse, type ApiClient } from "@/lib/api"
 
 export function createRoleApi(client: ApiClient = apiClient) {
   return {

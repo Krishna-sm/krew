@@ -1,5 +1,6 @@
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox"
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 import { Icon } from "../icon"
 import { Typography } from "../typography"
@@ -133,10 +134,10 @@ export function CheckboxIndicator({
       aria-labelledby={ctx?.labelId}
       className={cn(
         "relative flex size-5 shrink-0 items-center justify-center rounded-[4px] border border-border bg-surface transition-colors",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
-        "data-[checked]:border-brand-strong data-[checked]:bg-brand-strong data-[checked]:text-surface dark:data-[checked]:text-bg",
-        "data-[indeterminate]:border-brand-strong data-[indeterminate]:bg-brand-strong data-[indeterminate]:text-surface dark:data-[indeterminate]:text-bg",
-        "data-[disabled]:cursor-not-allowed data-[disabled]:border-border data-[disabled]:bg-border data-[disabled]:opacity-50",
+        "focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none",
+        "data-checked:border-brand-strong data-checked:bg-brand-strong data-checked:text-surface dark:data-checked:text-bg",
+        "data-indeterminate:border-brand-strong data-indeterminate:bg-brand-strong data-indeterminate:text-surface dark:data-indeterminate:text-bg",
+        "data-disabled:cursor-not-allowed data-disabled:border-border data-disabled:bg-border data-disabled:opacity-50",
         className
       )}
       {...props}
@@ -167,7 +168,7 @@ export function CheckboxLabel({
   return (
     <span
       id={ctx?.labelId}
-      className={cn("inline-flex select-none items-center", className)}
+      className={cn("inline-flex items-center select-none", className)}
       {...props}
     >
       <Typography

@@ -1,4 +1,5 @@
 import type ts from "typescript"
+
 import { getTranslationDiagnostics } from "./diagnostics"
 import { createLocalesRegistry, findLocalesDirectory } from "./locales-loader"
 import { getTranslationQuickInfo } from "./quick-info"

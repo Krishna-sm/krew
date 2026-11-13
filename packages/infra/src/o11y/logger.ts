@@ -1,5 +1,6 @@
-import { logs, SeverityNumber } from "@opentelemetry/api"
 import { join } from "node:path"
+
+import { logs, SeverityNumber } from "@opentelemetry/api"
 import pino from "pino"
 import { z } from "zod"
 

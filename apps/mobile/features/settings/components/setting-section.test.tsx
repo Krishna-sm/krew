@@ -1,6 +1,7 @@
 import * as React from "react"
 import { View } from "react-native"
 import { describe, expect, it } from "vitest"
+
 import { SettingSection } from "./setting-section"
 
 interface TestProps {

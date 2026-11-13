@@ -2,6 +2,7 @@ import { COUNTRY_LIST, getCountry } from "@krew/infra/phoneNumber"
 import * as React from "react"
 import { View, type GestureResponderEvent } from "react-native"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 import {
   useCountryPicker,
   type CountryPickerContextValue,

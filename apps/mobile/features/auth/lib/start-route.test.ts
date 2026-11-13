@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { startRoute } from "./start-route"
 
 const stored = { user: { id: "u1" }, session: { id: "s1" } }

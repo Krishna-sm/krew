@@ -5,6 +5,7 @@ import { Icon } from "@krew/ui-native/components/icon"
 import { toast } from "@krew/ui-native/components/toast"
 import * as React from "react"
 import { View } from "react-native"
+
 import { useDeleteDesignationMutation } from "../api/designation-queries"
 import type { DeleteDesignationAlertProps } from "../types"
 

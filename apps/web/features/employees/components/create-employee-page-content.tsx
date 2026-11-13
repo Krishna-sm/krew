@@ -1,11 +1,13 @@
 "use client"
 
-import { HasPermission } from "@/lib/access-control"
 import type { CreateEmployeeInput } from "@krew/contracts-employee"
 import { useT } from "@krew/locals/client"
 import { Notice } from "@krew/ui/components/notice"
 import { toast } from "@krew/ui/components/toast"
 import { useRouter } from "next/navigation"
+
+import { HasPermission } from "@/lib/access-control"
+
 import { useCreateEmployeeMutation } from "../api"
 import { EmployeeForm } from "./employee-form"
 
@@ -40,7 +42,7 @@ export function CreateEmployeePageContent() {
         </div>
       }
     >
-      <div className="flex flex-col flex-1 min-h-0 p-6">
+      <div className="flex min-h-0 flex-1 flex-col p-6">
         <EmployeeForm
           title={t("employee.create.title")}
           description={t("employee.create.description")}

@@ -1,5 +1,6 @@
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
+
 import { Checkbox } from "./checkbox"
 
 type TestElement = React.ReactElement<{

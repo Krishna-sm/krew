@@ -1,5 +1,6 @@
 import * as Location from "expo-location"
 import { Linking, Platform } from "react-native"
+
 import {
   type LocationAccess,
   type LocationPermissionStatus,

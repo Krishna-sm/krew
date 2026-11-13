@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, fn, userEvent, waitFor } from "storybook/test"
+
 import { AuthShell } from "../components/auth-shell"
 import { VerifyOtpScreen } from "../components/verify-otp-screen"
 import type { SendCodeResult, VerifyCodeResult } from "../lib/auth-gateway"

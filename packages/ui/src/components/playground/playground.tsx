@@ -1,4 +1,5 @@
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 
 export type PlaygroundVariant = "framed" | "flush"
@@ -25,10 +26,10 @@ export function Playground({
       data-playground="root"
       data-variant={variant}
       className={cn(
-        "flex flex-col flex-1 min-h-0 bg-surface",
+        "flex min-h-0 flex-1 flex-col bg-surface",
         variant === "framed"
-          ? "m-3 sm:m-4 md:m-5 rounded-2xl border border-border shadow-xs overflow-hidden"
-          : "border-0 rounded-none overflow-hidden",
+          ? "m-3 overflow-hidden rounded-2xl border border-border shadow-xs sm:m-4 md:m-5"
+          : "overflow-hidden rounded-none border-0",
         className
       )}
       {...props}

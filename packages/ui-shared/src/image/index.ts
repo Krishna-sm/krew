@@ -20,7 +20,9 @@ export type ImageLoadState =
   | { status: "error"; attempt: number; cause: "empty" | "failed" }
 
 export type ImageLoadEvent =
-  { type: "load" } | { type: "fail" } | { type: "retry" }
+  | { type: "load" }
+  | { type: "fail" }
+  | { type: "retry" }
 
 export function imageLoadReducer(
   state: ImageLoadState,

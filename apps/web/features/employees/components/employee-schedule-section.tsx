@@ -1,6 +1,5 @@
 "use client"
 
-import { HasPermission } from "@/lib/access-control"
 import {
   DAY_TYPE,
   WORK_MODE,
@@ -23,6 +22,9 @@ import { Skeleton } from "@krew/ui/components/skeleton"
 import { Typography } from "@krew/ui/components/typography"
 import { useRouter } from "next/navigation"
 import * as React from "react"
+
+import { HasPermission } from "@/lib/access-control"
+
 import { useEmployeeCalendarQuery, useWeeklyScheduleQuery } from "../api"
 import { DayOverrideDialog } from "./day-override-dialog"
 
@@ -84,7 +86,7 @@ export function EmployeeScheduleSection({
   return (
     <div className="space-y-6">
       {/* 1. Weekly Schedule Card */}
-      <div className="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-4">
+      <div className="space-y-4 rounded-card border border-border bg-surface p-4 sm:p-6">
         <div className="flex items-center justify-between">
           <div>
             <Typography as="h3" variant="heading-20" color="text">
@@ -117,17 +119,17 @@ export function EmployeeScheduleSection({
         </div>
 
         {scheduleQuery.isLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-7">
             {Array.from({ length: 7 }).map((_, i) => (
               <Skeleton key={i} className="h-20 w-full rounded-card" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-7">
             {scheduleQuery.data?.map((day: WeeklyScheduleDayInput) => (
               <div
                 key={day.dayOfWeek}
-                className={`flex flex-col p-3 rounded-card border ${
+                className={`flex flex-col rounded-card border p-3 ${
                   day.isWorkingDay
                     ? "border-border bg-bg/50"
                     : "border-border/50 bg-surface/30 opacity-75"
@@ -185,8 +187,8 @@ export function EmployeeScheduleSection({
       </div>
 
       {/* 2. Interactive Monthly Calendar Grid */}
-      <div className="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="space-y-4 rounded-card border border-border bg-surface p-4 sm:p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <Typography as="h3" variant="heading-20" color="text">
               {t("employee.schedule.calendarTitle")}
@@ -233,10 +235,10 @@ export function EmployeeScheduleSection({
           </div>
         </div>
 
-        <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
-          <div className="min-w-[520px] sm:min-w-0 space-y-2">
+        <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <div className="min-w-130 space-y-2 sm:min-w-0">
             {/* Day Header Row */}
-            <div className="grid grid-cols-7 gap-2 text-center border-b border-border pb-2">
+            <div className="grid grid-cols-7 gap-2 border-b border-border pb-2 text-center">
               {DAY_LABELS.map((label) => (
                 <Typography
                   key={label}
@@ -281,17 +283,17 @@ export function EmployeeScheduleSection({
                           setSelectedDayForOverride(day)
                         }
                       }}
-                      className={`h-16 flex flex-col items-start justify-between p-2 rounded-card border transition-colors text-left cursor-pointer ${
+                      className={`flex h-16 cursor-pointer flex-col items-start justify-between rounded-card border p-2 text-left transition-colors ${
                         day.isOverridden
                           ? "border-primary bg-primary/5 hover:bg-primary/10"
                           : day.dayType === "HOLIDAY"
                             ? "border-warning-border bg-warning/5 hover:bg-warning/10"
                             : day.isWorkingDay
-                              ? "border-border bg-surface hover:border-primary/50"
+                              ? "hover:border-primary/50 border-border bg-surface"
                               : "border-border/40 bg-surface/30 opacity-80 hover:border-border"
                       }`}
                     >
-                      <div className="flex items-center justify-between w-full">
+                      <div className="flex w-full items-center justify-between">
                         <Typography
                           as="span"
                           variant="caption-12-medium"
@@ -302,7 +304,7 @@ export function EmployeeScheduleSection({
 
                         {day.isOverridden && (
                           <span
-                            className="h-2 w-2 rounded-full bg-primary"
+                            className="bg-primary h-2 w-2 rounded-full"
                             title={t("employee.schedule.customOverride")}
                           />
                         )}

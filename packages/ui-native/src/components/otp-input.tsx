@@ -2,6 +2,7 @@ import { sanitizeOtp } from "@krew/ui-shared/otp"
 import * as Haptics from "expo-haptics"
 import * as React from "react"
 import { Animated, StyleSheet, View, type ViewProps } from "react-native"
+
 import { useReducedMotion } from "../hooks/use-reduced-motion"
 import { Button, type ButtonProps } from "./button"
 import { Input, type TextInputHandle } from "./input"
@@ -247,7 +248,7 @@ export function InputOTPGroup({
             accessibilityLabel={`Verification code, ${resolvedLength} digits`}
             testID={`${testID}-hidden-input`}
             wrapperClassName="h-full w-full border-0 bg-transparent min-h-0"
-            className="h-full w-full opacity-0 text-transparent"
+            className="h-full w-full text-transparent opacity-0"
           />
         </View>
       </Animated.View>

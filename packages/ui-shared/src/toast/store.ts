@@ -1,5 +1,10 @@
 export type ToastVariant =
-  "neutral" | "loading" | "success" | "info" | "warning" | "error"
+  | "neutral"
+  | "loading"
+  | "success"
+  | "info"
+  | "warning"
+  | "error"
 
 export type ToastStatusVariant = Exclude<ToastVariant, "neutral" | "loading">
 

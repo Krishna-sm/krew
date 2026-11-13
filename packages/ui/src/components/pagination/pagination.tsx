@@ -1,4 +1,5 @@
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 import { Button, type ButtonProps } from "../button"
 import { Icon } from "../icon"
@@ -36,7 +37,7 @@ export function PaginationContent({
   return (
     <ul
       className={cn(
-        "flex flex-row items-center gap-1 list-none p-0 m-0",
+        "m-0 flex list-none flex-row items-center gap-1 p-0",
         className
       )}
       {...props}
@@ -81,7 +82,7 @@ export function PaginationLink({
       size="sm"
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "min-w-9 h-9 px-3 font-medium",
+        "h-9 min-w-9 px-3 font-medium",
         isActive && "font-semibold shadow-xs",
         className
       )}
@@ -117,7 +118,7 @@ export function PaginationPrevious({
       aria-label={resolvedAriaLabel}
       className={cn(
         "h-9 gap-1.5 px-2.5",
-        !showLabel && "size-9 p-0 gap-0",
+        !showLabel && "size-9 gap-0 p-0",
         className
       )}
       {...props}
@@ -153,7 +154,7 @@ export function PaginationNext({
       aria-label={resolvedAriaLabel}
       className={cn(
         "h-9 gap-1.5 px-2.5",
-        !showLabel && "size-9 p-0 gap-0",
+        !showLabel && "size-9 gap-0 p-0",
         className
       )}
       {...props}

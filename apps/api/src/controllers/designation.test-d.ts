@@ -11,6 +11,7 @@ import type {
 } from "@krew/contracts-designation"
 import type { hc, InferRequestType, InferResponseType } from "hono/client"
 import { expectTypeOf } from "vitest"
+
 import type { createDesignationRoutes } from "./designation"
 
 type Client = ReturnType<typeof hc<ReturnType<typeof createDesignationRoutes>>>

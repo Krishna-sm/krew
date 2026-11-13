@@ -1,4 +1,5 @@
 import * as React from "react"
+
 import { isNetworkError } from "./utils/is-network-error"
 
 export interface NetworkAlertOptions {

@@ -14,7 +14,10 @@ export function clampMaxLength(value: string, maxLength?: number): string {
 }
 
 export type CharacterLimitStatus =
-  "default" | "approaching" | "reached" | "exceeded"
+  | "default"
+  | "approaching"
+  | "reached"
+  | "exceeded"
 
 /**
  * Returns status based on current character count relative to maxLength:

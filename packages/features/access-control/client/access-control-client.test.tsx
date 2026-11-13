@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import * as React from "react"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { createAccessControlClient, ME_QUERY_KEY } from "./index"
 
 describe("AccessControlClient (<HasPermission> and usePermissions)", () => {

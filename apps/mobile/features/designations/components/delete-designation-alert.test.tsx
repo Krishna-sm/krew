@@ -1,6 +1,7 @@
 import type { DesignationSummaryResponse } from "@krew/contracts-designation"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
 import { DeleteDesignationAlert } from "./delete-designation-alert"
 
 vi.mock("../api/designation-queries", () => ({

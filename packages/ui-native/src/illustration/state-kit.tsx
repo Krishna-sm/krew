@@ -30,6 +30,7 @@ import {
   View,
 } from "react-native"
 import Svg, { Circle, G, Path, Rect } from "react-native-svg"
+
 import { useReducedMotion } from "../hooks/use-reduced-motion"
 import type { IllustrationColors } from "../internal/illustration"
 import { Pop, useLoop } from "./kit"

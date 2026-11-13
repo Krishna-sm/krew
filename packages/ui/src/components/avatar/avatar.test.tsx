@@ -3,6 +3,7 @@ import { AVATAR_SIZES } from "@krew/ui-shared/avatar"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 import { Avatar, AvatarGroup } from "./avatar"
 
 declare global {

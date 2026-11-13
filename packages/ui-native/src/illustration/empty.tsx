@@ -1,5 +1,6 @@
 import { KUDOS_HEART } from "@krew/ui-shared/state-illustration"
 import { Path } from "react-native-svg"
+
 import { useIllustrationColors } from "./kit"
 import {
   Mark,

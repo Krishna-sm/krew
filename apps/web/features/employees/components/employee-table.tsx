@@ -1,7 +1,5 @@
 "use client"
 
-import { Avatar } from "@/components/avatar"
-import { HasPermission } from "@/lib/access-control"
 import type { EmployeeSummaryResponse } from "@krew/contracts-employee"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
@@ -17,6 +15,9 @@ import { Icon } from "@krew/ui/components/icon"
 import { Popover } from "@krew/ui/components/popover"
 import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
+
+import { Avatar } from "@/components/avatar"
+import { HasPermission } from "@/lib/access-control"
 
 export interface EmployeeTableProps {
   employees: EmployeeSummaryResponse[]
@@ -89,7 +90,7 @@ function EmployeeRowActions({
         <Popover.Positioner side="bottom" align="end" sideOffset={4}>
           <Popover.Popup
             showPlacement={false}
-            className="z-50 min-w-36 rounded-button border border-border bg-surface p-1 shadow-lg outline-none flex flex-col gap-0.5"
+            className="z-50 flex min-w-36 flex-col gap-0.5 rounded-button border border-border bg-surface p-1 shadow-lg outline-none"
           >
             <Button
               variant="ghost"
@@ -98,7 +99,7 @@ function EmployeeRowActions({
                 setOpen(false)
                 onViewDetails(employee)
               }}
-              className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-text hover:bg-bg rounded-[8px]"
+              className="flex h-9 w-full items-center justify-start gap-2 rounded-lg px-3 text-caption-12-medium text-text hover:bg-bg"
             >
               <Icon name="Eye" size="sm" color="text-muted" />
               {t("common.actions.open")}
@@ -112,7 +113,7 @@ function EmployeeRowActions({
                   setOpen(false)
                   onEdit(employee)
                 }}
-                className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-text hover:bg-bg rounded-[8px]"
+                className="flex h-9 w-full items-center justify-start gap-2 rounded-lg px-3 text-caption-12-medium text-text hover:bg-bg"
               >
                 <Icon name="PencilSimple" size="sm" color="text-muted" />
                 {t("common.actions.edit")}
@@ -131,7 +132,7 @@ function EmployeeRowActions({
                   setOpen(false)
                   onArchive?.(employee)
                 }}
-                className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-status-rejected hover:bg-status-rejected-bg/30 rounded-[8px]"
+                className="flex h-9 w-full items-center justify-start gap-2 rounded-lg px-3 text-caption-12-medium text-status-rejected hover:bg-status-rejected-bg/30"
               >
                 <Icon name="XCircle" size="sm" color="status-rejected" />
                 {t("common.actions.archive")}
@@ -198,9 +199,9 @@ export function EmployeeTable({
         minWidth: 220,
         grow: true,
         cell: (emp) => (
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex min-w-0 items-center gap-3">
             <Avatar src={emp.image} name={emp.name} size="sm" />
-            <div className="flex flex-col min-w-0">
+            <div className="flex min-w-0 flex-col">
               <Typography
                 as="span"
                 variant="body-14-medium"
@@ -326,7 +327,7 @@ export function EmployeeTable({
   )
 
   const emptyState = (
-    <div className="flex flex-col flex-1 min-h-0 items-center justify-center p-8">
+    <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-8">
       <EmptyState
         variant="transparent"
         media="empty"
@@ -344,9 +345,9 @@ export function EmployeeTable({
       onClick={() => onViewDetails(emp)}
     >
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex min-w-0 items-center gap-3">
           <Avatar src={emp.image} name={emp.name} size="md" />
-          <div className="flex flex-col min-w-0">
+          <div className="flex min-w-0 flex-col">
             <Typography
               as="span"
               variant="body-14-medium"
@@ -375,7 +376,7 @@ export function EmployeeTable({
         </Badge>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/50 text-caption-12">
+      <div className="grid grid-cols-2 gap-2 border-t border-border/50 pt-2 text-caption-12">
         <div>
           <Typography
             as="span"
@@ -389,7 +390,7 @@ export function EmployeeTable({
             as="span"
             variant="caption-12-medium"
             color="text"
-            className="truncate block"
+            className="block truncate"
           >
             {emp.department ?? t("employee.table.noDepartment")}
           </Typography>
@@ -407,14 +408,14 @@ export function EmployeeTable({
             as="span"
             variant="caption-12-medium"
             color="text"
-            className="truncate block"
+            className="block truncate"
           >
             {emp.designation ?? t("employee.table.noDesignation")}
           </Typography>
         </div>
       </div>
 
-      <div className="flex items-center justify-between pt-2 border-t border-border/50">
+      <div className="flex items-center justify-between border-t border-border/50 pt-2">
         <Badge variant="neutral">
           <Badge.Label>{emp.role}</Badge.Label>
         </Badge>

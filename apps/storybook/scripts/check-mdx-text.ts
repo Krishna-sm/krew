@@ -1,6 +1,7 @@
-import loader from "@storybook/addon-docs/mdx-loader"
 import fs from "node:fs"
 import path from "node:path"
+
+import loader from "@storybook/addon-docs/mdx-loader"
 
 type MdastNode = {
   type: string

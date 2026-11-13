@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 import { expect, userEvent } from "storybook/test"
+
 import { Typography } from "../typography"
 import { Checkbox } from "./checkbox"
 
@@ -133,7 +134,7 @@ export const Documentation: Story = {
           </Typography>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Unchecked
             </Typography>
@@ -149,7 +150,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Checked
             </Typography>
@@ -164,7 +165,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Indeterminate
             </Typography>
@@ -179,7 +180,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Disabled Unchecked
             </Typography>
@@ -195,7 +196,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Disabled Checked
             </Typography>
@@ -210,7 +211,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Disabled Indeterminate
             </Typography>
@@ -352,7 +353,7 @@ export const SelectAllWorkflow: Story = {
     }
 
     return (
-      <div className="w-80 rounded-card border border-border bg-surface p-5 space-y-4">
+      <div className="w-80 space-y-4 rounded-card border border-border bg-surface p-5">
         <div className="border-b border-border pb-3">
           <Checkbox
             checked={allChecked}

@@ -1,6 +1,5 @@
 "use client"
 
-import { HasPermission } from "@/lib/access-control"
 import type { DesignationSummaryResponse } from "@krew/contracts-designation"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
@@ -14,6 +13,8 @@ import { Icon } from "@krew/ui/components/icon"
 import { Popover } from "@krew/ui/components/popover"
 import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
+
+import { HasPermission } from "@/lib/access-control"
 
 export interface DesignationTableProps {
   designations: DesignationSummaryResponse[]
@@ -59,7 +60,7 @@ function DesignationRowActions({
         <Popover.Positioner side="bottom" align="end" sideOffset={4}>
           <Popover.Popup
             showPlacement={false}
-            className="z-50 min-w-36 rounded-button border border-border bg-surface p-1 shadow-lg outline-none flex flex-col gap-0.5"
+            className="z-50 flex min-w-36 flex-col gap-0.5 rounded-button border border-border bg-surface p-1 shadow-lg outline-none"
           >
             <HasPermission
               resource="designations"
@@ -73,7 +74,7 @@ function DesignationRowActions({
                   setOpen(false)
                   onEdit(designation)
                 }}
-                className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-text hover:bg-bg rounded-[8px]"
+                className="flex h-9 w-full items-center justify-start gap-2 rounded-lg px-3 text-caption-12-medium text-text hover:bg-bg"
               >
                 <Icon name="PencilSimple" size="sm" color="text-muted" />
                 {t("common.actions.edit")}
@@ -93,7 +94,7 @@ function DesignationRowActions({
                     setOpen(false)
                     onTransferMembers(designation)
                   }}
-                  className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-text hover:bg-bg rounded-[8px]"
+                  className="flex h-9 w-full items-center justify-start gap-2 rounded-lg px-3 text-caption-12-medium text-text hover:bg-bg"
                 >
                   <Icon name="UsersThree" size="sm" color="text-muted" />
                   {t("common.actions.transfer")}
@@ -113,7 +114,7 @@ function DesignationRowActions({
                   setOpen(false)
                   onArchive(designation)
                 }}
-                className="flex w-full items-center justify-start gap-2 h-9 px-3 text-caption-12-medium text-status-rejected hover:bg-status-rejected-bg rounded-[8px]"
+                className="flex h-9 w-full items-center justify-start gap-2 rounded-lg px-3 text-caption-12-medium text-status-rejected hover:bg-status-rejected-bg"
               >
                 <Icon
                   name="XCircle"
@@ -151,12 +152,12 @@ export function DesignationTable({
         grow: true,
         skeleton: "line",
         cell: (desig) => (
-          <div className="flex flex-col min-w-0 max-w-full">
+          <div className="flex max-w-full min-w-0 flex-col">
             <Typography
               as="span"
               variant="body-14-medium"
               color="text"
-              className="capitalize font-medium truncate"
+              className="truncate font-medium capitalize"
             >
               {desig.name}
             </Typography>
@@ -266,23 +267,23 @@ export function DesignationTable({
       return (
         <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-xs">
           <div className="flex items-start justify-between gap-2">
-            <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <Typography
                 variant="body-14-medium"
-                className="text-text font-semibold capitalize truncate"
+                className="truncate font-semibold text-text capitalize"
               >
                 {desig.name}
               </Typography>
               {desig.description && (
                 <Typography
                   variant="caption-12"
-                  className="text-text-muted truncate"
+                  className="truncate text-text-muted"
                 >
                   {desig.description}
                 </Typography>
               )}
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex shrink-0 items-center gap-2">
               {isArchived ? (
                 <Badge variant="neutral">
                   <Badge.Dot />
@@ -306,7 +307,7 @@ export function DesignationTable({
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-caption-12 text-text-muted border-t border-border/50 pt-2">
+          <div className="flex items-center justify-between border-t border-border/50 pt-2 text-caption-12 text-text-muted">
             <span>{t("designation.table.headcount")}</span>
             <span className="font-mono font-medium text-text">
               {desig.headcount}{" "}
@@ -345,8 +346,8 @@ export function DesignationTable({
   )
 
   const emptyState = (
-    <div className="flex flex-col items-center justify-center gap-2 py-12 rounded-card border border-border bg-surface">
-      <div className="flex size-12 items-center justify-center rounded-button bg-bg text-text-muted border border-border">
+    <div className="flex flex-col items-center justify-center gap-2 rounded-card border border-border bg-surface py-12">
+      <div className="flex size-12 items-center justify-center rounded-button border border-border bg-bg text-text-muted">
         <Icon name="UsersThree" size="md" color="text-muted" />
       </div>
       <Typography as="span" variant="body-14-medium" color="text">

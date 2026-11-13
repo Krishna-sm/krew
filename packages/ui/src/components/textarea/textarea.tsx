@@ -6,6 +6,7 @@ import {
   getCharacterLimitStatus,
 } from "@krew/ui-shared/input-limit"
 import * as React from "react"
+
 import { useField } from "../../hooks/use-field"
 import { cn } from "../../lib/utils"
 
@@ -180,7 +181,7 @@ export function Textarea({
       data-readonly={isReadOnly ? "true" : undefined}
       onMouseDown={handleWrapperMouseDown}
       className={cn(
-        "relative flex w-full flex-col min-h-[100px] rounded-button border border-border bg-surface px-4 py-3 transition-colors",
+        "relative flex min-h-25 w-full flex-col rounded-button border border-border bg-surface px-4 py-3 transition-colors",
         !isDisabled &&
           !isReadOnly &&
           !isInvalid &&
@@ -220,7 +221,7 @@ export function Textarea({
             aria-readonly={isReadOnly ? "true" : undefined}
             aria-describedby={resolvedDescribedBy}
             className={cn(
-              "w-full flex-1 border-none bg-transparent p-0 font-sans text-body-14 text-text caret-brand outline-none selection:bg-brand-soft placeholder:text-text-muted focus:outline-none focus:ring-0 disabled:cursor-not-allowed",
+              "w-full flex-1 border-none bg-transparent p-0 font-sans text-body-14 text-text caret-brand outline-none selection:bg-brand-soft placeholder:text-text-muted focus:ring-0 focus:outline-none disabled:cursor-not-allowed",
               resizeClass,
               className
             )}
@@ -228,7 +229,7 @@ export function Textarea({
         )}
       />
       {showCount && maxLength !== undefined ? (
-        <div className="flex shrink-0 select-none items-center justify-end pt-1.5">
+        <div className="flex shrink-0 items-center justify-end pt-1.5 select-none">
           <span
             aria-live="polite"
             className={cn(

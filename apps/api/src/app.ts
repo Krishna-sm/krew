@@ -4,6 +4,7 @@ import type { Logger } from "@krew/infra/o11y"
 import { Hono } from "hono"
 import { cors } from "hono/cors"
 import { requestId } from "hono/request-id"
+
 import { createAppReleaseRoutes } from "./controllers/app-release"
 import { createDepartmentRoutes } from "./controllers/department"
 import { createDesignationRoutes } from "./controllers/designation"

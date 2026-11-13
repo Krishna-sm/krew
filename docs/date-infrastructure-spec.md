@@ -150,8 +150,9 @@ export type IsoTimestampString = Brand<string, "IsoTimestampString"> // e.g. "20
 Validates both syntax (regex) AND calendar semantics (e.g. rejecting `2026-02-30` or `2026-11-31`), with direct exports (no alias re-declarations):
 
 ```ts
-import { z } from "zod"
 import { isValid, parse, format } from "date-fns"
+import { z } from "zod"
+
 import { DATE_PATTERN, REGEX } from "./constants"
 import type {
   IsoDateString,

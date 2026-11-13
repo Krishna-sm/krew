@@ -1,5 +1,6 @@
 import postgres from "postgres"
 import { z } from "zod"
+
 import type { AppliedMigration } from "./migrations"
 
 const appliedRow = z.object({ hash: z.string(), created_at: z.coerce.number() })

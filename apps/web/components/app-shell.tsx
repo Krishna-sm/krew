@@ -1,15 +1,5 @@
 "use client"
 
-import { Avatar } from "@/components/avatar"
-import { Image } from "@/components/image"
-import {
-  isGroupActive,
-  isNavGroup,
-  isRouteActive,
-  NAVIGATION_ROUTES,
-} from "@/components/navigation-route"
-import { useTheme } from "@/lib/theme"
-import { authClient, authSession } from "@/lib/use-auth"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
 import { Button } from "@krew/ui/components/button"
@@ -26,6 +16,17 @@ import { Topbar } from "@krew/ui/components/topbar"
 import { Typography } from "@krew/ui/components/typography"
 import { usePathname, useRouter } from "next/navigation"
 import * as React from "react"
+
+import { Avatar } from "@/components/avatar"
+import { Image } from "@/components/image"
+import {
+  isGroupActive,
+  isNavGroup,
+  isRouteActive,
+  NAVIGATION_ROUTES,
+} from "@/components/navigation-route"
+import { useTheme } from "@/lib/theme"
+import { authClient, authSession } from "@/lib/use-auth"
 
 const SYSTEM_LABEL = "System"
 const SYSTEM_VERSION = "v.1.1.1"
@@ -177,7 +178,7 @@ export function AppShell({
         </Sidebar>
 
         {/* Main Column: Topbar + Pure Playground Wrapper */}
-        <div className="flex flex-1 flex-col min-w-0 md:h-full md:overflow-hidden">
+        <div className="flex min-w-0 flex-1 flex-col md:h-full md:overflow-hidden">
           {/* Topbar: Sticky on mobile (< md), fixed chrome on desktop */}
           <Topbar className="sticky top-0 z-20">
             <Topbar.Left>
@@ -198,18 +199,18 @@ export function AppShell({
               <Popover.Root defaultOpen={defaultProfileMenuOpen}>
                 <Popover.Trigger
                   aria-label={USER_PROFILE.ariaLabel}
-                  className="relative inline-flex items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand/40 transition-transform active:scale-95 cursor-pointer"
+                  className="relative inline-flex cursor-pointer items-center justify-center rounded-full transition-transform outline-none focus-visible:ring-2 focus-visible:ring-brand/40 active:scale-95"
                 >
                   <Avatar name={userName} src={userImage} size="sm" />
                 </Popover.Trigger>
                 <Popover.Portal>
                   <Popover.Positioner side="bottom" align="end" sideOffset={6}>
-                    <Popover.Popup className="w-56 p-1 rounded-xl border border-border bg-surface text-text shadow-xl outline-none">
+                    <Popover.Popup className="w-56 rounded-xl border border-border bg-surface p-1 text-text shadow-xl outline-none">
                       {/* User Info Header */}
                       <div className="px-2.5 py-2">
                         <Typography
                           variant="body-14-medium"
-                          className="font-medium text-text truncate"
+                          className="truncate font-medium text-text"
                         >
                           {userName}
                         </Typography>
@@ -230,7 +231,7 @@ export function AppShell({
                           variant="ghost"
                           size="sm"
                           role="menuitem"
-                          className="w-full justify-start h-8 px-2 gap-2.5 rounded-lg text-body-14 font-normal text-text-muted hover:text-text hover:bg-bg transition-colors"
+                          className="h-8 w-full justify-start gap-2.5 rounded-lg px-2 text-body-14 font-normal text-text-muted transition-colors hover:bg-bg hover:text-text"
                         >
                           <Icon name="User" size="sm" />
                           <Typography as="span" variant="body-14">
@@ -241,7 +242,7 @@ export function AppShell({
                           variant="ghost"
                           size="sm"
                           role="menuitem"
-                          className="w-full justify-start h-8 px-2 gap-2.5 rounded-lg text-body-14 font-normal text-text-muted hover:text-text hover:bg-bg transition-colors"
+                          className="h-8 w-full justify-start gap-2.5 rounded-lg px-2 text-body-14 font-normal text-text-muted transition-colors hover:bg-bg hover:text-text"
                         >
                           <Icon name="Settings" size="sm" />
                           <Typography as="span" variant="body-14">
@@ -249,10 +250,10 @@ export function AppShell({
                           </Typography>
                         </Button>
 
-                        <div className="flex w-full items-center justify-between h-8 px-2 rounded-lg text-text-muted hover:text-text hover:bg-bg transition-colors select-none">
+                        <div className="flex h-8 w-full items-center justify-between rounded-lg px-2 text-text-muted transition-colors select-none hover:bg-bg hover:text-text">
                           <div
                             onClick={toggleTheme}
-                            className="flex flex-1 items-center gap-2.5 text-left outline-none cursor-pointer"
+                            className="flex flex-1 cursor-pointer items-center gap-2.5 text-left outline-none"
                           >
                             <Icon name={isDark ? "Moon" : "Sun"} size="sm" />
                             <Typography as="span" variant="body-14">
@@ -277,7 +278,7 @@ export function AppShell({
                         variant="ghost"
                         size="sm"
                         onClick={handleSignOut}
-                        className="w-full justify-start h-8 px-2 gap-2.5 rounded-lg text-body-14 font-normal text-status-rejected hover:bg-status-rejected-bg hover:text-status-rejected transition-colors"
+                        className="h-8 w-full justify-start gap-2.5 rounded-lg px-2 text-body-14 font-normal text-status-rejected transition-colors hover:bg-status-rejected-bg hover:text-status-rejected"
                       >
                         <Icon name="LogOut" size="sm" />
                         <Typography

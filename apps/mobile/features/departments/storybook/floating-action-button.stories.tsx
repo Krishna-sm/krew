@@ -1,6 +1,8 @@
-import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { View } from "react-native"
+
+import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
+
 import { FloatingActionButton } from "../components/floating-action-button"
 
 const meta = {
@@ -12,7 +14,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <View className="flex-1 items-center justify-center p-6 bg-bg">
+      <View className="flex-1 items-center justify-center bg-bg p-6">
         <Story />
       </View>
     ),

@@ -77,7 +77,11 @@ export const STEAM_WISPS = [
 export const ORBIT_DURATION_MS = 48000
 
 export type ShirtKey =
-  "attendance" | "kudos" | "leave" | "feedback" | "brandStrong"
+  | "attendance"
+  | "kudos"
+  | "leave"
+  | "feedback"
+  | "brandStrong"
 export type ToneIndex = 0 | 1 | 2 | 3
 export type HairStyle = "short" | "long" | "bun" | "curly" | "turban"
 

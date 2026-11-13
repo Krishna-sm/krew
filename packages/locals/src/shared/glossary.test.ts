@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs"
+
 import { describe, expect, it } from "vitest"
+
 import { locales } from "./locales"
 import { namespaces } from "./namespaces"
 

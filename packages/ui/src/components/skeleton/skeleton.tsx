@@ -1,5 +1,6 @@
 import type { SkeletonRadius, SkeletonVariant } from "@krew/ui-shared/skeleton"
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 
 export interface SkeletonProps extends React.ComponentProps<"div"> {

@@ -1,4 +1,3 @@
-import { authClient } from "@/lib/auth-client"
 import { useT } from "@krew/locals/client"
 import { Avatar } from "@krew/ui-native/components/avatar"
 import { Button } from "@krew/ui-native/components/button"
@@ -10,6 +9,8 @@ import { router } from "expo-router"
 import * as React from "react"
 import { ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+
+import { authClient } from "@/lib/auth-client"
 
 export default function ProfileViewRoute() {
   const { t } = useT()
@@ -123,7 +124,7 @@ export default function ProfileViewRoute() {
             accessibilityState={{ selected: activeTab === "overview" }}
             accessibilityLabel={t("common.profile.overview")}
             testID="profile-tab-overview"
-            className={`flex-1 items-center pb-3 rounded-none ${
+            className={`flex-1 items-center rounded-none pb-3 ${
               activeTab === "overview" ? "border-b-2 border-brand" : ""
             }`}
             style={{ transform: [{ scale: 1 }] }}
@@ -142,7 +143,7 @@ export default function ProfileViewRoute() {
             accessibilityState={{ selected: activeTab === "activity" }}
             accessibilityLabel={t("common.profile.activity")}
             testID="profile-tab-activity"
-            className={`flex-1 items-center pb-3 rounded-none ${
+            className={`flex-1 items-center rounded-none pb-3 ${
               activeTab === "activity" ? "border-b-2 border-brand" : ""
             }`}
             style={{ transform: [{ scale: 1 }] }}

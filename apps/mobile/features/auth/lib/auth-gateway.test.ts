@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
+
 import { createAuthGateway, type PhoneOtpApi } from "./auth-gateway"
 
 describe("mobile auth-gateway (web-aligned pattern)", () => {

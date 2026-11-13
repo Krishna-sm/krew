@@ -1,5 +1,6 @@
-import { VerifyOtpView } from "@/features/auth/components/verify-otp-view"
 import type { Metadata } from "next"
+
+import { VerifyOtpView } from "@/features/auth/components/verify-otp-view"
 
 export const metadata: Metadata = {
   title: "Verify code · Krew",

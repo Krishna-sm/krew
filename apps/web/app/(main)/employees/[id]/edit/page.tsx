@@ -1,5 +1,6 @@
-import { EditEmployeePageContent, employeeMetadata } from "@/features/employees"
 import * as React from "react"
+
+import { EditEmployeePageContent, employeeMetadata } from "@/features/employees"
 
 export const metadata = employeeMetadata
 

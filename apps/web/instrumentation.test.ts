@@ -1,5 +1,6 @@
 import { trace } from "@opentelemetry/api"
 import { afterEach, describe, expect, it, vi } from "vitest"
+
 import { register } from "./instrumentation"
 
 const infra = {

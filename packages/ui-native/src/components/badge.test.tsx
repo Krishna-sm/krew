@@ -1,6 +1,7 @@
 import type { BadgeVariant } from "@krew/ui-shared/badge"
 import * as React from "react"
 import { describe, expect, it } from "vitest"
+
 import {
   Badge,
   BADGE_CONTENT_COLORS,

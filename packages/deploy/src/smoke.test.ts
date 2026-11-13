@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
+
 import { smoke, waitForCors } from "./smoke"
 
 function statuses(byUrl: Record<string, number[]>) {

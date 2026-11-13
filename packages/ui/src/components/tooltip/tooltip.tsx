@@ -14,6 +14,7 @@ import {
   type TooltipVariant,
 } from "@krew/ui-shared/tooltip"
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 
 export type TooltipProviderProps = React.ComponentProps<
@@ -172,7 +173,7 @@ export function TooltipArrow({
       className={cn(
         "size-2 rotate-45 border-border bg-bg",
         "data-[side=bottom]:-top-1 data-[side=bottom]:border-t data-[side=bottom]:border-l",
-        "data-[side=top]:-bottom-1 data-[side=top]:border-b data-[side=top]:border-r",
+        "data-[side=top]:-bottom-1 data-[side=top]:border-r data-[side=top]:border-b",
         "data-[side=left]:-right-1 data-[side=left]:border-t data-[side=left]:border-r",
         "data-[side=right]:-left-1 data-[side=right]:border-b data-[side=right]:border-l",
         variantProp === "surface" && "bg-surface",

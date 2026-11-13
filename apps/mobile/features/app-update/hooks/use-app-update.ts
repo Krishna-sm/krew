@@ -1,9 +1,11 @@
-import { StorageKey, storage } from "@/hooks/use-storage"
 import type { AppPlatform, AppRelease } from "@krew/contracts-app-release"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { nativeBuildVersion } from "expo-application"
 import * as React from "react"
 import { AppState } from "react-native"
+
+import { StorageKey, storage } from "@/hooks/use-storage"
+
 import { appReleaseApi } from "../api/app-release-api"
 import { availableUpdate } from "../lib/available-update"
 

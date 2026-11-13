@@ -40,12 +40,12 @@ export function DepartmentPagination({
   })
 
   return (
-    <div className="flex items-center justify-between gap-4 px-2 py-3 w-full">
+    <div className="flex w-full items-center justify-between gap-4 px-2 py-3">
       <Typography
         as="span"
         variant="caption-12"
         color="text-muted"
-        className="whitespace-nowrap shrink-0"
+        className="shrink-0 whitespace-nowrap"
       >
         {label}
       </Typography>

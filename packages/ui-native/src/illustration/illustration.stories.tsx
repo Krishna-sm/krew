@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
 import { ScrollView, View } from "react-native"
+
 import { Button } from "../components/button"
 import { Typography } from "../components/typography"
 import { ChaiIllustration } from "./chai"
