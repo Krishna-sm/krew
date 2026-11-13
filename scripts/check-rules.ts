@@ -408,6 +408,40 @@ export function lintSource(
       }
     }
 
+    if (ts.isImportDeclaration(node)) {
+      const moduleSpecifier = node.moduleSpecifier
+      if (ts.isStringLiteral(moduleSpecifier)) {
+        const mod = moduleSpecifier.text
+        if (mod === "date-fns" || mod.startsWith("date-fns/")) {
+          const isInfraDate =
+            filePath.includes("packages/infra/src/date/") ||
+            filePath.startsWith("src/date/")
+          if (!isInfraDate) {
+            report(
+              node,
+              "krew/no-direct-date-fns",
+              "Do not import directly from 'date-fns'. Use canonical date and time primitives from '@krew/infra/date'."
+            )
+          }
+        }
+      }
+    }
+
+    if (ts.isPropertyAccessExpression(node)) {
+      const prop = node.name.text
+      if (
+        prop === "toLocaleDateString" ||
+        prop === "toLocaleTimeString" ||
+        prop === "toLocaleString"
+      ) {
+        report(
+          node,
+          "krew/no-raw-date-methods",
+          `Do not use Date.prototype.${prop}(). Use formatDisplayDate/formatDisplayTime/formatDisplayDateTime from '@krew/infra/date'.`
+        )
+      }
+    }
+
     if (ts.isImportSpecifier(node)) {
       if (
         node.name.text === "forwardRef" ||

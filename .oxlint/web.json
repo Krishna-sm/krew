@@ -46,6 +46,10 @@
                 "message": "Use Image from '@/components/image'. Only apps/web/components/image.tsx imports next/image."
               },
               {
+                "name": "date-fns",
+                "message": "Do not import directly from 'date-fns'. Use canonical date and time primitives from '@krew/infra/date'."
+              },
+              {
                 "name": "@krew/ui/components/image",
                 "message": "Import Image from '@/components/image', which loads through next/image."
               },
@@ -55,6 +59,10 @@
               }
             ],
             "patterns": [
+              {
+                "group": ["date-fns/*"],
+                "message": "Do not import directly from 'date-fns'. Use canonical date and time primitives from '@krew/infra/date'."
+              },
               {
                 "group": ["@krew/ui", "@krew/ui-native", "@krew/ui-shared"],
                 "message": "Import from the specific subpath (e.g. '@krew/ui/components/button') instead of the package root."
@@ -115,11 +123,19 @@
                 "message": "Use Image from '@/components/image'. Only apps/web/components/image.tsx imports next/image."
               },
               {
+                "name": "date-fns",
+                "message": "Do not import directly from 'date-fns'. Use canonical date and time primitives from '@krew/infra/date'."
+              },
+              {
                 "name": "@krew/ui/components/image",
                 "message": "Import Image from '@/components/image', which loads through next/image."
               }
             ],
             "patterns": [
+              {
+                "group": ["date-fns/*"],
+                "message": "Do not import directly from 'date-fns'. Use canonical date and time primitives from '@krew/infra/date'."
+              },
               {
                 "group": ["@krew/ui", "@krew/ui-native", "@krew/ui-shared"],
                 "message": "Import from the specific subpath (e.g. '@krew/ui/components/button') instead of the package root."
