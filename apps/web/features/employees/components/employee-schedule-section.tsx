@@ -7,6 +7,14 @@ import {
   type ResolvedDaySchedule,
   type WeeklyScheduleDayInput,
 } from "@krew/contracts-shift"
+import {
+  extractYearMonth,
+  formatDisplayTime,
+  localToday,
+  MONTH_NAMES,
+  toYearMonth,
+  type YearMonthString,
+} from "@krew/infra/date"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
 import { Button } from "@krew/ui/components/button"
@@ -30,10 +38,9 @@ export function EmployeeScheduleSection({
   const { t } = useT()
   const router = useRouter()
 
-  const [selectedMonth, setSelectedMonth] = React.useState(() => {
-    const now = new Date()
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`
-  })
+  const [selectedMonth, setSelectedMonth] = React.useState<YearMonthString>(
+    () => extractYearMonth(localToday())
+  )
 
   const [selectedDayForOverride, setSelectedDayForOverride] =
     React.useState<ResolvedDaySchedule | null>(null)
@@ -45,7 +52,9 @@ export function EmployeeScheduleSection({
     const [y, m] = selectedMonth.split("-").map(Number) as [number, number]
     const prev = new Date(Date.UTC(y, m - 2, 1))
     setSelectedMonth(
-      `${prev.getUTCFullYear()}-${String(prev.getUTCMonth() + 1).padStart(2, "0")}`
+      toYearMonth(
+        `${prev.getUTCFullYear()}-${String(prev.getUTCMonth() + 1).padStart(2, "0")}`
+      )
     )
   }
 
@@ -53,17 +62,17 @@ export function EmployeeScheduleSection({
     const [y, m] = selectedMonth.split("-").map(Number) as [number, number]
     const next = new Date(Date.UTC(y, m, 1))
     setSelectedMonth(
-      `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, "0")}`
+      toYearMonth(
+        `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, "0")}`
+      )
     )
   }
 
   const monthTitle = React.useMemo(() => {
-    const [y, m] = selectedMonth.split("-").map(Number) as [number, number]
-    return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString(undefined, {
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    })
+    const [yearStr, monthStr] = selectedMonth.split("-")
+    const monthIndex = Number(monthStr) - 1
+    const monthName = MONTH_NAMES[monthIndex] ?? ""
+    return `${monthName} ${yearStr}`
   }, [selectedMonth])
 
   // Leading empty days in calendar grid for proper day-of-week alignment
@@ -164,8 +173,8 @@ export function EmployeeScheduleSection({
                     className="mt-2 text-[11px]"
                   >
                     {t("employee.schedule.timeRange", {
-                      start: day.startTime.slice(0, 5),
-                      end: day.endTime.slice(0, 5),
+                      start: formatDisplayTime(day.startTime),
+                      end: formatDisplayTime(day.endTime),
                     })}
                   </Typography>
                 )}
@@ -259,7 +268,7 @@ export function EmployeeScheduleSection({
 
                 {/* Resolved Day Slots */}
                 {calendarQuery.data?.map((day: ResolvedDaySchedule) => {
-                  const dayNumber = parseInt(day.date.split("-")[2]!, 10)
+                  const dayNumber = parseInt(day.date.slice(8, 10), 10)
 
                   return (
                     <div

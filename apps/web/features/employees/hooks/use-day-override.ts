@@ -9,6 +9,7 @@ import {
   type ResolvedDaySchedule,
 } from "@krew/contracts-shift"
 import { applyApiFormError } from "@krew/infra/api-error"
+import { formatDisplayDate, toIsoDate, toIsoTime } from "@krew/infra/date"
 import { createZodResolver } from "@krew/infra/forms"
 import * as React from "react"
 import { useForm, useWatch } from "react-hook-form"
@@ -19,7 +20,7 @@ export function mapDayOverrideFormToInput(
   data: DayOverrideFormValues
 ): DayOverrideInput {
   return {
-    date,
+    date: toIsoDate(date),
     isOff: data.scheduleType === SCHEDULE_TYPE.WEEK_OFF,
     overrideWorkMode:
       data.scheduleType === SCHEDULE_TYPE.WORKING_DAY
@@ -27,11 +28,11 @@ export function mapDayOverrideFormToInput(
         : undefined,
     overrideStartTime:
       data.scheduleType === SCHEDULE_TYPE.WORKING_DAY && data.startTime
-        ? `${data.startTime.slice(0, 5)}:00`
+        ? toIsoTime(data.startTime)
         : undefined,
     overrideEndTime:
       data.scheduleType === SCHEDULE_TYPE.WORKING_DAY && data.endTime
-        ? `${data.endTime.slice(0, 5)}:00`
+        ? toIsoTime(data.endTime)
         : undefined,
     reason: data.reason.trim(),
   }
@@ -111,12 +112,7 @@ export function useDayOverride({
 
   const formattedDate = React.useMemo(() => {
     if (!day) return ""
-    return new Date(`${day.date}T00:00:00Z`).toLocaleDateString(undefined, {
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    })
+    return formatDisplayDate(day.date)
   }, [day])
 
   return {

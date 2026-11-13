@@ -1,4 +1,19 @@
+import {
+  dayOfWeekSchema,
+  isoDateSchema,
+  isoTimeSchema,
+  yearMonthSchema,
+  type DayOfWeek,
+} from "@krew/infra/date"
 import { z } from "zod"
+
+export {
+  dayOfWeekSchema,
+  isoDateSchema,
+  isoTimeSchema,
+  yearMonthSchema,
+  type DayOfWeek,
+}
 
 export const WORK_MODES = ["IN_OFFICE", "REMOTE_WFH"] as const
 export const workModeSchema = z.enum(WORK_MODES)
@@ -33,37 +48,13 @@ export const DAY_TYPE = {
   HOLIDAY: "HOLIDAY",
 } as const
 
-export const dayOfWeekSchema = z.number().int().min(0).max(6)
-export type DayOfWeek = z.infer<typeof dayOfWeekSchema>
-
-export const timeStringSchema = z
-  .string()
-  .trim()
-  .regex(
-    /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/,
-    "Invalid time format. Expected HH:mm or HH:mm:ss (24h)"
-  )
-
-export const dateStringSchema = z
-  .string()
-  .trim()
-  .regex(
-    /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/,
-    "Invalid date format. Expected YYYY-MM-DD"
-  )
-
-export const monthStringSchema = z
-  .string()
-  .trim()
-  .regex(/^\d{4}-(?:0[1-9]|1[0-2])$/, "Invalid month format. Expected YYYY-MM")
-
 export const weeklyScheduleDayInputSchema = z
   .object({
     dayOfWeek: dayOfWeekSchema,
     isWorkingDay: z.boolean(),
     workMode: workModeSchema.default("IN_OFFICE"),
-    startTime: timeStringSchema.nullable().optional(),
-    endTime: timeStringSchema.nullable().optional(),
+    startTime: isoTimeSchema.nullable().optional(),
+    endTime: isoTimeSchema.nullable().optional(),
     graceMinutes: z.number().int().min(0).max(120).default(15),
     alternateSaturdaysOff: z.array(z.number().int().min(1).max(5)).default([]),
   })
@@ -107,16 +98,16 @@ export const employeeIdParamSchema = z.object({
 export type EmployeeIdParam = z.infer<typeof employeeIdParamSchema>
 
 export const calendarMonthQuerySchema = z.object({
-  month: monthStringSchema,
+  month: yearMonthSchema,
 })
 export type CalendarMonthQuery = z.infer<typeof calendarMonthQuerySchema>
 
 export const dayOverrideInputSchema = z.object({
-  date: dateStringSchema,
+  date: isoDateSchema,
   isOff: z.boolean().default(false),
   overrideWorkMode: workModeSchema.nullable().optional(),
-  overrideStartTime: timeStringSchema.nullable().optional(),
-  overrideEndTime: timeStringSchema.nullable().optional(),
+  overrideStartTime: isoTimeSchema.nullable().optional(),
+  overrideEndTime: isoTimeSchema.nullable().optional(),
   reason: z
     .string()
     .trim()
@@ -187,7 +178,7 @@ export const dayOverrideFormMessages = {
 
 export const deleteDayOverrideParamSchema = z.object({
   id: z.string().uuid("Invalid employee ID"),
-  date: dateStringSchema,
+  date: isoDateSchema,
 })
 export type DeleteDayOverrideParam = z.infer<
   typeof deleteDayOverrideParamSchema
@@ -201,8 +192,8 @@ export const bulkScheduleUpdateInputSchema = z
     days: z.array(weeklyScheduleDayInputSchema).length(7).optional(),
     timing: z
       .object({
-        startTime: timeStringSchema,
-        endTime: timeStringSchema,
+        startTime: isoTimeSchema,
+        endTime: isoTimeSchema,
         graceMinutes: z.number().int().min(0).max(120).optional(),
       })
       .optional(),
@@ -315,12 +306,12 @@ export const bulkScheduleUpdateFormMessages = {
 } as const
 
 export const resolvedDayScheduleSchema = z.object({
-  date: dateStringSchema,
+  date: isoDateSchema,
   dayOfWeek: dayOfWeekSchema,
   isWorkingDay: z.boolean(),
   workMode: workModeSchema,
-  startTime: timeStringSchema.nullable(),
-  endTime: timeStringSchema.nullable(),
+  startTime: isoTimeSchema.nullable(),
+  endTime: isoTimeSchema.nullable(),
   graceMinutes: z.number().int(),
   dayType: dayTypeSchema,
   isOverridden: z.boolean(),

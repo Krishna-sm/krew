@@ -6,6 +6,7 @@ import {
   type WorkMode,
 } from "@krew/contracts-shift"
 import { getErrorMessage } from "@krew/infra/api-error"
+import { toIsoTime, toShortTime } from "@krew/infra/date"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Checkbox } from "@krew/ui/components/checkbox"
@@ -187,10 +188,12 @@ function ShiftEditFormContent({
                         {t("employee.schedule.startTime")}
                       </Field.Label>
                       <TimePicker
-                        value={day.startTime ? day.startTime.slice(0, 5) : null}
+                        value={
+                          day.startTime ? toShortTime(day.startTime) : null
+                        }
                         onValueChange={(val) =>
                           handleDayChange(day.dayOfWeek, {
-                            startTime: val ? `${val}:00` : "",
+                            startTime: val ? toIsoTime(val) : null,
                           })
                         }
                         placeholder={t("employee.schedule.startTime")}
@@ -202,10 +205,10 @@ function ShiftEditFormContent({
                         {t("employee.schedule.endTime")}
                       </Field.Label>
                       <TimePicker
-                        value={day.endTime ? day.endTime.slice(0, 5) : null}
+                        value={day.endTime ? toShortTime(day.endTime) : null}
                         onValueChange={(val) =>
                           handleDayChange(day.dayOfWeek, {
-                            endTime: val ? `${val}:00` : "",
+                            endTime: val ? toIsoTime(val) : null,
                           })
                         }
                         placeholder={t("employee.schedule.endTime")}

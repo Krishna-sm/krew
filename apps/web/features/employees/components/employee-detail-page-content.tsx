@@ -5,6 +5,7 @@ import { useDepartmentsQuery } from "@/features/departments/api"
 import { useDesignationsQuery } from "@/features/designations/api"
 import { rolesQuery } from "@/features/roles/api"
 import { HasPermission } from "@/lib/access-control"
+import { formatDisplayDate } from "@krew/infra/date"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
 import { Button } from "@krew/ui/components/button"
@@ -73,13 +74,7 @@ export function EmployeeDetailPageContent({
 
   const archivedDateText = React.useMemo(() => {
     if (!archivedAt) return ""
-    return `${t("employee.detail.archived")}: ${new Date(
-      archivedAt
-    ).toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    })}`
+    return `${t("employee.detail.archived")}: ${formatDisplayDate(archivedAt)}`
   }, [archivedAt, t])
 
   const remarkLabelText = React.useMemo(
@@ -460,13 +455,7 @@ export function EmployeeDetailPageContent({
                       color="text"
                       className="block mt-0.5"
                     >
-                      {new Date(
-                        employeeQuery.data.createdAt
-                      ).toLocaleDateString(undefined, {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                      })}
+                      {formatDisplayDate(employeeQuery.data.createdAt)}
                     </Typography>
                   </div>
                 </div>

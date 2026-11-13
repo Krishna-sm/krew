@@ -10,6 +10,7 @@
     "./phoneNumber": "./src/lib/phoneNumber.ts",
     "./pagination": "./src/lib/pagination.ts",
     "./validation": "./src/validation/index.ts",
+    "./date": "./src/date/index.ts",
     "./o11y": "./src/o11y/index.ts",
     ".": "./src/index.ts"
   },
@@ -21,6 +22,7 @@
   "dependencies": {
     "@hookform/resolvers": "catalog:",
     "@opentelemetry/api": "catalog:",
+    "date-fns": "catalog:",
     "@opentelemetry/exporter-logs-otlp-http": "^0.300.0",
     "@opentelemetry/exporter-metrics-otlp-http": "^0.300.0",
     "@opentelemetry/exporter-trace-otlp-http": "^0.300.0",
