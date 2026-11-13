@@ -95,6 +95,14 @@ export const DEPLOY_KEYS: DeployKey[] = [
     ),
   },
   {
+    name: "FIREBASE_ANDROID_STORYBOOK_APP_ID",
+    targets: ["production"],
+    optional: true,
+    source: manual(
+      "Firebase console > Project settings > Add app > Android, package app.krew.ui, in the same project as FIREBASE_ANDROID_APP_ID. Needed only for distribute:android:ui"
+    ),
+  },
+  {
     name: "FIREBASE_TESTER_GROUPS",
     targets: ["production"],
     source: github,

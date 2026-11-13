@@ -63,6 +63,12 @@
       "interactive": true,
       "env": ["EXPO_PUBLIC_API_URL", "EXPO_PUBLIC_STORYBOOK"]
     },
+    "dev:android:storybook": {
+      "cache": false,
+      "persistent": true,
+      "interactive": true,
+      "env": ["EXPO_PUBLIC_API_URL", "EXPO_PUBLIC_STORYBOOK"]
+    },
     "dev:ios": {
       "cache": false,
       "persistent": true,
