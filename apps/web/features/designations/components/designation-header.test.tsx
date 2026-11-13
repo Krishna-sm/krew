@@ -29,11 +29,7 @@ describe("DesignationHeader with <HasPermission>", () => {
     return renderToString(
       <QueryClientProvider client={queryClient}>
         <LocalsProvider>
-          <DesignationHeader
-            searchQuery=""
-            onSearchChange={() => {}}
-            onAddClick={() => {}}
-          />
+          <DesignationHeader onAddClick={() => {}} />
         </LocalsProvider>
       </QueryClientProvider>
     )

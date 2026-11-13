@@ -7,7 +7,9 @@ import type {
   UpdateDepartmentInput,
 } from "@krew/contracts-department"
 import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
+import { useT } from "@krew/locals/client"
 import type { DataTableLoadMore } from "@krew/ui/components/data-table"
+import { Search } from "@krew/ui/components/search"
 import * as React from "react"
 import { ArchiveDepartmentDialog } from "./archive-department-dialog"
 import { CreateDepartmentModal } from "./create-department-modal"
@@ -84,6 +86,7 @@ export function DepartmentListView({
   isArchiving = false,
   isTransferring = false,
 }: DepartmentListViewProps) {
+  const { t } = useT()
   const [isCreateOpen, setIsCreateOpen] = React.useState(false)
   const [editingDepartment, setEditingDepartment] =
     React.useState<DepartmentSummaryResponse | null>(null)
@@ -101,17 +104,23 @@ export function DepartmentListView({
 
   return (
     <div className="flex bg-surface flex-col gap-6 w-full max-w-7xl mx-auto py-6 px-4 sm:px-6">
-      <DepartmentHeader
-        searchQuery={searchQuery}
-        onSearchChange={onSearchChange}
-        onAddClick={() => setIsCreateOpen(true)}
-      />
+      <DepartmentHeader onAddClick={() => setIsCreateOpen(true)} />
 
-      <div className="w-fit">
-        <DepartmentStatusTabs
-          value={statusTab}
-          onValueChange={onStatusTabChange}
-          variant="switcher"
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="w-fit">
+          <DepartmentStatusTabs
+            value={statusTab}
+            onValueChange={onStatusTabChange}
+            variant="switcher"
+          />
+        </div>
+        <Search
+          placeholder={t("department.searchPlaceholder")}
+          value={searchQuery}
+          onChange={(e) => onSearchChange(e.target.value)}
+          onClear={() => onSearchChange("")}
+          clearLabel={t("department.actions.clearSearch")}
+          wrapperClassName="md:w-96"
         />
       </div>
 
