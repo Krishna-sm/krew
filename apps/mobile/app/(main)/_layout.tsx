@@ -1,5 +1,5 @@
-import { AppLoadingSkeleton } from "@/components/app-loading-skeleton"
 import { AppUpdateHost } from "@/features/app-update"
+import { AppLoadingSkeleton } from "@/features/home"
 import { authClient } from "@/lib/auth-client"
 import { Redirect, Stack } from "expo-router"
 

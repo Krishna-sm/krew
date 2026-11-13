@@ -1,47 +1,16 @@
 import { Skeleton } from "@krew/ui-native/components/skeleton"
 import * as React from "react"
-import { type DimensionValue, ScrollView, View } from "react-native"
+import { type DimensionValue, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 export interface AppLoadingSkeletonProps {
   testID?: string
-  /**
-   * If true, wraps sections in a ScrollView matching the home dashboard scrolling behavior.
-   * Defaults to true.
-   */
-  scrollable?: boolean
-  /**
-   * Whether to display the top header skeleton with greeting, avatar, and notification placeholders.
-   * Defaults to true.
-   */
   showHeader?: boolean
-  /**
-   * Whether to display the punch card skeleton container.
-   * Defaults to true.
-   */
   showPunchCard?: boolean
-  /**
-   * Whether to display the quick actions grid skeleton.
-   * Defaults to true.
-   */
   showQuickActions?: boolean
-  /**
-   * Whether to display the upcoming leaves skeleton section.
-   * Defaults to true.
-   */
   showUpcomingLeaves?: boolean
-  /**
-   * Whether to display the upcoming birthdays skeleton section.
-   * Defaults to true.
-   */
   showUpcomingBirthdays?: boolean
-  /**
-   * Optional custom class for the outer container.
-   */
   className?: string
-  /**
-   * Custom sections or child components to render instead of (or in addition to) default sections.
-   */
   children?: React.ReactNode
 }
 
@@ -55,7 +24,7 @@ function SkeletonHeader({
   topInset,
 }: SkeletonHeaderProps) {
   const insets = useSafeAreaInsets()
-  const resolvedTopInset = topInset ?? insets?.top ?? 0
+  const resolvedTopInset = topInset ?? insets.top
 
   return (
     <View
@@ -449,18 +418,14 @@ function SkeletonRow({
 
 export function AppLoadingSkeleton({
   testID = "app-loading-skeleton",
-  scrollable = true,
   showHeader = true,
   showPunchCard = true,
   showQuickActions = true,
   showUpcomingLeaves = true,
   showUpcomingBirthdays = true,
-  className = "flex-1 bg-bg",
+  className = "flex-1 bg-bg overflow-hidden",
   children,
 }: AppLoadingSkeletonProps) {
-  const insets = useSafeAreaInsets()
-  const bottomInset = insets?.bottom ?? 0
-
   const content = children ?? (
     <View className="gap-6">
       {showPunchCard && <SkeletonPunchCard testID="skeleton-punch-card" />}
@@ -479,21 +444,7 @@ export function AppLoadingSkeleton({
   return (
     <View testID={testID} className={className}>
       {showHeader && <SkeletonHeader testID="skeleton-header" />}
-      {scrollable ? (
-        <ScrollView
-          className="flex-1"
-          contentContainerStyle={{
-            paddingHorizontal: 16,
-            paddingTop: 16,
-            paddingBottom: bottomInset + 96,
-          }}
-          showsVerticalScrollIndicator={false}
-        >
-          {content}
-        </ScrollView>
-      ) : (
-        <View className="flex-1 px-4 pt-4">{content}</View>
-      )}
+      <View className="flex-1 overflow-hidden px-4 pt-4">{content}</View>
     </View>
   )
 }

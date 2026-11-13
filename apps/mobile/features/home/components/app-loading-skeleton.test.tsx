@@ -10,11 +10,7 @@ interface TestProps {
   testID?: string
   children?: React.ReactNode
   style?: unknown
-  contentContainerStyle?: {
-    paddingHorizontal?: number
-    paddingTop?: number
-    paddingBottom?: number
-  }
+  className?: string
 }
 
 type TestElement = React.ReactElement<TestProps>
@@ -40,7 +36,6 @@ describe("AppLoadingSkeleton", () => {
     const element = AppLoadingSkeleton({}) as TestElement
     expect(element.props.testID).toBe("app-loading-skeleton")
 
-    // Default sections exist in the tree
     expect(findByTestId(element, "skeleton-header")).not.toBeNull()
     expect(findByTestId(element, "skeleton-punch-card")).not.toBeNull()
     expect(findByTestId(element, "skeleton-quick-actions")).not.toBeNull()
@@ -71,11 +66,9 @@ describe("AppLoadingSkeleton", () => {
     expect(findByTestId(element, "skeleton-upcoming-birthdays")).toBeNull()
   })
 
-  it("renders non-scrollable container when scrollable is false", () => {
-    const element = AppLoadingSkeleton({
-      scrollable: false,
-    }) as TestElement
-
+  it("renders fixed non-scrollable container with overflow-hidden", () => {
+    const element = AppLoadingSkeleton({}) as TestElement
+    expect(element.props.className).toContain("overflow-hidden")
     expect(findByTestId(element, "skeleton-header")).not.toBeNull()
     expect(findByTestId(element, "skeleton-punch-card")).not.toBeNull()
   })
