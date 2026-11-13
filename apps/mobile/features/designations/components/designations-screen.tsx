@@ -78,6 +78,7 @@ export function DesignationsScreen({
     refetch,
   } = useDesignationsScreen({
     departmentId: department?.id,
+    enabled: !departmentSlug || Boolean(department?.id),
     onCreatePress,
     onDesignationPress,
     onEditPress,
@@ -277,7 +278,9 @@ export function DesignationsScreen({
             color="text-muted"
             className="text-center"
           >
-            {t("designation.toast.archiveFailed")}
+            {error instanceof Error
+              ? error.message
+              : t("designation.empty.description")}
           </Typography>
           <Button
             variant="secondary"
