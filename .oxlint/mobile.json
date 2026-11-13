@@ -1,0 +1,64 @@
+{
+  "$schema": "../node_modules/oxlint/configuration_schema.json",
+  "overrides": [
+    {
+      "files": ["**/apps/mobile/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "date-fns",
+                "message": "Do not import directly from 'date-fns'. Use canonical date and time primitives from '@krew/infra/date'."
+              },
+              {
+                "name": "react-native",
+                "importNames": ["Text"],
+                "message": "Import Typography from '@krew/ui-native/components/typography' instead of raw Text from 'react-native'."
+              },
+              {
+                "name": "react-native",
+                "importNames": [
+                  "Button",
+                  "TouchableOpacity",
+                  "TouchableHighlight",
+                  "Pressable"
+                ],
+                "message": "Import Button from '@krew/ui-native/components/button' instead of raw Button/TouchableOpacity/TouchableHighlight/Pressable from 'react-native'."
+              },
+              {
+                "name": "react-native",
+                "importNames": ["Alert"],
+                "message": "Import Alert from '@krew/ui-native/components/alert' instead of Alert from 'react-native'."
+              },
+              {
+                "name": "react-native",
+                "importNames": ["Image", "ImageBackground"],
+                "message": "Use Image from '@krew/ui-native/components/image'."
+              },
+              {
+                "name": "expo-image",
+                "message": "Use Image from '@krew/ui-native/components/image'."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["date-fns/*"],
+                "message": "Do not import directly from 'date-fns'. Use canonical date and time primitives from '@krew/infra/date'."
+              },
+              {
+                "group": ["@krew/ui", "@krew/ui/*"],
+                "message": "Mobile must use '@krew/ui-native', not web '@krew/ui'."
+              },
+              {
+                "group": ["@krew/ui-native", "@krew/ui-shared"],
+                "message": "Import from the specific subpath (e.g. '@krew/ui-native/components/button') instead of the package root."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
