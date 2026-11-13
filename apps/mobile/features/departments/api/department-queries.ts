@@ -15,12 +15,11 @@ export const departmentKeys = {
   list: (filters?: Partial<ListDepartmentsQuery>) =>
     [...departmentKeys.lists(), filters ?? {}] as const,
   details: () => [...departmentKeys.all, "detail"] as const,
-  detail: (identifier: string) =>
-    [...departmentKeys.details(), identifier] as const,
-  members: (identifier: string) =>
-    [...departmentKeys.detail(identifier), "members"] as const,
-  designations: (identifier: string) =>
-    [...departmentKeys.detail(identifier), "designations"] as const,
+  detail: (id: string) => [...departmentKeys.details(), id] as const,
+  bySlug: (slug: string) => [...departmentKeys.all, "slug", slug] as const,
+  members: (id: string) => [...departmentKeys.detail(id), "members"] as const,
+  designations: (id: string) =>
+    [...departmentKeys.detail(id), "designations"] as const,
 }
 
 export function useDepartmentsQuery(filters?: Partial<ListDepartmentsQuery>) {
@@ -30,11 +29,11 @@ export function useDepartmentsQuery(filters?: Partial<ListDepartmentsQuery>) {
   })
 }
 
-export function useDepartmentQuery(identifier: string, enabled = true) {
+export function useDepartmentQuery(id: string, enabled = true) {
   return useQuery({
-    queryKey: departmentKeys.detail(identifier),
-    queryFn: () => departmentApi.getDepartment(identifier),
-    enabled: Boolean(identifier) && enabled,
+    queryKey: departmentKeys.detail(id),
+    queryFn: () => departmentApi.getDepartment(id),
+    enabled: Boolean(id) && enabled,
     retry: (failureCount, error) => {
       const apiErr = toApiError(error)
       if (apiErr.kind === "not_found" || apiErr.status === 404) return false
@@ -43,22 +42,32 @@ export function useDepartmentQuery(identifier: string, enabled = true) {
   })
 }
 
-export function useDepartmentMembersQuery(identifier: string, enabled = true) {
+export function useDepartmentBySlugQuery(slug: string, enabled = true) {
   return useQuery({
-    queryKey: departmentKeys.members(identifier),
-    queryFn: () => departmentApi.getDepartmentMembers(identifier),
-    enabled: Boolean(identifier) && enabled,
+    queryKey: departmentKeys.bySlug(slug),
+    queryFn: () => departmentApi.getDepartmentBySlug(slug),
+    enabled: Boolean(slug) && enabled,
+    retry: (failureCount, error) => {
+      const apiErr = toApiError(error)
+      if (apiErr.kind === "not_found" || apiErr.status === 404) return false
+      return failureCount < 1
+    },
   })
 }
 
-export function useDepartmentDesignationsQuery(
-  identifier?: string,
-  enabled = true
-) {
+export function useDepartmentMembersQuery(id: string, enabled = true) {
   return useQuery({
-    queryKey: departmentKeys.designations(identifier ?? ""),
-    queryFn: () => departmentApi.getDepartmentDesignations(identifier!),
-    enabled: Boolean(identifier) && enabled,
+    queryKey: departmentKeys.members(id),
+    queryFn: () => departmentApi.getDepartmentMembers(id),
+    enabled: Boolean(id) && enabled,
+  })
+}
+
+export function useDepartmentDesignationsQuery(id?: string, enabled = true) {
+  return useQuery({
+    queryKey: departmentKeys.designations(id ?? ""),
+    queryFn: () => departmentApi.getDepartmentDesignations(id!),
+    enabled: Boolean(id) && enabled,
   })
 }
 

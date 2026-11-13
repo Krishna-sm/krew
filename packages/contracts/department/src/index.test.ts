@@ -3,7 +3,8 @@ import {
   archiveDepartmentSchema,
   bulkTransferMembersSchema,
   createDepartmentSchema,
-  departmentIdentifierParamSchema,
+  departmentIdParamSchema,
+  departmentSlugParamSchema,
   listDepartmentsQuerySchema,
   toSlug,
   updateDepartmentSchema,
@@ -155,21 +156,29 @@ describe("listDepartmentsQuerySchema", () => {
   })
 })
 
-describe("departmentIdentifierParamSchema", () => {
-  it("accepts a uuid or a slug, lower-casing the slug", () => {
+describe("departmentIdParamSchema", () => {
+  it("accepts a uuid", () => {
     const id = crypto.randomUUID()
-    expect(departmentIdentifierParamSchema.parse({ identifier: id })).toEqual({
-      identifier: id,
-    })
-    expect(
-      departmentIdentifierParamSchema.parse({ identifier: "DevOps-Cloud" })
-    ).toEqual({ identifier: "devops-cloud" })
+    expect(departmentIdParamSchema.parse({ id })).toEqual({ id })
   })
 
-  it("rejects anything else", () => {
+  it("rejects non-uuid strings", () => {
     expect(
-      departmentIdentifierParamSchema.safeParse({ identifier: "not a slug!" })
-        .success
+      departmentIdParamSchema.safeParse({ id: "not-a-uuid" }).success
+    ).toBe(false)
+  })
+})
+
+describe("departmentSlugParamSchema", () => {
+  it("accepts a slug, lower-casing it", () => {
+    expect(departmentSlugParamSchema.parse({ slug: "DevOps-Cloud" })).toEqual({
+      slug: "devops-cloud",
+    })
+  })
+
+  it("rejects invalid slugs", () => {
+    expect(
+      departmentSlugParamSchema.safeParse({ slug: "not a slug!" }).success
     ).toBe(false)
   })
 })

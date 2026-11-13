@@ -32,7 +32,7 @@ describe("Department API client", () => {
     expect(result[0]?.name).toBe("Engineering")
   })
 
-  it("fetches single department by identifier", async () => {
+  it("fetches single department by id", async () => {
     const mockGet = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -46,7 +46,7 @@ describe("Department API client", () => {
     const mockClient = {
       api: {
         departments: {
-          ":identifier": {
+          ":id": {
             $get: mockGet,
           },
         },
@@ -54,12 +54,44 @@ describe("Department API client", () => {
     } as unknown as ApiClient
 
     const api = createDepartmentApi(mockClient)
-    const result = await api.getDepartment("engineering")
+    const result = await api.getDepartment("dept-1")
 
     expect(mockGet).toHaveBeenCalledWith({
-      param: { identifier: "engineering" },
+      param: { id: "dept-1" },
     })
     expect(result.id).toBe("dept-1")
+  })
+
+  it("fetches single department by slug", async () => {
+    const mockGet = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        id: "dept-1",
+        name: "Engineering",
+        code: "ENG",
+        slug: "engineering",
+      }),
+    })
+
+    const mockClient = {
+      api: {
+        departments: {
+          slug: {
+            ":slug": {
+              $get: mockGet,
+            },
+          },
+        },
+      },
+    } as unknown as ApiClient
+
+    const api = createDepartmentApi(mockClient)
+    const result = await api.getDepartmentBySlug("engineering")
+
+    expect(mockGet).toHaveBeenCalledWith({
+      param: { slug: "engineering" },
+    })
+    expect(result.slug).toBe("engineering")
   })
 
   it("creates a new department via POST", async () => {
@@ -162,7 +194,7 @@ describe("Department API client", () => {
     const mockClient = {
       api: {
         departments: {
-          ":identifier": {
+          ":id": {
             $get: mockGet,
           },
         },

@@ -34,34 +34,43 @@ export function createDepartmentApi(client: ApiClient = apiClient) {
       )
     },
 
-    async getDepartment(
-      identifier: string
-    ): Promise<DepartmentSummaryResponse> {
+    async getDepartment(id: string): Promise<DepartmentSummaryResponse> {
       return apiResponse<DepartmentSummaryResponse>(
-        client.api.departments[":identifier"].$get({
-          param: { identifier },
+        client.api.departments[":id"].$get({
+          param: { id },
         }),
         "fetch department"
       )
     },
 
+    async getDepartmentBySlug(
+      slug: string
+    ): Promise<DepartmentSummaryResponse> {
+      return apiResponse<DepartmentSummaryResponse>(
+        client.api.departments.slug[":slug"].$get({
+          param: { slug },
+        }),
+        "fetch department by slug"
+      )
+    },
+
     async getDepartmentMembers(
-      identifier: string
+      id: string
     ): Promise<DepartmentMemberResponse[]> {
       return apiResponse<DepartmentMemberResponse[]>(
-        client.api.departments[":identifier"].members.$get({
-          param: { identifier },
+        client.api.departments[":id"].members.$get({
+          param: { id },
         }),
         "fetch members"
       )
     },
 
     async getDepartmentDesignations(
-      identifier: string
+      id: string
     ): Promise<DesignationSummaryResponse[]> {
       return apiResponse<DesignationSummaryResponse[]>(
-        client.api.departments[":identifier"].designations.$get({
-          param: { identifier },
+        client.api.departments[":id"].designations.$get({
+          param: { id },
         }),
         "fetch department designations"
       )

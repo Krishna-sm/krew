@@ -28,12 +28,6 @@ class InMemoryDepartmentRepository implements IDepartmentRepository {
     )
   }
 
-  async findByIdOrSlug(identifier: string): Promise<DepartmentRecord | null> {
-    const byId = await this.findById(identifier)
-    if (byId) return byId
-    return this.findBySlug(identifier)
-  }
-
   async findByName(name: string): Promise<DepartmentRecord | null> {
     return (
       this.departments.find(
@@ -401,6 +395,34 @@ describe("DepartmentService", () => {
       await expect(service.unarchiveDepartment(dept1.id)).rejects.toThrow(
         ConflictError
       )
+    })
+  })
+
+  describe("getDepartment and getDepartmentBySlug", () => {
+    it("fetches department by id and throws NotFoundError when missing", async () => {
+      const dept = await service.createDepartment({
+        name: "Security",
+        code: "SEC",
+      })
+      const found = await service.getDepartment(dept.id)
+      expect(found.id).toBe(dept.id)
+
+      await expect(service.getDepartment(crypto.randomUUID())).rejects.toThrow(
+        NotFoundError
+      )
+    })
+
+    it("fetches department by slug and throws NotFoundError when missing", async () => {
+      const dept = await service.createDepartment({
+        name: "Quality Assurance",
+        code: "QA",
+      })
+      const found = await service.getDepartmentBySlug(dept.slug)
+      expect(found.id).toBe(dept.id)
+
+      await expect(
+        service.getDepartmentBySlug("non-existent-slug")
+      ).rejects.toThrow(NotFoundError)
     })
   })
 

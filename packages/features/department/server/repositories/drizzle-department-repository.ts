@@ -21,9 +21,6 @@ import type {
 } from "../dtos/department"
 import type { IDepartmentRepository } from "./department-repository"
 
-const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-
 export class DrizzleDepartmentRepository implements IDepartmentRepository {
   constructor(private readonly db: Database) {}
 
@@ -45,14 +42,6 @@ export class DrizzleDepartmentRepository implements IDepartmentRepository {
       .limit(1)
 
     return row ?? null
-  }
-
-  async findByIdOrSlug(identifier: string): Promise<DepartmentRecord | null> {
-    if (UUID_REGEX.test(identifier)) {
-      const byId = await this.findById(identifier)
-      if (byId) return byId
-    }
-    return this.findBySlug(identifier)
   }
 
   async findByName(name: string): Promise<DepartmentRecord | null> {

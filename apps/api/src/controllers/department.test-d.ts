@@ -36,7 +36,10 @@ expectTypeOf<
   InferResponseType<Client["index"]["$post"], 201>
 >().toEqualTypeOf<DepartmentResponse>()
 expectTypeOf<
-  InferResponseType<Client[":identifier"]["$get"], 200>
+  InferResponseType<Client[":id"]["$get"], 200>
+>().toEqualTypeOf<DepartmentResponse>()
+expectTypeOf<
+  InferResponseType<Client["slug"][":slug"]["$get"], 200>
 >().toEqualTypeOf<DepartmentResponse>()
 expectTypeOf<
   InferResponseType<Client[":id"]["$patch"], 200>
@@ -48,8 +51,8 @@ expectTypeOf<
   InferResponseType<Client[":id"]["archive"]["$post"], 200>
 >().toEqualTypeOf<ArchiveDepartmentResponse>()
 expectTypeOf<
-  InferResponseType<Client[":identifier"]["members"]["$get"], 200>
+  InferResponseType<Client[":id"]["members"]["$get"], 200>
 >().toEqualTypeOf<DepartmentMemberResponse[]>()
 expectTypeOf<
-  InferResponseType<Client[":identifier"]["designations"]["$get"], 200>
+  InferResponseType<Client[":id"]["designations"]["$get"], 200>
 >().toEqualTypeOf<DesignationSummaryResponse[]>()

@@ -136,7 +136,7 @@ export function useDepartmentsFeature(
   // 8. Department members for transfer
   const { data: membersForTransfer = [], isLoading: isLoadingMembers } =
     useDepartmentMembersQuery(
-      transferDepartment?.slug ?? transferDepartment?.id ?? "",
+      transferDepartment?.id ?? "",
       Boolean(transferDepartment)
     )
 

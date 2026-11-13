@@ -26,7 +26,7 @@ let mockDepartmentData: { id: string; name: string } | null = {
 }
 
 vi.mock("@/features/departments/api/department-queries", () => ({
-  useDepartmentQuery: () => ({
+  useDepartmentBySlugQuery: () => ({
     data: mockDepartmentData,
     isLoading: mockDepartmentLoading,
     isError: mockDepartmentError,
