@@ -69,22 +69,22 @@ describe("usePunchCard", () => {
 
   it("formats punch time and date correctly", () => {
     const testDate = new Date(2024, 1, 9, 9, 30)
-    expect(formatPunchTime(testDate)).toBe("09:30 am")
-    expect(formatPunchDate(testDate)).toBe("09-02-2024")
+    expect(formatPunchTime(testDate)).toBe("09:30 AM")
+    expect(formatPunchDate(testDate)).toBe("09 Feb 2024")
 
     const pmDate = new Date(2024, 1, 9, 15, 45)
-    expect(formatPunchTime(pmDate)).toBe("03:45 pm")
+    expect(formatPunchTime(pmDate)).toBe("03:45 PM")
   })
 
   it("initializes with default mockup state", () => {
     const { result } = runHook(() => usePunchCard())
 
     expect(result.status).toBe("punched_in")
-    expect(result.punchInTime).toBe("09:30 am")
+    expect(result.punchInTime).toBe("09:30 AM")
     expect(result.punchOutTime).toBe("-- / --")
     expect(result.workedHoursDisplay).toBe("6 Hrs")
     expect(result.progress).toBe(0.75)
-    expect(result.dateDisplay).toBe("09-02-2024")
+    expect(result.dateDisplay).toBe("09 Feb 2024")
     expect(result.isOnline).toBe(true)
     expect(result.isBusy).toBe(false)
   })
