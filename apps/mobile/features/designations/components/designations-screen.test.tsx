@@ -66,7 +66,7 @@ vi.mock("@/features/departments", () => ({
   FilterChip: (props: TestProps) => React.createElement("FilterChip", props),
   FloatingActionButton: (props: TestProps) =>
     React.createElement("FloatingActionButton", props),
-  useDepartmentQuery: () => ({
+  useDepartmentBySlugQuery: () => ({
     data: mockDepartmentData,
     isLoading: mockDepartmentLoading,
     isError: mockDepartmentError,

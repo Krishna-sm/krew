@@ -7,7 +7,6 @@ import type {
 export interface IDepartmentRepository {
   findById(id: string): Promise<DepartmentRecord | null>
   findBySlug(slug: string): Promise<DepartmentRecord | null>
-  findByIdOrSlug(identifier: string): Promise<DepartmentRecord | null>
   findByName(name: string): Promise<DepartmentRecord | null>
   findByCode(code: string): Promise<DepartmentRecord | null>
   findActiveByName(

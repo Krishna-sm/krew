@@ -73,13 +73,12 @@ export const archiveDepartmentSchema = z.object({
 export type ArchiveDepartmentInput = z.infer<typeof archiveDepartmentSchema>
 
 export const departmentIdParamSchema = z.object({ id: z.uuid() })
+export type DepartmentIdParam = z.infer<typeof departmentIdParamSchema>
 
-export const departmentIdentifierParamSchema = z.object({
-  identifier: z.union([
-    z.uuid(),
-    z.string().toLowerCase().regex(departmentSlugRegex),
-  ]),
+export const departmentSlugParamSchema = z.object({
+  slug: z.string().toLowerCase().regex(departmentSlugRegex),
 })
+export type DepartmentSlugParam = z.infer<typeof departmentSlugParamSchema>
 
 export const departmentResponseSchema = z.strictObject({
   id: z.uuid(),

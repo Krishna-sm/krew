@@ -16,6 +16,7 @@ afterAll(async () => {
 type Route =
   | "list"
   | "get"
+  | "getBySlug"
   | "members"
   | "designations"
   | "create"
@@ -27,6 +28,7 @@ type Route =
 const EVERY_ROUTE: Record<Route, number> = {
   list: 200,
   get: 200,
+  getBySlug: 200,
   members: 200,
   designations: 200,
   create: 201,
@@ -80,6 +82,7 @@ const statusOfEveryRoute = async (
   return {
     list: await status("GET", ""),
     get: await status("GET", `/${id}`),
+    getBySlug: await status("GET", `/slug/matrix-mx${tag.toLowerCase()}`),
     members: await status("GET", `/${id}/members`),
     designations: await status("GET", `/${id}/designations`),
     create: await status("POST", "", { name: `New ${tag}`, code: `NW${tag}` }),

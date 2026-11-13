@@ -202,8 +202,8 @@ describe("Department API", () => {
 
   describe("get", () => {
     it("fetches a department by slug", async () => {
-      const res = await api.api.departments[":identifier"].$get({
-        param: { identifier: "devops-cloud" },
+      const res = await api.api.departments.slug[":slug"].$get({
+        param: { slug: "devops-cloud" },
       })
 
       expect(res.status).toBe(200)
@@ -212,21 +212,43 @@ describe("Department API", () => {
       )
     })
 
-    it("returns 404 for an unknown department", async () => {
-      const res = await api.api.departments[":identifier"].$get({
-        param: { identifier: "nonexistent-dept" },
+    it("fetches a department by id", async () => {
+      const dept = await createDepartment("Id Fetch", "IDF")
+      const res = await api.api.departments[":id"].$get({
+        param: { id: dept.id },
       })
 
-      expect(res.status).toBe(404)
+      expect(res.status).toBe(200)
+      expect(departmentResponseSchema.parse(await res.json()).code).toBe("IDF")
     })
 
-    it("rejects an identifier that is neither a uuid nor a slug (400)", async () => {
-      const res = await api.api.departments[":identifier"].$get({
-        param: { identifier: "not a slug!" },
+    it("returns 404 for an unknown department id or slug", async () => {
+      const slugRes = await api.api.departments.slug[":slug"].$get({
+        param: { slug: "nonexistent-dept" },
+      })
+      expect(slugRes.status).toBe(404)
+
+      const idRes = await api.api.departments[":id"].$get({
+        param: { id: crypto.randomUUID() },
+      })
+      expect(idRes.status).toBe(404)
+    })
+
+    it("rejects non-uuid for id route and non-slug for slug route (400)", async () => {
+      const slugRes = await api.api.departments.slug[":slug"].$get({
+        param: { slug: "not a slug!" },
+      })
+      expect(slugRes.status).toBe(400)
+      expect(errorBody.parse(await slugRes.json())).toMatchObject({
+        code: "INVALID_INPUT",
+        details: { target: "param" },
       })
 
-      expect(res.status).toBe(400)
-      expect(errorBody.parse(await res.json())).toMatchObject({
+      const idRes = await api.api.departments[":id"].$get({
+        param: { id: "not-a-uuid" },
+      })
+      expect(idRes.status).toBe(400)
+      expect(errorBody.parse(await idRes.json())).toMatchObject({
         code: "INVALID_INPUT",
         details: { target: "param" },
       })
@@ -307,8 +329,8 @@ describe("Department API", () => {
       )
       const restored = departmentResponseSchema.parse(
         await (
-          await api.api.departments[":identifier"].$get({
-            param: { identifier: created.id },
+          await api.api.departments[":id"].$get({
+            param: { id: created.id },
           })
         ).json()
       )
@@ -330,8 +352,8 @@ describe("Department API", () => {
       expect(
         transferMembersResponseSchema.parse(await transfer.json())
       ).toEqual({ transferredCount: 1 })
-      const members = await api.api.departments[":identifier"].members.$get({
-        param: { identifier: created.slug },
+      const members = await api.api.departments[":id"].members.$get({
+        param: { id: created.id },
       })
       expect(members.status).toBe(200)
       expect(
@@ -341,7 +363,7 @@ describe("Department API", () => {
       ).toEqual([me.id])
     })
 
-    it("returns designations for department by slug and by id", async () => {
+    it("returns designations for department by id", async () => {
       const dept = await createDepartment("Designations Test", "DST")
       const desigRes = await api.api.designations.$post({
         json: {
@@ -351,21 +373,8 @@ describe("Department API", () => {
       })
       expect(desigRes.status).toBe(201)
 
-      const bySlug = await api.api.departments[":identifier"].designations.$get(
-        {
-          param: { identifier: dept.slug },
-        }
-      )
-      expect(bySlug.status).toBe(200)
-      const listBySlug = designationSummaryResponseSchema
-        .array()
-        .parse(await bySlug.json())
-      expect(listBySlug.some((d) => d.name === "Designations Test Role")).toBe(
-        true
-      )
-
-      const byId = await api.api.departments[":identifier"].designations.$get({
-        param: { identifier: dept.id },
+      const byId = await api.api.departments[":id"].designations.$get({
+        param: { id: dept.id },
       })
       expect(byId.status).toBe(200)
       const listById = designationSummaryResponseSchema

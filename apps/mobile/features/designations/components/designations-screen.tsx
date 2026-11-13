@@ -1,7 +1,7 @@
 import {
   FilterChip,
   FloatingActionButton,
-  useDepartmentQuery,
+  useDepartmentBySlugQuery,
 } from "@/features/departments"
 import { HasPermission } from "@/lib/access-control"
 import type { DesignationSummaryResponse } from "@krew/contracts-designation"
@@ -47,7 +47,7 @@ export function DesignationsScreen({
     data: department,
     isLoading: isDepartmentLoading,
     isError: isDepartmentError,
-  } = useDepartmentQuery(departmentSlug ?? "", Boolean(departmentSlug))
+  } = useDepartmentBySlugQuery(departmentSlug ?? "", Boolean(departmentSlug))
 
   const {
     createOpen,

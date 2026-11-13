@@ -2,8 +2,8 @@ import {
   archiveDepartmentSchema,
   bulkTransferMembersSchema,
   createDepartmentSchema,
-  departmentIdentifierParamSchema,
   departmentIdParamSchema,
+  departmentSlugParamSchema,
   listDepartmentsQuerySchema,
   updateDepartmentSchema,
 } from "@krew/contracts-department"
@@ -47,14 +47,23 @@ export const createDepartmentRoutes = (services: Services) =>
       }
     )
     .get(
-      "/:identifier",
+      "/slug/:slug",
       withPolicy("departments", "view"),
-      validate("param", departmentIdentifierParamSchema),
+      validate("param", departmentSlugParamSchema),
       async (c) =>
         c.json(
-          await services.departments.getDepartment(
-            c.req.valid("param").identifier
+          await services.departments.getDepartmentBySlug(
+            c.req.valid("param").slug
           )
+        )
+    )
+    .get(
+      "/:id",
+      withPolicy("departments", "view"),
+      validate("param", departmentIdParamSchema),
+      async (c) =>
+        c.json(
+          await services.departments.getDepartment(c.req.valid("param").id)
         )
     )
     .patch(
@@ -93,23 +102,23 @@ export const createDepartmentRoutes = (services: Services) =>
       }
     )
     .get(
-      "/:identifier/members",
+      "/:id/members",
       withPolicy("departments", "view"),
-      validate("param", departmentIdentifierParamSchema),
+      validate("param", departmentIdParamSchema),
       async (c) =>
         c.json(
           await services.departments.getDepartmentMembers(
-            c.req.valid("param").identifier
+            c.req.valid("param").id
           )
         )
     )
     .get(
-      "/:identifier/designations",
+      "/:id/designations",
       withPolicy("designations", "view"),
-      validate("param", departmentIdentifierParamSchema),
+      validate("param", departmentIdParamSchema),
       async (c) => {
         const dept = await services.departments.getDepartment(
-          c.req.valid("param").identifier
+          c.req.valid("param").id
         )
         return c.json(
           await services.designations.listDesignations({

@@ -1,6 +1,6 @@
 "use client"
 
-import { useDepartmentQuery } from "@/features/departments/api/department-queries"
+import { useDepartmentBySlugQuery } from "@/features/departments/api/department-queries"
 import { LocalsProvider, useT } from "@krew/locals/client"
 import { EmptyState } from "@krew/ui/components/empty-state"
 import { Skeleton } from "@krew/ui/components/skeleton"
@@ -23,7 +23,7 @@ function DesignationPageInner({ departmentSlug }: DesignationPageContentProps) {
     data: department,
     isLoading: isDepartmentLoading,
     isError: isDepartmentError,
-  } = useDepartmentQuery(slug ?? "", Boolean(slug))
+  } = useDepartmentBySlugQuery(slug ?? "", Boolean(slug))
 
   const feature = useDesignationsFeature({
     departmentId: department?.id,

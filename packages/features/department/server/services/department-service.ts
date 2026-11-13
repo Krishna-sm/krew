@@ -148,13 +148,25 @@ export class DepartmentService {
     return updated
   }
 
-  async getDepartment(identifier: string): Promise<DepartmentRecord> {
-    const dept = await this.departments.findByIdOrSlug(identifier)
+  async getDepartment(id: string): Promise<DepartmentRecord> {
+    const dept = await this.departments.findById(id)
     if (!dept) {
       throw new NotFoundError(
         "DEPARTMENT_NOT_FOUND",
-        `Department "${identifier}" not found`,
-        { identifier }
+        `Department with id "${id}" was not found`,
+        { id }
+      )
+    }
+    return dept
+  }
+
+  async getDepartmentBySlug(slug: string): Promise<DepartmentRecord> {
+    const dept = await this.departments.findBySlug(slug)
+    if (!dept) {
+      throw new NotFoundError(
+        "DEPARTMENT_NOT_FOUND",
+        `Department with slug "${slug}" was not found`,
+        { slug }
       )
     }
     return dept
@@ -231,8 +243,8 @@ export class DepartmentService {
     return restored!
   }
 
-  async getDepartmentMembers(identifier: string): Promise<DepartmentMember[]> {
-    const dept = await this.getDepartment(identifier)
+  async getDepartmentMembers(id: string): Promise<DepartmentMember[]> {
+    const dept = await this.getDepartment(id)
     return this.departments.findMembers(dept.id)
   }
 
