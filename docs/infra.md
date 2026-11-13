@@ -24,6 +24,7 @@ Read this before writing backend routes, database updates, validation logic, for
 | **Validation**    | `packages/infra/src/validation/` | `commaSeparatedArray`, `buildRowPatch`                                                                                                  | Query string preprocessing & Drizzle update patches |
 | **Forms**         | `packages/infra/src/forms/`      | `createZodResolver`, `createErrorMapper`, `validateMessagesAgainstSchemaAST`                                                            | Type-safe form error mapping & validation           |
 | **Observability** | `packages/infra/src/o11y/`       | `createLogger`, `startO11y`, `traced`, `addTraceAttribute`                                                                              | Pino structured logging & OpenTelemetry tracing     |
+| **Date & Time**   | `packages/infra/src/date/`       | `isoDateSchema`, `isoTimeSchema`, `yearMonthSchema`, `parseIsoDate`, `formatDisplayDate`, `getDayOfWeek`, `getNthWeekdayOccurrence`     | Timezone-drift-safe calendar & time manipulation    |
 
 ---
 
@@ -240,4 +241,63 @@ import { traced } from "@krew/infra/o11y"
 export const createServices = ({ db }: { db: Database }) => ({
   users: traced(createUserService(db), "UserService"),
 })
+```
+
+---
+
+## 5. Date & Time Primitives (`date`)
+
+Provides centralized, timezone-drift-safe date and time manipulation backed by `date-fns` v4.
+
+### Rules
+
+- **No arbitrary format strings:** Never pass ad-hoc format strings (`"MM/dd/yyyy"`, `"YYYY-MM-DD"`) in feature code. Use canonical formatters (`formatDisplayDate`, `formatDisplayTime`).
+- **Direct schema usage:** Import and use `isoDateSchema`, `isoTimeSchema`, `yearMonthSchema`, `isoTimestampSchema` directly without alias wrapping.
+- **Calendar days vs timestamps:** Store civil dates (`yyyy-MM-dd`) in Postgres `DATE` and type them as `IsoDateString`. Store physical event instants in Postgres `TIMESTAMPTZ` and type them as `IsoTimestampString`.
+
+### Minimal Usage
+
+#### Validating in API Contracts
+
+```ts
+import { isoDateSchema, isoTimeSchema, yearMonthSchema } from "@krew/infra/date"
+import { z } from "zod"
+
+export const dayOverrideSchema = z.object({
+  date: isoDateSchema,
+  startTime: isoTimeSchema.nullable().optional(),
+})
+```
+
+#### Pure Calendar Arithmetic (Zero Timezone Drift)
+
+```ts
+import {
+  addDays,
+  diffInDays,
+  getDayOfWeek,
+  getNthWeekdayOccurrence,
+  getDaysInMonth,
+} from "@krew/infra/date"
+
+// Day of week: 0 = Sun, 6 = Sat
+const dayOfWeek = getDayOfWeek("2026-11-08") // 0 (Sunday)
+
+// Nth occurrence in month (for 2nd and 4th Saturday off)
+const occurrence = getNthWeekdayOccurrence("2026-10-10") // 2 (2nd Saturday)
+
+// Adding days without DST or timezone shifts
+const nextDay = addDays("2026-02-28", 1) // "2026-03-01"
+
+// All days in month
+const monthDays = getDaysInMonth("2026-11") // ["2026-11-01", ..., "2026-11-30"]
+```
+
+#### Formatting for Display
+
+```ts
+import { formatDisplayDate, formatDisplayTime } from "@krew/infra/date"
+
+formatDisplayDate("2026-11-13") // "13 Nov 2026"
+formatDisplayTime("09:30:00") // "09:30 AM"
 ```

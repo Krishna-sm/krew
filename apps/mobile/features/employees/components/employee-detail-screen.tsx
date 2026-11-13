@@ -1,4 +1,5 @@
 import { HasPermission } from "@/lib/access-control"
+import { formatDisplayDate } from "@krew/infra/date"
 import { getCountryByPhone } from "@krew/infra/phoneNumber"
 import { useT } from "@krew/locals/client"
 import { Avatar } from "@krew/ui-native/components/avatar"
@@ -51,13 +52,7 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
 
   const archivedDateText = React.useMemo(() => {
     if (!archivedAt) return ""
-    return `${t("employee.detail.archived")}: ${new Date(
-      archivedAt
-    ).toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    })}`
+    return `${t("employee.detail.archived")}: ${formatDisplayDate(archivedAt)}`
   }, [archivedAt, t])
 
   const archivedDescription = React.useMemo(() => {
@@ -282,11 +277,7 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
                   color="text"
                   className="mt-0.5"
                 >
-                  {new Date(employee.createdAt).toLocaleDateString(undefined, {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })}
+                  {formatDisplayDate(employee.createdAt)}
                 </Typography>
               </View>
             </Card.Content>

@@ -6,6 +6,7 @@ import type {
   WorkMode,
 } from "@krew/contracts-shift"
 import { getErrorMessage } from "@krew/infra/api-error"
+import { createTime, toIsoTime } from "@krew/infra/date"
 import * as React from "react"
 import { useUpdateWeeklyScheduleMutation } from "../api"
 
@@ -29,16 +30,16 @@ export function useWeeklyScheduleEdit({
     if (initialSchedule?.days && initialSchedule.days.length === 7) {
       return initialSchedule.days.map((d) => ({
         ...d,
-        startTime: d.startTime ? d.startTime.slice(0, 5) : "",
-        endTime: d.endTime ? d.endTime.slice(0, 5) : "",
+        startTime: d.startTime ? toIsoTime(d.startTime) : null,
+        endTime: d.endTime ? toIsoTime(d.endTime) : null,
       }))
     }
     return [0, 1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({
       dayOfWeek: dayOfWeek as DayOfWeek,
       isWorkingDay: dayOfWeek >= 1 && dayOfWeek <= 5,
       workMode: "IN_OFFICE" as WorkMode,
-      startTime: dayOfWeek >= 1 && dayOfWeek <= 5 ? "09:30" : "",
-      endTime: dayOfWeek >= 1 && dayOfWeek <= 5 ? "18:30" : "",
+      startTime: dayOfWeek >= 1 && dayOfWeek <= 5 ? createTime(9, 30) : null,
+      endTime: dayOfWeek >= 1 && dayOfWeek <= 5 ? createTime(18, 30) : null,
       graceMinutes: 15,
       alternateSaturdaysOff: [],
     }))

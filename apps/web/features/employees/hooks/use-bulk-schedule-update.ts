@@ -10,6 +10,7 @@ import {
   type WorkMode,
 } from "@krew/contracts-shift"
 import { applyApiFormError } from "@krew/infra/api-error"
+import { toIsoTime } from "@krew/infra/date"
 import { createZodResolver } from "@krew/infra/forms"
 import * as React from "react"
 import { useForm, useWatch } from "react-hook-form"
@@ -23,8 +24,8 @@ export function mapBulkScheduleFormToInput(
     return {
       userIds,
       timing: {
-        startTime: `${data.startTime?.slice(0, 5)}:00`,
-        endTime: `${data.endTime?.slice(0, 5)}:00`,
+        startTime: toIsoTime(data.startTime!),
+        endTime: toIsoTime(data.endTime!),
         graceMinutes: data.graceMinutes,
       },
     }

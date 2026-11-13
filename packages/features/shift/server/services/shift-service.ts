@@ -6,6 +6,15 @@ import type {
   WeeklyScheduleInput,
   WorkMode,
 } from "@krew/contracts-shift"
+import {
+  getDayOfWeek,
+  getDaysInMonth,
+  getNthWeekdayOccurrence,
+  toIsoDate,
+  toIsoTime,
+  toYearMonth,
+  type DayOfWeek,
+} from "@krew/infra/date"
 import { NotFoundError, ValidationError } from "@krew/infra/errors"
 import type { IShiftRepository } from "../repositories/shift-repository"
 
@@ -104,11 +113,11 @@ export class ShiftService {
     const rows = await this.repo.findWeeklyScheduleByUserId(userId)
     if (rows.length === 7) {
       return rows.map((r) => ({
-        dayOfWeek: r.dayOfWeek,
+        dayOfWeek: r.dayOfWeek as DayOfWeek,
         isWorkingDay: r.isWorkingDay,
         workMode: r.workMode as WorkMode,
-        startTime: r.startTime,
-        endTime: r.endTime,
+        startTime: r.startTime ? toIsoTime(r.startTime) : null,
+        endTime: r.endTime ? toIsoTime(r.endTime) : null,
         graceMinutes: r.graceMinutes,
         alternateSaturdaysOff: r.alternateSaturdaysOff ?? [],
       }))
@@ -123,11 +132,11 @@ export class ShiftService {
     await this.ensureUserExists(userId)
     const rows = await this.repo.upsertWeeklySchedule(userId, input.days)
     return rows.map((r) => ({
-      dayOfWeek: r.dayOfWeek,
+      dayOfWeek: r.dayOfWeek as DayOfWeek,
       isWorkingDay: r.isWorkingDay,
       workMode: r.workMode as WorkMode,
-      startTime: r.startTime,
-      endTime: r.endTime,
+      startTime: r.startTime ? toIsoTime(r.startTime) : null,
+      endTime: r.endTime ? toIsoTime(r.endTime) : null,
       graceMinutes: r.graceMinutes,
       alternateSaturdaysOff: r.alternateSaturdaysOff ?? [],
     }))
@@ -159,15 +168,14 @@ export class ShiftService {
     userId: string,
     dateStr: string
   ): Promise<ResolvedDaySchedule> {
-    const date = new Date(`${dateStr}T00:00:00Z`)
-    const dayOfWeek = date.getUTCDay()
-    const dayOfMonth = date.getUTCDate()
-    const weekOccurrence = Math.ceil(dayOfMonth / 7)
+    const isoDate = toIsoDate(dateStr)
+    const dayOfWeek = getDayOfWeek(isoDate)
+    const weekOccurrence = getNthWeekdayOccurrence(isoDate)
 
     // 1. Priority 1: Gazetted Company Holiday
-    if (COMPANY_HOLIDAYS[dateStr]) {
+    if (COMPANY_HOLIDAYS[isoDate]) {
       return {
-        date: dateStr,
+        date: isoDate,
         dayOfWeek,
         isWorkingDay: false,
         workMode: "IN_OFFICE",
@@ -176,19 +184,19 @@ export class ShiftService {
         graceMinutes: 0,
         dayType: "HOLIDAY",
         isOverridden: false,
-        overrideReason: COMPANY_HOLIDAYS[dateStr],
+        overrideReason: COMPANY_HOLIDAYS[isoDate],
       }
     }
 
     // 2. Priority 2: Single-Day Override
-    const override = await this.repo.findDayOverride(userId, dateStr)
+    const override = await this.repo.findDayOverride(userId, isoDate)
     const scheduleDays = await this.getWeeklySchedule(userId)
     const baseDay = scheduleDays.find((d) => d.dayOfWeek === dayOfWeek)!
 
     if (override) {
       if (override.isOff) {
         return {
-          date: dateStr,
+          date: isoDate,
           dayOfWeek,
           isWorkingDay: false,
           workMode: (override.overrideWorkMode as WorkMode) ?? baseDay.workMode,
@@ -202,12 +210,20 @@ export class ShiftService {
       }
 
       return {
-        date: dateStr,
+        date: isoDate,
         dayOfWeek,
         isWorkingDay: true,
         workMode: (override.overrideWorkMode as WorkMode) ?? baseDay.workMode,
-        startTime: override.overrideStartTime ?? baseDay.startTime ?? null,
-        endTime: override.overrideEndTime ?? baseDay.endTime ?? null,
+        startTime: override.overrideStartTime
+          ? toIsoTime(override.overrideStartTime)
+          : baseDay.startTime
+            ? toIsoTime(baseDay.startTime)
+            : null,
+        endTime: override.overrideEndTime
+          ? toIsoTime(override.overrideEndTime)
+          : baseDay.endTime
+            ? toIsoTime(baseDay.endTime)
+            : null,
         graceMinutes: baseDay.graceMinutes,
         dayType: "WORKING_DAY",
         isOverridden: true,
@@ -221,7 +237,7 @@ export class ShiftService {
       baseDay.alternateSaturdaysOff?.includes(weekOccurrence)
     ) {
       return {
-        date: dateStr,
+        date: isoDate,
         dayOfWeek,
         isWorkingDay: false,
         workMode: baseDay.workMode,
@@ -235,7 +251,7 @@ export class ShiftService {
 
     if (!baseDay.isWorkingDay) {
       return {
-        date: dateStr,
+        date: isoDate,
         dayOfWeek,
         isWorkingDay: false,
         workMode: baseDay.workMode,
@@ -248,12 +264,12 @@ export class ShiftService {
     }
 
     return {
-      date: dateStr,
+      date: isoDate,
       dayOfWeek,
       isWorkingDay: true,
       workMode: baseDay.workMode,
-      startTime: baseDay.startTime ?? null,
-      endTime: baseDay.endTime ?? null,
+      startTime: baseDay.startTime ? toIsoTime(baseDay.startTime) : null,
+      endTime: baseDay.endTime ? toIsoTime(baseDay.endTime) : null,
       graceMinutes: baseDay.graceMinutes,
       dayType: "WORKING_DAY",
       isOverridden: false,
@@ -265,16 +281,11 @@ export class ShiftService {
     monthStr: string
   ): Promise<ResolvedDaySchedule[]> {
     await this.ensureUserExists(userId)
-    const [yearStr, monthNumStr] = monthStr.split("-")
-    const year = parseInt(yearStr!, 10)
-    const month = parseInt(monthNumStr!, 10)
-
-    const lastDayOfMonth = new Date(Date.UTC(year, month, 0)).getUTCDate()
+    const safeMonth = toYearMonth(monthStr)
+    const dates = getDaysInMonth(safeMonth)
     const days: ResolvedDaySchedule[] = []
 
-    for (let day = 1; day <= lastDayOfMonth; day++) {
-      const dayStr = String(day).padStart(2, "0")
-      const dateStr = `${year}-${String(month).padStart(2, "0")}-${dayStr}`
+    for (const dateStr of dates) {
       const resolved = await this.resolveEmployeeDay(userId, dateStr)
       days.push(resolved)
     }
