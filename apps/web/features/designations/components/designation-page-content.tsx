@@ -1,11 +1,13 @@
 "use client"
 
-import { useDepartmentBySlugQuery } from "@/features/departments/api/department-queries"
 import { LocalsProvider, useT } from "@krew/locals/client"
 import { EmptyState } from "@krew/ui/components/empty-state"
 import { Skeleton } from "@krew/ui/components/skeleton"
 import { useParams, useRouter } from "next/navigation"
 import * as React from "react"
+
+import { useDepartmentBySlugQuery } from "@/features/departments/api/department-queries"
+
 import { useDesignationsFeature } from "../hooks"
 import { DesignationListView } from "./designation-list-view"
 
@@ -31,7 +33,7 @@ function DesignationPageInner({ departmentSlug }: DesignationPageContentProps) {
 
   if (slug && isDepartmentLoading) {
     return (
-      <div className="flex flex-col flex-1 min-h-0 p-6 items-center justify-center">
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-6">
         <Skeleton
           variant="rectangular"
           className="h-64 w-full max-w-2xl rounded-card"
@@ -42,7 +44,7 @@ function DesignationPageInner({ departmentSlug }: DesignationPageContentProps) {
 
   if (slug && (isDepartmentError || !department)) {
     return (
-      <div className="flex flex-col flex-1 min-h-0 items-center justify-center p-6">
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-6">
         <EmptyState
           variant="transparent"
           media="not-found"
@@ -60,7 +62,7 @@ function DesignationPageInner({ departmentSlug }: DesignationPageContentProps) {
   }
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       <DesignationListView
         designations={feature.desktopDesignations}
         mobileDesignations={feature.mobileDesignations}

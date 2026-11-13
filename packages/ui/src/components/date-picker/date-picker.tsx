@@ -28,6 +28,7 @@ import {
   type WeekStart,
 } from "@krew/ui-shared/calendar"
 import * as React from "react"
+
 import { FieldContext, useField } from "../../hooks/use-field"
 import { cn } from "../../lib/utils"
 import { Button } from "../button"
@@ -212,7 +213,7 @@ export function DatePicker({
         >
           <Popover.Popup
             aria-label={title}
-            className="w-[calc(100vw-24px)] max-w-sm p-3 sm:w-[336px] sm:max-w-none sm:p-4"
+            className="w-[calc(100vw-24px)] max-w-sm p-3 sm:w-84 sm:max-w-none sm:p-4"
           >
             <FieldContext.Provider value={null}>
               <DatePickerPanel
@@ -269,7 +270,7 @@ function DatePickerPanel({
         weekStartsOn={weekStartsOn}
       />
       <Button
-        className="w-full mt-1"
+        className="mt-1 w-full"
         disabled={!draft}
         onClick={() => draft && onSave(draft)}
       >

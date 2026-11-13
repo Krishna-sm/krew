@@ -4,6 +4,7 @@ import { NativeTabs } from "expo-router/native-tabs"
 import * as React from "react"
 import { Platform } from "react-native"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
 import { PlatformTabs } from "./platform-tabs"
 import { TAB_ROUTES, type TabRouteConfig } from "./tab-routes"
 

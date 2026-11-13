@@ -1,3 +1,5 @@
+import { join } from "node:path"
+
 import {
   assertNoSecrets,
   assertProjectName,
@@ -6,7 +8,6 @@ import {
   parseDeployTarget,
   readVercelEnv,
 } from "@krew/deploy"
-import { join } from "node:path"
 
 const target = parseDeployTarget()
 

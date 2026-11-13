@@ -19,6 +19,7 @@ import { TimePicker } from "@krew/ui/components/time-picker"
 import { toast } from "@krew/ui/components/toast"
 import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
+
 import { useUpdateWeeklyScheduleMutation, useWeeklyScheduleQuery } from "../api"
 
 export interface EmployeeShiftEditFormProps {
@@ -101,7 +102,7 @@ function ShiftEditFormContent({
 
   return (
     <form id={formId} onSubmit={handleSubmit} noValidate className="space-y-6">
-      <div className="rounded-card border border-border bg-surface p-4 sm:p-6 space-y-4">
+      <div className="space-y-4 rounded-card border border-border bg-surface p-4 sm:p-6">
         {error && (
           <div className="rounded-card border border-status-rejected-bg bg-status-rejected-bg/20 p-3 text-caption-12 text-status-rejected">
             {error}
@@ -115,8 +116,8 @@ function ShiftEditFormContent({
             )
 
             return (
-              <div key={day.dayOfWeek} className="py-4 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div key={day.dayOfWeek} className="space-y-3 py-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
                     <Checkbox
                       checked={day.isWorkingDay}
@@ -151,7 +152,7 @@ function ShiftEditFormContent({
                       >
                         <Tabs.List
                           aria-label={t("employee.schedule.workMode")}
-                          className="w-full sm:w-auto flex"
+                          className="flex w-full sm:w-auto"
                         >
                           <Tabs.Tab
                             value={WORK_MODE.IN_OFFICE}
@@ -182,7 +183,7 @@ function ShiftEditFormContent({
                 </div>
 
                 {day.isWorkingDay && (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:pl-8">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:pl-8">
                     <Field>
                       <Field.Label required>
                         {t("employee.schedule.startTime")}
@@ -238,7 +239,7 @@ function ShiftEditFormContent({
                 )}
 
                 {day.dayOfWeek === 6 && (
-                  <div className="sm:pl-8 pt-1 flex items-center gap-2">
+                  <div className="flex items-center gap-2 pt-1 sm:pl-8">
                     <Checkbox
                       checked={
                         day.alternateSaturdaysOff?.includes(2) &&

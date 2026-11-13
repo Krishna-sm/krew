@@ -1,5 +1,3 @@
-import { FloatingActionButton } from "@/features/departments/components/floating-action-button"
-import { HasPermission } from "@/lib/access-control"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
 import { Header } from "@krew/ui-native/components/header"
@@ -9,6 +7,10 @@ import { Typography } from "@krew/ui-native/components/typography"
 import { router } from "expo-router"
 import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+
+import { FloatingActionButton } from "@/features/departments/components/floating-action-button"
+import { HasPermission } from "@/lib/access-control"
+
 import { useEmployeesScreen } from "../hooks/use-employees-screen"
 import type { EmployeeSummaryResponse, EmployeesScreenProps } from "../types"
 import { AppliedFilterChips } from "./applied-filter-chips"
@@ -150,7 +152,7 @@ export function EmployeesScreen({
       )}
 
       {isLoading ? (
-        <View className="px-4 py-3 gap-3" testID="employees-loading-skeletons">
+        <View className="gap-3 px-4 py-3" testID="employees-loading-skeletons">
           <Skeleton
             variant="rectangular"
             height={88}
@@ -199,7 +201,7 @@ export function EmployeesScreen({
           className="flex-1 items-center justify-center px-4 py-6"
           testID="employees-empty-state"
         >
-          <View className="h-14 w-14 items-center justify-center rounded-full bg-surface mb-3">
+          <View className="mb-3 h-14 w-14 items-center justify-center rounded-full bg-surface">
             <Icon name="UsersThree" size={28} color="text-muted" />
           </View>
           <Typography
@@ -240,7 +242,7 @@ export function EmployeesScreen({
           onEndReachedThreshold={0.5}
           ListFooterComponent={
             isFetchingNextPage ? (
-              <View className="py-4 items-center justify-center">
+              <View className="items-center justify-center py-4">
                 <ActivityIndicator size="small" />
               </View>
             ) : undefined

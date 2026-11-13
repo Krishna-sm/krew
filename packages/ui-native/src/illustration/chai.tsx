@@ -1,6 +1,7 @@
 import { colors, illustration } from "@krew/ui-shared/tokens"
 import { Animated } from "react-native"
 import Svg, { Circle, Ellipse, G, Path } from "react-native-svg"
+
 import {
   STEAM_DURATION_MS,
   STEAM_WISPS,

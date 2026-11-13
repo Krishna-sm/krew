@@ -1,9 +1,5 @@
 "use client"
 
-import { useDepartmentsQuery } from "@/features/departments/api"
-import { useDesignationsQuery } from "@/features/designations/api"
-import { rolesQuery } from "@/features/roles/api"
-import { HasPermission } from "@/lib/access-control"
 import type { EmployeeSummaryResponse } from "@krew/contracts-employee"
 import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
 import { useT } from "@krew/locals/client"
@@ -11,6 +7,12 @@ import { toast } from "@krew/ui/components/toast"
 import { Typography } from "@krew/ui/components/typography"
 import { useQuery } from "@tanstack/react-query"
 import * as React from "react"
+
+import { useDepartmentsQuery } from "@/features/departments/api"
+import { useDesignationsQuery } from "@/features/designations/api"
+import { rolesQuery } from "@/features/roles/api"
+import { HasPermission } from "@/lib/access-control"
+
 import {
   useArchiveEmployeeMutation,
   useEmployeesQuery,

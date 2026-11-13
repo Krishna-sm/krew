@@ -4,6 +4,7 @@ import {
   ValidationError,
 } from "@krew/infra/errors"
 import { beforeEach, describe, expect, it } from "vitest"
+
 import type { DesignationRecord, DesignationSummary } from "../dtos/designation"
 import type { IDesignationRepository } from "../repositories/designation-repository"
 import { DesignationService } from "./designation-service"

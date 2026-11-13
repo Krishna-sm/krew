@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
 import { ScrollView, View } from "react-native"
+
 import { Checkbox } from "./checkbox"
 import { Typography } from "./typography"
 
@@ -196,7 +197,7 @@ export const Default: Story = {
 
 export const AllStates: Story = {
   render: () => (
-    <View className="flex-1 bg-bg p-4 gap-4">
+    <View className="flex-1 gap-4 bg-bg p-4">
       <Checkbox checked={false}>
         <Checkbox.Indicator />
         <Checkbox.Label>Unchecked Option</Checkbox.Label>

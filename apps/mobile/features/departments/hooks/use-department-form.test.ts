@@ -2,6 +2,7 @@ import { ApiError } from "@krew/infra/api-error"
 import { toast } from "@krew/ui-native/components/toast"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
 import type { DepartmentSummaryResponse } from "../types"
 import { useDepartmentForm } from "./use-department-form"
 

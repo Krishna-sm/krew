@@ -1,6 +1,8 @@
-import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { View } from "react-native"
+
+import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
+
 import { DepartmentCard } from "../components/department-card"
 import type { DepartmentSummaryResponse } from "../types"
 

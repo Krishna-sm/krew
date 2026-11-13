@@ -1,6 +1,7 @@
 import { ICON_SIZES, type IconColor } from "@krew/ui-shared/icon"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect } from "storybook/test"
+
 import { Typography } from "../typography"
 import { Icon, ICON_REGISTRY, type IconName, type IconProps } from "./icon"
 
@@ -173,7 +174,7 @@ function IconsGallery() {
                     <span className="truncate font-mono text-body-14-medium text-brand-text">
                       {name}
                     </span>
-                    <span className="rounded border border-border bg-bg px-1.5 py-0.5 text-[11px] font-mono text-text-muted">
+                    <span className="rounded border border-border bg-bg px-1.5 py-0.5 font-mono text-[11px] text-text-muted">
                       {meta.glyph}
                     </span>
                   </div>

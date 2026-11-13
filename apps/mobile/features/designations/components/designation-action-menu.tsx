@@ -1,10 +1,11 @@
-import { HasPermission } from "@/lib/access-control"
 import type { DesignationSummaryResponse } from "@krew/contracts-designation"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
 import { Icon } from "@krew/ui-native/components/icon"
 import { Menu } from "@krew/ui-native/components/menu"
 import * as React from "react"
+
+import { HasPermission } from "@/lib/access-control"
 
 export interface DesignationActionMenuProps {
   designation: DesignationSummaryResponse | null
@@ -36,7 +37,7 @@ export function DesignationActionMenu({
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 w-8 min-h-0 p-0 -mr-2 -my-1 rounded-chip items-center justify-center"
+            className="-my-1 -mr-2 h-8 min-h-0 w-8 items-center justify-center rounded-chip p-0"
             accessibilityLabel={t("designation.table.actions")}
             testID={testID}
             onPress={(e) => {

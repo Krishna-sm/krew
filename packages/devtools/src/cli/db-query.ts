@@ -1,5 +1,7 @@
 import { parseArgs } from "node:util"
+
 import { z } from "zod"
+
 import { openDatabase } from "../database"
 import { confirmProd, parseTarget, resolveTargetUrl } from "../target"
 

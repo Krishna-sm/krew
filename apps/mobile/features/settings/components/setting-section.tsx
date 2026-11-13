@@ -1,5 +1,6 @@
 import { Typography } from "@krew/ui-native/components/typography"
 import { View } from "react-native"
+
 import type { SettingSectionProps } from "../types"
 
 export function SettingSection({

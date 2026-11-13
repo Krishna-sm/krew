@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { ScrollView, View } from "react-native"
+
 import { BRAND } from "../../../../apps/mobile/lib/brand"
 import { Badge } from "../components/badge"
 import { Image } from "../components/image"
@@ -77,7 +78,7 @@ function WelcomeScreen() {
           </View>
         </View>
 
-        <Typography variant="body-14" className="text-text-muted leading-5">
+        <Typography variant="body-14" className="leading-5 text-text-muted">
           Internal team operating system. Native mobile component workbench
           enforcing semantic design tokens, fluid spring interactions, and touch
           accessibility across iOS and Android.
@@ -86,10 +87,10 @@ function WelcomeScreen() {
 
       {/* The Application */}
       <View className="mb-6">
-        <Typography variant="subhead-16" className="text-text mb-1">
+        <Typography variant="subhead-16" className="mb-1 text-text">
           The Application
         </Typography>
-        <Typography variant="caption-12" className="text-text-muted mb-3">
+        <Typography variant="caption-12" className="mb-3 text-text-muted">
           Key modules powering daily organizational operations
         </Typography>
 
@@ -99,12 +100,12 @@ function WelcomeScreen() {
               key={m.title}
               className="rounded-xl border border-border bg-surface p-3.5"
             >
-              <Typography variant="body-14-medium" className="text-text mb-1">
+              <Typography variant="body-14-medium" className="mb-1 text-text">
                 {m.title}
               </Typography>
               <Typography
                 variant="caption-12"
-                className="text-text-muted leading-4"
+                className="leading-4 text-text-muted"
               >
                 {m.description}
               </Typography>
@@ -115,29 +116,29 @@ function WelcomeScreen() {
 
       {/* The Design System */}
       <View className="mb-6">
-        <Typography variant="subhead-16" className="text-text mb-1">
+        <Typography variant="subhead-16" className="mb-1 text-text">
           The Design System
         </Typography>
-        <Typography variant="caption-12" className="text-text-muted mb-3">
+        <Typography variant="caption-12" className="mb-3 text-text-muted">
           Unified multi-platform component architecture
         </Typography>
 
         <View className="gap-2.5">
           <View className="rounded-xl border border-border bg-surface p-3.5">
-            <View className="flex-row items-center justify-between mb-1">
+            <View className="mb-1 flex-row items-center justify-between">
               <Typography variant="body-14-medium" className="text-text">
                 Shared Tokens
               </Typography>
               <Typography
                 variant="caption-12"
-                className="text-brand font-medium"
+                className="font-medium text-brand"
               >
                 Single Source of Truth
               </Typography>
             </View>
             <Typography
               variant="caption-12"
-              className="text-text-muted leading-4"
+              className="leading-4 text-text-muted"
             >
               Central design token registry in TypeScript defining typography
               scales, radii, and spring curves across all platforms.
@@ -145,20 +146,20 @@ function WelcomeScreen() {
           </View>
 
           <View className="rounded-xl border border-border bg-surface p-3.5">
-            <View className="flex-row items-center justify-between mb-1">
+            <View className="mb-1 flex-row items-center justify-between">
               <Typography variant="body-14-medium" className="text-text">
                 Native Components
               </Typography>
               <Typography
                 variant="caption-12"
-                className="text-brand font-medium"
+                className="font-medium text-brand"
               >
                 Mobile Primitives
               </Typography>
             </View>
             <Typography
               variant="caption-12"
-              className="text-text-muted leading-4"
+              className="leading-4 text-text-muted"
             >
               High-performance primitives featuring gesture sheets, attendance
               check-in, and fluid interactions for on-the-go teams.
@@ -169,10 +170,10 @@ function WelcomeScreen() {
 
       {/* Foundations Index */}
       <View className="mb-6">
-        <Typography variant="subhead-16" className="text-text mb-1">
+        <Typography variant="subhead-16" className="mb-1 text-text">
           Foundations Index
         </Typography>
-        <Typography variant="caption-12" className="text-text-muted mb-3">
+        <Typography variant="caption-12" className="mb-3 text-text-muted">
           Explore design system fundamentals and guidelines
         </Typography>
 
@@ -182,14 +183,14 @@ function WelcomeScreen() {
               key={f.title}
               className="rounded-xl border border-border bg-surface p-3.5"
             >
-              <View className="flex-row items-center justify-between mb-1">
+              <View className="mb-1 flex-row items-center justify-between">
                 <Typography variant="body-14-medium" className="text-text">
                   {f.title}
                 </Typography>
                 <View className="rounded-full bg-brand-soft px-2 py-0.5">
                   <Typography
                     variant="caption-12"
-                    className="text-brand font-medium"
+                    className="font-medium text-brand"
                   >
                     {f.tag}
                   </Typography>
@@ -197,7 +198,7 @@ function WelcomeScreen() {
               </View>
               <Typography
                 variant="caption-12"
-                className="text-text-muted leading-4"
+                className="leading-4 text-text-muted"
               >
                 {f.description}
               </Typography>
@@ -208,10 +209,10 @@ function WelcomeScreen() {
 
       {/* Components Overview */}
       <View className="mb-6 rounded-xl border border-border bg-surface p-4">
-        <Typography variant="subhead-16" className="text-text mb-1">
+        <Typography variant="subhead-16" className="mb-1 text-text">
           Components
         </Typography>
-        <Typography variant="caption-12" className="text-text-muted leading-4">
+        <Typography variant="caption-12" className="leading-4 text-text-muted">
           Explore production-ready UI primitives in the Storybook navigator
           under Components, including Badge, Button, Input, BottomSheet, and
           Skeleton.
@@ -220,20 +221,20 @@ function WelcomeScreen() {
 
       {/* Developer & QA Guidelines */}
       <View className="rounded-xl border border-border bg-surface p-4">
-        <Typography variant="subhead-16" className="text-text mb-1">
+        <Typography variant="subhead-16" className="mb-1 text-text">
           QA & Developer Guide
         </Typography>
-        <Typography variant="caption-12" className="text-text-muted mb-3">
+        <Typography variant="caption-12" className="mb-3 text-text-muted">
           Tips for previewing and validating components on-device
         </Typography>
 
         <View className="gap-2">
-          <Typography variant="caption-12" className="text-text leading-4">
+          <Typography variant="caption-12" className="leading-4 text-text">
             • <Typography variant="caption-12-medium">Navigation:</Typography>{" "}
             Use the Storybook bottom navigator to jump between Foundations and
             Components.
           </Typography>
-          <Typography variant="caption-12" className="text-text leading-4">
+          <Typography variant="caption-12" className="leading-4 text-text">
             • <Typography variant="caption-12-medium">Controls:</Typography>{" "}
             Open the bottom Addons panel to test interactive prop variations and
             disabled/loading states.

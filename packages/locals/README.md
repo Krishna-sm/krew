@@ -16,8 +16,9 @@ Server Component (preloading):
 
 ```tsx
 import { locales } from "@krew/locals"
-import { getResources } from "@krew/locals/server"
 import { LocalsProvider } from "@krew/locals/client"
+import { getResources } from "@krew/locals/server"
+
 import { LoginView } from "./login-view"
 
 export default async function LoginPage() {
@@ -62,10 +63,10 @@ export function LoginView() {
 Root Layout (`app/_layout.tsx`):
 
 ```tsx
-import { useEffect, useState } from "react"
-import { Slot } from "expo-router"
-import { LocalsProvider } from "@krew/locals/client"
 import { preloadNamespaces } from "@krew/locals"
+import { LocalsProvider } from "@krew/locals/client"
+import { Slot } from "expo-router"
+import { useEffect, useState } from "react"
 
 export default function RootLayout() {
   const [initialData, setInitialData] = useState<Record<
@@ -90,8 +91,8 @@ export default function RootLayout() {
 Screen Component (pure UI, only `useT()`):
 
 ```tsx
-import { View, Text } from "react-native"
 import { useT } from "@krew/locals/client"
+import { View, Text } from "react-native"
 
 export default function LoginScreen() {
   const { t } = useT()
@@ -107,12 +108,12 @@ export default function LoginScreen() {
 ### 3. Hono API
 
 ```typescript
-import { Hono } from "hono"
 import {
   honoLocalsMiddleware,
   getLocals,
   type LocalsVariables,
 } from "@krew/locals/server"
+import { Hono } from "hono"
 
 type AppEnv = {
   Variables: LocalsVariables

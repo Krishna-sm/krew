@@ -1,6 +1,7 @@
 import { EmptyStateMedia } from "@krew/ui-shared/empty-state"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { EmptyState } from "./empty-state"
 
 describe("EmptyState (Web)", () => {

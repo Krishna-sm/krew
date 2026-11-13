@@ -3,10 +3,10 @@ import {
   type ApiClient,
   type AppType,
 } from "@krew/api/rpc"
+import { ApiError } from "@krew/infra/api-error"
+
 import { mobileEnv } from "../env"
 import { authClient } from "./auth-client"
-
-import { ApiError } from "@krew/infra/api-error"
 
 export type { ApiClient, AppType }
 

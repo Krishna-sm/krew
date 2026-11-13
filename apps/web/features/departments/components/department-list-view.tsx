@@ -9,6 +9,7 @@ import type {
 import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
 import type { DataTableLoadMore } from "@krew/ui/components/data-table"
 import * as React from "react"
+
 import { ArchiveDepartmentDialog } from "./archive-department-dialog"
 import { CreateDepartmentModal } from "./create-department-modal"
 import { DepartmentHeader } from "./department-header"
@@ -100,7 +101,7 @@ export function DepartmentListView({
   }
 
   return (
-    <div className="flex bg-surface flex-col gap-6 w-full max-w-7xl mx-auto py-6 px-4 sm:px-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 bg-surface px-4 py-6 sm:px-6">
       <DepartmentHeader
         searchQuery={searchQuery}
         onSearchChange={onSearchChange}
@@ -129,7 +130,7 @@ export function DepartmentListView({
         />
 
         {/* Hide pagination on mobile since cards use infinite scroll */}
-        <div className="max-sm:hidden w-full">
+        <div className="w-full max-sm:hidden">
           <DepartmentPagination
             page={page}
             pageSize={pageSize}

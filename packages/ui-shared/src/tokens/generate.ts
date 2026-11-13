@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
+
 import { colors, fonts, radius, typography } from "./tokens"
 
 type Mode = "light" | "dark"

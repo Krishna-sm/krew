@@ -1,5 +1,6 @@
 import { render, toPlainText } from "@react-email/components"
 import type { ReactElement } from "react"
+
 import OtpCodeEmail, { otpCodeSubject } from "./templates/otp-code"
 import type { EmailTemplateName, EmailTemplateProps } from "./types"
 

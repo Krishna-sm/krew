@@ -5,6 +5,7 @@ import {
   TracerProvider,
 } from "@opentelemetry/sdk-trace"
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
+
 import { NotFoundError } from "../errors"
 import { traced } from "./traced"
 

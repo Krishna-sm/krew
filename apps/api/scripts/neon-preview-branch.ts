@@ -1,5 +1,6 @@
 import { writeFile } from "node:fs/promises"
 import { parseArgs } from "node:util"
+
 import { z } from "zod"
 
 const DATABASE = "neondb"

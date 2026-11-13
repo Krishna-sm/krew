@@ -3,6 +3,7 @@ import * as Haptics from "expo-haptics"
 import * as React from "react"
 import { Platform, Switch as RNSwitch } from "react-native"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 import type {
   MockPanGesture,
   MockTapGesture,

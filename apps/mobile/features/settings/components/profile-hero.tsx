@@ -4,6 +4,7 @@ import { Button } from "@krew/ui-native/components/button"
 import { Icon } from "@krew/ui-native/components/icon"
 import { Typography } from "@krew/ui-native/components/typography"
 import { useColorScheme, View } from "react-native"
+
 import type { ProfileHeroProps } from "../types"
 
 export function ProfileHero({

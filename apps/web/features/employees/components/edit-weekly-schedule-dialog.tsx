@@ -13,6 +13,7 @@ import { Tabs } from "@krew/ui/components/tabs"
 import { TimePicker } from "@krew/ui/components/time-picker"
 import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
+
 import { useUpdateWeeklyScheduleMutation } from "../api"
 
 export interface EditWeeklyScheduleDialogProps {
@@ -92,7 +93,7 @@ function EditWeeklyScheduleDialogForm({
       </Modal.Header>
 
       <form onSubmit={handleSubmit} noValidate>
-        <Modal.Body className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
+        <Modal.Body className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
           {error && (
             <div className="rounded-card border border-status-rejected-bg bg-status-rejected-bg/20 p-3 text-caption-12 text-status-rejected">
               {error}
@@ -103,7 +104,7 @@ function EditWeeklyScheduleDialogForm({
             {days.map((day) => {
               const dayName = DAY_NAMES[day.dayOfWeek]
               return (
-                <div key={day.dayOfWeek} className="py-3 space-y-2">
+                <div key={day.dayOfWeek} className="space-y-2 py-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <Checkbox
@@ -174,7 +175,7 @@ function EditWeeklyScheduleDialogForm({
                   </div>
 
                   {day.isWorkingDay && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:pl-8">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:pl-8">
                       <Field>
                         <Field.Label required>
                           {t("employee.schedule.startTime")}
@@ -209,7 +210,7 @@ function EditWeeklyScheduleDialogForm({
                   )}
 
                   {day.dayOfWeek === 6 && (
-                    <div className="sm:pl-8 pt-1 flex items-center gap-2">
+                    <div className="flex items-center gap-2 pt-1 sm:pl-8">
                       <Checkbox
                         checked={
                           day.alternateSaturdaysOff?.includes(2) &&
@@ -239,7 +240,7 @@ function EditWeeklyScheduleDialogForm({
           </div>
         </Modal.Body>
 
-        <Modal.Footer className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2">
+        <Modal.Footer className="flex flex-col-reverse items-center justify-end gap-2 sm:flex-row">
           <Button
             type="button"
             variant="ghost"

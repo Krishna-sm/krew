@@ -1,5 +1,6 @@
 import { DomainError } from "@krew/infra/errors"
 import { createTransport } from "nodemailer"
+
 import { renderEmail } from "./templates"
 import type { EmailSender } from "./types"
 

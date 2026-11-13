@@ -1,4 +1,5 @@
 import * as React from "react"
+
 import { restoreThemePreference } from "../theme-preference"
 
 export function useRestoredThemePreference(): boolean {

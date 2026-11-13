@@ -1,5 +1,6 @@
 import * as React from "react"
 import { describe, expect, it } from "vitest"
+
 import { PunchProgressRing } from "./punch-progress-ring"
 
 type TestElement = React.ReactElement<{

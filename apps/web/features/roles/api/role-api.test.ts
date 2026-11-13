@@ -1,5 +1,7 @@
-import type { ApiClient } from "@/lib/api-client"
 import { describe, expect, it, vi } from "vitest"
+
+import type { ApiClient } from "@/lib/api-client"
+
 import { createRoleApi } from "./role-api"
 
 describe("Role API client", () => {

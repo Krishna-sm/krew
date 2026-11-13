@@ -1,5 +1,3 @@
-import { FloatingActionButton } from "@/features/departments/components/floating-action-button"
-import { HasPermission } from "@/lib/access-control"
 import type { RoleSummaryResponse } from "@krew/contracts-access-control"
 import { useT } from "@krew/locals/client"
 import { EmptyState } from "@krew/ui-native/components/empty-state"
@@ -8,6 +6,10 @@ import { Skeleton } from "@krew/ui-native/components/skeleton"
 import { router } from "expo-router"
 import { FlatList, RefreshControl, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+
+import { FloatingActionButton } from "@/features/departments/components/floating-action-button"
+import { HasPermission } from "@/lib/access-control"
+
 import { useRolesScreen } from "../hooks/use-roles-screen"
 import type { RolesScreenProps } from "../types"
 import { CreateRoleSheet } from "./create-role-sheet"
@@ -111,7 +113,7 @@ export function RolesScreen({
       </Header>
 
       {isLoading && roles.length === 0 ? (
-        <View className="p-4 gap-3">
+        <View className="gap-3 p-4">
           <Skeleton className="h-20 w-full rounded-card" />
           <Skeleton className="h-20 w-full rounded-card" />
           <Skeleton className="h-20 w-full rounded-card" />

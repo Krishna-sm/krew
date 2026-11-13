@@ -1,6 +1,7 @@
 import type { BadgeVariant } from "@krew/ui-shared/badge"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, within } from "storybook/test"
+
 import { Typography } from "../typography"
 import { Badge, BADGE_VARIANT_CLASSES } from "./badge"
 
@@ -125,7 +126,7 @@ export const Documentation: Story = {
           </Typography>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Success
             </Typography>
@@ -140,7 +141,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Warning
             </Typography>
@@ -155,7 +156,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Danger
             </Typography>
@@ -170,7 +171,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Info
             </Typography>
@@ -185,7 +186,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Neutral
             </Typography>
@@ -210,7 +211,7 @@ export const Documentation: Story = {
           </Typography>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-card border border-border bg-surface p-4 space-y-2">
+          <div className="space-y-2 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Dot + Label
             </Typography>
@@ -225,7 +226,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-2">
+          <div className="space-y-2 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Icon + Label
             </Typography>
@@ -240,7 +241,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-2">
+          <div className="space-y-2 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Label Only
             </Typography>
@@ -305,7 +306,7 @@ export const Default: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-3 p-6 bg-surface rounded-card border border-border">
+    <div className="flex flex-wrap items-center gap-3 rounded-card border border-border bg-surface p-6">
       <Badge variant="success">
         <Badge.Dot />
         <Badge.Label>Success</Badge.Label>
@@ -348,7 +349,7 @@ export const AllVariants: Story = {
 
 export const CompositionGallery: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-4 p-6 bg-surface rounded-card border border-border">
+    <div className="flex flex-wrap items-center gap-4 rounded-card border border-border bg-surface p-6">
       <Badge variant="success">
         <Badge.Dot />
         <Badge.Label>Dot + Label</Badge.Label>
@@ -380,9 +381,9 @@ export const CompositionGallery: Story = {
 
 export const RealWorldContexts: Story = {
   render: () => (
-    <div className="max-w-md space-y-4 p-6 bg-bg">
+    <div className="max-w-md space-y-4 bg-bg p-6">
       {/* Approval List Item Mock */}
-      <div className="flex items-center justify-between p-4 bg-surface rounded-card border border-border">
+      <div className="flex items-center justify-between rounded-card border border-border bg-surface p-4">
         <div>
           <Typography variant="subhead-16" color="text">
             Rahul Sharma
@@ -397,7 +398,7 @@ export const RealWorldContexts: Story = {
         </Badge>
       </div>
 
-      <div className="flex items-center justify-between p-4 bg-surface rounded-card border border-border">
+      <div className="flex items-center justify-between rounded-card border border-border bg-surface p-4">
         <div>
           <Typography variant="subhead-16" color="text">
             Priya Patel

@@ -1,5 +1,6 @@
 import { View } from "react-native"
 import Svg, { Path } from "react-native-svg"
+
 import { Typography } from "../components/typography"
 import { floatingShadow } from "../internal/illustration"
 import {

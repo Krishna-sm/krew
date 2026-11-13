@@ -29,6 +29,7 @@ import {
   ne,
   or,
 } from "drizzle-orm"
+
 import type { EmployeeRecord, UserProfile } from "../dtos/user"
 import type {
   DepartmentCheckRecord,

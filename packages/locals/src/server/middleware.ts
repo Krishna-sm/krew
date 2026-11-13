@@ -1,4 +1,5 @@
 import type { Context, MiddlewareHandler } from "hono"
+
 import type { Locale } from "../shared/locales"
 import type { Namespace } from "../shared/namespaces"
 import type { TranslateFn } from "../shared/types"

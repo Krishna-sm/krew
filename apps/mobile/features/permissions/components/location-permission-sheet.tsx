@@ -5,6 +5,7 @@ import { Button } from "@krew/ui-native/components/button"
 import { Typography } from "@krew/ui-native/components/typography"
 import { LocationIllustration } from "@krew/ui-native/illustration"
 import { View } from "react-native"
+
 import type { MissingLocationStatus } from "../location-permission-status"
 
 const COPY = {

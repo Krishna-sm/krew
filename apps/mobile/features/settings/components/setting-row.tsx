@@ -3,6 +3,7 @@ import { Icon } from "@krew/ui-native/components/icon"
 import { Switch } from "@krew/ui-native/components/switch"
 import { Typography } from "@krew/ui-native/components/typography"
 import { useColorScheme, View } from "react-native"
+
 import type { SettingRowProps } from "../types"
 
 const ROW_HORIZONTAL_INSET = 10
@@ -21,7 +22,7 @@ export function SettingRow(props: SettingRowProps) {
     return (
       <View
         testID={testID}
-        className="min-h-[52px] flex-row items-center justify-between py-2.5 self-stretch"
+        className="min-h-[52px] flex-row items-center justify-between self-stretch py-2.5"
         style={{
           marginLeft: -ROW_HORIZONTAL_INSET,
           marginRight: -ROW_HORIZONTAL_INSET,
@@ -75,7 +76,7 @@ export function SettingRow(props: SettingRowProps) {
             : "rgba(0, 0, 0, 0.05)"
           : "transparent",
       })}
-      className="min-h-[52px] flex-row items-center justify-between py-2.5 self-stretch"
+      className="min-h-[52px] flex-row items-center justify-between self-stretch py-2.5"
     >
       <View className="flex-row items-center gap-3">
         <View className="h-9 w-9 items-center justify-center rounded-button border border-border bg-surface">

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
+
 import { VerifyOtpScreen } from "../components/verify-otp-screen"
 import { createStorybookAction } from "./mock-actions"
 

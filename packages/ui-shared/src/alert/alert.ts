@@ -1,5 +1,9 @@
 export type AlertActionVariant =
-  "primary" | "secondary" | "destructive" | "ghost" | "danger"
+  | "primary"
+  | "secondary"
+  | "destructive"
+  | "ghost"
+  | "danger"
 
 /**
  * Normalizes action variants to design token button variants.

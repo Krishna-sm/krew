@@ -1,4 +1,5 @@
 import type ts from "typescript"
+
 import type { LocalesRegistry, TranslationEntry } from "./types"
 
 export function findNodeAtPosition(

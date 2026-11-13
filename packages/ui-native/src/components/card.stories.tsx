@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { ScrollView, View } from "react-native"
+
 import { Badge } from "./badge"
 import { Button } from "./button"
 import { Card } from "./card"
@@ -41,7 +42,7 @@ function CardDocumentationScreen() {
         </View>
 
         <View className="gap-3">
-          <View className="rounded-card border border-border bg-surface p-3 gap-1">
+          <View className="gap-1 rounded-card border border-border bg-surface p-3">
             <Typography variant="body-14-medium" color="brand-text">
               1. Composition Architecture
             </Typography>
@@ -51,7 +52,7 @@ function CardDocumentationScreen() {
             </Typography>
           </View>
 
-          <View className="rounded-card border border-border bg-surface p-3 gap-1">
+          <View className="gap-1 rounded-card border border-border bg-surface p-3">
             <Typography variant="body-14-medium" color="brand-text">
               2. Borders Over Shadows
             </Typography>
@@ -61,7 +62,7 @@ function CardDocumentationScreen() {
             </Typography>
           </View>
 
-          <View className="rounded-card border border-border bg-surface p-3 gap-1">
+          <View className="gap-1 rounded-card border border-border bg-surface p-3">
             <Typography variant="body-14-medium" color="brand-text">
               3. Zero Hardcoded Colors
             </Typography>
@@ -186,7 +187,7 @@ export const Documentation: Story = {
 
 export const Default: Story = {
   render: () => (
-    <View className="flex-1 bg-bg p-4 justify-center">
+    <View className="flex-1 justify-center bg-bg p-4">
       <Card variant="base">
         <Card.Header>
           <Card.Title>Upcoming Leave</Card.Title>
@@ -217,7 +218,7 @@ export const Default: Story = {
 
 export const HighlightVariant: Story = {
   render: () => (
-    <View className="flex-1 bg-bg p-4 justify-center">
+    <View className="flex-1 justify-center bg-bg p-4">
       <Card variant="highlight">
         <Card.Header>
           <View className="flex-row items-center justify-between">
@@ -259,7 +260,7 @@ export const BentoGrid: Story = {
       <View className="gap-3">
         {/* Row of 2 Small Tiles (1:1 Ratio) */}
         <View className="flex-row gap-3">
-          <Card variant="base" className="flex-1 justify-between min-h-[140px]">
+          <Card variant="base" className="min-h-[140px] flex-1 justify-between">
             <Card.Header>
               <View className="flex-row items-center justify-between">
                 <View className="h-9 w-9 items-center justify-center rounded-button bg-accent-blue-soft">
@@ -279,7 +280,7 @@ export const BentoGrid: Story = {
             </Card.Content>
           </Card>
 
-          <Card variant="base" className="flex-1 justify-between min-h-[140px]">
+          <Card variant="base" className="min-h-[140px] flex-1 justify-between">
             <Card.Header>
               <View className="flex-row items-center justify-between">
                 <View className="h-9 w-9 items-center justify-center rounded-button bg-accent-orange-soft">
@@ -314,7 +315,7 @@ export const BentoGrid: Story = {
             </View>
           </Card.Header>
           <Card.Content>
-            <View className="h-3 w-full rounded-chip bg-bg border border-border overflow-hidden">
+            <View className="h-3 w-full overflow-hidden rounded-chip border border-border bg-bg">
               <View
                 className="h-full rounded-chip bg-brand"
                 style={{ width: "81%" }}

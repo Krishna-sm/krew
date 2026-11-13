@@ -15,6 +15,7 @@ import { Tabs } from "@krew/ui/components/tabs"
 import { Textarea } from "@krew/ui/components/textarea"
 import { TimePicker } from "@krew/ui/components/time-picker"
 import { Controller } from "react-hook-form"
+
 import { useDayOverride } from "../hooks"
 
 export interface DayOverrideDialogProps {
@@ -99,7 +100,7 @@ function DayOverrideDialogForm({
                   }}
                   className="w-full"
                 >
-                  <Tabs.List className="w-full flex">
+                  <Tabs.List className="flex w-full">
                     <Tabs.Tab
                       value={SCHEDULE_TYPE.WORKING_DAY}
                       className="flex-1"
@@ -138,7 +139,7 @@ function DayOverrideDialogForm({
                       }}
                       className="w-full"
                     >
-                      <Tabs.List className="w-full flex">
+                      <Tabs.List className="flex w-full">
                         <Tabs.Tab
                           value={WORK_MODE.IN_OFFICE}
                           className="flex-1"
@@ -161,7 +162,7 @@ function DayOverrideDialogForm({
                 )}
               </Field>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Controller
                   control={control}
                   name="startTime"
@@ -235,7 +236,7 @@ function DayOverrideDialogForm({
           </Field>
         </Modal.Body>
 
-        <Modal.Footer className="flex flex-col-reverse sm:flex-row items-center justify-between gap-2">
+        <Modal.Footer className="flex flex-col-reverse items-center justify-between gap-2 sm:flex-row">
           {day.isOverridden ? (
             <Button
               type="button"
@@ -251,7 +252,7 @@ function DayOverrideDialogForm({
             <div />
           )}
 
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
             <Button
               type="button"
               variant="ghost"

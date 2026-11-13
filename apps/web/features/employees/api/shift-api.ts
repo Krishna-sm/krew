@@ -1,4 +1,3 @@
-import { apiClient, apiResponse, type ApiClient } from "@/lib/api"
 import type {
   BulkScheduleUpdateInput,
   DayOverrideInput,
@@ -6,6 +5,8 @@ import type {
   WeeklyScheduleDayInput,
   WeeklyScheduleInput,
 } from "@krew/contracts-shift"
+
+import { apiClient, apiResponse, type ApiClient } from "@/lib/api"
 
 export function createShiftApi(client: ApiClient = apiClient) {
   return {

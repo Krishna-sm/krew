@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { ScrollView, View } from "react-native"
+
 import { Carousel } from "./carousel"
 import { Typography } from "./typography"
 

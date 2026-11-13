@@ -2,6 +2,7 @@ import { LocalsProvider } from "@krew/locals/client"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
+
 import { EmployeeShiftEditForm } from "./employee-shift-edit-form"
 
 const mockSchedule = [

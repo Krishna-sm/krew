@@ -1,6 +1,7 @@
 import type { SkeletonVariant } from "@krew/ui-shared/skeleton"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
+
 import { Skeleton } from "./skeleton"
 
 const internals = (

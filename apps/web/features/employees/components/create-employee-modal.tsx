@@ -1,11 +1,6 @@
 "use client"
 
 import {
-  useDepartmentDesignationsQuery,
-  useDepartmentsQuery,
-} from "@/features/departments/api"
-import { rolesQuery } from "@/features/roles/api"
-import {
   createEmployeeSchema,
   DEFAULT_EMPLOYEE_ROLE_ID,
   employeeFormMessages,
@@ -36,6 +31,13 @@ import { useQuery } from "@tanstack/react-query"
 import * as React from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { z } from "zod"
+
+import {
+  useDepartmentDesignationsQuery,
+  useDepartmentsQuery,
+} from "@/features/departments/api"
+import { rolesQuery } from "@/features/roles/api"
+
 import { useEmployeeApi } from "../api/employee-api"
 
 export interface CreateEmployeeModalProps {
@@ -282,7 +284,7 @@ export function CreateEmployeeModal({
 
   return (
     <Modal open={open} onOpenChange={handleClose}>
-      <Modal.Content className="sm:w-lg sm:min-w-lg sm:max-w-xl">
+      <Modal.Content className="sm:w-lg sm:max-w-xl sm:min-w-lg">
         <Modal.Header>
           <Modal.Title>{t("employee.create.title")}</Modal.Title>
           <Modal.Description>

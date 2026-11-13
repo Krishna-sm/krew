@@ -1,6 +1,7 @@
 import { EmptyStateMedia } from "@krew/ui-shared/empty-state"
 import * as React from "react"
 import { describe, expect, it } from "vitest"
+
 import { EmptyState, type EmptyStateProps } from "./empty-state"
 
 type Node = React.ReactElement<{

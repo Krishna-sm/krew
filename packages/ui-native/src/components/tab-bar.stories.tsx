@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
 import { View } from "react-native"
+
 import { Icon } from "./icon"
 import { TabBar, type TabBarItem } from "./tab-bar"
 

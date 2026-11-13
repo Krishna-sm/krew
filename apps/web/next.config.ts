@@ -1,6 +1,7 @@
+import path from "node:path"
+
 import { createWebEnv } from "@krew/env/web"
 import type { NextConfig } from "next"
-import path from "node:path"
 
 const env = createWebEnv({
   API_INTERNAL_URL: process.env.API_INTERNAL_URL,

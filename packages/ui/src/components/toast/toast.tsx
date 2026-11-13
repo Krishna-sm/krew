@@ -9,6 +9,7 @@ import {
   type ToastVariant,
 } from "@krew/ui-shared/toast"
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 import { Button } from "../button"
 import { Icon, type IconName } from "../icon"
@@ -280,7 +281,7 @@ function ToastCard({
             as="span"
             variant="body-14-medium"
             color="text"
-            className="min-w-0 flex-1 break-words"
+            className="min-w-0 flex-1 wrap-break-word"
           >
             {variant && <span className="sr-only">{variant.label}: </span>}
             {item.title}

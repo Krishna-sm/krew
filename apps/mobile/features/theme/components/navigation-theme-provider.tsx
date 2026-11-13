@@ -1,6 +1,7 @@
 import { ThemeProvider } from "expo-router"
 import * as React from "react"
 import { useColorScheme } from "react-native"
+
 import { navigationTheme } from "../navigation-theme"
 
 export function NavigationThemeProvider({

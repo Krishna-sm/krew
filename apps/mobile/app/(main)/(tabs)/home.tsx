@@ -1,9 +1,3 @@
-import { TAB_ROUTES } from "@/components/navigation/tab-routes"
-import { LocationPermissionSheet } from "@/features/permissions"
-import { PunchCard, usePunchCard } from "@/features/punch"
-import { QuickActionsSection } from "@/features/quick-actions"
-import { usePermissions } from "@/lib/access-control"
-import { authClient } from "@/lib/auth-client"
 import { useT } from "@krew/locals/client"
 import { Avatar } from "@krew/ui-native/components/avatar"
 import { Header } from "@krew/ui-native/components/header"
@@ -12,6 +6,13 @@ import { Typography } from "@krew/ui-native/components/typography"
 import { router } from "expo-router"
 import { RefreshControl, ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+
+import { TAB_ROUTES } from "@/components/navigation/tab-routes"
+import { LocationPermissionSheet } from "@/features/permissions"
+import { PunchCard, usePunchCard } from "@/features/punch"
+import { QuickActionsSection } from "@/features/quick-actions"
+import { usePermissions } from "@/lib/access-control"
+import { authClient } from "@/lib/auth-client"
 
 export default function MainHomeRoute() {
   const { t } = useT()

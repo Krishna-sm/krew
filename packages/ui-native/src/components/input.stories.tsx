@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
 import { ScrollView, View } from "react-native"
+
 import { Badge } from "./badge"
 import { Button } from "./button"
 import { Field } from "./field"
@@ -294,7 +295,7 @@ function InputDocumentationScreen() {
 
         <View className="rounded-card border border-border bg-surface p-4">
           {isSubmitted ? (
-            <View className="items-center py-4 gap-2">
+            <View className="items-center gap-2 py-4">
               <View className="h-10 w-10 items-center justify-center rounded-full bg-status-approved">
                 <Icon name="Check" size="md" color="text" />
               </View>
@@ -408,7 +409,7 @@ export const Documentation: Story = {
 
 export const Default: Story = {
   render: () => (
-    <View className="p-4 bg-bg flex-1">
+    <View className="flex-1 bg-bg p-4">
       <Field id="story-default">
         <Field.Label>Full Name</Field.Label>
         <Input placeholder="Enter legal name..." />
@@ -423,7 +424,7 @@ export const Default: Story = {
 export const States: Story = {
   render: () => (
     <ScrollView
-      className="p-4 bg-bg flex-1"
+      className="flex-1 bg-bg p-4"
       contentContainerStyle={{ gap: 16 }}
     >
       <Field id="story-state-default">
@@ -459,7 +460,7 @@ export const States: Story = {
 
 export const PrefixAndSuffix: Story = {
   render: () => (
-    <View className="p-4 bg-bg flex-1 gap-4">
+    <View className="flex-1 gap-4 bg-bg p-4">
       <Field id="story-ps-search">
         <Field.Label>Search Employee</Field.Label>
         <InputGroup>

@@ -1,8 +1,10 @@
-import { HasPermission } from "@/lib/access-control"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
 import { Icon } from "@krew/ui-native/components/icon"
 import { Menu } from "@krew/ui-native/components/menu"
+
+import { HasPermission } from "@/lib/access-control"
+
 import type { EmployeeActionMenuProps } from "../types"
 
 export function EmployeeActionMenu({
@@ -24,7 +26,7 @@ export function EmployeeActionMenu({
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 w-8 min-h-0 p-0 rounded-chip items-center justify-center"
+            className="h-8 min-h-0 w-8 items-center justify-center rounded-chip p-0"
             accessibilityLabel={t("employee.table.actions")}
             testID={testID}
             onPress={(e) => {

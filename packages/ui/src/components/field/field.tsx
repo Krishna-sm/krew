@@ -1,4 +1,5 @@
 import * as React from "react"
+
 import {
   FieldContext,
   useField,
@@ -133,7 +134,7 @@ export function FieldLabel({
       htmlFor={resolvedHtmlFor}
       id={resolvedId}
       className={cn(
-        "inline-flex select-none items-center gap-1 cursor-pointer",
+        "inline-flex cursor-pointer items-center gap-1 select-none",
         field?.disabled && "cursor-not-allowed opacity-50",
         className
       )}
@@ -142,7 +143,7 @@ export function FieldLabel({
       <Typography as="span" variant="body-14-medium" color="text">
         {children}
         {isRequired ? (
-          <span className="text-status-rejected ml-0.5" aria-hidden="true">
+          <span className="ml-0.5 text-status-rejected" aria-hidden="true">
             *
           </span>
         ) : null}

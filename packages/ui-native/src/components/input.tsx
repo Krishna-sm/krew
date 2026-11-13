@@ -20,6 +20,7 @@ import {
   type ViewProps,
   type ViewStyle,
 } from "react-native"
+
 import { Typography } from "./typography"
 
 export interface InputGroupProps extends ViewProps {
@@ -470,7 +471,7 @@ export function Input({
         testID="input-counter"
         current={currentLength}
         max={maxLength}
-        className={isMultiline ? "h-auto self-end justify-end pt-1" : undefined}
+        className={isMultiline ? "h-auto justify-end self-end pt-1" : undefined}
       />
     ) : null
 

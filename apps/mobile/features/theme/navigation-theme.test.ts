@@ -1,5 +1,6 @@
 import { colors } from "@krew/ui-shared/tokens"
 import { describe, expect, it, vi } from "vitest"
+
 import { navigationTheme } from "./navigation-theme"
 
 vi.mock("expo-router", () => ({

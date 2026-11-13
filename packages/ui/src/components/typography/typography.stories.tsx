@@ -1,6 +1,7 @@
 import { typography } from "@krew/ui-shared/tokens"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect } from "storybook/test"
+
 import { Typography, type TypographyProps } from "./typography"
 
 type VariantName = keyof typeof typography
@@ -72,7 +73,7 @@ function TypographyGallery() {
                     {VARIANT_DESCRIPTIONS[name]}
                   </span>
                 </div>
-                <div className="flex flex-wrap gap-2 text-caption-12 font-mono text-text-muted">
+                <div className="flex flex-wrap gap-2 font-mono text-caption-12 text-text-muted">
                   <span className="rounded border border-border bg-bg px-2 py-0.5">
                     {spec.fontSize}px / {spec.lineHeight}px
                   </span>

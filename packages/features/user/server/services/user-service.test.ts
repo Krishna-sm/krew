@@ -1,6 +1,7 @@
 import type { CreateEmployeeOutput } from "@krew/contracts-employee"
 import { ConflictError, NotFoundError } from "@krew/infra/errors"
 import { describe, expect, it } from "vitest"
+
 import type { EmployeeRecord, UserProfile } from "../dtos/user"
 import type {
   DepartmentCheckRecord,

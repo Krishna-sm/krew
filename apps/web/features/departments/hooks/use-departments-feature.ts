@@ -11,6 +11,7 @@ import { useT } from "@krew/locals/client"
 import { toast } from "@krew/ui/components/toast"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import * as React from "react"
+
 import {
   useAddDepartmentMutation,
   useArchiveDepartmentMutation,

@@ -23,6 +23,7 @@ import {
   type WheelTime,
 } from "@krew/ui-shared/time"
 import * as React from "react"
+
 import { FieldContext, useField } from "../../hooks/use-field"
 import { cn } from "../../lib/utils"
 import { Button } from "../button"
@@ -140,7 +141,7 @@ export function TimePicker({
         >
           <Popover.Popup
             aria-label={title}
-            className="w-auto max-w-[calc(100vw-24px)] p-3 sm:p-4 sm:max-w-none"
+            className="w-auto max-w-[calc(100vw-24px)] p-3 sm:max-w-none sm:p-4"
           >
             <FieldContext.Provider value={null}>
               <TimePickerPanel
@@ -259,7 +260,7 @@ function TimePickerPanel({
         />
       </div>
       <Button
-        className="w-full mt-1"
+        className="mt-1 w-full"
         onClick={() => onSave(fromWheelTime(draft))}
       >
         Save

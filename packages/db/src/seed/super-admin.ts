@@ -1,6 +1,7 @@
 import { ConflictError, ValidationError } from "@krew/infra/errors"
 import { isValidE164 } from "@krew/infra/phoneNumber"
 import { eq, or } from "drizzle-orm"
+
 import type { Database } from "../index"
 import { ROLE_IDS } from "../schema/role"
 import { user } from "../schema/user"

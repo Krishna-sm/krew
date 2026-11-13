@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { ART, MARK, markDot, wordmarkDot } from "./geometry"
 import { type Loop, loopProps, sample, track } from "./motion"
 import * as scenes from "./scenes"

@@ -4,6 +4,7 @@ import { LocalsProvider } from "@krew/locals/client"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import * as React from "react"
+
 import { RolesView } from "../components/roles-view"
 import { mockRoleRules, mockRoles } from "./fixtures"
 
@@ -53,7 +54,7 @@ const meta = {
       return (
         <QueryClientProvider client={queryClient}>
           <LocalsProvider>
-            <div className="h-screen w-screen overflow-hidden flex flex-col">
+            <div className="flex h-screen w-screen flex-col overflow-hidden">
               <Story />
             </div>
           </LocalsProvider>

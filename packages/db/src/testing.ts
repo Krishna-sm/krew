@@ -1,7 +1,9 @@
+import { fileURLToPath } from "node:url"
+
 import { createDbEnv } from "@krew/env/db"
 import { migrate } from "drizzle-orm/postgres-js/migrator"
-import { fileURLToPath } from "node:url"
 import postgres from "postgres"
+
 import { createDb, type Database } from "./index"
 
 const migrationsFolder = fileURLToPath(

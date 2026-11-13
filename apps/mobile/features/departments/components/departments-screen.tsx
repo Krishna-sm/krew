@@ -1,4 +1,3 @@
-import { HasPermission, usePermissions } from "@/lib/access-control"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
 import { Header } from "@krew/ui-native/components/header"
@@ -8,6 +7,9 @@ import { Typography } from "@krew/ui-native/components/typography"
 import { router } from "expo-router"
 import { FlatList, RefreshControl, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+
+import { HasPermission, usePermissions } from "@/lib/access-control"
+
 import { useDepartmentsScreen } from "../hooks/use-departments-screen"
 import type {
   DepartmentSummaryResponse,
@@ -155,7 +157,7 @@ export function DepartmentsScreen({
 
       {isLoading ? (
         <View
-          className="px-4 py-3 gap-3"
+          className="gap-3 px-4 py-3"
           testID="departments-loading-skeletons"
         >
           <Skeleton
@@ -206,7 +208,7 @@ export function DepartmentsScreen({
           className="flex-1 items-center justify-center px-4 py-6"
           testID="departments-empty-state"
         >
-          <View className="h-14 w-14 items-center justify-center rounded-full bg-surface mb-3">
+          <View className="mb-3 h-14 w-14 items-center justify-center rounded-full bg-surface">
             <Icon name="Users" size={28} color="text-muted" />
           </View>
           <Typography

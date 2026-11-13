@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 
 export interface TopbarProps extends React.HTMLAttributes<HTMLElement> {
@@ -13,7 +14,7 @@ function TopbarRoot({ className, children, ...props }: TopbarProps) {
     <header
       data-topbar="root"
       className={cn(
-        "h-14 sm:h-16 shrink-0 w-full bg-surface border-b border-border flex items-center justify-between px-4 sm:px-6 gap-3 select-none z-10",
+        "z-10 flex h-14 w-full shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 select-none sm:h-16 sm:px-6",
         className
       )}
       {...props}
@@ -33,7 +34,7 @@ function TopbarLeft({ className, children, ...props }: TopbarLeftProps) {
     <div
       data-topbar="left"
       className={cn(
-        "flex items-center gap-3 min-w-0 flex-1 sm:flex-initial",
+        "flex min-w-0 flex-1 items-center gap-3 sm:flex-initial",
         className
       )}
       {...props}
@@ -52,7 +53,7 @@ function TopbarRight({ className, children, ...props }: TopbarRightProps) {
   return (
     <div
       data-topbar="right"
-      className={cn("flex items-center gap-2.5 shrink-0 ml-auto", className)}
+      className={cn("ml-auto flex shrink-0 items-center gap-2.5", className)}
       {...props}
     >
       {children}

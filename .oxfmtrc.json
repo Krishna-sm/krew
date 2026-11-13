@@ -1,0 +1,40 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "endOfLine": "lf",
+  "semi": false,
+  "singleQuote": false,
+  "tabWidth": 2,
+  "trailingComma": "es5",
+  "printWidth": 80,
+  "sortPackageJson": false,
+  "sortImports": {
+    "enabled": true
+  },
+  "sortTailwindcss": {
+    "stylesheet": "packages/ui/src/styles/globals.css",
+    "functions": ["cn", "cva"]
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.next/**",
+    "**/.expo/**",
+    "**/.turbo/**",
+    "**/coverage/**",
+    "**/storybook-static/**",
+    "**/migrations/**",
+    "**/next-env.d.ts",
+    "bun.lock",
+    "**/.claude/**",
+    "**/.agents/**",
+    "**/.worktrees/**",
+    "packages/ui/src/styles/tokens.css",
+    "packages/ui-native/src/tokens.css",
+    "packages/ui-native/src/tailwind-preset.cjs",
+    "apps/mobile/.rnstorybook/storybook.requires.ts",
+    "apps/mobile/nativewind-env.d.ts",
+    "apps/mobile/android/**",
+    "apps/mobile/ios/**",
+    "**/.vercel/**"
+  ]
+}

@@ -10,6 +10,7 @@ import { toast } from "@krew/ui-native/components/toast"
 import { Typography } from "@krew/ui-native/components/typography"
 import * as React from "react"
 import { Keyboard, ScrollView, View } from "react-native"
+
 import { useArchiveDesignationMutation } from "../api/designation-queries"
 
 export interface ArchiveDesignationSheetProps {
@@ -176,7 +177,7 @@ export function ArchiveDesignationSheet({
                 {t("designation.archive.reassignLabel")}
               </Field.Label>
               <View
-                className="gap-2 mt-1"
+                className="mt-1 gap-2"
                 testID="archive-target-selection-list"
               >
                 {eligibleTargets.map((target) => {
@@ -190,7 +191,7 @@ export function ArchiveDesignationSheet({
                         setSelectedTargetId(target.id)
                         setError(null)
                       }}
-                      className={`w-full flex-row items-center justify-between px-3.5 py-2.5 rounded-button border ${
+                      className={`w-full flex-row items-center justify-between rounded-button border px-3.5 py-2.5 ${
                         isSelected
                           ? "border-brand-strong bg-brand-soft"
                           : "border-border bg-surface"

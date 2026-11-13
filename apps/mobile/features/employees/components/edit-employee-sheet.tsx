@@ -1,9 +1,4 @@
 import {
-  useDepartmentDesignationsQuery,
-  useDepartmentsQuery,
-} from "@/features/departments"
-import { useRolesQuery } from "@/features/roles"
-import {
   employeeFormMessages,
   updateEmployeeSchema,
   type UpdateEmployeeInput,
@@ -32,6 +27,13 @@ import * as React from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { Keyboard, View } from "react-native"
 import { z } from "zod"
+
+import {
+  useDepartmentDesignationsQuery,
+  useDepartmentsQuery,
+} from "@/features/departments"
+import { useRolesQuery } from "@/features/roles"
+
 import { employeeApi } from "../api/employee-api"
 import {
   useEmployeeQuery,
@@ -425,7 +427,7 @@ export function EditEmployeeSheet({
                       <CountryPicker.Trigger
                         variant="secondary"
                         size="md"
-                        className="h-[48px] min-h-[48px] px-3 flex-row items-center gap-1.5"
+                        className="h-[48px] min-h-[48px] flex-row items-center gap-1.5 px-3"
                         testID="edit-employee-country-trigger"
                       >
                         {({ selectedCountry }) => (
@@ -513,7 +515,7 @@ export function EditEmployeeSheet({
                       t("employee.create.departmentPlaceholder")
                     }
                     onPress={() => setDepartmentPickerOpen(true)}
-                    className="h-[48px] min-h-[48px] w-full flex-row items-center justify-between px-4 rounded-button"
+                    className="h-[48px] min-h-[48px] w-full flex-row items-center justify-between rounded-button px-4"
                     testID="edit-employee-department-trigger"
                   >
                     <Typography
@@ -551,7 +553,7 @@ export function EditEmployeeSheet({
                         : t("employee.create.designationSelectDepartmentFirst"))
                     }
                     onPress={() => setDesignationPickerOpen(true)}
-                    className="h-[48px] min-h-[48px] w-full flex-row items-center justify-between px-4 rounded-button"
+                    className="h-[48px] min-h-[48px] w-full flex-row items-center justify-between rounded-button px-4"
                     testID="edit-employee-designation-trigger"
                   >
                     <Typography
@@ -589,7 +591,7 @@ export function EditEmployeeSheet({
                       selectedRole?.name ?? t("employee.create.rolePlaceholder")
                     }
                     onPress={() => setRolePickerOpen(true)}
-                    className="h-[48px] min-h-[48px] w-full flex-row items-center justify-between px-4 rounded-button"
+                    className="h-[48px] min-h-[48px] w-full flex-row items-center justify-between rounded-button px-4"
                     testID="edit-employee-role-trigger"
                   >
                     <Typography
@@ -674,7 +676,7 @@ export function EditEmployeeSheet({
                     }
                     setDepartmentPickerOpen(false)
                   }}
-                  className={`h-12 w-full flex-row items-center justify-between px-4 rounded-button ${
+                  className={`h-12 w-full flex-row items-center justify-between rounded-button px-4 ${
                     isSelected ? "bg-surface" : ""
                   }`}
                   testID={`edit-dept-option-${dept.id}`}
@@ -724,7 +726,7 @@ export function EditEmployeeSheet({
                     })
                     setDesignationPickerOpen(false)
                   }}
-                  className={`h-12 w-full flex-row items-center justify-between px-4 rounded-button ${
+                  className={`h-12 w-full flex-row items-center justify-between rounded-button px-4 ${
                     isSelected ? "bg-surface" : ""
                   }`}
                   testID={`edit-desig-option-${desig.id}`}
@@ -772,7 +774,7 @@ export function EditEmployeeSheet({
                     setValue("roleId", r.id, { shouldValidate: true })
                     setRolePickerOpen(false)
                   }}
-                  className={`h-12 w-full flex-row items-center justify-between px-4 rounded-button ${
+                  className={`h-12 w-full flex-row items-center justify-between rounded-button px-4 ${
                     isSelected ? "bg-surface" : ""
                   }`}
                   testID={`edit-role-option-${r.id}`}

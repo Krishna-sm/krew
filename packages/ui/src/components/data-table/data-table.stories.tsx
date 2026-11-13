@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, within } from "storybook/test"
+
 import { Badge } from "../badge"
 import { Button } from "../button"
 import { Typography } from "../typography"
@@ -47,7 +48,7 @@ const columns: Column<StoryDepartment>[] = [
     header: "Department",
     cell: (row) => (
       <div className="flex flex-col">
-        <Typography variant="body-14-medium" className="text-text font-medium">
+        <Typography variant="body-14-medium" className="font-medium text-text">
           {row.name}
         </Typography>
         <Typography variant="caption-12" className="text-text-muted">
@@ -82,7 +83,7 @@ const columns: Column<StoryDepartment>[] = [
     id: "members",
     header: "Members",
     cell: (row) => (
-      <Typography variant="body-14" className="text-text font-medium">
+      <Typography variant="body-14" className="font-medium text-text">
         {row.members}
       </Typography>
     ),
@@ -120,11 +121,11 @@ const meta = {
     mobile: (row: unknown) => {
       const dept = row as StoryDepartment
       return (
-        <div className="rounded-card border border-border bg-surface p-4 flex flex-col gap-2">
-          <div className="flex justify-between items-center">
+        <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4">
+          <div className="flex items-center justify-between">
             <Typography
               variant="body-14-medium"
-              className="text-text font-semibold"
+              className="font-semibold text-text"
             >
               {dept.name}
             </Typography>

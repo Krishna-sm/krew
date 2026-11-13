@@ -1,5 +1,6 @@
 import { NoInternetAlert } from "@krew/ui-native/components/no-internet-alert"
 import * as React from "react"
+
 import { useNetworkStatus } from "../hooks/use-network-status"
 import { closeNetworkAlert, useNetworkAlert } from "../network-alert-store"
 import { getIsOnline } from "../network-state"

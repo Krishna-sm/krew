@@ -1,7 +1,9 @@
 import { chmod, readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
+
 import { z } from "zod"
+
 import {
   ENV_FILES,
   keysFor,

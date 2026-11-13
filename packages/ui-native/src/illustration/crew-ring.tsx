@@ -1,6 +1,7 @@
 import { illustration } from "@krew/ui-shared/tokens"
 import { Animated } from "react-native"
 import Svg, { Circle, ClipPath, Defs, G } from "react-native-svg"
+
 import {
   type ArtFrame,
   CREW_RING_MEMBERS,

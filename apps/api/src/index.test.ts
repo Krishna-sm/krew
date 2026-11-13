@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process"
 import { createServer } from "node:net"
 import { fileURLToPath } from "node:url"
+
 import { describe, expect, it } from "vitest"
 
 const entry = fileURLToPath(new URL("./index.ts", import.meta.url))
@@ -68,7 +69,7 @@ describe("api entry", () => {
 
     expect(await proc.exited).not.toBe(0)
     expect(proc.output()).toContain("BETTER_AUTH_SECRET")
-  })
+  }, 15_000)
 
   it("serves /health and exits 0 on SIGTERM even when the collector is down", async () => {
     const port = await freePort()

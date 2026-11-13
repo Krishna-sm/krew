@@ -1,6 +1,7 @@
 import type { Database } from "@krew/db"
 import type { EmailSender } from "@krew/email"
 import { NotFoundError } from "@krew/infra/errors"
+
 import { findActiveUserByPhone } from "./active-user"
 import { OTP } from "./auth"
 

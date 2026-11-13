@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { androidVersionCode } from "./android-version"
 
 describe("androidVersionCode", () => {

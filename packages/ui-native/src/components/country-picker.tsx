@@ -7,15 +7,15 @@ import {
 } from "@krew/infra/phoneNumber"
 import * as React from "react"
 import { type GestureResponderEvent, View, type ViewProps } from "react-native"
-import { BottomSheet } from "./bottom-sheet"
-import { Button, type ButtonProps } from "./button"
-import { Typography } from "./typography"
 
 import {
   CountryPickerContext,
   type CountryPickerContextValue,
   useCountryPicker,
 } from "../internal/country-picker"
+import { BottomSheet } from "./bottom-sheet"
+import { Button, type ButtonProps } from "./button"
+import { Typography } from "./typography"
 
 export interface CountryPickerProps {
   value?: SupportedCountryCode
@@ -114,7 +114,8 @@ export interface CountryPickerTriggerProps extends Omit<
   "children"
 > {
   children?:
-    React.ReactNode | ((context: CountryPickerContextValue) => React.ReactNode)
+    | React.ReactNode
+    | ((context: CountryPickerContextValue) => React.ReactNode)
 }
 
 export function CountryPickerTrigger({
@@ -230,7 +231,7 @@ export function CountryPickerList({
             accessibilityLabel={country.name}
             disabled={disabled}
             onPress={() => selectCountry(country.code)}
-            className="min-h-[48px] h-12 w-full flex-row items-center justify-between rounded-lg px-4 active:bg-surface/50"
+            className="h-12 min-h-[48px] w-full flex-row items-center justify-between rounded-lg px-4 active:bg-surface/50"
           >
             <View className="flex-1 flex-row items-center gap-3">
               <Typography
@@ -251,7 +252,7 @@ export function CountryPickerList({
             </View>
             <View
               testID={`country-radio-${country.code}`}
-              className={`h-5 w-5 rounded-full items-center justify-center border ${
+              className={`h-5 w-5 items-center justify-center rounded-full border ${
                 isSelected
                   ? "border-transparent bg-brand-strong"
                   : "border-border bg-surface"

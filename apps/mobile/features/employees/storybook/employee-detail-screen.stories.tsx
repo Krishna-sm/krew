@@ -1,6 +1,8 @@
-import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { View } from "react-native"
+
+import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
+
 import { EmployeeDetailScreen } from "../components/employee-detail-screen"
 
 const meta = {

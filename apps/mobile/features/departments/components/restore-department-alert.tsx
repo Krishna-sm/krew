@@ -4,6 +4,7 @@ import { Icon } from "@krew/ui-native/components/icon"
 import { toast } from "@krew/ui-native/components/toast"
 import * as React from "react"
 import { View } from "react-native"
+
 import { useUnarchiveDepartmentMutation } from "../api/department-queries"
 import type { DepartmentSummaryResponse } from "../types"
 

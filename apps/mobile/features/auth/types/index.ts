@@ -3,7 +3,11 @@ import type { SupportedCountryCode } from "@krew/infra/phoneNumber"
 export type SendCodeResult = "sent" | "rate-limited" | "unavailable"
 
 export type VerifyCodeResult =
-  "verified" | "invalid-code" | "too-many-attempts" | "expired" | "unavailable"
+  | "verified"
+  | "invalid-code"
+  | "too-many-attempts"
+  | "expired"
+  | "unavailable"
 
 export interface PhoneSignInData {
   country: SupportedCountryCode

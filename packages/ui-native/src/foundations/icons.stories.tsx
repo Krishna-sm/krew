@@ -1,6 +1,7 @@
 import { ICON_SIZES, type IconColor } from "@krew/ui-shared/icon"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { ScrollView, View } from "react-native"
+
 import { Icon, ICON_REGISTRY, type IconName } from "../components/icon"
 import { Typography } from "../components/typography"
 

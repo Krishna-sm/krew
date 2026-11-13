@@ -1,6 +1,7 @@
 import { router } from "expo-router"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
 import type { DepartmentSummaryResponse } from "../types"
 import { DepartmentsScreen } from "./departments-screen"
 

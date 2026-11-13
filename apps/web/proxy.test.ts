@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 import { checkSession, proxy } from "./proxy"
 
 function createRequest(path: string, cookies: Record<string, string> = {}) {

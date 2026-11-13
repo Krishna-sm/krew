@@ -1,6 +1,7 @@
 import { colorGroups, colors, getColorGroup } from "@krew/ui-shared/tokens"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect } from "storybook/test"
+
 import { Typography } from "../components/typography"
 
 function ColorsGallery() {

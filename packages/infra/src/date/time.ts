@@ -1,4 +1,5 @@
 import { addMinutes, format } from "date-fns"
+
 import type { IsoTimeShortString, IsoTimeString } from "./types"
 
 const MINUTES_PER_DAY = 24 * 60

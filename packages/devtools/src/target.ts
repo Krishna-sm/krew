@@ -1,4 +1,5 @@
 import { createInterface } from "node:readline/promises"
+
 import { z } from "zod"
 
 const TARGET_URL_VAR = {

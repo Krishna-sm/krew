@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { createAuthGateway, type PhoneOtpApi } from "./auth-gateway"
 
 const PHONE = "+919876543210"

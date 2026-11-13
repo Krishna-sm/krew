@@ -101,7 +101,7 @@ export function CreateDesignationModal({
   return (
     <Modal open={open} onOpenChange={handleClose}>
       <Modal.Backdrop />
-      <Modal.Content className="sm:w-lg sm:min-w-lg sm:max-w-xl">
+      <Modal.Content className="sm:w-lg sm:max-w-xl sm:min-w-lg">
         <Modal.Header>
           <Modal.Title>{t("designation.create.title")}</Modal.Title>
           <Modal.Description>

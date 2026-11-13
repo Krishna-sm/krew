@@ -6,6 +6,7 @@ import {
   getCharacterLimitStatus,
 } from "@krew/ui-shared/input-limit"
 import * as React from "react"
+
 import { useField } from "../../hooks/use-field"
 import { cn } from "../../lib/utils"
 
@@ -140,7 +141,7 @@ export function InputGroupPrefix({
   return (
     <div
       className={cn(
-        "flex shrink-0 select-none items-center justify-center text-body-14 text-text-muted",
+        "flex shrink-0 items-center justify-center text-body-14 text-text-muted select-none",
         className
       )}
       {...props}
@@ -164,7 +165,7 @@ export function InputGroupSuffix({
   return (
     <div
       className={cn(
-        "flex shrink-0 select-none items-center justify-center text-body-14 text-text-muted",
+        "flex shrink-0 items-center justify-center text-body-14 text-text-muted select-none",
         inset === "button" && "-mr-2.5",
         className
       )}
@@ -198,7 +199,7 @@ export function InputGroupCounter({
     <span
       aria-live="polite"
       className={cn(
-        "select-none text-caption-12 font-medium tabular-nums transition-colors",
+        "text-caption-12 font-medium tabular-nums transition-colors select-none",
         status === "default" && "text-text-muted",
         status === "approaching" && "text-status-pending",
         (status === "reached" || status === "exceeded") &&
@@ -355,7 +356,7 @@ export function InputGroupInput({
       aria-readonly={isReadOnly ? "true" : undefined}
       aria-describedby={resolvedDescribedBy}
       className={cn(
-        "h-full w-full flex-1 border-none bg-transparent p-0 font-sans text-body-14 text-text caret-brand outline-none selection:bg-brand-soft placeholder:text-text-muted focus:outline-none focus:ring-0 disabled:cursor-not-allowed",
+        "h-full w-full flex-1 border-none bg-transparent p-0 font-sans text-body-14 text-text caret-brand outline-none selection:bg-brand-soft placeholder:text-text-muted focus:ring-0 focus:outline-none disabled:cursor-not-allowed",
         className
       )}
       {...props}

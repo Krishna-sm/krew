@@ -9,6 +9,7 @@ import {
   toPlacement,
 } from "@krew/ui-shared/popover"
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 import { Icon } from "../icon"
 import { Typography } from "../typography"
@@ -177,7 +178,7 @@ function PopoverPopup({
       ref={ref}
       data-placement={showPlacement ? placement : undefined}
       className={cn(
-        "relative z-50 box-border min-w-48 max-w-[calc(100vw-16px)] rounded-card border border-border bg-surface p-4 text-text shadow-lg outline-none sm:max-w-sm",
+        "relative z-50 box-border max-w-[calc(100vw-16px)] min-w-48 rounded-card border border-border bg-surface p-4 text-text shadow-lg outline-none sm:max-w-sm",
         className
       )}
       {...props}
@@ -211,10 +212,10 @@ function PopoverArrow({
       ref={ref}
       className={cn(
         "size-2.5 rotate-45 border-border bg-surface",
-        "data-[side=bottom]:-top-[5px] data-[side=bottom]:border-t data-[side=bottom]:border-l",
-        "data-[side=top]:-bottom-[5px] data-[side=top]:border-b data-[side=top]:border-r",
-        "data-[side=left]:-right-[5px] data-[side=left]:border-t data-[side=left]:border-r",
-        "data-[side=right]:-left-[5px] data-[side=right]:border-b data-[side=right]:border-l",
+        "data-[side=bottom]:-top-1.25 data-[side=bottom]:border-t data-[side=bottom]:border-l",
+        "data-[side=top]:-bottom-1.25 data-[side=top]:border-r data-[side=top]:border-b",
+        "data-[side=left]:-right-1.25 data-[side=left]:border-t data-[side=left]:border-r",
+        "data-[side=right]:-left-1.25 data-[side=right]:border-b data-[side=right]:border-l",
         className
       )}
       {...props}
@@ -306,7 +307,7 @@ function PopoverCloseButton({
       ref={ref}
       aria-label={ariaLabel}
       className={cn(
-        "absolute top-3 right-3 inline-flex size-6 items-center justify-center rounded-button text-text-muted transition-colors hover:bg-bg hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+        "absolute top-3 right-3 inline-flex size-6 items-center justify-center rounded-button text-text-muted transition-colors hover:bg-bg hover:text-text focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none",
         className
       )}
       {...props}

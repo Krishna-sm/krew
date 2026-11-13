@@ -1,4 +1,3 @@
-import { HasPermission } from "@/lib/access-control"
 import { formatDisplayDate } from "@krew/infra/date"
 import { getCountryByPhone } from "@krew/infra/phoneNumber"
 import { useT } from "@krew/locals/client"
@@ -13,6 +12,9 @@ import { Typography } from "@krew/ui-native/components/typography"
 import * as React from "react"
 import { ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+
+import { HasPermission } from "@/lib/access-control"
+
 import { useEmployeeDetail } from "../hooks/use-employee-detail"
 import type { EmployeeDetailScreenProps } from "../types"
 import { ArchiveEmployeeSheet } from "./archive-employee-sheet"
@@ -113,7 +115,7 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
       </Header>
 
       {isLoading && !employee ? (
-        <View className="p-4 gap-4" testID="employee-detail-loading">
+        <View className="gap-4 p-4" testID="employee-detail-loading">
           <Skeleton className="h-32 w-full rounded-card" />
           <Skeleton className="h-44 w-full rounded-card" />
           <Skeleton className="h-44 w-full rounded-card" />
@@ -165,9 +167,9 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
             />
           )}
 
-          <View className="flex-row items-center p-4 bg-surface rounded-card border border-border">
+          <View className="flex-row items-center rounded-card border border-border bg-surface p-4">
             <Avatar size="lg" src={employee.image} name={employee.name} />
-            <View className="flex-1 ml-3.5 justify-center">
+            <View className="ml-3.5 flex-1 justify-center">
               <View className="flex-row items-center gap-2">
                 <Typography
                   variant="heading-20"
@@ -205,7 +207,7 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
                 <Typography variant="caption-12" color="text-muted">
                   {t("employee.create.phoneLabel")}
                 </Typography>
-                <View className="flex-row items-center gap-1.5 mt-0.5">
+                <View className="mt-0.5 flex-row items-center gap-1.5">
                   {phoneCountry?.flag ? (
                     <Typography variant="body-14-medium">
                       {phoneCountry.flag}

@@ -1,9 +1,11 @@
-import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
 import { View } from "react-native"
+
+import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
+
 import { DepartmentFilterSheet } from "../components/department-filter-sheet"
 
 const meta = {
@@ -26,7 +28,7 @@ function InteractiveFilterDemo(
   const [open, setOpen] = React.useState(props.open)
 
   return (
-    <View className="flex-1 items-center justify-center p-6 bg-bg">
+    <View className="flex-1 items-center justify-center bg-bg p-6">
       <Button
         variant="primary"
         onPress={() => setOpen(true)}

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
 import { ScrollView, View } from "react-native"
+
 import { RadioGroup } from "./radio-group"
 import { Typography } from "./typography"
 
@@ -174,7 +175,7 @@ export const Default: Story = {
 
 export const AllStates: Story = {
   render: () => (
-    <View className="flex-1 bg-bg p-4 gap-6">
+    <View className="flex-1 gap-6 bg-bg p-4">
       <View>
         <Typography
           variant="body-14-medium"

@@ -1,4 +1,5 @@
 import { z } from "zod"
+
 import { ruleSetSchema } from "./vocabulary"
 
 export const roleIdParamSchema = z.object({ id: z.uuid() })

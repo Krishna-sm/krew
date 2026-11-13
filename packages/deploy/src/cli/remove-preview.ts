@@ -1,5 +1,7 @@
 import { parseArgs } from "node:util"
+
 import { z } from "zod"
+
 import { createVercelApi, readVercelEnv, removePreview } from "../vercel"
 
 const { values } = parseArgs({

@@ -1,7 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
-import * as React from "react"
-import { expect, waitFor, within } from "storybook/test"
-
 // Master SVG Asset URLs from docs/brand/
 import androidForegroundSvgUrl from "@krew/brand/android-icon-foreground.svg"
 import androidMonochromeSvgUrl from "@krew/brand/android-icon-monochrome.svg"
@@ -9,6 +5,10 @@ import iconSquareSvgUrl from "@krew/brand/krew-icon-square.svg"
 import iconSvgUrl from "@krew/brand/krew-icon.svg"
 import wordmarkDarkUrl from "@krew/brand/krew-wordmark-dark.svg"
 import wordmarkLightUrl from "@krew/brand/krew-wordmark-light.svg"
+import type { Meta, StoryObj } from "@storybook/react-vite"
+import * as React from "react"
+import { expect, waitFor, within } from "storybook/test"
+
 import { Button } from "../components/button"
 import { Image } from "../components/image"
 import { Typography } from "../components/typography"
@@ -244,7 +244,7 @@ function WordmarkStory() {
 
   return (
     <div className="min-h-full space-y-8 bg-bg p-6 text-text">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+      <div className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <Typography variant="display-28" color="text">
             Krew Wordmark
@@ -299,8 +299,8 @@ function WordmarkStory() {
             </a>
           </div>
 
-          <div className="my-8 flex min-h-[160px] items-center justify-center rounded-button bg-surface p-6 border border-dashed border-border">
-            <div className="w-full max-w-[340px]">
+          <div className="my-8 flex min-h-40 items-center justify-center rounded-button border border-dashed border-border bg-surface p-6">
+            <div className="w-full max-w-85">
               <WordmarkVector variant="light" showGuides={showGuides} />
             </div>
           </div>
@@ -353,8 +353,8 @@ function WordmarkStory() {
             </a>
           </div>
 
-          <div className="my-8 flex min-h-[160px] items-center justify-center rounded-button bg-[#0F5C43] p-6 border border-dashed border-white/20">
-            <div className="w-full max-w-[340px]">
+          <div className="my-8 flex min-h-40 items-center justify-center rounded-button border border-dashed border-white/20 bg-[#0F5C43] p-6">
+            <div className="w-full max-w-85">
               <WordmarkVector variant="dark" showGuides={showGuides} />
             </div>
           </div>
@@ -481,7 +481,7 @@ function AppIconsStory() {
       notes:
         "Single white silhouette (k + dot) on transparent background. Dynamically tinted by Android Material You.",
       element: (
-        <div className="h-full w-full rounded-2xl bg-[#0F5C43] p-4 flex items-center justify-center">
+        <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#0F5C43] p-4">
           <AppIconVector variant="monochrome" />
         </div>
       ),
@@ -490,7 +490,7 @@ function AppIconsStory() {
 
   return (
     <div className="min-h-full space-y-8 bg-bg p-6 text-text">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+      <div className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <Typography variant="display-28" color="text">
             App Icons & Platform Exports
@@ -548,7 +548,7 @@ function AppIconsStory() {
               </a>
             </div>
 
-            <div className="my-6 flex min-h-[160px] items-center justify-center rounded-button bg-bg p-6 border border-border">
+            <div className="my-6 flex min-h-40 items-center justify-center rounded-button border border-border bg-bg p-6">
               <div className="h-32 w-32 shrink-0">{item.element}</div>
             </div>
 
@@ -668,7 +668,7 @@ function ScaleBenchStory() {
                   <span className="font-mono text-body-14-medium text-text">
                     {label}
                   </span>
-                  <span className="rounded-chip border border-border bg-bg px-2 py-0.5 text-[11px] font-mono text-text-muted">
+                  <span className="rounded-chip border border-border bg-bg px-2 py-0.5 font-mono text-[11px] text-text-muted">
                     rx {rx}
                   </span>
                 </div>
@@ -686,7 +686,7 @@ function ScaleBenchStory() {
               {size === 32 &&
                 "Dot maintains crisp optical separation from the shortened arm."}
               {size === 16 && (
-                <span className="text-brand-text font-medium">
+                <span className="font-medium text-brand-text">
                   At 16px, dot radius expands slightly to ensure zero
                   pixel-bleed into arm.
                 </span>
@@ -709,7 +709,7 @@ function DosAndDontsStory() {
       title: "DO: Use Approved Background Surfaces",
       desc: "Place the light wordmark on color/surface or color/bg, and the dark wordmark on #0F5C43 (brand-strong).",
       preview: (
-        <div className="flex h-32 w-full items-center justify-center rounded-button bg-surface border border-border p-4">
+        <div className="flex h-32 w-full items-center justify-center rounded-button border border-border bg-surface p-4">
           <div className="w-48">
             <WordmarkVector variant="light" />
           </div>
@@ -738,7 +738,7 @@ function DosAndDontsStory() {
       title: "DON'T: Distort, Stretch, or Rotate",
       desc: "Never squash, stretch, skew, or rotate the wordmark or app icon. Maintain the strict 2598:933 and 1:1 aspect ratios.",
       preview: (
-        <div className="flex h-32 w-full items-center justify-center rounded-button bg-surface border border-border p-4">
+        <div className="flex h-32 w-full items-center justify-center rounded-button border border-border bg-surface p-4">
           <div className="w-56 scale-x-125 scale-y-75 transform">
             <WordmarkVector variant="light" />
           </div>
@@ -750,7 +750,7 @@ function DosAndDontsStory() {
       title: "DON'T: Place on Busy Photos or Low Contrast",
       desc: "Never overlay wordmarks on photographic imagery, gradients, or non-tokenized backgrounds lacking WCAG AA contrast.",
       preview: (
-        <div className="flex h-32 w-full items-center justify-center rounded-button bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 p-4">
+        <div className="flex h-32 w-full items-center justify-center rounded-button bg-linear-to-r from-amber-500 via-rose-500 to-purple-600 p-4">
           <div className="w-48 opacity-70">
             <WordmarkVector variant="light" />
           </div>
@@ -762,8 +762,8 @@ function DosAndDontsStory() {
       title: "DON'T: Use Outlines, Drop Shadows, or Gradients",
       desc: "The logo consists of exactly 2 flat shapes. Never add drop shadows, outer glows, strokes, or gradient fills.",
       preview: (
-        <div className="flex h-32 w-full items-center justify-center rounded-button bg-surface border border-border p-4">
-          <div className="w-48 [filter:drop-shadow(0_8px_12px_rgba(239,68,68,0.7))]">
+        <div className="flex h-32 w-full items-center justify-center rounded-button border border-border bg-surface p-4">
+          <div className="w-48 filter-[drop-shadow(0_8px_12px_rgba(239,68,68,0.7))]">
             <WordmarkVector variant="light" />
           </div>
         </div>
@@ -774,7 +774,7 @@ function DosAndDontsStory() {
       title: "DON'T: Substitute with Live Text 'Krew •'",
       desc: "Never type 'Krew •' or 'krew.' in standard fonts as a header logo. Always use the master vector SVG.",
       preview: (
-        <div className="flex h-32 w-full items-center justify-center rounded-button bg-surface border border-border p-4">
+        <div className="flex h-32 w-full items-center justify-center rounded-button border border-border bg-surface p-4">
           <span className="font-serif text-2xl font-bold tracking-widest text-text line-through">
             Krew •
           </span>

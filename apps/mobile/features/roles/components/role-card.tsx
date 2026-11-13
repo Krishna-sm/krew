@@ -4,6 +4,7 @@ import { Button } from "@krew/ui-native/components/button"
 import { Icon } from "@krew/ui-native/components/icon"
 import { Typography } from "@krew/ui-native/components/typography"
 import { View } from "react-native"
+
 import type { RoleCardProps } from "../types"
 import { RoleActionMenu } from "./role-action-menu"
 

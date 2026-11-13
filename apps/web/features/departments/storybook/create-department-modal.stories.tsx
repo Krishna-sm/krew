@@ -4,6 +4,7 @@ import { Button } from "@krew/ui/components/button"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 import { expect, userEvent, waitFor, within } from "storybook/test"
+
 import { CreateDepartmentModal } from "../components/create-department-modal"
 
 const meta = {

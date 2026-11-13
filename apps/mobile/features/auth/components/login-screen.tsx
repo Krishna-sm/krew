@@ -1,4 +1,3 @@
-import { BRAND } from "@/lib/brand"
 import { OTP_CODE_LENGTH } from "@krew/contracts-auth"
 import {
   COUNTRIES,
@@ -23,6 +22,9 @@ import {
   View,
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+
+import { BRAND } from "@/lib/brand"
+
 import type { LoginScreenProps, PhoneSignInData } from "../types"
 
 export function LoginScreen({
@@ -216,7 +218,7 @@ export function LoginScreen({
               </Field>
             </View>
 
-            <View className="flex-1 min-h-[40px]" />
+            <View className="min-h-[40px] flex-1" />
 
             <View className="gap-3 pt-4">
               <Button

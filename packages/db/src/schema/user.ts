@@ -8,6 +8,7 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core"
+
 import { commonColumns } from "../utils/common"
 import { department } from "./department"
 import { designation } from "./designation"

@@ -18,6 +18,7 @@ import {
   type ViewStyle,
 } from "react-native"
 import Svg, { Circle, G, Path, Rect } from "react-native-svg"
+
 import { Typography } from "../components/typography"
 import { useReducedMotion } from "../hooks/use-reduced-motion"
 import {

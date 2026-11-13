@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { OTP_CODE_LENGTH, phoneSignInSchema, verifyCodeSchema } from "./index"
 
 describe("@krew/contracts-auth", () => {

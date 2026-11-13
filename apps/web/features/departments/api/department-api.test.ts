@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
+
 import type { ApiClient } from "../../../lib/api-client"
 import { createDepartmentApi } from "./department-api"
 

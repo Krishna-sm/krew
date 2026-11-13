@@ -1,10 +1,11 @@
 "use client"
 
-import { HasPermission } from "@/lib/access-control"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Icon } from "@krew/ui/components/icon"
 import { Typography } from "@krew/ui/components/typography"
+
+import { HasPermission } from "@/lib/access-control"
 
 export interface RolesHeaderProps {
   canEditRoles?: boolean

@@ -1,5 +1,6 @@
 import type { ButtonSize, ButtonVariant } from "@krew/ui-shared/button"
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
@@ -46,7 +47,7 @@ export function Button({
       aria-busy={loading ? "true" : undefined}
       aria-disabled={isDisabled ? "true" : undefined}
       className={cn(
-        "relative inline-flex items-center justify-center rounded-button font-sans font-medium select-none transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+        "relative inline-flex items-center justify-center rounded-button font-sans font-medium transition-all select-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none",
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         isDisabled && "pointer-events-none cursor-not-allowed",

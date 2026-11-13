@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect } from "storybook/test"
+
 import { Typography } from "../typography"
 import { Skeleton } from "./skeleton"
 
@@ -141,7 +142,7 @@ export const Documentation: Story = {
           </Typography>
         </div>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Text Variant
             </Typography>
@@ -155,7 +156,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Circular Variant
             </Typography>
@@ -169,7 +170,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Rectangular Variant
             </Typography>
@@ -229,7 +230,7 @@ export const Default: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="space-y-6 max-w-md p-6 bg-surface rounded-card border border-border">
+    <div className="max-w-md space-y-6 rounded-card border border-border bg-surface p-6">
       <div className="space-y-2">
         <Typography variant="caption-12" color="text-muted">
           Text variant
@@ -265,7 +266,7 @@ export const AllVariants: Story = {
 
 export const CompositeCardSkeleton: Story = {
   render: () => (
-    <div className="max-w-md p-6 bg-surface rounded-card border border-border space-y-4">
+    <div className="max-w-md space-y-4 rounded-card border border-border bg-surface p-6">
       {/* Header Row */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">

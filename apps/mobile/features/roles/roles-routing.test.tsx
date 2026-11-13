@@ -1,7 +1,8 @@
-import RoleDetailRoute from "@/app/(main)/roles/[id]"
-import RolesRoute from "@/app/(main)/roles/index"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import RoleDetailRoute from "@/app/(main)/roles/[id]"
+import RolesRoute from "@/app/(main)/roles/index"
 
 let mockParams: Record<string, string> = { id: "role-1" }
 

@@ -6,6 +6,7 @@ import {
   NotFoundError,
 } from "@krew/infra/errors"
 import { describe, expect, it } from "vitest"
+
 import type {
   IAccessControlRepository,
   RoleRecord,

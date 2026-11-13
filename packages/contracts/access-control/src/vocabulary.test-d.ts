@@ -1,4 +1,5 @@
 import { expectTypeOf } from "vitest"
+
 import { scopesOf, type Action, type Predicate, type Resource } from "./index"
 
 expectTypeOf<Resource>().toEqualTypeOf<

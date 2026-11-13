@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
+
 import { AppLoadingSkeleton } from "../components/app-loading-skeleton"
 
 const meta = {

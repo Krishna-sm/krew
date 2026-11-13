@@ -1,6 +1,8 @@
-import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { View } from "react-native"
+
+import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
+
 import { EmployeeCard } from "../components/employee-card"
 import type { EmployeeSummaryResponse } from "../types"
 
@@ -43,7 +45,7 @@ type Story = StoryObj<typeof meta>
 
 export const Active: Story = {
   render: (args) => (
-    <View className="flex-1 p-4 bg-bg justify-center">
+    <View className="flex-1 justify-center bg-bg p-4">
       <EmployeeCard {...args} />
     </View>
   ),
@@ -51,7 +53,7 @@ export const Active: Story = {
 
 export const Archived: Story = {
   render: (args) => (
-    <View className="flex-1 p-4 bg-bg justify-center">
+    <View className="flex-1 justify-center bg-bg p-4">
       <EmployeeCard {...args} employee={mockArchivedEmployee} />
     </View>
   ),

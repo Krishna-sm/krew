@@ -1,5 +1,6 @@
 import { lstat, readdir, readFile } from "node:fs/promises"
 import { basename, join } from "node:path"
+
 import { z } from "zod"
 
 const functionConfigSchema = z.object({

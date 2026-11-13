@@ -75,9 +75,9 @@ export async function approveLeaveRequest(requestId: string) {
 #### Mapping to HTTP in Hono
 
 ```ts
+import { DomainError, mapDomainErrorToHttp } from "@krew/infra/errors"
 import { Hono } from "hono"
 import type { StatusCode } from "hono/utils/http-status"
-import { DomainError, mapDomainErrorToHttp } from "@krew/infra/errors"
 
 const app = new Hono()
 
@@ -139,8 +139,8 @@ Preprocesses query parameters that arrive as comma-separated strings (e.g. `?rol
 #### Minimal Usage
 
 ```ts
-import { z } from "zod"
 import { commaSeparatedArray } from "@krew/infra/validation"
+import { z } from "zod"
 
 export const listEmployeesQuerySchema = z.object({
   roles: commaSeparatedArray(
@@ -160,9 +160,9 @@ Computes a column-level patch for Drizzle database updates (`db.update(table).se
 #### Minimal Usage
 
 ```ts
-import { buildRowPatch } from "@krew/infra/validation"
 import { db } from "@krew/db"
 import { employees } from "@krew/db/schema"
+import { buildRowPatch } from "@krew/infra/validation"
 import { eq } from "drizzle-orm"
 
 const existingEmployee = await getEmployee(id)
@@ -189,9 +189,9 @@ Provides exhaustive, type-safe error message mapping for React Hook Form schemas
 ### Minimal Usage
 
 ```ts
-import { z } from "zod"
 import { createZodResolver } from "@krew/infra/forms"
 import { useForm } from "react-hook-form"
+import { z } from "zod"
 
 const loginSchema = z.object({
   email: z.string().min(1).email(),

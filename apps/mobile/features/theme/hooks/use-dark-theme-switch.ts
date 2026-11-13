@@ -1,4 +1,5 @@
 import { useColorScheme } from "react-native"
+
 import { setThemePreference } from "../theme-preference"
 
 export function useDarkThemeSwitch() {

@@ -1,8 +1,10 @@
 "use client"
 
-import { HasPermission } from "@/lib/access-control"
 import { LocalsProvider } from "@krew/locals/client"
 import * as React from "react"
+
+import { HasPermission } from "@/lib/access-control"
+
 import { useRolesFeature } from "../hooks"
 import { RolesForbiddenNotice } from "./roles-forbidden-notice"
 import { RolesView } from "./roles-view"

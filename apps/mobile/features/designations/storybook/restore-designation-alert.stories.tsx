@@ -1,6 +1,8 @@
-import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
 import type { DesignationSummaryResponse } from "@krew/contracts-designation"
 import type { Meta, StoryObj } from "@storybook/react-native"
+
+import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
+
 import { RestoreDesignationAlert } from "../components/restore-designation-alert"
 
 const mockArchivedDesignation: DesignationSummaryResponse = {

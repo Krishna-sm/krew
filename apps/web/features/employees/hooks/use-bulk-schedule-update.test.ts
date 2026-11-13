@@ -1,5 +1,6 @@
 import { SCHEDULE_UPDATE_TYPE, WORK_MODE } from "@krew/contracts-shift"
 import { describe, expect, it } from "vitest"
+
 import { mapBulkScheduleFormToInput } from "./use-bulk-schedule-update"
 
 describe("mapBulkScheduleFormToInput", () => {

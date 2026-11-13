@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, within } from "storybook/test"
+
 import { Badge } from "../badge"
 import { Button } from "../button"
 import { Icon } from "../icon"
@@ -370,7 +371,7 @@ export const BentoGridShowcase: Story = {
             <Card.Description>Today's Attendance Overview</Card.Description>
           </Card.Header>
           <Card.Content className="space-y-4">
-            <div className="rounded-button bg-surface p-3 border border-border">
+            <div className="rounded-button border border-border bg-surface p-3">
               <Typography variant="caption-12" color="text-muted">
                 Checked In
               </Typography>
@@ -378,7 +379,7 @@ export const BentoGridShowcase: Story = {
                 24 / 28
               </Typography>
             </div>
-            <div className="rounded-button bg-surface p-3 border border-border">
+            <div className="rounded-button border border-border bg-surface p-3">
               <Typography variant="caption-12" color="text-muted">
                 On Leave
               </Typography>
@@ -390,7 +391,7 @@ export const BentoGridShowcase: Story = {
                 3
               </Typography>
             </div>
-            <div className="rounded-button bg-surface p-3 border border-border">
+            <div className="rounded-button border border-border bg-surface p-3">
               <Typography variant="caption-12" color="text-muted">
                 Remote
               </Typography>
@@ -407,7 +408,7 @@ export const BentoGridShowcase: Story = {
         </Card>
 
         {/* Wide Tile 2:1 */}
-        <Card variant="base" className="md:col-span-2 justify-between">
+        <Card variant="base" className="justify-between md:col-span-2">
           <Card.Header>
             <div className="flex items-center justify-between">
               <div>
@@ -423,7 +424,7 @@ export const BentoGridShowcase: Story = {
             </div>
           </Card.Header>
           <Card.Content>
-            <div className="h-3 w-full overflow-hidden rounded-chip bg-bg border border-border">
+            <div className="h-3 w-full overflow-hidden rounded-chip border border-border bg-bg">
               <div
                 className="h-full rounded-chip bg-brand"
                 style={{ width: "81%" }}
@@ -463,7 +464,7 @@ export const BentoGridShowcase: Story = {
 
 export const PaddingScale: Story = {
   render: () => (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-4 p-6 bg-bg">
+    <div className="grid grid-cols-1 gap-6 bg-bg p-6 md:grid-cols-4">
       <Card padding="none">
         <div className="bg-accent-blue-soft p-4">
           <Typography variant="body-14-medium" color="accent-blue-text">
@@ -530,7 +531,7 @@ export const PaddingScale: Story = {
 
 export const RealWorldContexts: Story = {
   render: () => (
-    <div className="max-w-xl space-y-6 p-6 bg-bg">
+    <div className="max-w-xl space-y-6 bg-bg p-6">
       {/* Leave Approval Card */}
       <Card variant="base">
         <Card.Header>

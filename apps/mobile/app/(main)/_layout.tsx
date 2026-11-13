@@ -1,7 +1,8 @@
+import { Redirect, Stack } from "expo-router"
+
 import { AppUpdateHost } from "@/features/app-update"
 import { AppLoadingSkeleton } from "@/features/home"
 import { authClient } from "@/lib/auth-client"
-import { Redirect, Stack } from "expo-router"
 
 export default function MainLayout() {
   const { data: session, isPending } = authClient.useSession()

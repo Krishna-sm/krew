@@ -1,6 +1,7 @@
 import type { ImageLoadEvent, ImageLoadState } from "@krew/ui-shared/image"
 import * as React from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 import { Image, type ImageProps } from "./image"
 
 const motion = vi.hoisted(() => ({ reduced: false }))

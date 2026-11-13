@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { createRoot } from "react-dom/client"
+
 import { LocalsProvider, useT } from "../../src/client"
 import { locales } from "../../src/shared/locales"
 

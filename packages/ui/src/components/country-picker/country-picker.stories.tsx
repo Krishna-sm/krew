@@ -2,6 +2,7 @@ import type { SupportedCountryCode } from "@krew/infra/phoneNumber"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 import { expect, userEvent, waitFor, within } from "storybook/test"
+
 import { Badge } from "../badge"
 import { Button } from "../button"
 import { Card } from "../card"
@@ -70,7 +71,7 @@ export const Documentation: Story = {
           </Typography>
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-card border border-border bg-surface p-4 space-y-2">
+          <div className="space-y-2 rounded-card border border-border bg-surface p-4">
             <Typography as="h3" variant="subhead-16" color="text">
               1. Trigger Button
             </Typography>
@@ -88,7 +89,7 @@ export const Documentation: Story = {
             </Typography>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-2">
+          <div className="space-y-2 rounded-card border border-border bg-surface p-4">
             <Typography as="h3" variant="subhead-16" color="text">
               2. Dropdown Listbox
             </Typography>

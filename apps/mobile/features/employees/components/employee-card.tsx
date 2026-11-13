@@ -1,4 +1,3 @@
-import { HasPermission } from "@/lib/access-control"
 import { getCountryByPhone } from "@krew/infra/phoneNumber"
 import { useT } from "@krew/locals/client"
 import { Avatar } from "@krew/ui-native/components/avatar"
@@ -7,6 +6,9 @@ import { Button } from "@krew/ui-native/components/button"
 import { Icon } from "@krew/ui-native/components/icon"
 import { Typography } from "@krew/ui-native/components/typography"
 import { View } from "react-native"
+
+import { HasPermission } from "@/lib/access-control"
+
 import type { EmployeeCardProps } from "../types"
 import { EmployeeActionMenu } from "./employee-action-menu"
 
@@ -27,7 +29,7 @@ export function EmployeeCard({
     <View
       testID={`employee-item-${employee.id}`}
       accessibilityLabel={employee.name}
-      className="relative w-full mb-3"
+      className="relative mb-3 w-full"
     >
       <Button
         variant="secondary"
@@ -40,7 +42,7 @@ export function EmployeeCard({
         <View className="w-full flex-row items-center justify-between pr-8">
           <View className="flex-1 flex-row items-center justify-start">
             <Avatar size="md" src={employee.image} name={employee.name} />
-            <View className="flex-1 ml-3 items-start">
+            <View className="ml-3 flex-1 items-start">
               <Typography variant="subhead-16" color="text" numberOfLines={1}>
                 {employee.name}
               </Typography>
@@ -56,7 +58,7 @@ export function EmployeeCard({
           </View>
         </View>
 
-        <View className="w-full mt-3 flex-row items-center justify-between pt-2 border-t border-border">
+        <View className="mt-3 w-full flex-row items-center justify-between border-t border-border pt-2">
           <View className="flex-row items-center gap-2">
             {employee.department && (
               <Badge variant="neutral">
@@ -93,7 +95,7 @@ export function EmployeeCard({
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 w-8 min-h-0 p-0 rounded-chip items-center justify-center"
+              className="h-8 min-h-0 w-8 items-center justify-center rounded-chip p-0"
               accessibilityLabel={t("common.actions.restore")}
               testID={`employee-restore-${employee.id}`}
               onPress={() => onRestorePress?.(employee)}

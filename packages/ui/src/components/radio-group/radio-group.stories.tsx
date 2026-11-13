@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 import { expect, userEvent } from "storybook/test"
+
 import { Typography } from "../typography"
 import { RadioGroup } from "./radio-group"
 
@@ -111,7 +112,7 @@ export const Documentation: Story = {
           </Typography>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Vertical Layout
             </Typography>
@@ -132,7 +133,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Horizontal Layout
             </Typography>
@@ -153,7 +154,7 @@ export const Documentation: Story = {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-surface p-4 space-y-3">
+          <div className="space-y-3 rounded-card border border-border bg-surface p-4">
             <Typography variant="subhead-16" color="text">
               Disabled States
             </Typography>
@@ -324,7 +325,7 @@ export const LeaveDurationPicker: Story = {
     const [duration, setDuration] = React.useState("full-day")
 
     return (
-      <div className="w-96 rounded-card border border-border bg-surface p-5 space-y-4">
+      <div className="w-96 space-y-4 rounded-card border border-border bg-surface p-5">
         <div>
           <Typography variant="heading-20" color="text">
             Select Leave Duration

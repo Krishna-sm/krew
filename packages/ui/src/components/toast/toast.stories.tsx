@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test"
+
 import { Button } from "../button"
 import { toast, TOAST_POSITIONS, Toaster, type ToastPosition } from "./toast"
 import { iconOf, showOne, toasterMeta, visibleToasts } from "./toast.fixtures"
@@ -275,7 +276,7 @@ export const LongTitle: Story = {
     const title = within(item).getByText(
       /Department with name "Engineering and Infrastructure Platform Operations" already exists/
     )
-    await expect(title).toHaveClass("break-words")
+    await expect(title).toHaveClass("wrap-break-word")
     await expect(title).not.toHaveClass("truncate")
     await expect(item.scrollWidth).toBeLessThanOrEqual(item.clientWidth)
   },

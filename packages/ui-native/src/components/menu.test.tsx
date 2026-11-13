@@ -1,6 +1,7 @@
 import * as Haptics from "expo-haptics"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
 import { Menu, useMenuContext } from "./menu"
 
 const internals = (

@@ -1,5 +1,6 @@
 import type { Meta } from "@storybook/react-vite"
 import { expect, screen, userEvent, waitFor } from "storybook/test"
+
 import { toast, TOAST_POSITIONS, Toaster } from "./toast"
 
 export const toasterMeta = {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { NoInternetIllustration } from "./no-internet"
 
 type Node = { type: unknown; props: Record<string, unknown> }

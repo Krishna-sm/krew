@@ -1,5 +1,6 @@
 import * as React from "react"
 import { AppState } from "react-native"
+
 import { locationPermission } from "../location-permission"
 import type { LocationPermissionStatus } from "../location-permission-status"
 

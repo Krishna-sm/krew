@@ -12,6 +12,7 @@ import {
   type ViewProps,
   type ViewStyle,
 } from "react-native"
+
 import { Icon, type IconName } from "./icon"
 import { Typography, type TypographyVariant } from "./typography"
 

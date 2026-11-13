@@ -1,5 +1,6 @@
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
 import { FilterChip } from "./filter-chip"
 
 const internals = (

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
+
 import { DocumentPicker } from "./document-picker"
 
 const meta = {

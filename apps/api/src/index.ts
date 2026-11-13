@@ -3,6 +3,7 @@ import { createApiEnv } from "@krew/env/api"
 import { createDbEnv } from "@krew/env/db"
 import { createInfraEnv } from "@krew/env/infra"
 import { startO11y } from "@krew/infra"
+
 import { createApp } from "./app"
 import { createApiAuth } from "./auth"
 import { createReleaseProvider } from "./release-provider"

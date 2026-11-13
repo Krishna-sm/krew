@@ -5,7 +5,10 @@ export const NOTICE_VARIANTS = ["success", "warning", "danger", "info"] as const
 export type NoticeVariant = (typeof NOTICE_VARIANTS)[number]
 
 export type NoticeIconName =
-  "CheckCircle" | "WarningCircle" | "XCircle" | "Info"
+  | "CheckCircle"
+  | "WarningCircle"
+  | "XCircle"
+  | "Info"
 
 export interface NoticeTone {
   background: ColorName

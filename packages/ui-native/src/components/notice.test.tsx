@@ -2,6 +2,7 @@ import { NOTICE_VARIANTS } from "@krew/ui-shared/notice"
 import * as React from "react"
 import { AccessibilityInfo } from "react-native"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 import { Notice, NOTICE_BACKGROUND_CLASSES, type NoticeProps } from "./notice"
 
 const internals = (

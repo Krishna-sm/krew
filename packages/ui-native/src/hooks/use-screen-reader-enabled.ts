@@ -1,4 +1,5 @@
 import { AccessibilityInfo } from "react-native"
+
 import { useAccessibilityFlag } from "../internal/accessibility"
 
 const readScreenReader = () =>

@@ -2,6 +2,7 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 import { Field } from "../field"
 import { Typography } from "../typography"
 import { Select, SelectOption, type SelectProps } from "./select"

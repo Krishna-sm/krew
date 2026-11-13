@@ -1,5 +1,6 @@
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { locales } from "../shared/locales"
 import { LocalsProvider } from "./locals-provider"
 import { useT } from "./use-t"

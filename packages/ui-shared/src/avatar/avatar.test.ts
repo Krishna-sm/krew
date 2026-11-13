@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { firstGrapheme, formatAvatarGroupLabel, getInitials } from "./index"
 
 describe("avatar shared", () => {

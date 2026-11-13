@@ -8,6 +8,7 @@ import React, {
   useState,
   useTransition,
 } from "react"
+
 import {
   createSyncTranslator,
   type TranslatorInstance,

@@ -1,3 +1,15 @@
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet"
+import type { Locale } from "@krew/locals"
+import { LocalsProvider } from "@krew/locals/client"
+import { Toaster } from "@krew/ui-native/components/toast"
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client"
+import { useFonts } from "expo-font"
+import { Stack } from "expo-router"
+import * as React from "react"
+import { ActivityIndicator, View } from "react-native"
+import { GestureHandlerRootView } from "react-native-gesture-handler"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+
 import StorybookUI from "@/.rnstorybook"
 import { mobileEnv } from "@/env"
 import {
@@ -14,17 +26,7 @@ import {
   queryClient,
   setupQueryClientListeners,
 } from "@/lib/query-client"
-import { BottomSheetModalProvider } from "@gorhom/bottom-sheet"
-import type { Locale } from "@krew/locals"
-import { LocalsProvider } from "@krew/locals/client"
-import { Toaster } from "@krew/ui-native/components/toast"
-import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client"
-import { useFonts } from "expo-font"
-import { Stack } from "expo-router"
-import * as React from "react"
-import { ActivityIndicator, View } from "react-native"
-import { GestureHandlerRootView } from "react-native-gesture-handler"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+
 import "../global.css"
 
 export default function RootLayout() {

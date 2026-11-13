@@ -1,11 +1,12 @@
 "use client"
 
-import { HasPermission } from "@/lib/access-control"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Icon } from "@krew/ui/components/icon"
 import { InputGroup } from "@krew/ui/components/input"
 import { Typography } from "@krew/ui/components/typography"
+
+import { HasPermission } from "@/lib/access-control"
 
 export interface DepartmentHeaderProps {
   searchQuery: string
@@ -34,7 +35,7 @@ export function DepartmentHeader({
         </Typography>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
         <div className="w-full sm:w-64">
           <InputGroup className="h-10">
             <InputGroup.Prefix>

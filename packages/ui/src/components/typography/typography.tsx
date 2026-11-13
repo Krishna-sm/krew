@@ -1,6 +1,7 @@
 import { COLOR_TEXT_CLASSES } from "@krew/ui-shared/color"
 import { typography, type ColorName } from "@krew/ui-shared/tokens"
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 
 export type TypographyVariant = keyof typeof typography

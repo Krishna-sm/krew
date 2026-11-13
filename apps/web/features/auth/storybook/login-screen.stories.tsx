@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, fn, userEvent, waitFor, within } from "storybook/test"
+
 import { AuthShell } from "../components/auth-shell"
 import { LoginScreen } from "../components/login-screen"
 import type { SendCodeResult } from "../lib/auth-gateway"
@@ -50,9 +51,7 @@ export const Hindi: Story = {
     await expect(
       canvas.getByRole("heading", { name: "क्रू में साइन इन करें" })
     ).toBeVisible()
-    await expect(
-      canvas.getByRole("button", { name: "कोड भेजें" })
-    ).toBeVisible()
+    await expect(canvas.getByRole("button", { name: "कोड भेजें" })).toBeVisible()
   },
 }
 

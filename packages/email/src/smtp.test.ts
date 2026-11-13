@@ -1,5 +1,6 @@
 import { SMTPServer } from "smtp-server"
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
+
 import { createSmtpEmailSender, type SmtpConfig } from "./smtp"
 
 interface Received {

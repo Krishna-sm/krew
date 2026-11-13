@@ -1,10 +1,11 @@
 "use client"
 
-import { Image } from "@/components/image"
 import { useT } from "@krew/locals/client"
 import { Card } from "@krew/ui/components/card"
 import { Typography } from "@krew/ui/components/typography"
 import type { ReactNode } from "react"
+
+import { Image } from "@/components/image"
 
 export function AuthShell({ children }: { children: ReactNode }) {
   const { t } = useT()

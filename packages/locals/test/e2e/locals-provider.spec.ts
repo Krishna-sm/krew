@@ -24,9 +24,7 @@ test.describe("LocalsProvider (.tsx) Playwright Regression Suite", () => {
     await page.click("#btn-hi")
 
     await expect(page.locator("#current-locale")).toHaveText("hi")
-    await expect(page.locator("#auth-title")).toHaveText(
-      "क्रू में आपका स्वागत है"
-    )
+    await expect(page.locator("#auth-title")).toHaveText("क्रू में आपका स्वागत है")
     await expect(page.locator("#otp-message")).toHaveText(
       "+919876543210 पर भेजा गया 6-अंकीय कोड दर्ज करें"
     )
@@ -64,9 +62,7 @@ test.describe("LocalsProvider (.tsx) Playwright Regression Suite", () => {
 
     // Must settle reliably on the final requested locale ("hi")
     await expect(page.locator("#current-locale")).toHaveText("hi")
-    await expect(page.locator("#auth-title")).toHaveText(
-      "क्रू में आपका स्वागत है"
-    )
+    await expect(page.locator("#auth-title")).toHaveText("क्रू में आपका स्वागत है")
     await expect(page.locator("#otp-message")).toContainText("कोड")
   })
 

@@ -15,7 +15,8 @@ export function Image(props: Record<string, unknown>) {
 export function Pressable(
   props: Record<string, unknown> & {
     children?:
-      React.ReactNode | ((state: { pressed: boolean }) => React.ReactNode)
+      | React.ReactNode
+      | ((state: { pressed: boolean }) => React.ReactNode)
     style?: unknown
   }
 ) {

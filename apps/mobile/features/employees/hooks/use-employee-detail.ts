@@ -1,8 +1,10 @@
+import { router } from "expo-router"
+import * as React from "react"
+
 import { useDepartmentsQuery } from "@/features/departments"
 import { useDesignationsQuery } from "@/features/designations/api/designation-queries"
 import { useRolesQuery } from "@/features/roles"
-import { router } from "expo-router"
-import * as React from "react"
+
 import { useEmployeeQuery } from "../api/employee-queries"
 import type { EmployeeDetailScreenProps, EmployeeResponse } from "../types"
 

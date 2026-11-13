@@ -1,10 +1,12 @@
-import { HasPermission } from "@/lib/access-control"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui-native/components/badge"
 import { Button } from "@krew/ui-native/components/button"
 import { Icon } from "@krew/ui-native/components/icon"
 import { Typography } from "@krew/ui-native/components/typography"
 import { View } from "react-native"
+
+import { HasPermission } from "@/lib/access-control"
+
 import type { DepartmentCardProps } from "../types"
 import { DepartmentActionMenu } from "./department-action-menu"
 
@@ -25,7 +27,7 @@ export function DepartmentCard({
     <View
       testID={`department-item-${department.id}`}
       accessibilityLabel={department.name}
-      className="relative w-full mb-3"
+      className="relative mb-3 w-full"
     >
       <Button
         variant="secondary"
@@ -46,7 +48,7 @@ export function DepartmentCard({
           </Typography>
         </View>
 
-        <View className="w-full mt-2 flex-row items-center justify-between">
+        <View className="mt-2 w-full flex-row items-center justify-between">
           <View className="flex-1 flex-row items-center gap-2 pr-2">
             <Typography variant="caption-12-medium" color="text-muted">
               {department.code}
@@ -81,7 +83,7 @@ export function DepartmentCard({
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 w-8 min-h-0 p-0 rounded-chip items-center justify-center"
+              className="h-8 min-h-0 w-8 items-center justify-center rounded-chip p-0"
               accessibilityLabel={t("department.actions.unarchive")}
               testID={`department-restore-${department.id}`}
               onPress={() => onRestorePress?.(department)}

@@ -1,6 +1,7 @@
 import type { DesignationSummaryResponse } from "@krew/contracts-designation"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
 import { RestoreDesignationAlert } from "./restore-designation-alert"
 
 const mockUnarchiveMutateAsync = vi.fn()

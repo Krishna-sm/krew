@@ -20,6 +20,7 @@ import {
   View,
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+
 import { useResendCountdown } from "../hooks/use-resend-countdown"
 import type { VerifyOtpScreenProps } from "../types"
 
@@ -134,7 +135,7 @@ export function VerifyOtpScreen({
                 size="sm"
                 onPress={onChangeNumber}
                 accessibilityLabel="Go back to mobile number"
-                className="h-11 w-11 -ml-3 items-center justify-center p-0"
+                className="-ml-3 h-11 w-11 items-center justify-center p-0"
               >
                 <Icon name="ChevronLeft" size="md" color="text" />
               </Button>
@@ -156,7 +157,7 @@ export function VerifyOtpScreen({
                   size="sm"
                   onPress={onChangeNumber}
                   accessibilityLabel="Edit phone number"
-                  className="h-7 w-7 min-h-0 items-center justify-center p-0"
+                  className="h-7 min-h-0 w-7 items-center justify-center p-0"
                 >
                   <Icon name="PencilSimple" size="sm" color="brand-text" />
                 </Button>
@@ -207,7 +208,7 @@ export function VerifyOtpScreen({
 
             <View className="mt-6 flex-row items-center justify-center">
               {!isExpired && !isLockedOut ? (
-                <View className="flex-row items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 border border-border">
+                <View className="flex-row items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5">
                   <Icon name="Clock" size="sm" color="text-muted" />
                   <Typography
                     variant="caption-12-medium"
@@ -242,7 +243,7 @@ export function VerifyOtpScreen({
               )}
             </View>
 
-            <View className="flex-1 min-h-[40px]" />
+            <View className="min-h-[40px] flex-1" />
 
             <View className="pt-4">
               <Button

@@ -1,6 +1,7 @@
 import { GRANT_ALL, type RuleSet } from "@krew/contracts-access-control"
 import { PgDialect } from "drizzle-orm/pg-core"
 import { describe, expect, it } from "vitest"
+
 import type { Actor } from "./dtos/actor"
 import { can, effectiveRules, where } from "./policy"
 

@@ -1,5 +1,6 @@
 import { typography } from "@krew/ui-shared/tokens"
 import { describe, expect, it } from "vitest"
+
 import { Typography, type TypographyVariant } from "./typography"
 
 describe("Typography (Native)", () => {

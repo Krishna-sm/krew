@@ -1,6 +1,8 @@
-import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import { View } from "react-native"
+
+import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
+
 import { RoleActionMenu } from "../components/role-action-menu"
 import type { RoleSummaryResponse } from "../types"
 
@@ -26,7 +28,7 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   render: (args) => (
-    <View className="flex-1 items-center justify-center p-6 bg-bg">
+    <View className="flex-1 items-center justify-center bg-bg p-6">
       <RoleActionMenu {...args} />
     </View>
   ),

@@ -8,6 +8,7 @@ import {
   scopesOf,
 } from "@krew/contracts-access-control"
 import { or, type SQL, sql } from "drizzle-orm"
+
 import type { Actor } from "./dtos/actor"
 
 interface PredicateCheck {

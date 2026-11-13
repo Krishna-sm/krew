@@ -49,7 +49,7 @@ export function EmployeeFilters({
   )
 
   return (
-    <div className="flex flex-col gap-4 w-full">
+    <div className="flex w-full flex-col gap-4">
       <div className="w-fit">
         <Tabs
           value={status}
@@ -65,7 +65,7 @@ export function EmployeeFilters({
         </Tabs>
       </div>
 
-      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 w-full">
+      <div className="flex w-full flex-col items-stretch justify-between gap-3 lg:flex-row lg:items-center">
         <div className="w-full sm:w-72">
           <InputGroup className="h-10">
             <InputGroup.Prefix>
@@ -94,7 +94,7 @@ export function EmployeeFilters({
           </InputGroup>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
           <div className="w-full sm:w-40">
             <Select
               value={departmentId || "all"}
@@ -174,7 +174,7 @@ export function EmployeeFilters({
               variant="ghost"
               size="sm"
               onClick={onClearFilters}
-              className="text-caption-12 text-text-muted hover:text-text shrink-0 self-end sm:self-center"
+              className="shrink-0 self-end text-caption-12 text-text-muted hover:text-text sm:self-center"
               data-testid="clear-filters-btn"
             >
               <Icon name="X" size="sm" />

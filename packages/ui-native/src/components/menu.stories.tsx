@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
 import { ScrollView, View } from "react-native"
+
 import { Badge } from "./badge"
 import { Button } from "./button"
 import { Card } from "./card"
@@ -38,7 +39,7 @@ function OverviewDocumentationStory() {
         </Typography>
       </View>
 
-      <View className="mb-6 rounded-card border border-border bg-surface p-3 flex-row items-center justify-between">
+      <View className="mb-6 flex-row items-center justify-between rounded-card border border-border bg-surface p-3">
         <View className="flex-row items-center gap-2">
           <Typography variant="caption-12-medium" color="text-muted">
             Last Executed:
@@ -60,7 +61,7 @@ function OverviewDocumentationStory() {
       <Card variant="base" className="mb-6">
         <Card.Header>
           <View className="flex-row items-center justify-between">
-            <View className="flex-1 mr-2">
+            <View className="mr-2 flex-1">
               <Card.Title>Document Actions</Card.Title>
               <Card.Description>
                 Standard trigger with common actions, separators, and
@@ -132,7 +133,7 @@ function OverviewDocumentationStory() {
       <Card variant="base" className="mb-6">
         <Card.Header>
           <View className="flex-row items-center justify-between">
-            <View className="flex-1 mr-2">
+            <View className="mr-2 flex-1">
               <Card.Title>Account & Preferences</Card.Title>
               <Card.Description>
                 Sectioned menu with labels, disabled items, and trailing
@@ -222,7 +223,7 @@ function OverviewDocumentationStory() {
       <Card variant="base" className="mb-6">
         <Card.Header>
           <View className="flex-row items-center justify-between">
-            <View className="flex-1 mr-2">
+            <View className="mr-2 flex-1">
               <Card.Title>Custom Item Nodes</Card.Title>
               <Card.Description>
                 Demonstrates passing rich custom ReactNode components directly
@@ -243,7 +244,7 @@ function OverviewDocumentationStory() {
                   icon="Sparkles"
                   onPress={() => setLastAction("AI Insights")}
                 >
-                  <View className="flex-row items-center justify-between flex-1">
+                  <View className="flex-1 flex-row items-center justify-between">
                     <Typography variant="body-14" color="text">
                       AI Insights
                     </Typography>
@@ -255,7 +256,7 @@ function OverviewDocumentationStory() {
                   icon="CheckCircle"
                   onPress={() => setLastAction("Cloud Backup")}
                 >
-                  <View className="flex-row items-center justify-between flex-1">
+                  <View className="flex-1 flex-row items-center justify-between">
                     <Typography variant="body-14" color="text">
                       Cloud Sync
                     </Typography>
@@ -300,7 +301,7 @@ export const ReferenceDesign: Story = {
 
 function AlignmentPlacementsStory() {
   return (
-    <View className="flex-1 bg-bg p-6 justify-between">
+    <View className="flex-1 justify-between bg-bg p-6">
       <View className="flex-row justify-between">
         <Menu>
           <Menu.Trigger asChild>
@@ -398,8 +399,8 @@ function DisabledItemsStory() {
         </Typography>
       </View>
 
-      <View className="mb-6 rounded-card border border-border bg-surface p-4 gap-4">
-        <View className="flex-row items-center justify-between pb-3 border-b border-border">
+      <View className="mb-6 gap-4 rounded-card border border-border bg-surface p-4">
+        <View className="flex-row items-center justify-between border-b border-border pb-3">
           <Typography variant="heading-20" color="text">
             Admin Permissions Demo
           </Typography>
@@ -419,7 +420,7 @@ function DisabledItemsStory() {
           <Typography
             variant="body-14"
             color="text-muted"
-            className="flex-1 mr-2"
+            className="mr-2 flex-1"
           >
             Status: {isAdmin ? "Admin (Enabled)" : "User (Restricted)"}
           </Typography>
@@ -461,7 +462,7 @@ function DisabledItemsStory() {
         </View>
 
         {lastAction ? (
-          <View className="p-3 bg-brand-soft rounded-lg">
+          <View className="rounded-lg bg-brand-soft p-3">
             <Typography variant="body-14-medium" color="brand-text">
               Action executed: {lastAction}
             </Typography>

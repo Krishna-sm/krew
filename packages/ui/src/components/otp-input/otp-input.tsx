@@ -1,5 +1,6 @@
 import { OTPField } from "@base-ui/react"
 import * as React from "react"
+
 import { useField } from "../../hooks/use-field"
 import {
   InputOTPGroupContext,
@@ -138,14 +139,14 @@ export function InputOTPSlot({
       data-testid={testID}
       data-index={index}
       className={cn(
-        "h-14 w-12 rounded-button border text-center font-sans text-heading-20 font-semibold tabular-nums outline-none transition-colors",
+        "h-14 w-12 rounded-button border text-center font-sans text-heading-20 font-semibold tabular-nums transition-colors outline-none",
         "max-[360px]:h-13 max-[360px]:w-10",
-        "bg-surface border-border text-text caret-brand",
+        "border-border bg-surface text-text caret-brand",
         "focus:border-brand focus:ring-4 focus:ring-brand/12",
-        "data-[filled]:border-brand",
+        "data-filled:border-brand",
         isInvalid &&
-          "border-status-rejected bg-status-rejected-bg text-status-rejected focus:border-status-rejected focus:ring-status-rejected/12 data-[filled]:border-status-rejected",
-        isDisabled && "opacity-50 cursor-not-allowed",
+          "border-status-rejected bg-status-rejected-bg text-status-rejected focus:border-status-rejected focus:ring-status-rejected/12 data-filled:border-status-rejected",
+        isDisabled && "cursor-not-allowed opacity-50",
         className
       )}
       {...props}

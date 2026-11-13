@@ -25,7 +25,7 @@ export function RolesRail({
   return (
     <nav
       aria-label={t("role.title")}
-      className="flex w-full flex-col gap-1.5 overflow-y-auto border-b border-border bg-transparent p-4 md:w-72 md:shrink-0 md:border-b-0 md:border-r"
+      className="flex w-full flex-col gap-1.5 overflow-y-auto border-b border-border bg-transparent p-4 md:w-72 md:shrink-0 md:border-r md:border-b-0"
     >
       {roles.map((role) => {
         const isSelected = role.id === selectedRoleId
@@ -41,14 +41,14 @@ export function RolesRail({
             variant="ghost"
             aria-current={isSelected}
             onClick={() => onSelectRole(role.id)}
-            className={`h-auto w-full flex-col items-start justify-start p-3 text-left transition-colors rounded-button ${
+            className={`h-auto w-full flex-col items-start justify-start rounded-button p-3 text-left transition-colors ${
               isSelected
-                ? "bg-brand-soft text-brand-text font-semibold hover:bg-brand-soft"
+                ? "bg-brand-soft font-semibold text-brand-text hover:bg-brand-soft"
                 : "text-text hover:bg-bg/60"
             }`}
           >
             <div className="flex w-full items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex min-w-0 items-center gap-2">
                 <Typography
                   variant="body-14-medium"
                   color={isSelected ? "brand-text" : "text"}

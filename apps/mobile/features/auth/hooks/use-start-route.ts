@@ -1,6 +1,8 @@
+import * as React from "react"
+
 import { StorageKey, storage } from "@/hooks/use-storage"
 import { authClient } from "@/lib/auth-client"
-import * as React from "react"
+
 import { startRoute, type StartRoute } from "../lib/start-route"
 
 export function useStartRoute(): StartRoute | null {

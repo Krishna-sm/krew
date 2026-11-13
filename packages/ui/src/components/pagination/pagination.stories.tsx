@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, userEvent, within } from "storybook/test"
+
 import { Pagination } from "./pagination"
 
 const meta = {
@@ -15,7 +16,7 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   render: () => (
-    <div className="flex flex-col items-center gap-4 w-full max-w-xl">
+    <div className="flex w-full max-w-xl flex-col items-center gap-4">
       <Pagination aria-label="Page navigation">
         <Pagination.Content>
           <Pagination.Item>

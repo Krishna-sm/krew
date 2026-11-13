@@ -10,6 +10,7 @@ import {
   ValidationError,
 } from "@krew/infra/errors"
 import { buildRowPatch } from "@krew/infra/validation"
+
 import type { DesignationRecord, DesignationSummary } from "../dtos/designation"
 import type { IDesignationRepository } from "../repositories/designation-repository"
 

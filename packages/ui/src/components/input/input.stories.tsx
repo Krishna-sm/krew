@@ -4,6 +4,7 @@ import * as React from "react"
 import { useForm } from "react-hook-form"
 import { expect, userEvent, within } from "storybook/test"
 import { z } from "zod"
+
 import { Badge } from "../badge"
 import { Button } from "../button"
 import { Field } from "../field"
@@ -535,7 +536,7 @@ export const ValidationWithReactHookForm: Story = {
               <Typography variant="body-14-medium" color="status-approved">
                 Form Successfully Validated &amp; Submitted!
               </Typography>
-              <pre className="mt-2 text-xs font-mono">
+              <pre className="mt-2 font-mono text-xs">
                 {JSON.stringify(submittedData, null, 2)}
               </pre>
             </div>
@@ -813,7 +814,7 @@ export const FormWorkflow: Story = {
 
 export const MaxLengthCounter: Story = {
   render: () => (
-    <div className="max-w-md p-6 space-y-4">
+    <div className="max-w-md space-y-4 p-6">
       <Field>
         <Field.Label htmlFor="emp-code">Employee Code</Field.Label>
         <Input

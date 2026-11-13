@@ -1,7 +1,9 @@
-import { useDepartmentsQuery } from "@/features/departments"
-import { useDesignationsQuery } from "@/features/designations"
 import { useT } from "@krew/locals/client"
 import * as React from "react"
+
+import { useDepartmentsQuery } from "@/features/departments"
+import { useDesignationsQuery } from "@/features/designations"
+
 import { useInfiniteEmployeesQuery } from "../api/employee-queries"
 import type { AppliedFilterItem } from "../components/applied-filter-chips"
 import type { EmployeeStatusTab, EmployeeSummaryResponse } from "../types"

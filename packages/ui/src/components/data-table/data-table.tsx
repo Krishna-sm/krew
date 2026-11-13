@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+
 import { cn } from "../../lib/utils"
 import { Skeleton } from "../skeleton"
 import { Table } from "../table"
@@ -324,14 +325,14 @@ export function DataTable<T>({
                 key={`mobile-skeleton-${index}`}
                 className="rounded-card border border-border bg-surface p-4"
               >
-                <div className="flex items-center gap-3 mb-3">
+                <div className="mb-3 flex items-center gap-3">
                   <Skeleton variant="circular" className="size-10" />
-                  <div className="flex flex-col gap-1.5 flex-1">
+                  <div className="flex flex-1 flex-col gap-1.5">
                     <Skeleton className="h-4 w-32 rounded-sm" />
                     <Skeleton className="h-3 w-20 rounded-sm" />
                   </div>
                 </div>
-                <div className="flex justify-between items-center pt-2 border-t border-border">
+                <div className="flex items-center justify-between border-t border-border pt-2">
                   <Skeleton className="h-4 w-24 rounded-sm" />
                   <Skeleton className="h-8 w-16 rounded-button" />
                 </div>

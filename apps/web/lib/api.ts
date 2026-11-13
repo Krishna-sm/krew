@@ -1,4 +1,5 @@
 import { toApiError } from "@krew/infra/api-error"
+
 import { apiClient, type ApiClient } from "./api-client"
 
 export { ApiClient, apiClient }

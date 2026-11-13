@@ -7,6 +7,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import * as React from "react"
 import { expect, within } from "storybook/test"
+
 import { DepartmentListView } from "../components/department-list-view"
 import type { DepartmentStatusTab } from "../components/department-status-tabs"
 import { mockDepartments, mockMembers } from "./fixtures"

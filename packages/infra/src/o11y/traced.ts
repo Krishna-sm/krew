@@ -1,4 +1,5 @@
 import { SpanStatusCode, trace, type Span } from "@opentelemetry/api"
+
 import { DomainError } from "../errors/domain-error"
 
 function recordError(span: Span, err: unknown) {

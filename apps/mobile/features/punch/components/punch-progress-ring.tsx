@@ -83,7 +83,7 @@ export function PunchProgressRing({
       <Typography
         variant="heading-20"
         color="text"
-        className="font-semibold text-center"
+        className="text-center font-semibold"
         testID={`${testID}-label`}
       >
         {label}

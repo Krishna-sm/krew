@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { lookupVercelIds } from "./vercel-lookup"
 
 const json = (body: unknown, status = 200) =>

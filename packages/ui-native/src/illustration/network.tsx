@@ -8,6 +8,7 @@ import {
 } from "@krew/ui-shared/state-illustration"
 import { krewMark } from "@krew/ui-shared/tokens"
 import { Circle, Path } from "react-native-svg"
+
 import { useIllustrationColors } from "./kit"
 import {
   AbsentDot,

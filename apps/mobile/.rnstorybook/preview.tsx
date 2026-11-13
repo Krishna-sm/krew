@@ -4,6 +4,7 @@ import type { Preview } from "@storybook/react-native"
 import { colorScheme } from "nativewind"
 import * as React from "react"
 import { View } from "react-native"
+
 import {
   parseThemePreference,
   THEME_PREFERENCES,

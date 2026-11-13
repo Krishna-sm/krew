@@ -4,6 +4,7 @@ import type {
   GetEmployeesQueryOutput,
   UpdateEmployeeOutput,
 } from "@krew/contracts-employee"
+
 import type { EmployeeRecord, UserProfile } from "../dtos/user"
 
 export interface DepartmentCheckRecord {

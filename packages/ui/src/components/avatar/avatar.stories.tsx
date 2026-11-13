@@ -1,6 +1,7 @@
 import type { AvatarSize } from "@krew/ui-shared/avatar"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, waitFor, within } from "storybook/test"
+
 import { Icon } from "../icon"
 import { BROKEN_SRC, PEOPLE, portrait } from "../image/image-fixtures"
 import { Typography } from "../typography"

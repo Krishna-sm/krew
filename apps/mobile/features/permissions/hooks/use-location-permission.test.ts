@@ -1,5 +1,7 @@
-import { runHook } from "@/test/run-hook"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { runHook } from "@/test/run-hook"
+
 import { useLocationPermission } from "./use-location-permission"
 
 const appState = vi.hoisted(() => ({

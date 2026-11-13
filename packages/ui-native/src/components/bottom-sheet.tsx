@@ -24,6 +24,7 @@ import {
   type ViewStyle,
 } from "react-native"
 import { ReduceMotion, useReducedMotion } from "react-native-reanimated"
+
 import {
   BottomSheetBackdropSlot,
   BottomSheetFooterSlot,

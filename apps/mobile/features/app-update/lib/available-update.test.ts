@@ -1,5 +1,6 @@
 import type { AppRelease } from "@krew/contracts-app-release"
 import { describe, expect, it } from "vitest"
+
 import { availableUpdate } from "./available-update"
 
 const latest: AppRelease = {

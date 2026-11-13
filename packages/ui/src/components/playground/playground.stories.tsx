@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, within } from "storybook/test"
+
 import { Typography } from "../typography"
 import { Playground } from "./playground"
 
@@ -16,7 +17,7 @@ type Story = StoryObj<typeof meta>
 
 export const Framed: Story = {
   render: () => (
-    <div className="h-[500px] w-full flex flex-col bg-bg text-text p-2">
+    <div className="flex h-125 w-full flex-col bg-bg p-2 text-text">
       <Playground variant="framed" className="p-6">
         <Typography variant="heading-20" className="font-semibold">
           Framed Canvas
@@ -38,7 +39,7 @@ export const Framed: Story = {
 
 export const Flush: Story = {
   render: () => (
-    <div className="h-[500px] w-full flex flex-col bg-bg text-text">
+    <div className="flex h-125 w-full flex-col bg-bg text-text">
       <Playground variant="flush" className="p-6">
         <Typography variant="heading-20" className="font-semibold">
           Flush Canvas

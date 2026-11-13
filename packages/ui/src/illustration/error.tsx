@@ -1,4 +1,5 @@
 import * as React from "react"
+
 import { StateArt, type StateIllustrationProps } from "./kit"
 
 const GRID_DOTS: [number, number][] = [

@@ -1,5 +1,6 @@
 import { Hono } from "hono"
 import { describe, expect, it } from "vitest"
+
 import {
   getLocals,
   honoLocalsMiddleware,
@@ -89,9 +90,7 @@ describe("Hono Middleware & Concurrency", () => {
     const requests = Array.from({ length: 100 }, async (_, i) => {
       const isHindi = i % 2 === 0
       const headerLocale = isHindi ? "hi" : "en"
-      const expectedTitle = isHindi
-        ? "क्रू में आपका स्वागत है"
-        : "Welcome to Krew"
+      const expectedTitle = isHindi ? "क्रू में आपका स्वागत है" : "Welcome to Krew"
 
       const res = await app.request("/auth/info", {
         headers: { "x-krew-locale": headerLocale },
