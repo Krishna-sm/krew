@@ -6,6 +6,7 @@
     "./.oxlint/restricted-imports.json",
     "./.oxlint/forbid-elements.json",
     "./.oxlint/web.json",
+    "./.oxlint/mobile.json",
     "./.oxlint/access-control.json"
   ]
 }
