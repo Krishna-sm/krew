@@ -17,6 +17,7 @@ type Route =
   | "list"
   | "get"
   | "members"
+  | "designations"
   | "create"
   | "edit"
   | "transfer"
@@ -27,6 +28,7 @@ const EVERY_ROUTE: Record<Route, number> = {
   list: 200,
   get: 200,
   members: 200,
+  designations: 200,
   create: 201,
   edit: 200,
   transfer: 200,
@@ -79,6 +81,7 @@ const statusOfEveryRoute = async (
     list: await status("GET", ""),
     get: await status("GET", `/${id}`),
     members: await status("GET", `/${id}/members`),
+    designations: await status("GET", `/${id}/designations`),
     create: await status("POST", "", { name: `New ${tag}`, code: `NW${tag}` }),
     edit: await status("PATCH", `/${id}`, { description: `Edited ${tag}` }),
     transfer: await status("POST", "/transfer", {

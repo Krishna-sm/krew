@@ -11,6 +11,7 @@ import type {
   UnarchiveDepartmentResponse,
   UpdateDepartmentInput,
 } from "@krew/contracts-department"
+import type { DesignationSummaryResponse } from "@krew/contracts-designation"
 import * as React from "react"
 
 export function createDepartmentApi(client: ApiClient = apiClient) {
@@ -52,6 +53,17 @@ export function createDepartmentApi(client: ApiClient = apiClient) {
           param: { identifier },
         }),
         "fetch members"
+      )
+    },
+
+    async getDepartmentDesignations(
+      identifier: string
+    ): Promise<DesignationSummaryResponse[]> {
+      return apiResponse<DesignationSummaryResponse[]>(
+        client.api.departments[":identifier"].designations.$get({
+          param: { identifier },
+        }),
+        "fetch department designations"
       )
     },
 

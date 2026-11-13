@@ -38,6 +38,11 @@ vi.mock("@/features/departments/api", () => ({
   useDepartmentsQuery: () => ({
     data: mockDepartments,
   }),
+  useDepartmentDesignationsQuery: (departmentId?: string) => ({
+    data: departmentId
+      ? mockDesignations.filter((d) => d.departmentId === departmentId)
+      : [],
+  }),
 }))
 
 vi.mock("@/features/designations/api", () => ({

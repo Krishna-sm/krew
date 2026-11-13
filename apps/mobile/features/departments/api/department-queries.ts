@@ -19,6 +19,8 @@ export const departmentKeys = {
     [...departmentKeys.details(), identifier] as const,
   members: (identifier: string) =>
     [...departmentKeys.detail(identifier), "members"] as const,
+  designations: (identifier: string) =>
+    [...departmentKeys.detail(identifier), "designations"] as const,
 }
 
 export function useDepartmentsQuery(filters?: Partial<ListDepartmentsQuery>) {
@@ -45,6 +47,17 @@ export function useDepartmentMembersQuery(identifier: string, enabled = true) {
   return useQuery({
     queryKey: departmentKeys.members(identifier),
     queryFn: () => departmentApi.getDepartmentMembers(identifier),
+    enabled: Boolean(identifier) && enabled,
+  })
+}
+
+export function useDepartmentDesignationsQuery(
+  identifier?: string,
+  enabled = true
+) {
+  return useQuery({
+    queryKey: departmentKeys.designations(identifier ?? ""),
+    queryFn: () => departmentApi.getDepartmentDesignations(identifier!),
     enabled: Boolean(identifier) && enabled,
   })
 }
