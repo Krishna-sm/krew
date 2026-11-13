@@ -62,7 +62,6 @@ describe("useDesignationsScreen", () => {
 
     expect(hook.createOpen).toBe(false)
     expect(hook.editOpen).toBe(false)
-    expect(hook.actionSheetOpen).toBe(false)
     expect(hook.archiveOpen).toBe(false)
     expect(hook.restoreAlertOpen).toBe(false)
     expect(hook.selectedDesignation).toBeNull()
@@ -78,14 +77,6 @@ describe("useDesignationsScreen", () => {
 
     hook.handleCreatePress()
     expect(onCreatePress).toHaveBeenCalledTimes(1)
-  })
-
-  it("handleDesignationActionsPress sets selected designation and calls option callback", () => {
-    const onDesignationActionsPress = vi.fn()
-    const hook = useDesignationsScreen({ onDesignationActionsPress })
-
-    hook.handleDesignationActionsPress(mockDesignation)
-    expect(onDesignationActionsPress).toHaveBeenCalledWith(mockDesignation)
   })
 
   it("handleEditPress sets selected designation and calls option callback", () => {

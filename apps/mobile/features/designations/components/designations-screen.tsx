@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useDesignationsScreen } from "../hooks/use-designations-screen"
 import { ArchiveDesignationSheet } from "./archive-designation-sheet"
 import { CreateDesignationSheet } from "./create-designation-sheet"
-import { DesignationActionSheet } from "./designation-action-sheet"
+import { DesignationActionMenu } from "./designation-action-menu"
 import { DesignationFormSheet } from "./designation-form-sheet"
 import { RestoreDesignationAlert } from "./restore-designation-alert"
 
@@ -27,7 +27,6 @@ export interface DesignationsScreenProps {
   departmentSlug?: string
   onCreatePress?: () => void
   onDesignationPress?: (designation: DesignationSummaryResponse) => void
-  onDesignationActionsPress?: (designation: DesignationSummaryResponse) => void
   onEditPress?: (designation: DesignationSummaryResponse) => void
   onArchivePress?: (designation: DesignationSummaryResponse) => void
   onRestorePress?: (designation: DesignationSummaryResponse) => void
@@ -37,7 +36,6 @@ export function DesignationsScreen({
   departmentSlug,
   onCreatePress,
   onDesignationPress,
-  onDesignationActionsPress,
   onEditPress,
   onArchivePress,
   onRestorePress,
@@ -56,8 +54,6 @@ export function DesignationsScreen({
     setCreateOpen,
     editOpen,
     setEditOpen,
-    actionSheetOpen,
-    setActionSheetOpen,
     archiveOpen,
     setArchiveOpen,
     restoreAlertOpen,
@@ -71,7 +67,6 @@ export function DesignationsScreen({
     setSearchOpen,
     handleCloseSearch,
     handleCreatePress,
-    handleDesignationActionsPress,
     handleEditPress,
     handleArchivePress,
     handleRestorePress,
@@ -84,7 +79,6 @@ export function DesignationsScreen({
   } = useDesignationsScreen({
     onCreatePress,
     onDesignationPress,
-    onDesignationActionsPress,
     onEditPress,
     onArchivePress,
     onRestorePress,
@@ -122,16 +116,12 @@ export function DesignationsScreen({
               <Icon name="ArrowsClockwise" size={20} color="text-muted" />
             </Button>
           ) : (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 w-8 min-h-0 p-0 -mr-2 -my-1 rounded-chip items-center justify-center"
-              accessibilityLabel={t("designation.table.actions")}
+            <DesignationActionMenu
+              designation={item}
               testID={`designation-actions-${item.id}`}
-              onPress={() => handleDesignationActionsPress(item)}
-            >
-              <Icon name="DotsThreeVertical" size={20} color="text-muted" />
-            </Button>
+              onEditPress={handleEditPress}
+              onArchivePress={handleArchivePress}
+            />
           )}
         </View>
 
@@ -353,14 +343,6 @@ export function DesignationsScreen({
         open={editOpen}
         onOpenChange={setEditOpen}
         designation={selectedDesignation}
-      />
-
-      <DesignationActionSheet
-        open={actionSheetOpen}
-        onOpenChange={setActionSheetOpen}
-        designation={selectedDesignation}
-        onEditPress={handleEditPress}
-        onArchivePress={handleArchivePress}
       />
 
       <ArchiveDesignationSheet

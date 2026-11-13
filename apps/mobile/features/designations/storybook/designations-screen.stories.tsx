@@ -8,9 +8,8 @@ const meta = {
   args: {
     onCreatePress: createStorybookAction("onCreatePress"),
     onDesignationPress: createStorybookAction("onDesignationPress"),
-    onDesignationActionsPress: createStorybookAction(
-      "onDesignationActionsPress"
-    ),
+    onEditPress: createStorybookAction("onEditPress"),
+    onArchivePress: createStorybookAction("onArchivePress"),
   },
 } satisfies Meta<typeof DesignationsScreen>
 
