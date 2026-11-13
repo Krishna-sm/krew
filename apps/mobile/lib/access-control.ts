@@ -1,7 +1,4 @@
-import {
-  createAccessControlClient,
-  ME_QUERY_KEY,
-} from "@krew/feature-access-control/client"
+import { createAccessControlClient } from "@krew/feature-access-control/client"
 import { apiClient } from "./api-client"
 
 export const { usePermissions, HasPermission, meQuery } =
@@ -14,5 +11,3 @@ export const { usePermissions, HasPermission, meQuery } =
       return res.json()
     },
   })
-
-export { ME_QUERY_KEY }
