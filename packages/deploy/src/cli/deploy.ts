@@ -1,11 +1,11 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { createInterface } from "node:readline/promises"
 import { parseArgs } from "node:util"
 
 import { z } from "zod"
 
+import { ask } from "../ask"
 import { ENV_FILES, missingRequired, parseEnvFile } from "../deploy-env"
 import {
   APPS,
@@ -75,13 +75,10 @@ if (command !== "cleanup") {
   }
   if ("prod" in target) {
     const apps = command === "all" ? APPS.join(", ") : command
-    const answer = await createInterface({
-      input: process.stdin,
-      output: process.stdout,
-    }).question(
+    const answer = await ask(
       `Deploy ${apps} at ${head.slice(0, 12)} to PRODUCTION${command === "api" || command === "all" ? ", running the production database migrations" : ""}? Type "deploy production": `
     )
-    if (answer.trim() !== "deploy production") {
+    if (answer !== "deploy production") {
       console.error("deploy: cancelled")
       process.exit(1)
     }
