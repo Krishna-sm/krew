@@ -23,12 +23,13 @@ import type { DesignationStatusTab } from "../components/designation-status-tabs
 
 export interface UseDesignationsFeatureOptions {
   debounceMs?: number
+  departmentId?: string
 }
 
 export function useDesignationsFeature(
   options: UseDesignationsFeatureOptions = {}
 ) {
-  const { debounceMs = 300 } = options
+  const { debounceMs = 300, departmentId } = options
   const pageSize = DEFAULT_PAGE_SIZE
   const { t } = useT()
 
@@ -95,6 +96,7 @@ export function useDesignationsFeature(
     isLoading,
     isFetching,
   } = useDesignationsQuery({
+    departmentId,
     search: debouncedSearch || undefined,
     status: statusTab,
     includeArchived: true,
@@ -131,7 +133,10 @@ export function useDesignationsFeature(
 
   const handleCreate = async (data: CreateDesignationInput) => {
     try {
-      await addMutation.mutateAsync(data)
+      await addMutation.mutateAsync({
+        ...data,
+        ...(departmentId ? { departmentId } : {}),
+      })
       setIsCreateOpen(false)
       toast.success(t("designation.toast.created"))
     } catch (err: unknown) {

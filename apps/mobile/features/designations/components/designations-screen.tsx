@@ -77,6 +77,7 @@ export function DesignationsScreen({
     error,
     refetch,
   } = useDesignationsScreen({
+    departmentId: department?.id,
     onCreatePress,
     onDesignationPress,
     onEditPress,
@@ -337,7 +338,11 @@ export function DesignationsScreen({
         </View>
       </HasPermission>
 
-      <CreateDesignationSheet open={createOpen} onOpenChange={setCreateOpen} />
+      <CreateDesignationSheet
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        departmentId={department?.id}
+      />
 
       <DesignationFormSheet
         open={editOpen}

@@ -50,6 +50,13 @@
       "when": 1794218975851,
       "tag": "0006_salty_franklin_richards",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794553390583,
+      "tag": "0007_jittery_the_stranger",
+      "breakpoints": true
     }
   ]
 }

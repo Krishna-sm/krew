@@ -63,6 +63,7 @@ const mockDesignation: DesignationSummaryResponse = {
   id: "desig-123",
   name: "Senior Software Engineer",
   description: "Core architecture",
+  departmentId: null,
   headcount: 5,
   createdAt: "2024-01-01T00:00:00Z",
   updatedAt: "2024-01-02T00:00:00Z",

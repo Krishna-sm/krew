@@ -30,6 +30,7 @@ beforeAll(async () => {
     "/api/designations",
     {
       name: "Matrix Designation",
+      departmentId,
     }
   )
   designationId = designationResponseSchema.parse(await desigRes.json()).id

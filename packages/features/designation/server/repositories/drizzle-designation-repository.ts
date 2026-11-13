@@ -27,11 +27,25 @@ export class DrizzleDesignationRepository implements IDesignationRepository {
     return row ?? null
   }
 
-  async findByName(name: string): Promise<DesignationRecord | null> {
+  async findByName(
+    name: string,
+    departmentId?: string | null
+  ): Promise<DesignationRecord | null> {
+    const conditions = [
+      eq(sql`lower(${designation.name})`, name.toLowerCase().trim()),
+    ]
+    if (departmentId !== undefined) {
+      if (departmentId === null) {
+        conditions.push(isNull(designation.departmentId))
+      } else {
+        conditions.push(eq(designation.departmentId, departmentId))
+      }
+    }
+
     const [row] = await this.db
       .select()
       .from(designation)
-      .where(eq(sql`lower(${designation.name})`, name.toLowerCase().trim()))
+      .where(and(...conditions))
       .limit(1)
 
     return row ?? null
@@ -39,12 +53,20 @@ export class DrizzleDesignationRepository implements IDesignationRepository {
 
   async findActiveByName(
     name: string,
+    departmentId?: string | null,
     excludeId?: string
   ): Promise<DesignationRecord | null> {
     const conditions = [
       eq(sql`lower(${designation.name})`, name.toLowerCase().trim()),
       isNull(designation.archivedAt),
     ]
+    if (departmentId !== undefined) {
+      if (departmentId === null) {
+        conditions.push(isNull(designation.departmentId))
+      } else {
+        conditions.push(eq(designation.departmentId, departmentId))
+      }
+    }
     if (excludeId) {
       conditions.push(ne(designation.id, excludeId))
     }
@@ -62,8 +84,13 @@ export class DrizzleDesignationRepository implements IDesignationRepository {
     search?: string
     includeArchived?: boolean
     status?: "active" | "archived"
+    departmentId?: string
   }): Promise<DesignationSummary[]> {
     const conditions = []
+
+    if (filter?.departmentId) {
+      conditions.push(eq(designation.departmentId, filter.departmentId))
+    }
 
     if (filter?.status === "active") {
       conditions.push(isNull(designation.archivedAt))
@@ -85,6 +112,7 @@ export class DrizzleDesignationRepository implements IDesignationRepository {
         id: designation.id,
         name: designation.name,
         description: designation.description,
+        departmentId: designation.departmentId,
         createdAt: designation.createdAt,
         updatedAt: designation.updatedAt,
         archivedAt: designation.archivedAt,
@@ -104,6 +132,7 @@ export class DrizzleDesignationRepository implements IDesignationRepository {
       id: r.id,
       name: r.name,
       description: r.description,
+      departmentId: r.departmentId,
       createdAt: r.createdAt,
       updatedAt: r.updatedAt,
       archivedAt: r.archivedAt,
@@ -115,12 +144,14 @@ export class DrizzleDesignationRepository implements IDesignationRepository {
   async create(data: {
     name: string
     description?: string | null
+    departmentId?: string | null
   }): Promise<DesignationRecord> {
     const [row] = await this.db
       .insert(designation)
       .values({
         name: data.name,
         description: data.description ?? null,
+        departmentId: data.departmentId ?? null,
       })
       .returning()
 
@@ -132,6 +163,7 @@ export class DrizzleDesignationRepository implements IDesignationRepository {
     patch: Partial<{
       name: string
       description: string | null
+      departmentId: string | null
       archivedAt: Date | null
       remark: string | null
     }>

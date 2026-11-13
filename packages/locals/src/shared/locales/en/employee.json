@@ -63,6 +63,8 @@
     "departmentPlaceholder": "Select department",
     "designationLabel": "Designation",
     "designationPlaceholder": "Select designation",
+    "designationSelectDepartmentFirst": "Select department first",
+    "designationNotInDepartment": "The selected designation does not belong to this department.",
     "roleLabel": "Role",
     "rolePlaceholder": "Select role",
     "imageLabel": "Profile Picture",

@@ -107,6 +107,7 @@ const mockDesignation: DesignationSummaryResponse = {
   id: "desig-1",
   name: "Staff Engineer",
   description: "Technical leader",
+  departmentId: null,
   headcount: 2,
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: null,

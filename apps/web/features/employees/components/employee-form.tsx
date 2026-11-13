@@ -115,18 +115,6 @@ export function EmployeeForm({
   const designationsQuery = useDesignationsQuery({ includeArchived: true })
   const rolesDataQuery = useQuery(rolesQuery())
 
-  const activeDepartments = React.useMemo(() => {
-    return (departmentsQuery.data ?? []).filter(
-      (d) => !d.archivedAt || d.id === defaultValues?.departmentId
-    )
-  }, [departmentsQuery.data, defaultValues?.departmentId])
-
-  const activeDesignations = React.useMemo(() => {
-    return (designationsQuery.data ?? []).filter(
-      (d) => !d.archivedAt || d.id === defaultValues?.designationId
-    )
-  }, [designationsQuery.data, defaultValues?.designationId])
-
   const assignableRoles = React.useMemo(() => {
     return (rolesDataQuery.data ?? []).filter((r) => !r.locked)
   }, [rolesDataQuery.data])
@@ -147,6 +135,7 @@ export function EmployeeForm({
     clearErrors,
     setValue,
     reset,
+    getValues,
     formState: { errors, isDirty },
   } = useForm<CreateEmployeeInput>({
     mode: "onTouched",
@@ -172,6 +161,27 @@ export function EmployeeForm({
       image: defaultValues?.image ?? null,
     },
   })
+
+  const selectedDepartmentId = useWatch({ control, name: "departmentId" })
+
+  const activeDepartments = React.useMemo(() => {
+    return (departmentsQuery.data ?? []).filter(
+      (d) => !d.archivedAt || d.id === defaultValues?.departmentId
+    )
+  }, [departmentsQuery.data, defaultValues?.departmentId])
+
+  const activeDesignations = React.useMemo(() => {
+    if (!selectedDepartmentId) return []
+    return (designationsQuery.data ?? []).filter(
+      (d) =>
+        (!d.archivedAt || d.id === defaultValues?.designationId) &&
+        d.departmentId === selectedDepartmentId
+    )
+  }, [
+    designationsQuery.data,
+    selectedDepartmentId,
+    defaultValues?.designationId,
+  ])
 
   React.useEffect(() => {
     register("phoneNumber")
@@ -359,6 +369,7 @@ export function EmployeeForm({
             EMPLOYEE_EMAIL_TAKEN: "email",
             DEPARTMENT_NOT_FOUND: "departmentId",
             DESIGNATION_NOT_FOUND: "designationId",
+            DESIGNATION_NOT_IN_DEPARTMENT: "designationId",
             ROLE_NOT_FOUND: "roleId",
             ROLE_NOT_ASSIGNABLE: "roleId",
           },
@@ -562,6 +573,16 @@ export function EmployeeForm({
                       field.onChange(val)
                       clearErrors("departmentId")
                       setServerError(null)
+                      const currentDesigId = getValues("designationId")
+                      if (currentDesigId) {
+                        const desig = designationsQuery.data?.find(
+                          (d) => d.id === currentDesigId
+                        )
+                        if (!desig || desig.departmentId !== val) {
+                          setValue("designationId", "", { shouldDirty: true })
+                          clearErrors("designationId")
+                        }
+                      }
                     }}
                     placeholder={t("employee.create.departmentPlaceholder")}
                   >
@@ -593,6 +614,7 @@ export function EmployeeForm({
                     {t("employee.create.designationLabel")}
                   </Field.Label>
                   <Select
+                    disabled={!selectedDepartmentId}
                     value={field.value}
                     renderValue={(val) => {
                       const match = designationsQuery.data?.find(
@@ -605,7 +627,11 @@ export function EmployeeForm({
                       clearErrors("designationId")
                       setServerError(null)
                     }}
-                    placeholder={t("employee.create.designationPlaceholder")}
+                    placeholder={
+                      selectedDepartmentId
+                        ? t("employee.create.designationPlaceholder")
+                        : t("employee.create.designationSelectDepartmentFirst")
+                    }
                   >
                     {activeDesignations.map((desig) => (
                       <SelectOption

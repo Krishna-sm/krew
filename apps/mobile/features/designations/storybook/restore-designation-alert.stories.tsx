@@ -7,6 +7,7 @@ const mockArchivedDesignation: DesignationSummaryResponse = {
   id: "desig-archived",
   name: "Quality Analyst",
   description: "Manual and automated QA",
+  departmentId: null,
   headcount: 0,
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: null,

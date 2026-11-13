@@ -20,7 +20,14 @@ vi.mock("@/features/departments", () => ({
 
 vi.mock("@/features/designations", () => ({
   useDesignationsQuery: () => ({
-    data: [{ id: "desig-1", name: "Developer", archivedAt: null }],
+    data: [
+      {
+        id: "desig-1",
+        name: "Developer",
+        departmentId: "dept-1",
+        archivedAt: null,
+      },
+    ],
     isLoading: false,
   }),
 }))
@@ -109,5 +116,33 @@ describe("CreateEmployeeSheet", () => {
     }) as TestElement
 
     expect(element).toBeDefined()
+  })
+
+  it("maps DESIGNATION_NOT_IN_DEPARTMENT error to designationId field", () => {
+    const { applyApiFormError, ApiError } = require("@krew/infra/api-error")
+    const setError = vi.fn()
+    const setServerError = vi.fn()
+
+    const err = new ApiError({
+      status: 400,
+      code: "DESIGNATION_NOT_IN_DEPARTMENT",
+      message: "The selected designation does not belong to this department.",
+    })
+
+    applyApiFormError(err, {
+      setError,
+      setServerError,
+      fieldMap: {
+        DESIGNATION_NOT_IN_DEPARTMENT: "designationId",
+      },
+    })
+
+    expect(setError).toHaveBeenCalledWith(
+      "designationId",
+      expect.objectContaining({
+        type: "server",
+        message: "The selected designation does not belong to this department.",
+      })
+    )
   })
 })

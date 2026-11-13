@@ -27,6 +27,7 @@ import {
 export interface UseDesignationFormOptions {
   open: boolean
   onOpenChange: (open: boolean) => void
+  departmentId?: string
   designation?: DesignationSummaryResponse | null
   onSubmit?: (data: CreateDesignationInput) => Promise<void> | void
   isSubmitting?: boolean
@@ -51,6 +52,7 @@ export interface UseDesignationFormReturn {
 export function useDesignationForm({
   open: _open,
   onOpenChange,
+  departmentId,
   designation,
   onSubmit,
   isSubmitting,
@@ -126,7 +128,10 @@ export function useDesignationForm({
             toast.success(t("designation.toast.updated"))
             handleClose(false)
           } else {
-            await addMutation.mutateAsync(data)
+            await addMutation.mutateAsync({
+              ...data,
+              ...(departmentId ? { departmentId } : {}),
+            })
             toast.success(t("designation.toast.created"))
             handleClose(false)
           }

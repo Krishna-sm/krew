@@ -39,8 +39,10 @@ let cookie: string
 const codes: string[] = []
 
 let validDepartmentId: string
+let otherDepartmentId: string
 let archivedDepartmentId: string
 let validDesignationId: string
+let otherDesignationId: string
 let archivedDesignationId: string
 
 beforeAll(async () => {
@@ -83,6 +85,14 @@ beforeAll(async () => {
   expect(deptRes.status).toBe(201)
   validDepartmentId = departmentResponseSchema.parse(await deptRes.json()).id
 
+  const otherDeptRes = await api.api.departments.$post({
+    json: { name: "Product", code: "PROD" },
+  })
+  expect(otherDeptRes.status).toBe(201)
+  otherDepartmentId = departmentResponseSchema.parse(
+    await otherDeptRes.json()
+  ).id
+
   const archDeptRes = await api.api.departments.$post({
     json: { name: "Archived Dept", code: "ARC" },
   })
@@ -98,13 +108,21 @@ beforeAll(async () => {
 
   // Seed active and archived designations
   const desigRes = await api.api.designations.$post({
-    json: { name: "Software Engineer" },
+    json: { name: "Software Engineer", departmentId: validDepartmentId },
   })
   expect(desigRes.status).toBe(201)
   validDesignationId = designationResponseSchema.parse(await desigRes.json()).id
 
+  const otherDesigRes = await api.api.designations.$post({
+    json: { name: "Product Manager", departmentId: otherDepartmentId },
+  })
+  expect(otherDesigRes.status).toBe(201)
+  otherDesignationId = designationResponseSchema.parse(
+    await otherDesigRes.json()
+  ).id
+
   const archDesigRes = await api.api.designations.$post({
-    json: { name: "Archived Designation" },
+    json: { name: "Archived Designation", departmentId: validDepartmentId },
   })
   expect(archDesigRes.status).toBe(201)
   archivedDesignationId = designationResponseSchema.parse(
@@ -228,6 +246,23 @@ describe("POST /api/employees", () => {
     expect(res.status).toBe(404)
     const body = errorBody.parse(await res.json())
     expect(body.code).toBe("ROLE_NOT_FOUND")
+  })
+
+  it("returns 400 DESIGNATION_NOT_IN_DEPARTMENT when designation does not belong to department", async () => {
+    const res = await api.api.employees.$post({
+      json: {
+        name: "Mismatched User",
+        phoneNumber: "+919876543118",
+        email: "mismatched@krew.test",
+        departmentId: validDepartmentId,
+        designationId: otherDesignationId,
+        roleId: ROLE_IDS.employee,
+      },
+    })
+
+    expect(res.status).toBe(400)
+    const body = errorBody.parse(await res.json())
+    expect(body.code).toBe("DESIGNATION_NOT_IN_DEPARTMENT")
   })
 
   it("returns 404 DEPARTMENT_NOT_FOUND when department does not exist", async () => {
@@ -431,6 +466,30 @@ describe("POST /api/employees", () => {
     expect(patchRes.status).toBe(200)
     const updated = (await patchRes.json()) as { name: string }
     expect(updated.name).toBe("Test Patch Updated")
+  })
+
+  it("returns 400 DESIGNATION_NOT_IN_DEPARTMENT when updating to a mismatched department", async () => {
+    const createRes = await api.api.employees.$post({
+      json: {
+        name: "Dept Switcher",
+        phoneNumber: "+919876543666",
+        email: "dept.switcher@krew.test",
+        departmentId: validDepartmentId,
+        designationId: validDesignationId,
+        roleId: ROLE_IDS.employee,
+      },
+    })
+    expect(createRes.status).toBe(201)
+    const id = (await createRes.json()).id
+
+    const res = await api.api.employees[":id"].$patch({
+      param: { id },
+      json: { departmentId: otherDepartmentId },
+    })
+
+    expect(res.status).toBe(400)
+    const body = errorBody.parse(await res.json())
+    expect(body.code).toBe("DESIGNATION_NOT_IN_DEPARTMENT")
   })
 
   it("GET /api/employees lists employees with pagination and filters", async () => {

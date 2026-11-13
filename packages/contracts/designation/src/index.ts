@@ -12,6 +12,9 @@ export const designationFormMessages = {
     tooLong: "Description cannot exceed 500 characters.",
     invalid: "Description cannot exceed 500 characters.",
   },
+  departmentId: {
+    invalid: "Please select a valid department.",
+  },
   reassignTo: {
     invalid: "Please select a valid target designation.",
   },
@@ -34,6 +37,7 @@ const sanitizedDescriptionSchema = z
 export const createDesignationSchema = z.object({
   name: sanitizedNameSchema,
   description: sanitizedDescriptionSchema.optional(),
+  departmentId: z.uuid().optional(),
 })
 
 export type CreateDesignationInput = z.input<typeof createDesignationSchema>
@@ -42,6 +46,7 @@ export type CreateDesignationOutput = z.output<typeof createDesignationSchema>
 export const updateDesignationSchema = z.object({
   name: sanitizedNameSchema.optional(),
   description: sanitizedDescriptionSchema.nullable().optional(),
+  departmentId: z.uuid().optional(),
 })
 
 export type UpdateDesignationInput = z.input<typeof updateDesignationSchema>
@@ -51,6 +56,7 @@ export const listDesignationsQuerySchema = z.object({
   search: z.string().optional(),
   status: z.enum(["active", "archived"]).optional(),
   includeArchived: z.stringbool().default(false),
+  departmentId: z.uuid().optional(),
 })
 
 export type ListDesignationsQuery = z.infer<typeof listDesignationsQuerySchema>
@@ -83,6 +89,7 @@ export const designationResponseSchema = z.strictObject({
   id: z.uuid(),
   name: z.string(),
   description: z.string().nullable(),
+  departmentId: z.uuid().nullable(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime().nullable(),
   archivedAt: z.iso.datetime().nullable(),

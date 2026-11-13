@@ -6,7 +6,7 @@ import {
   updateEmployeeSchema,
   type UpdateEmployeeInput,
 } from "@krew/contracts-employee"
-import { getErrorMessage } from "@krew/infra/api-error"
+import { applyApiFormError, getErrorMessage } from "@krew/infra/api-error"
 import { createZodResolver } from "@krew/infra/forms"
 import {
   COUNTRIES,
@@ -88,10 +88,6 @@ export function EditEmployeeSheet({
     return (departmentsQuery.data ?? []).filter((d) => !d.archivedAt)
   }, [departmentsQuery.data])
 
-  const activeDesignations = React.useMemo(() => {
-    return (designationsQuery.data ?? []).filter((d) => !d.archivedAt)
-  }, [designationsQuery.data])
-
   const assignableRoles = React.useMemo(() => {
     return (rolesQuery.data ?? []).filter((r) => !r.locked)
   }, [rolesQuery.data])
@@ -104,7 +100,8 @@ export function EditEmployeeSheet({
   const effectiveDesignationId =
     employee?.designationId ??
     employeeDetailQuery.data?.designationId ??
-    activeDesignations.find((d) => d.name === employee?.designation)?.id ??
+    (designationsQuery.data ?? []).find((d) => d.name === employee?.designation)
+      ?.id ??
     ""
   const effectiveRoleId =
     employee?.roleId ??
@@ -130,6 +127,7 @@ export function EditEmployeeSheet({
     setValue,
     setError,
     clearErrors,
+    getValues,
     formState: { errors },
   } = useForm<UpdateEmployeeInput>({
     mode: "all",
@@ -166,6 +164,15 @@ export function EditEmployeeSheet({
   const selectedDepartmentId = useWatch({ control, name: "departmentId" })
   const selectedDesignationId = useWatch({ control, name: "designationId" })
   const selectedRoleId = useWatch({ control, name: "roleId" })
+
+  const activeDesignations = React.useMemo(() => {
+    if (!selectedDepartmentId) return []
+    return (designationsQuery.data ?? []).filter(
+      (d) =>
+        (!d.archivedAt || d.id === effectiveDesignationId) &&
+        d.departmentId === selectedDepartmentId
+    )
+  }, [designationsQuery.data, selectedDepartmentId, effectiveDesignationId])
 
   const selectedDepartment = activeDepartments.find(
     (d) => d.id === selectedDepartmentId
@@ -311,6 +318,19 @@ export function EditEmployeeSheet({
       handleClose(false)
       onSuccess?.()
     } catch (err: unknown) {
+      applyApiFormError(err, {
+        setError,
+        setServerError,
+        fieldMap: {
+          EMPLOYEE_PHONE_TAKEN: "phoneNumber",
+          EMPLOYEE_EMAIL_TAKEN: "email",
+          DEPARTMENT_NOT_FOUND: "departmentId",
+          DESIGNATION_NOT_FOUND: "designationId",
+          DESIGNATION_NOT_IN_DEPARTMENT: "designationId",
+          ROLE_NOT_FOUND: "roleId",
+          ROLE_NOT_ASSIGNABLE: "roleId",
+        },
+      })
       const message = getErrorMessage(err, t("employee.edit.title"))
       toast.error(message, { position: "top" })
       setServerError(message)
@@ -522,12 +542,24 @@ export function EditEmployeeSheet({
                   </Field.Label>
                   <Button
                     variant="secondary"
+                    disabled={!selectedDepartmentId}
                     aria-selected={Boolean(selectedDesignation)}
                     accessibilityLabel={
                       selectedDesignation?.name ??
-                      t("employee.create.designationPlaceholder")
+                      (selectedDepartmentId
+                        ? t("employee.create.designationPlaceholder")
+                        : t("employee.create.designationSelectDepartmentFirst"))
                     }
-                    onPress={() => setDesignationPickerOpen(true)}
+                    onPress={() => {
+                      if (!selectedDepartmentId) {
+                        toast.warning(
+                          t("employee.create.designationSelectDepartmentFirst"),
+                          { position: "top" }
+                        )
+                        return
+                      }
+                      setDesignationPickerOpen(true)
+                    }}
                     className="h-[48px] min-h-[48px] w-full flex-row items-center justify-between px-4 rounded-button"
                     testID="edit-employee-designation-trigger"
                   >
@@ -536,7 +568,11 @@ export function EditEmployeeSheet({
                       color={selectedDesignation ? "text" : "text-muted"}
                     >
                       {selectedDesignation?.name ??
-                        t("employee.create.designationPlaceholder")}
+                        (selectedDepartmentId
+                          ? t("employee.create.designationPlaceholder")
+                          : t(
+                              "employee.create.designationSelectDepartmentFirst"
+                            ))}
                     </Typography>
                     <Icon name="CaretDown" size={16} color="text-muted" />
                   </Button>
@@ -629,9 +665,27 @@ export function EditEmployeeSheet({
                   accessibilityRole="radio"
                   aria-selected={isSelected}
                   onPress={() => {
-                    setValue("departmentId", dept.id, {
-                      shouldValidate: true,
-                    })
+                    if (selectedDepartmentId !== dept.id) {
+                      setValue("departmentId", dept.id, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
+                      clearErrors("departmentId")
+                      setServerError(null)
+                      const currentDesigId = getValues("designationId")
+                      if (currentDesigId) {
+                        const desig = designationsQuery.data?.find(
+                          (d) => d.id === currentDesigId
+                        )
+                        if (!desig || desig.departmentId !== dept.id) {
+                          setValue("designationId", "", {
+                            shouldValidate: true,
+                            shouldDirty: true,
+                          })
+                          clearErrors("designationId")
+                        }
+                      }
+                    }
                     setDepartmentPickerOpen(false)
                   }}
                   className={`h-12 w-full flex-row items-center justify-between px-4 rounded-button ${
