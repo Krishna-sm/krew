@@ -11,10 +11,12 @@ export function useEmployeeDetail({
   onBackPress,
   onEditPress,
   onArchivePress,
+  onDeletePress,
   onRestorePress,
 }: EmployeeDetailScreenProps) {
   const [editOpen, setEditOpen] = React.useState(false)
   const [archiveOpen, setArchiveOpen] = React.useState(false)
+  const [deleteAlertOpen, setDeleteAlertOpen] = React.useState(false)
   const [restoreAlertOpen, setRestoreAlertOpen] = React.useState(false)
 
   const {
@@ -85,6 +87,17 @@ export function useEmployeeDetail({
     [onArchivePress]
   )
 
+  const handleDeletePress = React.useCallback(
+    (target: EmployeeResponse) => {
+      if (onDeletePress) {
+        onDeletePress(target)
+      } else {
+        setDeleteAlertOpen(true)
+      }
+    },
+    [onDeletePress]
+  )
+
   const handleRestorePress = React.useCallback(
     (target: EmployeeResponse) => {
       if (onRestorePress) {
@@ -106,11 +119,14 @@ export function useEmployeeDetail({
     setEditOpen,
     archiveOpen,
     setArchiveOpen,
+    deleteAlertOpen,
+    setDeleteAlertOpen,
     restoreAlertOpen,
     setRestoreAlertOpen,
     handleBackPress,
     handleEditPress,
     handleArchivePress,
+    handleDeletePress,
     handleRestorePress,
     isLoading: isEmployeeLoading,
     isFetching,

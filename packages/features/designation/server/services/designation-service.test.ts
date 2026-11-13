@@ -96,6 +96,17 @@ class MockDesignationRepository implements IDesignationRepository {
     return this.activeMembersCount[designationId] ?? 0
   }
 
+  async countAllMembers(designationId: string): Promise<number> {
+    return this.activeMembersCount[designationId] ?? 0
+  }
+
+  async delete(id: string): Promise<DesignationRecord> {
+    const idx = this.designations.findIndex((d) => d.id === id)
+    if (idx === -1) throw new Error("Designation not found")
+    const [deleted] = this.designations.splice(idx, 1)
+    return deleted!
+  }
+
   async transferMembers(
     userIds: string[],
     targetDesignationId: string
@@ -325,6 +336,32 @@ describe("DesignationService", () => {
       })
 
       await expect(service.unarchiveDesignation(d1.id)).rejects.toThrow(
+        ConflictError
+      )
+    })
+  })
+
+  describe("deleteDesignation", () => {
+    it("deletes a designation and returns the deleted document", async () => {
+      const desig = await service.createDesignation({ name: "Architect" })
+
+      const deleted = await service.deleteDesignation(desig.id)
+      expect(deleted.id).toBe(desig.id)
+      expect(deleted.name).toBe("Architect")
+      expect(repo.designations).toHaveLength(0)
+    })
+
+    it("throws NotFoundError if designation does not exist", async () => {
+      await expect(
+        service.deleteDesignation("00000000-0000-4000-8000-0000000000ff")
+      ).rejects.toThrow(NotFoundError)
+    })
+
+    it("throws ConflictError if members still belong to the designation", async () => {
+      const desig = await service.createDesignation({ name: "Specialist" })
+      repo.activeMembersCount[desig.id] = 2
+
+      await expect(service.deleteDesignation(desig.id)).rejects.toThrow(
         ConflictError
       )
     })

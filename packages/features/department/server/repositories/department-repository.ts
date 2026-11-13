@@ -44,6 +44,8 @@ export interface IDepartmentRepository {
   archive(id: string, remark: string): Promise<void>
   unarchive(id: string): Promise<void>
   countActiveMembers(departmentId: string): Promise<number>
+  countAllMembers(departmentId: string): Promise<number>
+  delete(id: string): Promise<DepartmentRecord>
   findMembers(departmentId: string): Promise<DepartmentMember[]>
   transferMembers(
     userIds: string[],

@@ -53,9 +53,11 @@ export function RoleActionMenu({
           >
             <Menu.ItemLabel>{t("common.actions.edit")}</Menu.ItemLabel>
           </Menu.Item>
+        </HasPermission>
 
+        <HasPermission resource="roles" action="delete" fallback={null}>
           <Menu.Item
-            icon="WarningCircle"
+            icon="Trash"
             variant="destructive"
             onPress={() => onDeletePress?.(role)}
             testID="role-actions-delete-button"

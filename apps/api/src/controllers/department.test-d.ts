@@ -45,6 +45,9 @@ expectTypeOf<
   InferResponseType<Client[":id"]["$patch"], 200>
 >().toEqualTypeOf<DepartmentResponse>()
 expectTypeOf<
+  InferResponseType<Client[":id"]["$delete"], 200>
+>().toEqualTypeOf<DepartmentResponse>()
+expectTypeOf<
   InferResponseType<Client["transfer"]["$post"], 200>
 >().toEqualTypeOf<TransferMembersResponse>()
 expectTypeOf<

@@ -33,6 +33,8 @@ export interface IDesignationRepository {
     }>
   ): Promise<DesignationRecord | null>
   countActiveMembers(designationId: string): Promise<number>
+  countAllMembers(designationId: string): Promise<number>
+  delete(id: string): Promise<DesignationRecord>
   transferMembers(
     userIds: string[],
     targetDesignationId: string

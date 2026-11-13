@@ -41,6 +41,7 @@ export interface EmployeesScreenProps {
   onEmployeePress?: (employee: EmployeeSummaryResponse) => void
   onEditPress?: (employee: EmployeeSummaryResponse) => void
   onArchivePress?: (employee: EmployeeSummaryResponse) => void
+  onDeletePress?: (employee: EmployeeSummaryResponse) => void
   onRestorePress?: (employee: EmployeeSummaryResponse) => void
 }
 
@@ -49,6 +50,7 @@ export interface EmployeeDetailScreenProps {
   onBackPress?: () => void
   onEditPress?: (employee: EmployeeResponse) => void
   onArchivePress?: (employee: EmployeeResponse) => void
+  onDeletePress?: (employee: EmployeeResponse) => void
   onRestorePress?: (employee: EmployeeResponse) => void
 }
 
@@ -57,6 +59,7 @@ export interface EmployeeCardProps {
   onPress?: (employee: EmployeeSummaryResponse) => void
   onEditPress?: (employee: EmployeeSummaryResponse) => void
   onArchivePress?: (employee: EmployeeSummaryResponse) => void
+  onDeletePress?: (employee: EmployeeSummaryResponse) => void
   onRestorePress?: (employee: EmployeeSummaryResponse) => void
 }
 
@@ -64,6 +67,7 @@ export interface EmployeeActionMenuProps {
   employee: EmployeeIdentity | null
   onEditPress?: () => void
   onArchivePress?: () => void
+  onDeletePress?: () => void
   trigger?: React.ReactNode
   testID?: string
 }
@@ -74,6 +78,15 @@ export interface ArchiveEmployeeSheetProps {
   employee: EmployeeIdentity | null
   onSuccess?: () => void
   onConfirm?: (id: string, remark?: string) => Promise<void> | void
+  isSubmitting?: boolean
+}
+
+export interface DeleteEmployeeAlertProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  employee: EmployeeIdentity | null
+  onSuccess?: () => void
+  onConfirm?: (id: string) => Promise<void> | void
   isSubmitting?: boolean
 }
 

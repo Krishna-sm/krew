@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useEmployeeDetail } from "../hooks/use-employee-detail"
 import type { EmployeeDetailScreenProps } from "../types"
 import { ArchiveEmployeeSheet } from "./archive-employee-sheet"
+import { DeleteEmployeeAlert } from "./delete-employee-alert"
 import { EditEmployeeSheet } from "./edit-employee-sheet"
 import { EmployeeActionMenu } from "./employee-action-menu"
 import { RestoreEmployeeAlert } from "./restore-employee-alert"
@@ -34,11 +35,14 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
     setEditOpen,
     archiveOpen,
     setArchiveOpen,
+    deleteAlertOpen,
+    setDeleteAlertOpen,
     restoreAlertOpen,
     setRestoreAlertOpen,
     handleBackPress,
     handleEditPress,
     handleArchivePress,
+    handleDeletePress,
     handleRestorePress,
     isLoading,
     error,
@@ -95,6 +99,7 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
               employee={employee}
               onEditPress={() => handleEditPress(employee)}
               onArchivePress={() => handleArchivePress(employee)}
+              onDeletePress={() => handleDeletePress(employee)}
               trigger={
                 <Header.Action
                   icon="DotsThreeVertical"
@@ -290,6 +295,13 @@ export function EmployeeDetailScreen(props: EmployeeDetailScreenProps) {
         onOpenChange={setArchiveOpen}
         employee={employee ?? null}
         onSuccess={() => void refetch()}
+      />
+
+      <DeleteEmployeeAlert
+        open={deleteAlertOpen}
+        onOpenChange={setDeleteAlertOpen}
+        employee={employee ?? null}
+        onSuccess={handleBackPress}
       />
 
       <EditEmployeeSheet

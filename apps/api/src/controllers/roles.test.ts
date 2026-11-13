@@ -280,7 +280,7 @@ describe("PATCH /api/roles/:id", () => {
 })
 
 describe("DELETE /api/roles/:id", () => {
-  it("is forbidden without roles.edit", async () => {
+  it("is forbidden without roles.delete", async () => {
     const res = await t.request(
       admin,
       "DELETE",
@@ -288,6 +288,10 @@ describe("DELETE /api/roles/:id", () => {
     )
 
     expect(res.status).toBe(403)
+    expect(await res.json()).toEqual({
+      code: "FORBIDDEN",
+      message: "Missing permission: roles.delete",
+    })
   })
 
   it("refuses to delete the locked role", async () => {

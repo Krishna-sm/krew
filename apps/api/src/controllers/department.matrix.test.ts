@@ -24,6 +24,7 @@ type Route =
   | "transfer"
   | "archive"
   | "unarchive"
+  | "delete"
 
 const EVERY_ROUTE: Record<Route, number> = {
   list: 200,
@@ -36,6 +37,7 @@ const EVERY_ROUTE: Record<Route, number> = {
   transfer: 200,
   archive: 200,
   unarchive: 200,
+  delete: 200,
 }
 
 const VIEW_ONLY: Record<Route, number> = {
@@ -45,6 +47,7 @@ const VIEW_ONLY: Record<Route, number> = {
   transfer: 403,
   archive: 403,
   unarchive: 403,
+  delete: 403,
 }
 
 const createDepartment = async (code: string) => {
@@ -76,6 +79,7 @@ const statusOfEveryRoute = async (
   const id = await createDepartment(`MX${tag}`)
   const empty = await createDepartment(`EM${tag}`)
   const archived = await createArchivedDepartment(`AR${tag}`)
+  const toDelete = await createDepartment(`DL${tag}`)
   const status = async (method: string, path: string, body?: unknown) =>
     (await t.request(cookie, method, `/api/departments${path}`, body)).status
 
@@ -95,6 +99,7 @@ const statusOfEveryRoute = async (
       remark: `Done ${tag}`,
     }),
     unarchive: await status("POST", `/${archived}/unarchive`),
+    delete: await status("DELETE", `/${toDelete}`),
   }
 }
 

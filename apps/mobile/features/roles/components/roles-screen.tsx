@@ -42,6 +42,7 @@ export function RolesScreen({
     deleteAlertOpen,
     setDeleteAlertOpen,
     canEditRoles,
+    canDeleteRoles,
     handleCreatePress,
     handleRolePress,
     handleEditPress,
@@ -62,7 +63,7 @@ export function RolesScreen({
       role={item}
       onPress={() => handleRolePress(item)}
       onEditPress={canEditRoles ? handleEditPress : undefined}
-      onDeletePress={canEditRoles ? handleDeletePress : undefined}
+      onDeletePress={canDeleteRoles ? handleDeletePress : undefined}
     />
   )
 

@@ -9,19 +9,27 @@ export interface UseDepartmentsScreenOptions {
   onDepartmentPress?: (department: DepartmentSummaryResponse) => void
   onEditPress?: (department: DepartmentSummaryResponse) => void
   onArchivePress?: (department: DepartmentSummaryResponse) => void
+  onDeletePress?: (department: DepartmentSummaryResponse) => void
   onRestorePress?: (department: DepartmentSummaryResponse) => void
 }
 
 export function useDepartmentsScreen(
   options: UseDepartmentsScreenOptions = {}
 ) {
-  const { onCreatePress, onEditPress, onArchivePress, onRestorePress } = options
+  const {
+    onCreatePress,
+    onEditPress,
+    onArchivePress,
+    onDeletePress,
+    onRestorePress,
+  } = options
 
   const { t } = useT()
 
   const [createOpen, setCreateOpen] = React.useState(false)
   const [editOpen, setEditOpen] = React.useState(false)
   const [archiveOpen, setArchiveOpen] = React.useState(false)
+  const [deleteAlertOpen, setDeleteAlertOpen] = React.useState(false)
   const [restoreAlertOpen, setRestoreAlertOpen] = React.useState(false)
   const [filterOpen, setFilterOpen] = React.useState(false)
   const [selectedDepartment, setSelectedDepartment] =
@@ -85,6 +93,18 @@ export function useDepartmentsScreen(
     [onArchivePress]
   )
 
+  const handleDeletePress = React.useCallback(
+    (department: DepartmentSummaryResponse) => {
+      setSelectedDepartment(department)
+      if (onDeletePress) {
+        onDeletePress(department)
+      } else {
+        setDeleteAlertOpen(true)
+      }
+    },
+    [onDeletePress]
+  )
+
   const handleRestorePress = React.useCallback(
     (department: DepartmentSummaryResponse) => {
       setSelectedDepartment(department)
@@ -134,6 +154,8 @@ export function useDepartmentsScreen(
     setEditOpen,
     archiveOpen,
     setArchiveOpen,
+    deleteAlertOpen,
+    setDeleteAlertOpen,
     restoreAlertOpen,
     setRestoreAlertOpen,
     filterOpen,
@@ -155,6 +177,7 @@ export function useDepartmentsScreen(
     handleCreatePress,
     handleEditPress,
     handleArchivePress,
+    handleDeletePress,
     handleRestorePress,
     departments,
     isLoading,

@@ -219,6 +219,28 @@ export class DesignationService {
     )
   }
 
+  async deleteDesignation(id: string): Promise<DesignationRecord> {
+    const current = await this.designations.findById(id)
+    if (!current) {
+      throw new NotFoundError(
+        "DESIGNATION_NOT_FOUND",
+        `Designation with id "${id}" was not found`,
+        { id }
+      )
+    }
+
+    const memberCount = await this.designations.countAllMembers(id)
+    if (memberCount > 0) {
+      throw new ConflictError(
+        "DESIGNATION_HAS_MEMBERS",
+        `Cannot delete designation with ${memberCount} employee(s). Reassign them first.`,
+        { id, memberCount }
+      )
+    }
+
+    return this.designations.delete(id)
+  }
+
   async unarchiveDesignation(id: string): Promise<DesignationRecord> {
     const current = await this.designations.findById(id)
     if (!current) {

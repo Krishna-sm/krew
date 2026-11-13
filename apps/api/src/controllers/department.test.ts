@@ -386,6 +386,46 @@ describe("Department API", () => {
     })
   })
 
+  describe("delete", () => {
+    it("deletes an empty department (200)", async () => {
+      const created = await createDepartment("Archival Dept", "ARCH1")
+
+      const res = await api.api.departments[":id"].$delete({
+        param: { id: created.id },
+      })
+
+      expect(res.status).toBe(200)
+      expect(departmentResponseSchema.parse(await res.json()).id).toBe(
+        created.id
+      )
+
+      const getRes = await api.api.departments[":id"].$get({
+        param: { id: created.id },
+      })
+      expect(getRes.status).toBe(404)
+    })
+
+    it("returns 404 for an unknown department", async () => {
+      const res = await api.api.departments[":id"].$delete({
+        param: { id: "00000000-0000-4000-8000-0000000000ff" },
+      })
+
+      expect(res.status).toBe(404)
+    })
+
+    it("rejects a non-uuid id (400)", async () => {
+      const res = await api.api.departments[":id"].$delete({
+        param: { id: "not-a-uuid" },
+      })
+
+      expect(res.status).toBe(400)
+      expect(errorBody.parse(await res.json())).toMatchObject({
+        code: "INVALID_INPUT",
+        details: { target: "param" },
+      })
+    })
+  })
+
   describe("request body", () => {
     it("rejects malformed JSON (400)", async () => {
       const res = await api.api.departments.$post(

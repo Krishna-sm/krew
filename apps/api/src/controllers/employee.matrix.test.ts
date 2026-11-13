@@ -258,3 +258,69 @@ describe("POST /api/employees/:id/archive permission matrix", () => {
     expect(res.status).toBe(403)
   })
 })
+
+describe("DELETE /api/employees/:id permission matrix", () => {
+  it("allows super_admin (200)", async () => {
+    const superAdminCookie = await t.signInSuperAdmin()
+    const createRes = await attemptCreateEmployee(superAdminCookie, "8860")
+    const employee = (await createRes.json()) as { id: string }
+
+    const res = await t.request(
+      superAdminCookie,
+      "DELETE",
+      `/api/employees/${employee.id}`
+    )
+    expect(res.status).toBe(200)
+  })
+
+  it("allows admin (200)", async () => {
+    const superAdminCookie = await t.signInSuperAdmin()
+    const createRes = await attemptCreateEmployee(superAdminCookie, "8861")
+    const employee = (await createRes.json()) as { id: string }
+
+    const { cookie: adminCookie } = await t.userWithRole(
+      ROLE_IDS.admin,
+      "+919876548871"
+    )
+    const res = await t.request(
+      adminCookie,
+      "DELETE",
+      `/api/employees/${employee.id}`
+    )
+    expect(res.status).toBe(200)
+  })
+
+  it("denies manager with 403", async () => {
+    const superAdminCookie = await t.signInSuperAdmin()
+    const createRes = await attemptCreateEmployee(superAdminCookie, "8862")
+    const employee = (await createRes.json()) as { id: string }
+
+    const { cookie: managerCookie } = await t.userWithRole(
+      ROLE_IDS.manager,
+      "+919876548872"
+    )
+    const res = await t.request(
+      managerCookie,
+      "DELETE",
+      `/api/employees/${employee.id}`
+    )
+    expect(res.status).toBe(403)
+  })
+
+  it("denies employee with 403", async () => {
+    const superAdminCookie = await t.signInSuperAdmin()
+    const createRes = await attemptCreateEmployee(superAdminCookie, "8863")
+    const employee = (await createRes.json()) as { id: string }
+
+    const { cookie: employeeCookie } = await t.userWithRole(
+      ROLE_IDS.employee,
+      "+919876548873"
+    )
+    const res = await t.request(
+      employeeCookie,
+      "DELETE",
+      `/api/employees/${employee.id}`
+    )
+    expect(res.status).toBe(403)
+  })
+})

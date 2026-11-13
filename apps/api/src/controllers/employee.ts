@@ -83,3 +83,16 @@ export const createEmployeeRoutes = (services: Services) =>
         return c.json({ success: true as const }, 200)
       }
     )
+    .delete(
+      "/:id",
+      withPolicy("employees", "delete"),
+      validate("param", employeeIdParamSchema),
+      async (c) => {
+        const id = c.req.valid("param").id
+        const { actor } = c.var
+        return c.json(
+          await services.users.deleteEmployee(id, actor.userId),
+          200
+        )
+      }
+    )

@@ -23,6 +23,7 @@ export interface DepartmentsScreenProps {
   onDepartmentPress?: (department: DepartmentSummaryResponse) => void
   onEditPress?: (department: DepartmentSummaryResponse) => void
   onArchivePress?: (department: DepartmentSummaryResponse) => void
+  onDeletePress?: (department: DepartmentSummaryResponse) => void
   onRestorePress?: (department: DepartmentSummaryResponse) => void
 }
 
@@ -31,7 +32,17 @@ export interface DepartmentCardProps {
   onPress?: (department: DepartmentSummaryResponse) => void
   onEditPress?: (department: DepartmentSummaryResponse) => void
   onArchivePress?: (department: DepartmentSummaryResponse) => void
+  onDeletePress?: (department: DepartmentSummaryResponse) => void
   onRestorePress?: (department: DepartmentSummaryResponse) => void
+}
+
+export interface DeleteDepartmentAlertProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  department: DepartmentSummaryResponse | null
+  onSuccess?: () => void
+  onConfirm?: (id: string) => Promise<void> | void
+  isSubmitting?: boolean
 }
 
 export interface DepartmentFilterSheetProps {

@@ -224,6 +224,29 @@ export class UserService {
     await this.users.deleteUserSessions(id)
   }
 
+  async deleteEmployee(id: string, callerId: string): Promise<EmployeeRecord> {
+    if (id === callerId) {
+      throw new ConflictError(
+        "CANNOT_DELETE_SELF",
+        "You cannot delete your own account",
+        { employeeId: id }
+      )
+    }
+
+    const employee = await this.getEmployeeById(id)
+
+    const role = await this.users.findRoleById(employee.roleId)
+    if (role?.locked || employee.roleId === ROLE_IDS.superAdmin) {
+      throw new ConflictError(
+        "CANNOT_DELETE_SUPER_ADMIN",
+        "The super admin cannot be deleted",
+        { employeeId: id }
+      )
+    }
+
+    return this.users.delete(id)
+  }
+
   async unarchiveEmployee(id: string): Promise<void> {
     const employee = await this.getEmployeeById(id)
 

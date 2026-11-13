@@ -10,6 +10,7 @@ export interface DesignationActionMenuProps {
   designation: DesignationSummaryResponse | null
   onEditPress?: (designation: DesignationSummaryResponse) => void
   onArchivePress?: (designation: DesignationSummaryResponse) => void
+  onDeletePress?: (designation: DesignationSummaryResponse) => void
   trigger?: React.ReactNode
   testID?: string
 }
@@ -18,6 +19,7 @@ export function DesignationActionMenu({
   designation,
   onEditPress,
   onArchivePress,
+  onDeletePress,
   trigger,
   testID = designation
     ? `designation-actions-${designation.id}`
@@ -65,6 +67,17 @@ export function DesignationActionMenu({
             testID="designation-action-archive"
           >
             <Menu.ItemLabel>{t("common.actions.archive")}</Menu.ItemLabel>
+          </Menu.Item>
+        </HasPermission>
+
+        <HasPermission resource="designations" action="delete" fallback={null}>
+          <Menu.Item
+            icon="Trash"
+            variant="destructive"
+            onPress={() => onDeletePress?.(designation)}
+            testID="designation-action-delete"
+          >
+            <Menu.ItemLabel>{t("common.actions.delete")}</Menu.ItemLabel>
           </Menu.Item>
         </HasPermission>
       </Menu.Content>

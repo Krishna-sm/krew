@@ -13,6 +13,7 @@ export function DepartmentCard({
   onPress,
   onEditPress,
   onArchivePress,
+  onDeletePress,
   onRestorePress,
 }: DepartmentCardProps) {
   const { t } = useT()
@@ -97,6 +98,9 @@ export function DepartmentCard({
             }
             onArchivePress={
               onArchivePress ? () => onArchivePress(department) : undefined
+            }
+            onDeletePress={
+              onDeletePress ? () => onDeletePress(department) : undefined
             }
           />
         )}

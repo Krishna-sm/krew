@@ -10,6 +10,7 @@ export interface DepartmentActionMenuProps {
   department: DepartmentSummaryResponse | null
   onEditPress?: (department: DepartmentSummaryResponse) => void
   onArchivePress?: (department: DepartmentSummaryResponse) => void
+  onDeletePress?: (department: DepartmentSummaryResponse) => void
   trigger?: React.ReactNode
   testID?: string
 }
@@ -18,6 +19,7 @@ export function DepartmentActionMenu({
   department,
   onEditPress,
   onArchivePress,
+  onDeletePress,
   trigger,
   testID = department
     ? `department-actions-${department.id}`
@@ -65,6 +67,17 @@ export function DepartmentActionMenu({
             testID="department-action-archive"
           >
             <Menu.ItemLabel>{t("common.actions.archive")}</Menu.ItemLabel>
+          </Menu.Item>
+        </HasPermission>
+
+        <HasPermission resource="departments" action="delete" fallback={null}>
+          <Menu.Item
+            icon="Trash"
+            variant="destructive"
+            onPress={() => onDeletePress?.(department)}
+            testID="department-action-delete"
+          >
+            <Menu.ItemLabel>{t("common.actions.delete")}</Menu.ItemLabel>
           </Menu.Item>
         </HasPermission>
       </Menu.Content>

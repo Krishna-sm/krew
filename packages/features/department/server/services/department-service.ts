@@ -200,6 +200,28 @@ export class DepartmentService {
     await this.departments.archive(id, remark)
   }
 
+  async deleteDepartment(id: string): Promise<DepartmentRecord> {
+    const current = await this.departments.findById(id)
+    if (!current) {
+      throw new NotFoundError(
+        "DEPARTMENT_NOT_FOUND",
+        `Department with id "${id}" was not found`,
+        { id }
+      )
+    }
+
+    const memberCount = await this.departments.countAllMembers(id)
+    if (memberCount > 0) {
+      throw new ConflictError(
+        "DEPARTMENT_HAS_MEMBERS",
+        `Cannot delete department with ${memberCount} member(s). Reassign them first.`,
+        { id, memberCount }
+      )
+    }
+
+    return this.departments.delete(id)
+  }
+
   async unarchiveDepartment(id: string): Promise<DepartmentRecord> {
     const current = await this.departments.findById(id)
     if (!current) {

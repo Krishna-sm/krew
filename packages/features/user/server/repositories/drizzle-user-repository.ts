@@ -5,7 +5,16 @@ import type {
   UpdateEmployeeOutput,
 } from "@krew/contracts-employee"
 import type { Database } from "@krew/db"
-import { department, designation, role, session, user } from "@krew/db/schema"
+import {
+  account,
+  department,
+  designation,
+  employeeDayOverride,
+  employeeWeeklySchedule,
+  role,
+  session,
+  user,
+} from "@krew/db/schema"
 import { ConflictError, NotFoundError } from "@krew/infra/errors"
 import { buildRowPatch } from "@krew/infra/validation"
 import {
@@ -422,5 +431,28 @@ export class DrizzleUserRepository implements IUserRepository {
 
   async deleteUserSessions(userId: string): Promise<void> {
     await this.db.delete(session).where(eq(session.userId, userId))
+  }
+
+  async delete(id: string): Promise<EmployeeRecord> {
+    return this.db.transaction(async (tx) => {
+      await tx
+        .update(department)
+        .set({ leadId: null })
+        .where(eq(department.leadId, id))
+
+      await tx
+        .delete(employeeDayOverride)
+        .where(eq(employeeDayOverride.userId, id))
+      await tx
+        .delete(employeeWeeklySchedule)
+        .where(eq(employeeWeeklySchedule.userId, id))
+
+      await tx.delete(session).where(eq(session.userId, id))
+      await tx.delete(account).where(eq(account.userId, id))
+
+      const [deleted] = await tx.delete(user).where(eq(user.id, id)).returning()
+
+      return deleted!
+    })
   }
 }

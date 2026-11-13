@@ -158,6 +158,17 @@ class InMemoryDepartmentRepository implements IDepartmentRepository {
     return this.membersByDepartment.get(departmentId)?.length ?? 0
   }
 
+  async countAllMembers(departmentId: string): Promise<number> {
+    return this.membersByDepartment.get(departmentId)?.length ?? 0
+  }
+
+  async delete(id: string): Promise<DepartmentRecord> {
+    const idx = this.departments.findIndex((d) => d.id === id)
+    if (idx === -1) throw new Error("Department not found")
+    const [deleted] = this.departments.splice(idx, 1)
+    return deleted!
+  }
+
   async findMembers(departmentId: string): Promise<DepartmentMember[]> {
     return this.membersByDepartment.get(departmentId) ?? []
   }
@@ -423,6 +434,46 @@ describe("DepartmentService", () => {
       await expect(
         service.getDepartmentBySlug("non-existent-slug")
       ).rejects.toThrow(NotFoundError)
+    })
+  })
+
+  describe("deleteDepartment", () => {
+    it("deletes a department and returns the deleted document", async () => {
+      const dept = await service.createDepartment({
+        name: "Security Ops",
+        code: "SECOPS",
+      })
+
+      const deleted = await service.deleteDepartment(dept.id)
+      expect(deleted.id).toBe(dept.id)
+      expect(deleted.name).toBe("Security Ops")
+      expect(repo.departments).toHaveLength(0)
+    })
+
+    it("throws NotFoundError if department does not exist", async () => {
+      await expect(
+        service.deleteDepartment("00000000-0000-4000-8000-0000000000ff")
+      ).rejects.toThrow(NotFoundError)
+    })
+
+    it("throws ConflictError if members still belong to the department", async () => {
+      const dept = await service.createDepartment({
+        name: "Infrastructure",
+        code: "INFRA",
+      })
+      repo.membersByDepartment.set(dept.id, [
+        {
+          id: "u-1",
+          name: "Alice",
+          email: "alice@krew.test",
+          image: null,
+          role: "employee",
+        },
+      ])
+
+      await expect(service.deleteDepartment(dept.id)).rejects.toThrow(
+        ConflictError
+      )
     })
   })
 

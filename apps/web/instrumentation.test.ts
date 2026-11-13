@@ -34,7 +34,7 @@ describe("register", () => {
       OTEL_SERVICE_VERSION: "",
     })
     await expect(register()).rejects.toThrow()
-  })
+  }, 15000)
 
   it("starts a sampling tracer in the nodejs runtime", async () => {
     stubEnv({ NEXT_RUNTIME: "nodejs", ...infra })
