@@ -4,6 +4,10 @@ import { Redirect, Stack } from "expo-router"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+vi.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 44, bottom: 34, left: 0, right: 0 }),
+}))
+
 // Mock expo-router
 const mockRouter = {
   push: vi.fn(),
@@ -59,10 +63,10 @@ describe("Session Gate ((main)/_layout)", () => {
     vi.clearAllMocks()
   })
 
-  it("renders loading indicator while session check is in flight", () => {
+  it("renders loading skeleton while session check is in flight", () => {
     mockSession = { data: null, isPending: true }
     const element = MainLayout()
-    expect(element.props.testID).toBe("main-loading-indicator")
+    expect(element.props.testID).toBe("main-loading-skeleton")
   })
 
   it("redirects to /login when there is no active session", () => {
