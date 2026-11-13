@@ -206,6 +206,10 @@ export function DesignationsScreen({
     )
   }
 
+  const searchPlaceholder = t("common.search.placeholder", {
+    resource: t("designation.pluralName"),
+  })
+
   return (
     <View testID="designations-screen" className="flex-1 bg-bg">
       <Header topInset={insets.top} background="none">
@@ -224,9 +228,10 @@ export function DesignationsScreen({
           value={search}
           onChangeText={setSearch}
           onClear={() => setSearch("")}
-          placeholder={t("designation.searchPlaceholder")}
-          accessibilityLabel={t("designation.searchPlaceholder")}
+          placeholder={searchPlaceholder}
+          accessibilityLabel={searchPlaceholder}
           clearLabel={t("common.search.clear")}
+          resultsLabel={t("common.search.resultsFor", { query: search.trim() })}
           testID="designations-search"
         />
       </View>

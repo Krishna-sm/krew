@@ -2,6 +2,7 @@
   "title": "Departments",
   "subtitle": "Manage company departments, track leads, and oversee member headcount.",
   "searchPlaceholder": "Search departments...",
+  "pluralName": "departments",
   "status": {
     "active": "Active",
     "archived": "Archived"

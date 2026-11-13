@@ -2,6 +2,7 @@
   "title": "पद (Designations)",
   "subtitle": "संगठन-व्यापी पद और कर्मचारियों के पदनाम प्रबंधित करें।",
   "searchPlaceholder": "पद खोजें...",
+  "pluralName": "पद",
   "status": {
     "active": "सक्रिय",
     "archived": "संग्रहीत"

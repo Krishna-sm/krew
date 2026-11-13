@@ -92,6 +92,10 @@ export function EmployeesScreen({
     !isLoading && !error && employees.length === 0 && !hasFilters
   const showToolbar = !error && !isZeroRecordsUnfiltered
 
+  const searchPlaceholder = t("common.search.placeholder", {
+    resource: t("employee.pluralName"),
+  })
+
   return (
     <View testID="employees-screen" className="flex-1 bg-bg">
       <Header topInset={insets.top} background="none">
@@ -123,9 +127,12 @@ export function EmployeesScreen({
             value={search}
             onChangeText={setSearch}
             onClear={() => setSearch("")}
-            placeholder={t("employee.searchPlaceholder")}
-            accessibilityLabel={t("employee.searchPlaceholder")}
+            placeholder={searchPlaceholder}
+            accessibilityLabel={searchPlaceholder}
             clearLabel={t("common.search.clear")}
+            resultsLabel={t("common.search.resultsFor", {
+              query: search.trim(),
+            })}
             testID="employees-search"
           />
         </View>

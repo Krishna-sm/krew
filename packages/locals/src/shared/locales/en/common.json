@@ -41,7 +41,9 @@
     "disabled": "Disabled"
   },
   "search": {
-    "clear": "Clear search"
+    "clear": "Clear search",
+    "placeholder": "Search {{resource}}",
+    "resultsFor": "Search results for \"{{query}}\""
   },
   "language": {
     "english": "English",
