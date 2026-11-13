@@ -7,9 +7,7 @@ import type {
   UpdateDesignationInput,
 } from "@krew/contracts-designation"
 import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
-import { useT } from "@krew/locals/client"
 import type { DataTableLoadMore } from "@krew/ui/components/data-table"
-import { Search } from "@krew/ui/components/search"
 import * as React from "react"
 import { ArchiveDesignationDialog } from "./archive-designation-dialog"
 import { CreateDesignationModal } from "./create-designation-modal"
@@ -78,7 +76,6 @@ export function DesignationListView({
   isUpdating = false,
   isArchiving = false,
 }: DesignationListViewProps) {
-  const { t } = useT()
   const [isCreateOpen, setIsCreateOpen] = React.useState(false)
   const [editingDesignation, setEditingDesignation] =
     React.useState<DesignationSummaryResponse | null>(null)
@@ -93,23 +90,17 @@ export function DesignationListView({
 
   return (
     <div className="flex bg-surface flex-col gap-6 w-full max-w-7xl mx-auto py-6 px-4 sm:px-6">
-      <DesignationHeader onAddClick={() => setIsCreateOpen(true)} />
+      <DesignationHeader
+        searchQuery={searchQuery}
+        onSearchChange={onSearchChange}
+        onAddClick={() => setIsCreateOpen(true)}
+      />
 
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="w-fit">
-          <DesignationStatusTabs
-            value={statusTab}
-            onValueChange={onStatusTabChange}
-            variant="switcher"
-          />
-        </div>
-        <Search
-          placeholder={t("designation.searchPlaceholder")}
-          value={searchQuery}
-          onChange={(e) => onSearchChange(e.target.value)}
-          onClear={() => onSearchChange("")}
-          clearLabel={t("designation.actions.clearSearch")}
-          wrapperClassName="md:w-96"
+      <div className="w-fit">
+        <DesignationStatusTabs
+          value={statusTab}
+          onValueChange={onStatusTabChange}
+          variant="switcher"
         />
       </div>
 
