@@ -17,6 +17,18 @@
         "object": "RN",
         "property": "Alert",
         "message": "Import Alert from '@krew/ui-native/components/alert' instead of Alert from 'react-native'."
+      },
+      {
+        "property": "toLocaleDateString",
+        "message": "Do not use Date.prototype.toLocaleDateString(). Use formatDisplayDate from '@krew/infra/date'."
+      },
+      {
+        "property": "toLocaleTimeString",
+        "message": "Do not use Date.prototype.toLocaleTimeString(). Use formatDisplayTime from '@krew/infra/date'."
+      },
+      {
+        "property": "toLocaleString",
+        "message": "Do not use Date.prototype.toLocaleString(). Use formatDisplayDateTime from '@krew/infra/date'."
       }
     ]
   }

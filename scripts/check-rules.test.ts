@@ -253,4 +253,56 @@ describe("Architectural AST Rules (check-rules)", () => {
       ).toEqual([])
     })
   })
+
+  describe("krew/no-direct-date-fns", () => {
+    it("flags direct date-fns import outside packages/infra/src/date", () => {
+      const v = lintSource(
+        "apps/web/component.tsx",
+        'import { format } from "date-fns"'
+      )
+      expect(v.some((x) => x.rule === "krew/no-direct-date-fns")).toBe(true)
+    })
+
+    it("flags subpath date-fns import outside packages/infra/src/date", () => {
+      const v = lintSource(
+        "apps/mobile/component.tsx",
+        'import format from "date-fns/format"'
+      )
+      expect(v.some((x) => x.rule === "krew/no-direct-date-fns")).toBe(true)
+    })
+
+    it("allows date-fns import inside packages/infra/src/date", () => {
+      const v = lintSource(
+        "packages/infra/src/date/time.ts",
+        'import { format } from "date-fns"'
+      )
+      expect(v.some((x) => x.rule === "krew/no-direct-date-fns")).toBe(false)
+    })
+  })
+
+  describe("krew/no-raw-date-methods", () => {
+    it("flags toLocaleDateString()", () => {
+      const v = lintSource(
+        "apps/web/page.tsx",
+        "const s = new Date().toLocaleDateString()"
+      )
+      expect(v.some((x) => x.rule === "krew/no-raw-date-methods")).toBe(true)
+    })
+
+    it("flags toLocaleTimeString()", () => {
+      const v = lintSource(
+        "apps/mobile/screen.tsx",
+        "const s = new Date().toLocaleTimeString()"
+      )
+      expect(v.some((x) => x.rule === "krew/no-raw-date-methods")).toBe(true)
+    })
+
+    it("flags toLocaleString()", () => {
+      const v = lintSource(
+        "apps/web/page.tsx",
+        "const s = new Date().toLocaleString()"
+      )
+      expect(v.some((x) => x.rule === "krew/no-raw-date-methods")).toBe(true)
+    })
+  })
 })
