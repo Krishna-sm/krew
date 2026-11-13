@@ -60,6 +60,11 @@
     "remarkPlaceholder": "e.g. Restructured into Product Engineering team...",
     "remarkDescription": "Provide an audit note explaining why this department is being archived."
   },
+  "delete": {
+    "title": "Delete Department",
+    "description": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+    "hasMembersWarning": "This department currently has {{count}} assigned member(s). Reassign all members before deleting."
+  },
   "transfer": {
     "title": "Transfer Department Members",
     "description": "Reassign all members from {{name}} to another active department.",
@@ -88,6 +93,8 @@
     "updateFailed": "Failed to update department.",
     "archived": "Department archived successfully.",
     "archiveFailed": "Failed to archive department.",
+    "deleted": "Department deleted successfully.",
+    "deleteFailed": "Failed to delete department.",
     "unarchived": "Department restored successfully.",
     "unarchiveFailed": "Failed to restore department.",
     "transferred": "Department members transferred successfully.",

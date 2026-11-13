@@ -288,4 +288,44 @@ describe("Designation API", () => {
       })
     })
   })
+
+  describe("delete", () => {
+    it("deletes an empty designation (200)", async () => {
+      const created = await createDesignation("Disposable Role")
+
+      const res = await api.api.designations[":id"].$delete({
+        param: { id: created.id },
+      })
+
+      expect(res.status).toBe(200)
+      expect(designationResponseSchema.parse(await res.json()).id).toBe(
+        created.id
+      )
+
+      const getRes = await api.api.designations[":id"].$get({
+        param: { id: created.id },
+      })
+      expect(getRes.status).toBe(404)
+    })
+
+    it("returns 404 for an unknown designation", async () => {
+      const res = await api.api.designations[":id"].$delete({
+        param: { id: "00000000-0000-4000-8000-0000000000ff" },
+      })
+
+      expect(res.status).toBe(404)
+    })
+
+    it("rejects a non-uuid id (400)", async () => {
+      const res = await api.api.designations[":id"].$delete({
+        param: { id: "not-a-uuid" },
+      })
+
+      expect(res.status).toBe(400)
+      expect(errorBody.parse(await res.json())).toMatchObject({
+        code: "INVALID_INPUT",
+        details: { target: "param" },
+      })
+    })
+  })
 })

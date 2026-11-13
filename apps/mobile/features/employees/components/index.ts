@@ -1,5 +1,6 @@
 export * from "./archive-employee-sheet"
 export * from "./create-employee-sheet"
+export * from "./delete-employee-alert"
 export * from "./edit-employee-sheet"
 export * from "./employee-action-menu"
 export * from "./employee-card"

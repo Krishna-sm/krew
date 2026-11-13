@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useDesignationsScreen } from "../hooks/use-designations-screen"
 import { ArchiveDesignationSheet } from "./archive-designation-sheet"
 import { CreateDesignationSheet } from "./create-designation-sheet"
+import { DeleteDesignationAlert } from "./delete-designation-alert"
 import { DesignationActionMenu } from "./designation-action-menu"
 import { DesignationFormSheet } from "./designation-form-sheet"
 import { RestoreDesignationAlert } from "./restore-designation-alert"
@@ -29,6 +30,7 @@ export interface DesignationsScreenProps {
   onDesignationPress?: (designation: DesignationSummaryResponse) => void
   onEditPress?: (designation: DesignationSummaryResponse) => void
   onArchivePress?: (designation: DesignationSummaryResponse) => void
+  onDeletePress?: (designation: DesignationSummaryResponse) => void
   onRestorePress?: (designation: DesignationSummaryResponse) => void
 }
 
@@ -38,6 +40,7 @@ export function DesignationsScreen({
   onDesignationPress,
   onEditPress,
   onArchivePress,
+  onDeletePress,
   onRestorePress,
 }: DesignationsScreenProps) {
   const { t } = useT()
@@ -56,6 +59,8 @@ export function DesignationsScreen({
     setEditOpen,
     archiveOpen,
     setArchiveOpen,
+    deleteAlertOpen,
+    setDeleteAlertOpen,
     restoreAlertOpen,
     setRestoreAlertOpen,
     selectedDesignation,
@@ -69,6 +74,7 @@ export function DesignationsScreen({
     handleCreatePress,
     handleEditPress,
     handleArchivePress,
+    handleDeletePress,
     handleRestorePress,
     designations,
     allActiveDesignations,
@@ -83,6 +89,7 @@ export function DesignationsScreen({
     onDesignationPress,
     onEditPress,
     onArchivePress,
+    onDeletePress,
     onRestorePress,
   })
 
@@ -123,6 +130,7 @@ export function DesignationsScreen({
               testID={`designation-actions-${item.id}`}
               onEditPress={handleEditPress}
               onArchivePress={handleArchivePress}
+              onDeletePress={handleDeletePress}
             />
           )}
         </View>
@@ -358,6 +366,12 @@ export function DesignationsScreen({
         onOpenChange={setArchiveOpen}
         designation={selectedDesignation}
         allDesignations={allActiveDesignations}
+      />
+
+      <DeleteDesignationAlert
+        open={deleteAlertOpen}
+        onOpenChange={setDeleteAlertOpen}
+        designation={selectedDesignation}
       />
 
       <RestoreDesignationAlert

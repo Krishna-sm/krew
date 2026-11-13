@@ -96,3 +96,12 @@ export const createDesignationRoutes = (services: Services) =>
         return c.json({ success: true as const })
       }
     )
+    .delete(
+      "/:id",
+      withPolicy("designations", "delete"),
+      validate("param", designationIdParamSchema),
+      async (c) =>
+        c.json(
+          await services.designations.deleteDesignation(c.req.valid("param").id)
+        )
+    )

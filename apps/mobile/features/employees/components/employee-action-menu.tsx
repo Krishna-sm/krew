@@ -9,6 +9,7 @@ export function EmployeeActionMenu({
   employee,
   onEditPress,
   onArchivePress,
+  onDeletePress,
   trigger,
   testID = employee ? `employee-actions-${employee.id}` : "employee-actions",
 }: EmployeeActionMenuProps) {
@@ -55,6 +56,19 @@ export function EmployeeActionMenu({
               testID="employee-action-archive"
             >
               <Menu.ItemLabel>{t("common.actions.archive")}</Menu.ItemLabel>
+            </Menu.Item>
+          </HasPermission>
+        )}
+
+        {onDeletePress && (
+          <HasPermission resource="employees" action="delete" fallback={null}>
+            <Menu.Item
+              icon="Trash"
+              variant="destructive"
+              onPress={() => onDeletePress()}
+              testID="employee-action-delete"
+            >
+              <Menu.ItemLabel>{t("common.actions.delete")}</Menu.ItemLabel>
             </Menu.Item>
           </HasPermission>
         )}

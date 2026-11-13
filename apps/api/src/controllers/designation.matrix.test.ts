@@ -14,7 +14,14 @@ afterAll(async () => {
 })
 
 type Route =
-  "list" | "get" | "create" | "edit" | "transfer" | "archive" | "unarchive"
+  | "list"
+  | "get"
+  | "create"
+  | "edit"
+  | "transfer"
+  | "archive"
+  | "unarchive"
+  | "delete"
 
 const EVERY_ROUTE: Record<Route, number> = {
   list: 200,
@@ -24,6 +31,7 @@ const EVERY_ROUTE: Record<Route, number> = {
   transfer: 200,
   archive: 200,
   unarchive: 200,
+  delete: 200,
 }
 
 const VIEW_ONLY: Record<Route, number> = {
@@ -33,6 +41,7 @@ const VIEW_ONLY: Record<Route, number> = {
   transfer: 403,
   archive: 403,
   unarchive: 403,
+  delete: 403,
 }
 
 const createDesignation = async (name: string) => {
@@ -64,6 +73,7 @@ const statusOfEveryRoute = async (
   const id = await createDesignation(`Matrix Desig ${tag}`)
   const empty = await createDesignation(`Empty Desig ${tag}`)
   const archived = await createArchivedDesignation(`Archived Desig ${tag}`)
+  const toDelete = await createDesignation(`Delete Desig ${tag}`)
   const status = async (method: string, path: string, body?: unknown) =>
     (await t.request(cookie, method, `/api/designations${path}`, body)).status
 
@@ -80,6 +90,7 @@ const statusOfEveryRoute = async (
       remark: `Done ${tag}`,
     }),
     unarchive: await status("POST", `/${archived}/unarchive`),
+    delete: await status("DELETE", `/${toDelete}`),
   }
 }
 

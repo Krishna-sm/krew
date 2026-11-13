@@ -45,5 +45,6 @@ export interface IUserRepository {
   }>
   archive(id: string, remark?: string): Promise<void>
   unarchive(id: string): Promise<void>
+  delete(id: string): Promise<EmployeeRecord>
   deleteUserSessions(userId: string): Promise<void>
 }

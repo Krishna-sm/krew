@@ -57,6 +57,13 @@
       "when": 1794553390583,
       "tag": "0007_jittery_the_stranger",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794560000000,
+      "tag": "0008_seed_delete_policy",
+      "breakpoints": true
     }
   ]
 }

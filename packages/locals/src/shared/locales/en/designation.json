@@ -50,6 +50,11 @@
     "remarkPlaceholder": "e.g. Role consolidated into Senior Engineer...",
     "remarkDescription": "Optional note explaining the change."
   },
+  "delete": {
+    "title": "Delete Designation",
+    "description": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+    "hasMembersWarning": "This designation is currently held by {{count}} employee(s). Reassign all employees before deleting."
+  },
   "transfer": {
     "title": "Transfer Employees",
     "description": "Move employees to a new designation.",
@@ -82,6 +87,8 @@
     "updateFailed": "Failed to update designation.",
     "archived": "Designation archived successfully.",
     "archiveFailed": "Failed to archive designation.",
+    "deleted": "Designation deleted successfully.",
+    "deleteFailed": "Failed to delete designation.",
     "unarchived": "Designation restored successfully.",
     "unarchiveFailed": "Failed to restore designation.",
     "transferred": "Employees transferred successfully.",

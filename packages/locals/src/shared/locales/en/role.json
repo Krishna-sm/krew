@@ -53,6 +53,7 @@
       "create": "Create",
       "edit": "Edit",
       "archive": "Archive",
+      "delete": "Delete",
       "transfer_members": "Transfer Members"
     }
   },

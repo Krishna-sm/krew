@@ -26,6 +26,7 @@ export function useRolesScreen({
   const { t } = useT()
   const { hasPermission, isLoading: isPermissionsLoading } = usePermissions()
   const canEditRoles = hasPermission("roles", "edit")
+  const canDeleteRoles = hasPermission("roles", "delete")
 
   const {
     data: roles = [],
@@ -178,6 +179,7 @@ export function useRolesScreen({
     deleteAlertOpen,
     setDeleteAlertOpen,
     canEditRoles,
+    canDeleteRoles,
     handleCreatePress,
     handleRolePress,
     handleEditPress,

@@ -1,6 +1,7 @@
 export * from "./applied-filter-chips"
 export * from "./archive-department-sheet"
 export * from "./create-department-sheet"
+export * from "./delete-department-alert"
 export * from "./department-action-menu"
 export * from "./department-card"
 export * from "./department-filter-sheet"

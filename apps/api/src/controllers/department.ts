@@ -101,6 +101,15 @@ export const createDepartmentRoutes = (services: Services) =>
         return c.json({ success: true as const })
       }
     )
+    .delete(
+      "/:id",
+      withPolicy("departments", "delete"),
+      validate("param", departmentIdParamSchema),
+      async (c) =>
+        c.json(
+          await services.departments.deleteDepartment(c.req.valid("param").id)
+        )
+    )
     .get(
       "/:id/members",
       withPolicy("departments", "view"),

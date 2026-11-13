@@ -14,6 +14,7 @@ import type { EmployeeSummaryResponse, EmployeesScreenProps } from "../types"
 import { AppliedFilterChips } from "./applied-filter-chips"
 import { ArchiveEmployeeSheet } from "./archive-employee-sheet"
 import { CreateEmployeeSheet } from "./create-employee-sheet"
+import { DeleteEmployeeAlert } from "./delete-employee-alert"
 import { EditEmployeeSheet } from "./edit-employee-sheet"
 import { EmployeeCard } from "./employee-card"
 import { EmployeeFilterSheet } from "./employee-filter-sheet"
@@ -24,6 +25,7 @@ export function EmployeesScreen({
   onEmployeePress,
   onEditPress,
   onArchivePress,
+  onDeletePress,
   onRestorePress,
 }: EmployeesScreenProps) {
   const { t } = useT()
@@ -36,6 +38,8 @@ export function EmployeesScreen({
     setEditOpen,
     archiveOpen,
     setArchiveOpen,
+    deleteAlertOpen,
+    setDeleteAlertOpen,
     restoreAlertOpen,
     setRestoreAlertOpen,
     filterOpen,
@@ -56,6 +60,7 @@ export function EmployeesScreen({
     handleCreatePress,
     handleEditPress,
     handleArchivePress,
+    handleDeletePress,
     handleRestorePress,
     handleEndReached,
     employees,
@@ -69,6 +74,7 @@ export function EmployeesScreen({
     onEmployeePress,
     onEditPress,
     onArchivePress,
+    onDeletePress,
     onRestorePress,
   })
 
@@ -221,6 +227,7 @@ export function EmployeesScreen({
               onPress={handleCardPress}
               onEditPress={handleEditPress}
               onArchivePress={handleArchivePress}
+              onDeletePress={handleDeletePress}
               onRestorePress={handleRestorePress}
             />
           )}
@@ -282,6 +289,13 @@ export function EmployeesScreen({
       <ArchiveEmployeeSheet
         open={archiveOpen}
         onOpenChange={setArchiveOpen}
+        employee={selectedEmployee}
+        onSuccess={() => void refetch()}
+      />
+
+      <DeleteEmployeeAlert
+        open={deleteAlertOpen}
+        onOpenChange={setDeleteAlertOpen}
         employee={selectedEmployee}
         onSuccess={() => void refetch()}
       />

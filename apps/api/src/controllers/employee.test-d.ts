@@ -58,3 +58,7 @@ expectTypeOf<
 expectTypeOf<
   InferResponseType<Client[":id"]["unarchive"]["$post"], 200>
 >().toEqualTypeOf<UnarchiveEmployeeResponse>()
+
+expectTypeOf<
+  InferResponseType<Client[":id"]["$delete"], 200>
+>().toEqualTypeOf<EmployeeResponse>()

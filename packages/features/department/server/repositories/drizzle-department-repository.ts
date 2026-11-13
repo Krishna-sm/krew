@@ -275,6 +275,26 @@ export class DrizzleDepartmentRepository implements IDepartmentRepository {
     return Number(row?.count ?? 0)
   }
 
+  async countAllMembers(departmentId: string): Promise<number> {
+    const [row] = await this.db
+      .select({
+        count: sql<number>`count(*)::int`,
+      })
+      .from(user)
+      .where(eq(user.departmentId, departmentId))
+
+    return Number(row?.count ?? 0)
+  }
+
+  async delete(id: string): Promise<DepartmentRecord> {
+    const [row] = await this.db
+      .delete(department)
+      .where(eq(department.id, id))
+      .returning()
+
+    return row!
+  }
+
   async findMembers(departmentId: string): Promise<DepartmentMember[]> {
     const rows = await this.db
       .select({

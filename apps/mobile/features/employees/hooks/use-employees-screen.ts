@@ -11,6 +11,7 @@ export interface UseEmployeesScreenOptions {
   onEmployeePress?: (employee: EmployeeSummaryResponse) => void
   onEditPress?: (employee: EmployeeSummaryResponse) => void
   onArchivePress?: (employee: EmployeeSummaryResponse) => void
+  onDeletePress?: (employee: EmployeeSummaryResponse) => void
   onRestorePress?: (employee: EmployeeSummaryResponse) => void
 }
 
@@ -20,6 +21,7 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
     onEmployeePress,
     onEditPress,
     onArchivePress,
+    onDeletePress,
     onRestorePress,
   } = options
 
@@ -28,6 +30,7 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
   const [createOpen, setCreateOpen] = React.useState(false)
   const [editOpen, setEditOpen] = React.useState(false)
   const [archiveOpen, setArchiveOpen] = React.useState(false)
+  const [deleteAlertOpen, setDeleteAlertOpen] = React.useState(false)
   const [restoreAlertOpen, setRestoreAlertOpen] = React.useState(false)
   const [filterOpen, setFilterOpen] = React.useState(false)
   const [selectedEmployee, setSelectedEmployee] =
@@ -126,6 +129,18 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
     [onArchivePress]
   )
 
+  const handleDeletePress = React.useCallback(
+    (employee: EmployeeSummaryResponse) => {
+      setSelectedEmployee(employee)
+      if (onDeletePress) {
+        onDeletePress(employee)
+      } else {
+        setDeleteAlertOpen(true)
+      }
+    },
+    [onDeletePress]
+  )
+
   const handleRestorePress = React.useCallback(
     (employee: EmployeeSummaryResponse) => {
       setSelectedEmployee(employee)
@@ -220,6 +235,8 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
     setEditOpen,
     archiveOpen,
     setArchiveOpen,
+    deleteAlertOpen,
+    setDeleteAlertOpen,
     restoreAlertOpen,
     setRestoreAlertOpen,
     filterOpen,
@@ -243,6 +260,7 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
     handleEmployeePress,
     handleEditPress,
     handleArchivePress,
+    handleDeletePress,
     handleRestorePress,
     handleEndReached,
     employees,

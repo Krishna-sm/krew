@@ -10,6 +10,7 @@ export interface UseDesignationsScreenOptions {
   onDesignationPress?: (designation: DesignationSummaryResponse) => void
   onEditPress?: (designation: DesignationSummaryResponse) => void
   onArchivePress?: (designation: DesignationSummaryResponse) => void
+  onDeletePress?: (designation: DesignationSummaryResponse) => void
   onRestorePress?: (designation: DesignationSummaryResponse) => void
 }
 
@@ -22,12 +23,14 @@ export function useDesignationsScreen(
     onCreatePress,
     onEditPress,
     onArchivePress,
+    onDeletePress,
     onRestorePress,
   } = options
 
   const [createOpen, setCreateOpen] = React.useState(false)
   const [editOpen, setEditOpen] = React.useState(false)
   const [archiveOpen, setArchiveOpen] = React.useState(false)
+  const [deleteAlertOpen, setDeleteAlertOpen] = React.useState(false)
   const [restoreAlertOpen, setRestoreAlertOpen] = React.useState(false)
   const [selectedDesignation, setSelectedDesignation] =
     React.useState<DesignationSummaryResponse | null>(null)
@@ -103,6 +106,18 @@ export function useDesignationsScreen(
     [onArchivePress]
   )
 
+  const handleDeletePress = React.useCallback(
+    (designation: DesignationSummaryResponse) => {
+      setSelectedDesignation(designation)
+      if (onDeletePress) {
+        onDeletePress(designation)
+      } else {
+        setDeleteAlertOpen(true)
+      }
+    },
+    [onDeletePress]
+  )
+
   const handleRestorePress = React.useCallback(
     (designation: DesignationSummaryResponse) => {
       setSelectedDesignation(designation)
@@ -122,6 +137,8 @@ export function useDesignationsScreen(
     setEditOpen,
     archiveOpen,
     setArchiveOpen,
+    deleteAlertOpen,
+    setDeleteAlertOpen,
     restoreAlertOpen,
     setRestoreAlertOpen,
     selectedDesignation,
@@ -137,6 +154,7 @@ export function useDesignationsScreen(
     handleCreatePress,
     handleEditPress,
     handleArchivePress,
+    handleDeletePress,
     handleRestorePress,
     designations,
     allActiveDesignations,

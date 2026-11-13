@@ -15,6 +15,7 @@ export function EmployeeCard({
   onPress,
   onEditPress,
   onArchivePress,
+  onDeletePress,
   onRestorePress,
 }: EmployeeCardProps) {
   const { t } = useT()
@@ -107,6 +108,9 @@ export function EmployeeCard({
             onEditPress={onEditPress ? () => onEditPress(employee) : undefined}
             onArchivePress={
               onArchivePress ? () => onArchivePress(employee) : undefined
+            }
+            onDeletePress={
+              onDeletePress ? () => onDeletePress(employee) : undefined
             }
           />
         )}

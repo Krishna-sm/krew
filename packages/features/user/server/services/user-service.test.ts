@@ -56,6 +56,7 @@ const createMockRepo = (options?: {
   updateEmployeeResult?: EmployeeRecord
   archiveMock?: (id: string, remark?: string) => Promise<void>
   unarchiveMock?: (id: string) => Promise<void>
+  deleteMock?: (id: string) => Promise<EmployeeRecord>
   deleteSessionsMock?: (userId: string) => Promise<void>
 }): IUserRepository => ({
   findProfileById: async (id) =>
@@ -122,6 +123,8 @@ const createMockRepo = (options?: {
   },
   archive: options?.archiveMock ?? (async () => {}),
   unarchive: options?.unarchiveMock ?? (async () => {}),
+  delete:
+    options?.deleteMock ?? (async (id) => ({ ...mockEmployeeRecord, id })),
   deleteUserSessions: options?.deleteSessionsMock ?? (async () => {}),
 })
 
@@ -485,5 +488,70 @@ describe("UserService.unarchiveEmployee", () => {
 
     await service.unarchiveEmployee(mockEmployeeRecord.id)
     expect(unarchivedId).toBe(mockEmployeeRecord.id)
+  })
+
+  describe("UserService.deleteEmployee", () => {
+    it("rejects self deletion with CANNOT_DELETE_SELF", async () => {
+      const service = new UserService(createMockRepo())
+
+      await expect(
+        service.deleteEmployee(mockEmployeeRecord.id, mockEmployeeRecord.id)
+      ).rejects.toMatchObject({
+        code: "CANNOT_DELETE_SELF",
+        name: "ConflictError",
+      })
+    })
+
+    it("throws NotFoundError when employee does not exist", async () => {
+      const service = new UserService(createMockRepo({ employee: null }))
+
+      await expect(
+        service.deleteEmployee("missing-id", "caller-id")
+      ).rejects.toMatchObject({
+        code: "EMPLOYEE_NOT_FOUND",
+        name: "NotFoundError",
+      })
+    })
+
+    it("rejects deleting super admin with CANNOT_DELETE_SUPER_ADMIN", async () => {
+      const service = new UserService(
+        createMockRepo({
+          employee: {
+            ...mockEmployeeRecord,
+            roleId: "00000000-0000-4000-8000-000000000001",
+          },
+          role: {
+            id: "00000000-0000-4000-8000-000000000001",
+            locked: true,
+          },
+        })
+      )
+
+      await expect(
+        service.deleteEmployee(mockEmployeeRecord.id, "caller-id")
+      ).rejects.toMatchObject({
+        code: "CANNOT_DELETE_SUPER_ADMIN",
+        name: "ConflictError",
+      })
+    })
+
+    it("deletes employee successfully and returns deleted document", async () => {
+      let deletedId = ""
+      const service = new UserService(
+        createMockRepo({
+          deleteMock: async (id) => {
+            deletedId = id
+            return { ...mockEmployeeRecord, id }
+          },
+        })
+      )
+
+      const result = await service.deleteEmployee(
+        mockEmployeeRecord.id,
+        "caller-id"
+      )
+      expect(deletedId).toBe(mockEmployeeRecord.id)
+      expect(result.id).toBe(mockEmployeeRecord.id)
+    })
   })
 })

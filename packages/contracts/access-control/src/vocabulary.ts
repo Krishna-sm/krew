@@ -14,6 +14,7 @@ const departmentRulesSchema = z.strictObject({
   edit: scopes,
   archive: scopes,
   transfer_members: scopes,
+  delete: scopes,
 })
 
 const designationRulesSchema = z.strictObject({
@@ -21,11 +22,13 @@ const designationRulesSchema = z.strictObject({
   create: scopes,
   edit: scopes,
   archive: scopes,
+  delete: scopes,
 })
 
 const roleRulesSchema = z.strictObject({
   view: scopes,
   edit: scopes,
+  delete: scopes,
 })
 
 const employeeRulesSchema = z.strictObject({
@@ -33,6 +36,7 @@ const employeeRulesSchema = z.strictObject({
   create: scopes,
   edit: scopes,
   archive: scopes,
+  delete: scopes,
 })
 
 export const ruleSetSchema = z.strictObject({

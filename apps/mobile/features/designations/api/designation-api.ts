@@ -90,6 +90,15 @@ export function createDesignationApi(client: ApiClient = apiClient) {
       )
     },
 
+    async deleteDesignation(id: string): Promise<DesignationResponse> {
+      return apiResponse<DesignationResponse>(
+        client.api.designations[":id"].$delete({
+          param: { id },
+        }),
+        "delete designation"
+      )
+    },
+
     async transferMembers(
       input: BulkTransferMembersInput
     ): Promise<TransferMembersResponse> {

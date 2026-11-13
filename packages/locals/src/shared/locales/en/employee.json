@@ -91,6 +91,10 @@
     "remarkPlaceholder": "e.g. Resigned to pursue other opportunities...",
     "remarkDescription": "Optional note explaining why this employee is being archived."
   },
+  "delete": {
+    "title": "Delete Employee",
+    "description": "Are you sure you want to delete {{name}}? This action cannot be undone and will permanently remove their records."
+  },
   "restore": {
     "title": "Restore Employee",
     "description": "Are you sure you want to restore {{name}}? Their profile will be reactivated."
@@ -100,12 +104,16 @@
     "updated": "Employee \"{{name}}\" updated successfully.",
     "archived": "Employee \"{{name}}\" has been archived.",
     "archiveFailed": "Failed to archive employee.",
+    "deleted": "Employee \"{{name}}\" has been deleted.",
+    "deleteFailed": "Failed to delete employee.",
     "restored": "Employee \"{{name}}\" has been restored.",
     "restoreFailed": "Failed to restore employee."
   },
   "errors": {
     "cannotArchiveSelf": "You cannot archive your own account.",
     "cannotArchiveSuperAdmin": "The super admin account cannot be archived.",
+    "cannotDeleteSelf": "You cannot delete your own account.",
+    "cannotDeleteSuperAdmin": "The super admin account cannot be deleted.",
     "alreadyArchived": "This employee is already archived.",
     "notArchived": "This employee is not archived."
   },

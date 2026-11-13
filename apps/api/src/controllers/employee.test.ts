@@ -627,4 +627,53 @@ describe("POST /api/employees", () => {
     const unarchiveError = errorBody.parse(await secondUnarchiveRes.json())
     expect(unarchiveError.code).toBe("EMPLOYEE_NOT_ARCHIVED")
   })
+
+  describe("delete", () => {
+    it("deletes an employee and returns the deleted document (200)", async () => {
+      const createRes = await api.api.employees.$post({
+        json: {
+          name: "Delete Me",
+          phoneNumber: "+919876543919",
+          email: "delete.me@krew.test",
+          departmentId: validDepartmentId,
+          designationId: validDesignationId,
+          roleId: ROLE_IDS.employee,
+        },
+      })
+      expect(createRes.status).toBe(201)
+      const created = (await createRes.json()) as { id: string }
+
+      const delRes = await api.api.employees[":id"].$delete({
+        param: { id: created.id },
+      })
+      expect(delRes.status).toBe(200)
+      expect(employeeResponseSchema.parse(await delRes.json()).id).toBe(
+        created.id
+      )
+
+      const getRes = await api.api.employees[":id"].$get({
+        param: { id: created.id },
+      })
+      expect(getRes.status).toBe(404)
+    })
+
+    it("refuses self-deletion with 409 CANNOT_DELETE_SELF", async () => {
+      const meRes = await api.api.me.$get()
+      const me = (await meRes.json()) as { id: string }
+
+      const delRes = await api.api.employees[":id"].$delete({
+        param: { id: me.id },
+      })
+      expect(delRes.status).toBe(409)
+      const err = errorBody.parse(await delRes.json())
+      expect(err.code).toBe("CANNOT_DELETE_SELF")
+    })
+
+    it("returns 404 for unknown employee", async () => {
+      const delRes = await api.api.employees[":id"].$delete({
+        param: { id: "00000000-0000-4000-8000-0000000000ff" },
+      })
+      expect(delRes.status).toBe(404)
+    })
+  })
 })

@@ -193,6 +193,26 @@ export class DrizzleDesignationRepository implements IDesignationRepository {
     return Number(row?.count ?? 0)
   }
 
+  async countAllMembers(designationId: string): Promise<number> {
+    const [row] = await this.db
+      .select({
+        count: sql<number>`count(*)::int`,
+      })
+      .from(user)
+      .where(eq(user.designationId, designationId))
+
+    return Number(row?.count ?? 0)
+  }
+
+  async delete(id: string): Promise<DesignationRecord> {
+    const [row] = await this.db
+      .delete(designation)
+      .where(eq(designation.id, id))
+      .returning()
+
+    return row!
+  }
+
   async transferMembers(
     userIds: string[],
     targetDesignationId: string

@@ -5,14 +5,14 @@ expectTypeOf<Resource>().toEqualTypeOf<
   "departments" | "designations" | "employees" | "roles"
 >()
 expectTypeOf<Action<"employees">>().toEqualTypeOf<
-  "view" | "create" | "edit" | "archive"
+  "view" | "create" | "edit" | "archive" | "delete"
 >()
-expectTypeOf<Action<"roles">>().toEqualTypeOf<"view" | "edit">()
+expectTypeOf<Action<"roles">>().toEqualTypeOf<"view" | "edit" | "delete">()
 expectTypeOf<Action<"designations">>().toEqualTypeOf<
-  "view" | "create" | "edit" | "archive"
+  "view" | "create" | "edit" | "archive" | "delete"
 >()
 expectTypeOf<Action<"departments">>().toEqualTypeOf<
-  "view" | "create" | "edit" | "archive" | "transfer_members"
+  "view" | "create" | "edit" | "archive" | "transfer_members" | "delete"
 >()
 
 expectTypeOf<Predicate<"departments">>().toEqualTypeOf<"all">()

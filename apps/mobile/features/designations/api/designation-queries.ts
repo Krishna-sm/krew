@@ -102,6 +102,20 @@ export function useUnarchiveDesignationMutation() {
   })
 }
 
+export function useDeleteDesignationMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: string) => designationApi.deleteDesignation(id),
+    onSuccess: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: designationKeys.lists() })
+      queryClient.invalidateQueries({
+        queryKey: designationKeys.detail(id),
+      })
+    },
+  })
+}
+
 export function useTransferMembersMutation() {
   const queryClient = useQueryClient()
 

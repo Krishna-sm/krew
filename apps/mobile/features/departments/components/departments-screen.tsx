@@ -16,6 +16,7 @@ import type {
 import { AppliedFilterChips } from "./applied-filter-chips"
 import { ArchiveDepartmentSheet } from "./archive-department-sheet"
 import { CreateDepartmentSheet } from "./create-department-sheet"
+import { DeleteDepartmentAlert } from "./delete-department-alert"
 import { DepartmentCard } from "./department-card"
 import { DepartmentFilterSheet } from "./department-filter-sheet"
 import { DepartmentFormSheet } from "./department-form-sheet"
@@ -27,6 +28,7 @@ export function DepartmentsScreen({
   onDepartmentPress,
   onEditPress,
   onArchivePress,
+  onDeletePress,
   onRestorePress,
 }: DepartmentsScreenProps) {
   const { t } = useT()
@@ -41,6 +43,8 @@ export function DepartmentsScreen({
     setEditOpen,
     archiveOpen,
     setArchiveOpen,
+    deleteAlertOpen,
+    setDeleteAlertOpen,
     restoreAlertOpen,
     setRestoreAlertOpen,
     filterOpen,
@@ -59,6 +63,7 @@ export function DepartmentsScreen({
     handleCreatePress,
     handleEditPress,
     handleArchivePress,
+    handleDeletePress,
     handleRestorePress,
     departments,
     isLoading,
@@ -70,6 +75,7 @@ export function DepartmentsScreen({
     onDepartmentPress,
     onEditPress,
     onArchivePress,
+    onDeletePress,
     onRestorePress,
   })
 
@@ -228,6 +234,7 @@ export function DepartmentsScreen({
               onPress={handleCardPress}
               onEditPress={handleEditPress}
               onArchivePress={handleArchivePress}
+              onDeletePress={handleDeletePress}
               onRestorePress={handleRestorePress}
             />
           )}
@@ -280,6 +287,13 @@ export function DepartmentsScreen({
       <ArchiveDepartmentSheet
         open={archiveOpen}
         onOpenChange={setArchiveOpen}
+        department={selectedDepartment}
+        onSuccess={() => void refetch()}
+      />
+
+      <DeleteDepartmentAlert
+        open={deleteAlertOpen}
+        onOpenChange={setDeleteAlertOpen}
         department={selectedDepartment}
         onSuccess={() => void refetch()}
       />

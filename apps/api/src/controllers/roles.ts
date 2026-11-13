@@ -61,7 +61,7 @@ export const createRoleRoutes = (services: Services) =>
     )
     .delete(
       "/:id",
-      withPolicy("roles", "edit"),
+      withPolicy("roles", "delete"),
       validate("param", roleIdParamSchema),
       async (c) => {
         const roleId = c.req.valid("param").id
