@@ -15,19 +15,6 @@ interface TestProps {
 
 type TestElement = React.ReactElement<TestProps>
 
-function findByTestID(
-  node: React.ReactNode,
-  testID: string
-): TestElement | undefined {
-  if (!React.isValidElement<TestProps>(node)) return undefined
-  if (node.props.testID === testID) return node
-  for (const child of React.Children.toArray(node.props.children)) {
-    const found = findByTestID(child, testID)
-    if (found) return found
-  }
-  return undefined
-}
-
 const mockRefetch = vi.fn()
 
 vi.mock("@/features/permissions", () => ({
@@ -69,6 +56,7 @@ vi.mock("@/lib/access-control", () => ({
   usePermissions: () => ({
     hasPermission: () => true,
     isLoading: false,
+    isRefetching: false,
     refetch: mockRefetch,
   }),
   HasPermission: ({ children }: { children: React.ReactNode }) => children,
@@ -80,34 +68,9 @@ vi.mock("expo-router", () => ({
   },
 }))
 
-const internals = (
-  React as unknown as {
-    __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE?: {
-      H?: unknown
-    }
-  }
-).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE
-
-function withHooks() {
-  if (internals) {
-    internals.H = {
-      useRef: <T,>(val: T) => ({ current: val }),
-      useState: <T,>(init: T) => [
-        typeof init === "function" ? (init as () => T)() : init,
-        vi.fn(),
-      ],
-      useEffect: () => {},
-      useCallback: <T,>(fn: T) => fn,
-      useMemo: <T,>(fn: () => T) => fn(),
-      useContext: () => null,
-    }
-  }
-}
-
 describe("MainHomeRoute", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    withHooks()
   })
 
   it("renders with RefreshControl and aligned horizontal padding", () => {
@@ -129,7 +92,6 @@ describe("MainHomeRoute", () => {
     expect(refreshControl?.props.testID).toBe("home-refresh-control")
     expect(refreshControl?.props.refreshing).toBe(false)
 
-    // Trigger onRefresh
     refreshControl?.props.onRefresh?.()
     expect(mockRefetch).toHaveBeenCalled()
   })

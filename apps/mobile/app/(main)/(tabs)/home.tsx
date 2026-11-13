@@ -10,7 +10,6 @@ import { Header } from "@krew/ui-native/components/header"
 import { Icon } from "@krew/ui-native/components/icon"
 import { Typography } from "@krew/ui-native/components/typography"
 import { router } from "expo-router"
-import * as React from "react"
 import { RefreshControl, ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -19,17 +18,7 @@ export default function MainHomeRoute() {
   const insets = useSafeAreaInsets()
   const { data: session } = authClient.useSession()
   const punchCard = usePunchCard()
-  const { refetch: refetchPermissions } = usePermissions()
-  const [refreshing, setRefreshing] = React.useState(false)
-
-  const handleRefresh = React.useCallback(async () => {
-    setRefreshing(true)
-    try {
-      await refetchPermissions()
-    } finally {
-      setRefreshing(false)
-    }
-  }, [refetchPermissions])
+  const { refetch: refetchPermissions, isRefetching } = usePermissions()
 
   const userName = session?.user?.name
   const employeeId = session?.user?.id
@@ -95,8 +84,10 @@ export default function MainHomeRoute() {
         refreshControl={
           <RefreshControl
             testID="home-refresh-control"
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
+            refreshing={isRefetching}
+            onRefresh={() => {
+              void refetchPermissions()
+            }}
           />
         }
       >
