@@ -1,5 +1,6 @@
 import { useNetworkStatus } from "@/features/network"
 import { useLocationGate } from "@/features/permissions"
+import { formatDisplayDate, formatDisplayTime } from "@krew/infra/date"
 import { useT } from "@krew/locals/client"
 import { toast } from "@krew/ui-native/components/toast"
 import * as React from "react"
@@ -17,19 +18,11 @@ export interface UsePunchCardOptions {
 }
 
 export function formatPunchTime(date: Date = new Date()): string {
-  const hours = date.getHours()
-  const minutes = date.getMinutes()
-  const hour12 = hours % 12 === 0 ? 12 : hours % 12
-  const meridiem = hours >= 12 ? "pm" : "am"
-  const pad = (n: number) => String(n).padStart(2, "0")
-  return `${pad(hour12)}:${pad(minutes)} ${meridiem}`
+  return formatDisplayTime(date)
 }
 
 export function formatPunchDate(date: Date = new Date()): string {
-  const day = String(date.getDate()).padStart(2, "0")
-  const month = String(date.getMonth() + 1).padStart(2, "0")
-  const year = date.getFullYear()
-  return `${day}-${month}-${year}`
+  return formatDisplayDate(date)
 }
 
 export function usePunchCard(options?: UsePunchCardOptions) {
@@ -41,7 +34,7 @@ export function usePunchCard(options?: UsePunchCardOptions) {
     options?.initialStatus ?? "punched_in"
   )
   const [punchInTime, setPunchInTime] = React.useState<string | null>(
-    options?.initialPunchIn ?? "09:30 am"
+    options?.initialPunchIn ?? "09:30 AM"
   )
   const [punchOutTime, setPunchOutTime] = React.useState<string | null>(
     options?.initialPunchOut ?? "-- / --"
@@ -53,7 +46,7 @@ export function usePunchCard(options?: UsePunchCardOptions) {
     options?.initialProgress ?? 0.75
   )
   const [dateDisplay] = React.useState<string>(
-    options?.initialDate ?? "09-02-2024"
+    options?.initialDate ?? "09 Feb 2024"
   )
   const [isPunching, setIsPunching] = React.useState<boolean>(false)
 

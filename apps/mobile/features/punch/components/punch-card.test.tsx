@@ -12,11 +12,11 @@ vi.mock("@krew/locals/client", () => ({
 vi.mock("../hooks/use-punch-card", () => ({
   usePunchCard: () => ({
     status: "punched_in",
-    punchInTime: "09:30 am",
+    punchInTime: "09:30 AM",
     punchOutTime: "-- / --",
     workedHoursDisplay: "6 Hrs",
     progress: 0.75,
-    dateDisplay: "09-02-2024",
+    dateDisplay: "09 Feb 2024",
     isOnline: true,
     isBusy: false,
     handlePunch: vi.fn(),
@@ -83,11 +83,11 @@ describe("PunchCard", () => {
 
   const defaultMockState: ReturnType<typeof usePunchCard> = {
     status: "punched_in",
-    punchInTime: "09:30 am",
+    punchInTime: "09:30 AM",
     punchOutTime: "-- / --",
     workedHoursDisplay: "6 Hrs",
     progress: 0.75,
-    dateDisplay: "09-02-2024",
+    dateDisplay: "09 Feb 2024",
     isOnline: true,
     isBusy: false,
     handlePunch: mockHandlePunch,
@@ -125,8 +125,8 @@ describe("PunchCard", () => {
     const punchedOutState: ReturnType<typeof usePunchCard> = {
       ...defaultMockState,
       status: "punched_out",
-      punchInTime: "09:30 am",
-      punchOutTime: "06:30 pm",
+      punchInTime: "09:30 AM",
+      punchOutTime: "06:30 PM",
       workedHoursDisplay: "8 Hrs",
       progress: 1.0,
     }
