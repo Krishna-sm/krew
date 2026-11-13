@@ -99,7 +99,7 @@ Deploys read `.env.preview` or `.env.prod` at the repo root, never `.env`. Both 
 bun run distribute:android -- --version 1.2.0
 ```
 
-It builds the release APK as `1.2.0` and sends it to the tester group. The build number is the minutes since 2026-01-01, so every build is higher than the last. It reads `RELEASE_API_URL`, `FIREBASE_ANDROID_APP_ID` and `FIREBASE_TESTER_GROUPS` from `.env`, overridden by `.env.prod`. See [apps/mobile/AGENTS.md](../apps/mobile/AGENTS.md#distributing-test-builds).
+It builds the release APK as `1.2.0` and sends it to the tester group. The build number is the minutes since 2026-01-01, so every build is higher than the last. It reads `RELEASE_API_URL`, `FIREBASE_ANDROID_APP_ID` and `FIREBASE_TESTER_GROUPS` from `.env`, overridden by `.env.prod`. `bun run distribute:android:ui -- --version 1.2.0` sends the on-device Storybook (`app.krew.ui`) the same way, to `FIREBASE_ANDROID_STORYBOOK_APP_ID`. See [apps/mobile/AGENTS.md](../apps/mobile/AGENTS.md#distributing-test-builds).
 
 ## Review
 

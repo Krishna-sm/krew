@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "expo start --dev-client",
     "start": "expo start --dev-client",
-    "dev:android": "expo run:android",
+    "dev:android": "expo run:android --variant krewDebug --app-id com.krew.app",
+    "dev:android:storybook": "expo run:android --variant storybookDebug --app-id app.krew.ui",
     "dev:ios": "expo run:ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
