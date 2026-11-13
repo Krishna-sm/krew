@@ -86,7 +86,7 @@ describe("useEmployeesScreen", () => {
     })
   })
 
-  it("initializes with active status tab, closed search, and empty employees", () => {
+  it("initializes with active status tab, empty search, and empty employees", () => {
     const hook = useEmployeesScreen()
 
     expect(hook.archiveOpen).toBe(false)
@@ -94,7 +94,6 @@ describe("useEmployeesScreen", () => {
     expect(hook.selectedEmployee).toBeNull()
     expect(hook.statusTab).toBe("active")
     expect(hook.search).toBe("")
-    expect(hook.searchOpen).toBe(false)
     expect(hook.employees).toEqual([])
   })
 

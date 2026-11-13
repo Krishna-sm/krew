@@ -68,7 +68,7 @@ describe("useDepartmentsScreen", () => {
     })
   })
 
-  it("initializes with active status tab, closed search, and empty departments", () => {
+  it("initializes with active status tab, empty search, and empty departments", () => {
     const hook = useDepartmentsScreen()
 
     expect(hook.createOpen).toBe(false)
@@ -79,39 +79,9 @@ describe("useDepartmentsScreen", () => {
     expect(hook.selectedDepartment).toBeNull()
     expect(hook.statusTab).toBe("active")
     expect(hook.search).toBe("")
-    expect(hook.searchOpen).toBe(false)
     expect(hook.departments).toEqual([])
     expect(hook.hasActiveFilters).toBe(false)
     expect(hook.appliedFilters).toEqual([])
-  })
-
-  it("handleCloseSearch resets search query and closes search", () => {
-    let searchVal = "Engineering"
-    let searchOpenVal = true
-
-    if (internals) {
-      internals.H = {
-        useRef: <T>(val: T) => ({ current: val }),
-        useState: (init: unknown) => {
-          if (init === "active") return ["active", vi.fn()]
-          if (init === false && !searchOpenVal) return [false, vi.fn()]
-          if (init === false && searchOpenVal)
-            return [searchOpenVal, (v: boolean) => (searchOpenVal = v)]
-          if (init === "") return [searchVal, (v: string) => (searchVal = v)]
-          return [init, vi.fn()]
-        },
-        useEffect: () => {},
-        useCallback: <T>(fn: T) => fn,
-        useMemo: <T>(fn: () => T) => fn(),
-        useContext: () => null,
-      }
-    }
-
-    const hook = useDepartmentsScreen()
-    hook.handleCloseSearch()
-
-    expect(searchVal).toBe("")
-    expect(searchOpenVal).toBe(false)
   })
 
   it("handleCreatePress opens sheet or invokes custom callback", () => {

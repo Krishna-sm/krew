@@ -5,6 +5,7 @@ import { Button } from "@krew/ui-native/components/button"
 import { EmptyState } from "@krew/ui-native/components/empty-state"
 import { Header } from "@krew/ui-native/components/header"
 import { Icon } from "@krew/ui-native/components/icon"
+import { Search } from "@krew/ui-native/components/search"
 import { Skeleton } from "@krew/ui-native/components/skeleton"
 import { Typography } from "@krew/ui-native/components/typography"
 import { router } from "expo-router"
@@ -70,9 +71,6 @@ export function DesignationsScreen({
     toggleStatusTab,
     search,
     setSearch,
-    searchOpen,
-    setSearchOpen,
-    handleCloseSearch,
     handleCreatePress,
     handleEditPress,
     handleArchivePress,
@@ -212,42 +210,26 @@ export function DesignationsScreen({
     <View testID="designations-screen" className="flex-1 bg-bg">
       <Header topInset={insets.top} background="none">
         <Header.BackButton
-          onPress={() => {
-            if (searchOpen) {
-              handleCloseSearch()
-            } else {
-              router.back()
-            }
-          }}
+          onPress={() => router.back()}
           testID="designations-back-button"
         />
 
         <Header.Content>
-          {searchOpen ? (
-            <Header.Search
-              value={search}
-              onChangeText={setSearch}
-              placeholder={t("designation.searchPlaceholder")}
-              onClose={handleCloseSearch}
-              autoFocus
-              testID="designations-search-input"
-            />
-          ) : (
-            <Header.Title>{t("designation.title")}</Header.Title>
-          )}
+          <Header.Title>{t("designation.title")}</Header.Title>
         </Header.Content>
-
-        <Header.Actions>
-          {!searchOpen ? (
-            <Header.Action
-              icon="Search"
-              accessibilityLabel={t("designation.searchPlaceholder")}
-              onPress={() => setSearchOpen(true)}
-              testID="designations-search-toggle"
-            />
-          ) : null}
-        </Header.Actions>
       </Header>
+
+      <View className="px-4 pb-2">
+        <Search
+          value={search}
+          onChangeText={setSearch}
+          onClear={() => setSearch("")}
+          placeholder={t("designation.searchPlaceholder")}
+          accessibilityLabel={t("designation.searchPlaceholder")}
+          clearLabel={t("common.search.clear")}
+          testID="designations-search"
+        />
+      </View>
 
       <View className="flex-row items-center px-4 py-2">
         <FilterChip

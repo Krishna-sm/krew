@@ -179,7 +179,7 @@ describe("EmployeesScreen", () => {
     expect(element.props.testID).toBe("employees-screen")
   })
 
-  it("hides search and filter header actions when error is present", () => {
+  it("hides the search and filter actions when error is present", () => {
     mockUseInfiniteEmployeesQuery.mockReturnValue({
       data: undefined,
       isLoading: false,
@@ -194,10 +194,10 @@ describe("EmployeesScreen", () => {
     const screen = EmployeesScreen({}) as TestElement
     expect(findByTestId(screen, "employees-error-state")).not.toBeNull()
     expect(findByTestId(screen, "employees-filter-toggle")).toBeNull()
-    expect(findByTestId(screen, "employees-search-toggle")).toBeNull()
+    expect(findByTestId(screen, "employees-search")).toBeNull()
   })
 
-  it("hides search and filter header actions when list has 0 records and no filters are applied", () => {
+  it("hides the search and filter actions when list has 0 records and no filters are applied", () => {
     mockUseInfiniteEmployeesQuery.mockReturnValue({
       data: { pages: [{ items: [], totalCount: 0 }] },
       isLoading: false,
@@ -212,10 +212,10 @@ describe("EmployeesScreen", () => {
     const screen = EmployeesScreen({}) as TestElement
     expect(findByTestId(screen, "employees-empty-state")).not.toBeNull()
     expect(findByTestId(screen, "employees-filter-toggle")).toBeNull()
-    expect(findByTestId(screen, "employees-search-toggle")).toBeNull()
+    expect(findByTestId(screen, "employees-search")).toBeNull()
   })
 
-  it("shows search and filter header actions when employees are present", () => {
+  it("shows the search and filter actions when employees are present", () => {
     mockUseInfiniteEmployeesQuery.mockReturnValue({
       data: { pages: [{ items: [mockEmployee], totalCount: 1 }] },
       isLoading: false,
@@ -230,6 +230,6 @@ describe("EmployeesScreen", () => {
     const screen = EmployeesScreen({}) as TestElement
     expect(findByTestId(screen, "employees-list")).not.toBeNull()
     expect(findByTestId(screen, "employees-filter-toggle")).not.toBeNull()
-    expect(findByTestId(screen, "employees-search-toggle")).not.toBeNull()
+    expect(findByTestId(screen, "employees-search")).not.toBeNull()
   })
 })

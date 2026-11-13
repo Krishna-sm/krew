@@ -144,12 +144,15 @@ describe("DesignationsScreen", () => {
     expect(router.back).toHaveBeenCalled()
   })
 
-  it("renders Archived filter chip", () => {
+  it("renders the search above the Archived filter chip", () => {
     const screen = DesignationsScreen({}) as TestElement
     const children = React.Children.toArray(
       screen.props.children
     ) as TestElement[]
-    const filterRow = children[1]!
+    expect(children[1]!.props.children).toMatchObject({
+      props: { testID: "designations-search" },
+    })
+    const filterRow = children[2]!
     const filterChips = React.Children.toArray(
       filterRow.props.children
     ) as TestElement[]

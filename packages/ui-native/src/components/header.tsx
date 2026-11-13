@@ -9,19 +9,10 @@ import {
 
 import { Button } from "./button"
 import { Icon, type IconName } from "./icon"
-import { InputGroup } from "./input"
 import { Typography } from "./typography"
 
 export type HeaderBackground = "surface" | "none"
 export type HeaderTitleAlignment = "left" | "center"
-
-export interface HeaderContextValue {
-  hasSearch: boolean
-}
-
-export const HeaderContext = React.createContext<HeaderContextValue>({
-  hasSearch: false,
-})
 
 export const HeaderBannerContext = React.createContext<React.ReactNode | null>(
   null
@@ -39,21 +30,6 @@ export function HeaderBannerProvider({
       {children}
     </HeaderBannerContext.Provider>
   )
-}
-
-function hasSearchPrimitive(children: React.ReactNode): boolean {
-  return React.Children.toArray(children).some((child) => {
-    if (!React.isValidElement(child)) return false
-    const type = child.type as { __headerPrimitive?: string }
-    if (type?.__headerPrimitive === "search" || child.type === HeaderSearch) {
-      return true
-    }
-    const childProps = child.props as { children?: React.ReactNode }
-    if (childProps?.children) {
-      return hasSearchPrimitive(childProps.children)
-    }
-    return false
-  })
 }
 
 export interface HeaderProps extends ViewProps {
@@ -75,7 +51,6 @@ function HeaderRoot({
   testID = "header-root",
   ...props
 }: HeaderProps) {
-  const hasSearch = hasSearchPrimitive(children)
   const isSurface = background === "surface"
   const contextBanner = React.useContext(HeaderBannerContext)
   const banner = bannerProp ?? contextBanner
@@ -91,24 +66,22 @@ function HeaderRoot({
     .join(" ")
 
   return (
-    <HeaderContext.Provider value={{ hasSearch }}>
-      <View
-        testID={testID}
-        accessibilityRole="header"
-        className={containerClasses}
-        style={[{ paddingTop: topInset }, style]}
-        {...props}
-      >
-        <View className="h-[52px] w-full flex-row items-center justify-between gap-3">
-          {children}
-        </View>
-        {banner ? (
-          <View className="-mx-4" testID="header-banner-slot">
-            {banner}
-          </View>
-        ) : null}
+    <View
+      testID={testID}
+      accessibilityRole="header"
+      className={containerClasses}
+      style={[{ paddingTop: topInset }, style]}
+      {...props}
+    >
+      <View className="h-[52px] w-full flex-row items-center justify-between gap-3">
+        {children}
       </View>
-    </HeaderContext.Provider>
+      {banner ? (
+        <View className="-mx-4" testID="header-banner-slot">
+          {banner}
+        </View>
+      ) : null}
+    </View>
   )
 }
 
@@ -133,10 +106,7 @@ function HeaderBackButton({
   style,
   testID = "header-back-button",
 }: HeaderBackButtonProps) {
-  const headerContext = React.useContext(HeaderContext)
-  const hasSearch = headerContext?.hasSearch ?? false
-
-  if (hidden || hasSearch) {
+  if (hidden) {
     return null
   }
 
@@ -255,79 +225,6 @@ function HeaderTitle({
   )
 }
 
-export interface HeaderSearchProps {
-  value: string
-  onChangeText: (text: string) => void
-  placeholder?: string
-  onClose?: () => void
-  autoFocus?: boolean
-  accessibilityLabel?: string
-  closeAccessibilityLabel?: string
-  className?: string
-  testID?: string
-}
-
-function HeaderSearch({
-  value,
-  onChangeText,
-  placeholder = "Search...",
-  onClose,
-  autoFocus = true,
-  accessibilityLabel = "Search input",
-  closeAccessibilityLabel = "Close search",
-  className,
-  testID = "header-search",
-}: HeaderSearchProps) {
-  const containerClasses = [
-    "h-10 min-h-[40px] px-0 border-0 border-transparent bg-transparent rounded-button",
-    className,
-  ]
-    .filter(Boolean)
-    .join(" ")
-
-  return (
-    <InputGroup
-      testID={testID}
-      className={containerClasses}
-      style={{ borderWidth: 0, borderColor: "transparent" }}
-    >
-      <InputGroup.Prefix>
-        <Icon
-          name="Search"
-          size={18}
-          color="text-muted"
-          testID="header-search-icon"
-        />
-      </InputGroup.Prefix>
-      <InputGroup.Input
-        testID="header-search-input"
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        autoFocus={autoFocus}
-        returnKeyType="search"
-        accessibilityLabel={accessibilityLabel}
-        className="text-body-14"
-      />
-      {onClose && (
-        <InputGroup.Suffix inset="button">
-          <Button
-            variant="ghost"
-            size="sm"
-            onPress={onClose}
-            accessibilityLabel={closeAccessibilityLabel}
-            testID="header-search-close-button"
-            className="h-8 w-8 rounded-button p-0"
-          >
-            <Icon name="X" size={18} color="text" />
-          </Button>
-        </InputGroup.Suffix>
-      )}
-    </InputGroup>
-  )
-}
-HeaderSearch.__headerPrimitive = "search" as const
-
 export interface HeaderActionsProps extends ViewProps {
   className?: string
   children?: React.ReactNode
@@ -423,7 +320,6 @@ export type HeaderComponent = typeof HeaderRoot & {
   BackButton: typeof HeaderBackButton
   Content: typeof HeaderContent
   Title: typeof HeaderTitle
-  Search: typeof HeaderSearch
   Actions: typeof HeaderActions
   Action: typeof HeaderAction
 }
@@ -432,7 +328,6 @@ export const Header: HeaderComponent = Object.assign(HeaderRoot, {
   BackButton: HeaderBackButton,
   Content: HeaderContent,
   Title: HeaderTitle,
-  Search: HeaderSearch,
   Actions: HeaderActions,
   Action: HeaderAction,
 })

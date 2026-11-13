@@ -40,7 +40,6 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
 
   const [statusTab, setStatusTab] = React.useState<EmployeeStatusTab>("active")
   const [search, setSearch] = React.useState("")
-  const [searchOpen, setSearchOpen] = React.useState(false)
 
   const [departmentFilter, setDepartmentFilter] = React.useState<
     string | undefined
@@ -82,11 +81,6 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
   }, [data?.pages])
 
   const totalCount = data?.pages[0]?.totalCount ?? 0
-
-  const handleCloseSearch = React.useCallback(() => {
-    setSearchOpen(false)
-    setSearch("")
-  }, [])
 
   const handleCreatePress = React.useCallback(() => {
     if (onCreatePress) {
@@ -249,15 +243,12 @@ export function useEmployeesScreen(options: UseEmployeesScreenOptions = {}) {
     toggleStatusTab,
     search,
     setSearch,
-    searchOpen,
-    setSearchOpen,
     departmentFilter,
     designationFilter,
     hasActiveFilters,
     appliedFilters,
     handleApplyFilters,
     handleClearFilters,
-    handleCloseSearch,
     handleCreatePress,
     handleEmployeePress,
     handleEditPress,

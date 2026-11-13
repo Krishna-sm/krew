@@ -43,18 +43,12 @@ export function useRolesScreen({
   const deleteRoleMutation = useDeleteRoleMutation()
 
   const [search, setSearch] = React.useState("")
-  const [searchOpen, setSearchOpen] = React.useState(false)
 
   const [selectedRole, setSelectedRole] =
     React.useState<RoleSummaryResponse | null>(null)
   const [createOpen, setCreateOpen] = React.useState(false)
   const [editOpen, setEditOpen] = React.useState(false)
   const [deleteAlertOpen, setDeleteAlertOpen] = React.useState(false)
-
-  const handleCloseSearch = React.useCallback(() => {
-    setSearch("")
-    setSearchOpen(false)
-  }, [])
 
   const filteredRoles = React.useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -169,9 +163,6 @@ export function useRolesScreen({
     refetch,
     search,
     setSearch,
-    searchOpen,
-    setSearchOpen,
-    handleCloseSearch,
     selectedRole,
     setSelectedRole,
     createOpen,

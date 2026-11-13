@@ -39,7 +39,6 @@ export function useDepartmentsScreen(
   const [statusTab, setStatusTab] =
     React.useState<DepartmentStatusTab>("active")
   const [search, setSearch] = React.useState("")
-  const [searchOpen, setSearchOpen] = React.useState(false)
 
   const {
     data: departments = [],
@@ -52,11 +51,6 @@ export function useDepartmentsScreen(
     search: search.trim() || undefined,
     includeArchived: true,
   })
-
-  const handleCloseSearch = React.useCallback(() => {
-    setSearchOpen(false)
-    setSearch("")
-  }, [])
 
   const handleCreatePress = React.useCallback(() => {
     if (onCreatePress) {
@@ -168,13 +162,10 @@ export function useDepartmentsScreen(
     toggleStatusTab,
     search,
     setSearch,
-    searchOpen,
-    setSearchOpen,
     hasActiveFilters,
     appliedFilters,
     handleApplyFilters,
     handleClearFilters,
-    handleCloseSearch,
     handleCreatePress,
     handleEditPress,
     handleArchivePress,

@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-native"
-import * as React from "react"
 
 import { Avatar } from "./avatar"
 import { Header } from "./header"
@@ -84,51 +83,4 @@ export const WithActions: Story = {
       </Header.Actions>
     </Header>
   ),
-}
-
-export const InteractiveSearchToggle: Story = {
-  render: () => {
-    const [searchOpen, setSearchOpen] = React.useState(false)
-    const [search, setSearch] = React.useState("")
-
-    return (
-      <Header>
-        <Header.BackButton onPress={() => {}} />
-
-        <Header.Content>
-          {searchOpen ? (
-            <Header.Search
-              value={search}
-              onChangeText={setSearch}
-              placeholder="Search employees..."
-              onClose={() => {
-                setSearchOpen(false)
-                setSearch("")
-              }}
-            />
-          ) : (
-            <Header.Title subtitle="Tap search to toggle">
-              Employees
-            </Header.Title>
-          )}
-        </Header.Content>
-
-        {!searchOpen && (
-          <Header.Actions>
-            <Header.Action
-              icon="Search"
-              onPress={() => setSearchOpen(true)}
-              accessibilityLabel="Search"
-            />
-            <Header.Action
-              icon="Bell"
-              onPress={() => {}}
-              accessibilityLabel="Notifications"
-              badge={true}
-            />
-          </Header.Actions>
-        )}
-      </Header>
-    )
-  },
 }
