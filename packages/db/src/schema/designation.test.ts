@@ -1,6 +1,7 @@
 import { asc, eq } from "drizzle-orm"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { createTestDatabase, type TestDatabase } from "../testing"
+import { department } from "./department"
 import { designation, DESIGNATION_IDS } from "./designation"
 
 let testDb: TestDatabase
@@ -33,15 +34,58 @@ describe("seeded designations", () => {
 })
 
 describe("designation table constraints", () => {
-  it("enforces case-insensitive uniqueness on lower(name)", async () => {
+  it("enforces case-insensitive uniqueness on lower(name) within the same department", async () => {
+    const [dept] = await testDb.db
+      .insert(department)
+      .values({
+        name: "Engineering",
+        code: "ENG",
+        slug: "engineering",
+      })
+      .returning()
+
+    expect(dept).toBeDefined()
+
+    await testDb.db.insert(designation).values({
+      name: "Software Engineer",
+      departmentId: dept!.id,
+    })
+
     await expect(
-      testDb.db.insert(designation).values({ name: "engineer" })
+      testDb.db.insert(designation).values({
+        name: "software engineer",
+        departmentId: dept!.id,
+      })
     ).rejects.toMatchObject({
       cause: expect.objectContaining({
         code: "23505",
-        constraint_name: "designation_name_idx",
+        constraint_name: "designation_department_name_idx",
       }),
     })
+  })
+
+  it("allows identical designation names across different departments", async () => {
+    const [dept2] = await testDb.db
+      .insert(department)
+      .values({
+        name: "Quality Assurance",
+        code: "QA",
+        slug: "qa",
+      })
+      .returning()
+
+    expect(dept2).toBeDefined()
+
+    const [inserted] = await testDb.db
+      .insert(designation)
+      .values({
+        name: "Software Engineer",
+        departmentId: dept2!.id,
+      })
+      .returning()
+
+    expect(inserted).toBeDefined()
+    expect(inserted?.name).toBe("Software Engineer")
   })
 
   it("allows inserting a new distinct designation", async () => {

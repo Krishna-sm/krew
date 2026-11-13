@@ -56,6 +56,17 @@ export class UserService {
       )
     }
 
+    if (desig.departmentId && desig.departmentId !== params.departmentId) {
+      throw new ValidationError(
+        "DESIGNATION_NOT_IN_DEPARTMENT",
+        `Designation "${desig.name}" does not belong to the selected department`,
+        {
+          designationId: params.designationId,
+          departmentId: params.departmentId,
+        }
+      )
+    }
+
     const role = await this.users.findRoleById(params.roleId)
     if (!role) {
       throw new NotFoundError(
@@ -80,7 +91,10 @@ export class UserService {
     id: string,
     params: UpdateEmployeeOutput
   ): Promise<EmployeeRecord> {
-    await this.getEmployeeById(id)
+    const current = await this.getEmployeeById(id)
+
+    const effectiveDeptId = params.departmentId ?? current.departmentId
+    const effectiveDesigId = params.designationId ?? current.designationId
 
     if (params.departmentId !== undefined) {
       const dept = await this.users.findDepartmentById(params.departmentId)
@@ -100,6 +114,24 @@ export class UserService {
           "DESIGNATION_NOT_FOUND",
           `Designation with id "${params.designationId}" was not found`,
           { designationId: params.designationId }
+        )
+      }
+    }
+
+    if (effectiveDeptId && effectiveDesigId) {
+      const desig = await this.users.findDesignationById(effectiveDesigId)
+      if (
+        desig &&
+        desig.departmentId &&
+        desig.departmentId !== effectiveDeptId
+      ) {
+        throw new ValidationError(
+          "DESIGNATION_NOT_IN_DEPARTMENT",
+          `Designation "${desig.name}" does not belong to department`,
+          {
+            designationId: effectiveDesigId,
+            departmentId: effectiveDeptId,
+          }
         )
       }
     }

@@ -113,6 +113,7 @@ describe("response schemas", () => {
     id: "00000000-0000-4000-9000-000000000001",
     name: "Intern",
     description: "Internship role",
+    departmentId: null,
     createdAt: new Date().toISOString(),
     updatedAt: null,
     archivedAt: null,

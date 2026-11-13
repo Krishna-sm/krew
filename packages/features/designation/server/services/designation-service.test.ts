@@ -16,16 +16,23 @@ class MockDesignationRepository implements IDesignationRepository {
     return this.designations.find((d) => d.id === id) ?? null
   }
 
-  async findByName(name: string): Promise<DesignationRecord | null> {
+  async findByName(
+    name: string,
+    departmentId?: string | null
+  ): Promise<DesignationRecord | null> {
     return (
       this.designations.find(
-        (d) => d.name.toLowerCase() === name.toLowerCase().trim()
+        (d) =>
+          d.name.toLowerCase() === name.toLowerCase().trim() &&
+          (departmentId === undefined ||
+            (d.departmentId ?? null) === (departmentId ?? null))
       ) ?? null
     )
   }
 
   async findActiveByName(
     name: string,
+    departmentId?: string | null,
     excludeId?: string
   ): Promise<DesignationRecord | null> {
     return (
@@ -33,13 +40,24 @@ class MockDesignationRepository implements IDesignationRepository {
         (d) =>
           d.name.toLowerCase() === name.toLowerCase().trim() &&
           d.archivedAt === null &&
+          (departmentId === undefined ||
+            (d.departmentId ?? null) === (departmentId ?? null)) &&
           d.id !== excludeId
       ) ?? null
     )
   }
 
-  async list(): Promise<DesignationSummary[]> {
-    return this.designations.map((d) => ({
+  async list(filter?: {
+    search?: string
+    includeArchived?: boolean
+    status?: "active" | "archived"
+    departmentId?: string
+  }): Promise<DesignationSummary[]> {
+    let items = this.designations
+    if (filter?.departmentId) {
+      items = items.filter((d) => d.departmentId === filter.departmentId)
+    }
+    return items.map((d) => ({
       ...d,
       headcount: this.activeMembersCount[d.id] ?? 0,
     }))
@@ -48,11 +66,13 @@ class MockDesignationRepository implements IDesignationRepository {
   async create(data: {
     name: string
     description?: string | null
+    departmentId?: string | null
   }): Promise<DesignationRecord> {
     const record: DesignationRecord = {
       id: `id-${this.designations.length + 1}`,
       name: data.name,
       description: data.description ?? null,
+      departmentId: data.departmentId ?? null,
       createdAt: new Date(),
       updatedAt: null,
       archivedAt: null,
@@ -295,6 +315,7 @@ describe("DesignationService", () => {
 
       repo.designations.push({
         id: "d2",
+        departmentId: null,
         name: "analyst",
         description: null,
         createdAt: new Date(),

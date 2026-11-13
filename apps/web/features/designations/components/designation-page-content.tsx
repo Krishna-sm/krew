@@ -25,7 +25,9 @@ function DesignationPageInner({ departmentSlug }: DesignationPageContentProps) {
     isError: isDepartmentError,
   } = useDepartmentQuery(slug ?? "", Boolean(slug))
 
-  const feature = useDesignationsFeature()
+  const feature = useDesignationsFeature({
+    departmentId: department?.id,
+  })
 
   if (slug && isDepartmentLoading) {
     return (

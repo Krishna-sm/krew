@@ -4,6 +4,7 @@ import { DesignationFormSheet } from "./designation-form-sheet"
 export interface CreateDesignationSheetProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  departmentId?: string
   onSubmit?: (data: CreateDesignationInput) => Promise<void> | void
   isSubmitting?: boolean
 }

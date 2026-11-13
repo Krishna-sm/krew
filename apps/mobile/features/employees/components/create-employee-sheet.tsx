@@ -7,7 +7,7 @@ import {
   employeeFormMessages,
   type CreateEmployeeInput,
 } from "@krew/contracts-employee"
-import { getErrorMessage } from "@krew/infra/api-error"
+import { applyApiFormError, getErrorMessage } from "@krew/infra/api-error"
 import { createZodResolver } from "@krew/infra/forms"
 import {
   COUNTRIES,
@@ -69,10 +69,6 @@ export function CreateEmployeeSheet({
     return (departmentsQuery.data ?? []).filter((d) => !d.archivedAt)
   }, [departmentsQuery.data])
 
-  const activeDesignations = React.useMemo(() => {
-    return (designationsQuery.data ?? []).filter((d) => !d.archivedAt)
-  }, [designationsQuery.data])
-
   const assignableRoles = React.useMemo(() => {
     return (rolesQuery.data ?? []).filter((r) => !r.locked)
   }, [rolesQuery.data])
@@ -91,6 +87,7 @@ export function CreateEmployeeSheet({
     setValue,
     setError,
     clearErrors,
+    getValues,
     formState: { errors },
   } = useForm<CreateEmployeeInput>({
     mode: "all",
@@ -182,6 +179,13 @@ export function CreateEmployeeSheet({
   const selectedDesignationId = useWatch({ control, name: "designationId" })
   const selectedRoleId = useWatch({ control, name: "roleId" })
 
+  const activeDesignations = React.useMemo(() => {
+    if (!selectedDepartmentId) return []
+    return (designationsQuery.data ?? []).filter(
+      (d) => !d.archivedAt && d.departmentId === selectedDepartmentId
+    )
+  }, [designationsQuery.data, selectedDepartmentId])
+
   const selectedDepartment = activeDepartments.find(
     (d) => d.id === selectedDepartmentId
   )
@@ -260,6 +264,19 @@ export function CreateEmployeeSheet({
       handleClose(false)
       onSuccess?.()
     } catch (err: unknown) {
+      applyApiFormError(err, {
+        setError,
+        setServerError,
+        fieldMap: {
+          EMPLOYEE_PHONE_TAKEN: "phoneNumber",
+          EMPLOYEE_EMAIL_TAKEN: "email",
+          DEPARTMENT_NOT_FOUND: "departmentId",
+          DESIGNATION_NOT_FOUND: "designationId",
+          DESIGNATION_NOT_IN_DEPARTMENT: "designationId",
+          ROLE_NOT_FOUND: "roleId",
+          ROLE_NOT_ASSIGNABLE: "roleId",
+        },
+      })
       const message = getErrorMessage(err, t("employee.create.title"))
       toast.error(message, { position: "top" })
       setServerError(message)
@@ -461,12 +478,24 @@ export function CreateEmployeeSheet({
                   </Field.Label>
                   <Button
                     variant="secondary"
+                    disabled={!selectedDepartmentId}
                     aria-selected={Boolean(selectedDesignation)}
                     accessibilityLabel={
                       selectedDesignation?.name ??
-                      t("employee.create.designationPlaceholder")
+                      (selectedDepartmentId
+                        ? t("employee.create.designationPlaceholder")
+                        : t("employee.create.designationSelectDepartmentFirst"))
                     }
-                    onPress={() => setDesignationPickerOpen(true)}
+                    onPress={() => {
+                      if (!selectedDepartmentId) {
+                        toast.warning(
+                          t("employee.create.designationSelectDepartmentFirst"),
+                          { position: "top" }
+                        )
+                        return
+                      }
+                      setDesignationPickerOpen(true)
+                    }}
                     className="h-[48px] min-h-[48px] w-full flex-row items-center justify-between px-4 rounded-button"
                     testID="create-employee-designation-trigger"
                   >
@@ -475,7 +504,11 @@ export function CreateEmployeeSheet({
                       color={selectedDesignation ? "text" : "text-muted"}
                     >
                       {selectedDesignation?.name ??
-                        t("employee.create.designationPlaceholder")}
+                        (selectedDepartmentId
+                          ? t("employee.create.designationPlaceholder")
+                          : t(
+                              "employee.create.designationSelectDepartmentFirst"
+                            ))}
                     </Typography>
                     <Icon name="CaretDown" size={16} color="text-muted" />
                   </Button>
@@ -569,7 +602,25 @@ export function CreateEmployeeSheet({
                   accessibilityState={{ checked: isSelected }}
                   accessibilityLabel={dept.name}
                   onPress={() => {
-                    setValue("departmentId", dept.id, { shouldValidate: true })
+                    if (selectedDepartmentId !== dept.id) {
+                      setValue("departmentId", dept.id, {
+                        shouldValidate: true,
+                      })
+                      clearErrors("departmentId")
+                      setServerError(null)
+                      const currentDesigId = getValues("designationId")
+                      if (currentDesigId) {
+                        const desig = designationsQuery.data?.find(
+                          (d) => d.id === currentDesigId
+                        )
+                        if (!desig || desig.departmentId !== dept.id) {
+                          setValue("designationId", "", {
+                            shouldValidate: true,
+                          })
+                          clearErrors("designationId")
+                        }
+                      }
+                    }
                     setDepartmentPickerOpen(false)
                   }}
                   className="w-full min-h-[48px] flex-row items-center justify-between rounded-button px-3 py-2"

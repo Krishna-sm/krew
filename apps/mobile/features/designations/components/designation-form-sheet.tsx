@@ -16,6 +16,7 @@ import { useDesignationForm } from "../hooks/use-designation-form"
 export interface DesignationFormSheetProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  departmentId?: string
   designation?: DesignationSummaryResponse | null
   onSubmit?: (data: CreateDesignationInput) => Promise<void> | void
   isSubmitting?: boolean
@@ -25,6 +26,7 @@ export interface DesignationFormSheetProps {
 export function DesignationFormSheet({
   open,
   onOpenChange,
+  departmentId,
   designation,
   onSubmit,
   isSubmitting,
@@ -47,6 +49,7 @@ export function DesignationFormSheet({
   } = useDesignationForm({
     open,
     onOpenChange,
+    departmentId,
     designation,
     onSubmit,
     isSubmitting,

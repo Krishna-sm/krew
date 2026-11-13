@@ -63,6 +63,8 @@
     "departmentPlaceholder": "विभाग चुनें",
     "designationLabel": "पदनाम",
     "designationPlaceholder": "पदनाम चुनें",
+    "designationSelectDepartmentFirst": "पहले विभाग चुनें",
+    "designationNotInDepartment": "चयनित पद इस विभाग से संबंधित नहीं है।",
     "roleLabel": "भूमिका",
     "rolePlaceholder": "भूमिका चुनें",
     "imageLabel": "प्रोफ़ाइल फ़ोटो",

@@ -67,7 +67,12 @@ const createMockRepo = (options?: {
   findDesignationById: async (id) =>
     options?.designation !== undefined
       ? options.designation
-      : { id, archivedAt: null },
+      : {
+          id,
+          name: "Mock Designation",
+          archivedAt: null,
+          departmentId: mockInput.departmentId,
+        },
   findRoleById: async (id) =>
     options?.role !== undefined ? options.role : { id, locked: false },
   findEmployeeById: async (id) =>
@@ -168,12 +173,34 @@ describe("UserService.createEmployee", () => {
   it("throws DESIGNATION_NOT_FOUND (404) when designation is archived", async () => {
     const service = new UserService(
       createMockRepo({
-        designation: { id: mockInput.designationId, archivedAt: new Date() },
+        designation: {
+          id: mockInput.designationId,
+          name: "Archived Designation",
+          archivedAt: new Date(),
+          departmentId: mockInput.departmentId,
+        },
       })
     )
     await expect(service.createEmployee(mockInput)).rejects.toMatchObject({
       code: "DESIGNATION_NOT_FOUND",
       name: "NotFoundError",
+    })
+  })
+
+  it("throws DESIGNATION_NOT_IN_DEPARTMENT (400) when designation belongs to a different department", async () => {
+    const service = new UserService(
+      createMockRepo({
+        designation: {
+          id: mockInput.designationId,
+          name: "Wrong Dept Designation",
+          archivedAt: null,
+          departmentId: "99999999-9999-4000-8000-000000000001",
+        },
+      })
+    )
+    await expect(service.createEmployee(mockInput)).rejects.toMatchObject({
+      code: "DESIGNATION_NOT_IN_DEPARTMENT",
+      name: "ValidationError",
     })
   })
 
@@ -274,6 +301,27 @@ describe("UserService.updateEmployee", () => {
       })
     ).rejects.toMatchObject({
       code: "ROLE_NOT_ASSIGNABLE",
+      name: "ValidationError",
+    })
+  })
+
+  it("throws DESIGNATION_NOT_IN_DEPARTMENT (400) when updating department to one that doesn't match designation", async () => {
+    const service = new UserService(
+      createMockRepo({
+        designation: {
+          id: mockInput.designationId,
+          name: "Designation",
+          archivedAt: null,
+          departmentId: mockInput.departmentId,
+        },
+      })
+    )
+    await expect(
+      service.updateEmployee("44444444-4444-4000-8000-000000000001", {
+        departmentId: "99999999-9999-4000-8000-000000000001",
+      })
+    ).rejects.toMatchObject({
+      code: "DESIGNATION_NOT_IN_DEPARTMENT",
       name: "ValidationError",
     })
   })

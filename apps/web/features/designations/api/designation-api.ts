@@ -27,6 +27,7 @@ export function createDesignationApi(client: ApiClient = apiClient) {
               query?.includeArchived !== undefined
                 ? String(query.includeArchived)
                 : undefined,
+            departmentId: query?.departmentId,
           },
         }),
         "fetch designations"

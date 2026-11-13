@@ -13,7 +13,9 @@ export interface DepartmentCheckRecord {
 
 export interface DesignationCheckRecord {
   id: string
+  name: string
   archivedAt: Date | null
+  departmentId: string | null
 }
 
 export interface RoleCheckRecord {

@@ -6,6 +6,7 @@ export const mockDesignations: DesignationSummaryResponse[] = [
     name: "Intern",
     description:
       "Junior entry role undergoing training and structured learning.",
+    departmentId: null,
     headcount: 4,
     createdAt: "2024-01-15T09:00:00Z",
     updatedAt: null,
@@ -16,6 +17,7 @@ export const mockDesignations: DesignationSummaryResponse[] = [
     id: "00000000-0000-4000-9000-000000000002",
     name: "Associate",
     description: "Core contributor working on daily deliverables.",
+    departmentId: null,
     headcount: 8,
     createdAt: "2024-01-15T09:00:00Z",
     updatedAt: null,
@@ -26,6 +28,7 @@ export const mockDesignations: DesignationSummaryResponse[] = [
     id: "00000000-0000-4000-9000-000000000003",
     name: "Engineer",
     description: "Independent contributor owning software development modules.",
+    departmentId: null,
     headcount: 15,
     createdAt: "2024-01-15T09:00:00Z",
     updatedAt: null,
@@ -37,6 +40,7 @@ export const mockDesignations: DesignationSummaryResponse[] = [
     name: "Senior Engineer",
     description:
       "Technical mentor leading architecture decisions and execution.",
+    departmentId: null,
     headcount: 9,
     createdAt: "2024-01-15T09:00:00Z",
     updatedAt: null,
@@ -48,6 +52,7 @@ export const mockDesignations: DesignationSummaryResponse[] = [
     name: "Lead",
     description:
       "Direct engineering lead overseeing project delivery and team members.",
+    departmentId: null,
     headcount: 5,
     createdAt: "2024-01-15T09:00:00Z",
     updatedAt: null,
@@ -59,6 +64,7 @@ export const mockDesignations: DesignationSummaryResponse[] = [
     name: "Manager",
     description:
       "People manager driving team goals, hiring, and performance reviews.",
+    departmentId: null,
     headcount: 3,
     createdAt: "2024-01-15T09:00:00Z",
     updatedAt: null,
@@ -70,6 +76,7 @@ export const mockDesignations: DesignationSummaryResponse[] = [
     name: "Head",
     description:
       "Department executive directing org vision and multi-team strategy.",
+    departmentId: null,
     headcount: 2,
     createdAt: "2024-01-15T09:00:00Z",
     updatedAt: null,
@@ -81,6 +88,7 @@ export const mockDesignations: DesignationSummaryResponse[] = [
     name: "Staff Engineer",
     description:
       "Principal engineering contributor without active holders yet.",
+    departmentId: null,
     headcount: 0,
     createdAt: "2024-01-15T09:00:00Z",
     updatedAt: null,
@@ -91,6 +99,7 @@ export const mockDesignations: DesignationSummaryResponse[] = [
     id: "00000000-0000-4000-9000-000000000008",
     name: "Junior ML Intern",
     description: "Former trial role retired after consolidation.",
+    departmentId: null,
     headcount: 0,
     createdAt: "2024-01-15T09:00:00Z",
     updatedAt: "2024-06-01T10:00:00Z",

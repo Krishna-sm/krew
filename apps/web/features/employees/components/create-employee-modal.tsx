@@ -69,10 +69,6 @@ export function CreateEmployeeModal({
     return (departmentsQuery.data ?? []).filter((d) => !d.archivedAt)
   }, [departmentsQuery.data])
 
-  const activeDesignations = React.useMemo(() => {
-    return (designationsQuery.data ?? []).filter((d) => !d.archivedAt)
-  }, [designationsQuery.data])
-
   const assignableRoles = React.useMemo(() => {
     return (rolesDataQuery.data ?? []).filter((r) => !r.locked)
   }, [rolesDataQuery.data])
@@ -92,6 +88,7 @@ export function CreateEmployeeModal({
     setValue,
     setError,
     clearErrors,
+    getValues,
     formState: { errors },
   } = useForm<CreateEmployeeInput>({
     mode: "all",
@@ -106,6 +103,15 @@ export function CreateEmployeeModal({
       image: null,
     },
   })
+
+  const selectedDepartmentId = useWatch({ control, name: "departmentId" })
+
+  const activeDesignations = React.useMemo(() => {
+    if (!selectedDepartmentId) return []
+    return (designationsQuery.data ?? []).filter(
+      (d) => !d.archivedAt && d.departmentId === selectedDepartmentId
+    )
+  }, [designationsQuery.data, selectedDepartmentId])
 
   React.useEffect(() => {
     register("phoneNumber")
@@ -261,6 +267,11 @@ export function CreateEmployeeModal({
         fieldMap: {
           EMPLOYEE_PHONE_TAKEN: "phoneNumber",
           EMPLOYEE_EMAIL_TAKEN: "email",
+          DEPARTMENT_NOT_FOUND: "departmentId",
+          DESIGNATION_NOT_FOUND: "designationId",
+          DESIGNATION_NOT_IN_DEPARTMENT: "designationId",
+          ROLE_NOT_FOUND: "roleId",
+          ROLE_NOT_ASSIGNABLE: "roleId",
         },
       })
     }
@@ -400,6 +411,16 @@ export function CreateEmployeeModal({
                       field.onChange(val)
                       clearErrors("departmentId")
                       setServerError(null)
+                      const currentDesigId = getValues("designationId")
+                      if (currentDesigId) {
+                        const desig = designationsQuery.data?.find(
+                          (d) => d.id === currentDesigId
+                        )
+                        if (!desig || desig.departmentId !== val) {
+                          setValue("designationId", "", { shouldDirty: true })
+                          clearErrors("designationId")
+                        }
+                      }
                     }}
                     placeholder={t("employee.create.departmentPlaceholder")}
                   >
@@ -429,6 +450,7 @@ export function CreateEmployeeModal({
                     {t("employee.create.designationLabel")}
                   </Field.Label>
                   <Select
+                    disabled={!selectedDepartmentId}
                     value={field.value}
                     renderValue={(val) => {
                       const match = designationsQuery.data?.find(
@@ -441,7 +463,11 @@ export function CreateEmployeeModal({
                       clearErrors("designationId")
                       setServerError(null)
                     }}
-                    placeholder={t("employee.create.designationPlaceholder")}
+                    placeholder={
+                      selectedDepartmentId
+                        ? t("employee.create.designationPlaceholder")
+                        : t("employee.create.designationSelectDepartmentFirst")
+                    }
                   >
                     {activeDesignations.map((desig) => (
                       <SelectOption

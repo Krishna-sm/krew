@@ -61,7 +61,12 @@ export class DrizzleUserRepository implements IUserRepository {
     id: string
   ): Promise<DesignationCheckRecord | null> {
     const [row] = await this.db
-      .select({ id: designation.id, archivedAt: designation.archivedAt })
+      .select({
+        id: designation.id,
+        name: designation.name,
+        archivedAt: designation.archivedAt,
+        departmentId: designation.departmentId,
+      })
       .from(designation)
       .where(eq(designation.id, id))
       .limit(1)

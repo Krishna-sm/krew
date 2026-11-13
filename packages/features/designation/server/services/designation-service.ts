@@ -19,7 +19,10 @@ export class DesignationService {
   async createDesignation(
     params: CreateDesignationOutput
   ): Promise<DesignationRecord> {
-    const existingName = await this.designations.findByName(params.name)
+    const existingName = await this.designations.findByName(
+      params.name,
+      params.departmentId
+    )
     if (existingName) {
       throw new ConflictError(
         "DESIGNATION_NAME_EXISTS",
@@ -31,6 +34,7 @@ export class DesignationService {
     return this.designations.create({
       name: params.name,
       description: params.description ?? null,
+      departmentId: params.departmentId ?? null,
     })
   }
 
@@ -52,14 +56,25 @@ export class DesignationService {
       params.description !== undefined
         ? params.description
         : current.description
+    const nextDepartmentId =
+      params.departmentId !== undefined
+        ? params.departmentId
+        : current.departmentId
 
-    if (params.name !== undefined && params.name !== current.name) {
-      const existingName = await this.designations.findByName(params.name)
+    if (
+      (params.name !== undefined && params.name !== current.name) ||
+      (params.departmentId !== undefined &&
+        params.departmentId !== current.departmentId)
+    ) {
+      const existingName = await this.designations.findByName(
+        nextName,
+        nextDepartmentId
+      )
       if (existingName && existingName.id !== id) {
         throw new ConflictError(
           "DESIGNATION_NAME_EXISTS",
-          `Designation with name "${params.name}" already exists`,
-          { name: params.name }
+          `Designation with name "${nextName}" already exists`,
+          { name: nextName }
         )
       }
     }
@@ -68,10 +83,12 @@ export class DesignationService {
       {
         name: current.name,
         description: current.description,
+        departmentId: current.departmentId,
       },
       {
         name: nextName,
         description: nextDescription,
+        departmentId: nextDepartmentId,
       }
     )
 
@@ -218,6 +235,7 @@ export class DesignationService {
 
     const activeWithSameName = await this.designations.findActiveByName(
       current.name,
+      current.departmentId,
       id
     )
     if (activeWithSameName) {

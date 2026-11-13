@@ -4,6 +4,7 @@ import { useDesignationsQuery } from "../api/designation-queries"
 import type { DesignationStatusTab } from "../types"
 
 export interface UseDesignationsScreenOptions {
+  departmentId?: string
   onCreatePress?: () => void
   onDesignationPress?: (designation: DesignationSummaryResponse) => void
   onEditPress?: (designation: DesignationSummaryResponse) => void
@@ -14,7 +15,13 @@ export interface UseDesignationsScreenOptions {
 export function useDesignationsScreen(
   options: UseDesignationsScreenOptions = {}
 ) {
-  const { onCreatePress, onEditPress, onArchivePress, onRestorePress } = options
+  const {
+    departmentId,
+    onCreatePress,
+    onEditPress,
+    onArchivePress,
+    onRestorePress,
+  } = options
 
   const [createOpen, setCreateOpen] = React.useState(false)
   const [editOpen, setEditOpen] = React.useState(false)
@@ -35,12 +42,14 @@ export function useDesignationsScreen(
     error,
     refetch,
   } = useDesignationsQuery({
+    departmentId,
     status: statusTab,
     search: search.trim() || undefined,
     includeArchived: true,
   })
 
   const { data: allActiveDesignations = [] } = useDesignationsQuery({
+    departmentId,
     status: "active",
     includeArchived: false,
   })

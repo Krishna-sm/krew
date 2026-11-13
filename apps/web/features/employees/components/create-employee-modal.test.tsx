@@ -12,8 +12,18 @@ const mockDepartments = [
 ]
 
 const mockDesignations = [
-  { id: "desig-1", name: "Engineer", archivedAt: null },
-  { id: "desig-2", name: "Archived Desig", archivedAt: new Date() },
+  {
+    id: "desig-1",
+    name: "Software Developer",
+    departmentId: "dept-1",
+    archivedAt: null,
+  },
+  {
+    id: "desig-2",
+    name: "Archived Desig",
+    departmentId: "dept-1",
+    archivedAt: new Date(),
+  },
 ]
 
 const mockRoles = [
@@ -89,10 +99,11 @@ vi.mock("@krew/ui/components/select", () => {
     value?: string
     renderValue?: (val: string | null) => React.ReactNode
   }) => {
-    const rendered = renderValue ? renderValue(value ?? null) : value
+    const rendered =
+      (renderValue ? renderValue(value ?? null) : value) || placeholder
     return (
       <div data-testid="select-root">
-        <span>{rendered ?? placeholder}</span>
+        <span>{rendered}</span>
         <div>{children}</div>
       </div>
     )
@@ -157,14 +168,42 @@ describe("CreateEmployeeModal", () => {
     expect(html).toContain("Engineering")
     expect(html).not.toContain("Archived Dept")
 
-    // Designations: includes active, excludes archived
-    expect(html).toContain("Engineer")
+    // Designations: without department selected, shows prompt and no designations
+    expect(html).toContain("Select department first")
+    expect(html).not.toContain("Software Developer")
     expect(html).not.toContain("Archived Desig")
 
     // Roles: includes unlocked, leaves out locked super_admin
     expect(html).toContain("admin")
     expect(html).toContain("employee")
     expect(html).not.toContain("super_admin")
+  })
+
+  it("maps DESIGNATION_NOT_IN_DEPARTMENT to designationId via applyApiFormError", () => {
+    const setError = vi.fn()
+    const setServerError = vi.fn()
+
+    const desigError = new ApiError({
+      status: 400,
+      code: "DESIGNATION_NOT_IN_DEPARTMENT",
+      message: "The selected designation does not belong to this department.",
+    })
+
+    applyApiFormError(desigError, {
+      setError,
+      setServerError,
+      fieldMap: {
+        DESIGNATION_NOT_IN_DEPARTMENT: "designationId",
+      },
+    })
+
+    expect(setError).toHaveBeenCalledWith(
+      "designationId",
+      expect.objectContaining({
+        type: "server",
+        message: "The selected designation does not belong to this department.",
+      })
+    )
   })
 
   it("maps 409 conflict errors to the appropriate fields via applyApiFormError", () => {

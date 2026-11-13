@@ -14,7 +14,9 @@ const mockDepartments = [
   { id: "dept-1", name: "Engineering", archivedAt: null },
 ]
 
-const mockDesignations = [{ id: "desig-1", name: "Engineer", archivedAt: null }]
+const mockDesignations = [
+  { id: "desig-1", name: "Engineer", departmentId: "dept-1", archivedAt: null },
+]
 
 const mockRoles = [
   { id: "role-admin", name: "admin", locked: false },

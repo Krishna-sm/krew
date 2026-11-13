@@ -25,6 +25,8 @@ export const employeeFormMessages = {
   designationId: {
     required: "Designation is required.",
     invalid: "Please select a valid designation.",
+    notInDepartment:
+      "Selected designation does not belong to the chosen department.",
   },
   roleId: {
     required: "Role is required.",
