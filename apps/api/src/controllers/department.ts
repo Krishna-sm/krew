@@ -103,3 +103,19 @@ export const createDepartmentRoutes = (services: Services) =>
           )
         )
     )
+    .get(
+      "/:identifier/designations",
+      withPolicy("designations", "view"),
+      validate("param", departmentIdentifierParamSchema),
+      async (c) => {
+        const dept = await services.departments.getDepartment(
+          c.req.valid("param").identifier
+        )
+        return c.json(
+          await services.designations.listDesignations({
+            departmentId: dept.id,
+            includeArchived: true,
+          })
+        )
+      }
+    )

@@ -17,11 +17,15 @@ export const designationKeys = {
   detail: (id: string) => [...designationKeys.details(), id] as const,
 }
 
-export function useDesignationsQuery(filters?: Partial<ListDesignationsQuery>) {
+export function useDesignationsQuery(
+  filters?: Partial<ListDesignationsQuery>,
+  enabled = true
+) {
   const api = useDesignationApi()
   return useQuery({
     queryKey: designationKeys.list(filters),
     queryFn: () => api.listDesignations(filters),
+    enabled,
   })
 }
 

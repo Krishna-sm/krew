@@ -16,6 +16,20 @@ vi.mock("@/features/departments", () => ({
     data: [{ id: "dept-1", name: "Engineering", archivedAt: null }],
     isLoading: false,
   }),
+  useDepartmentDesignationsQuery: (departmentId?: string) => ({
+    data:
+      departmentId === "dept-1"
+        ? [
+            {
+              id: "desig-1",
+              name: "Developer",
+              departmentId: "dept-1",
+              archivedAt: null,
+            },
+          ]
+        : [],
+    isLoading: false,
+  }),
 }))
 
 vi.mock("@/features/designations", () => ({

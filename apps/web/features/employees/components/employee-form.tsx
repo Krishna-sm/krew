@@ -1,7 +1,9 @@
 "use client"
 
-import { useDepartmentsQuery } from "@/features/departments/api"
-import { useDesignationsQuery } from "@/features/designations/api"
+import {
+  useDepartmentDesignationsQuery,
+  useDepartmentsQuery,
+} from "@/features/departments/api"
 import { rolesQuery } from "@/features/roles/api"
 import {
   createEmployeeSchema,
@@ -112,7 +114,6 @@ export function EmployeeForm({
   }
 
   const departmentsQuery = useDepartmentsQuery({ includeArchived: true })
-  const designationsQuery = useDesignationsQuery({ includeArchived: true })
   const rolesDataQuery = useQuery(rolesQuery())
 
   const assignableRoles = React.useMemo(() => {
@@ -163,6 +164,10 @@ export function EmployeeForm({
   })
 
   const selectedDepartmentId = useWatch({ control, name: "departmentId" })
+  const designationsQuery = useDepartmentDesignationsQuery(
+    selectedDepartmentId,
+    Boolean(selectedDepartmentId)
+  )
 
   const activeDepartments = React.useMemo(() => {
     return (departmentsQuery.data ?? []).filter(
@@ -173,9 +178,7 @@ export function EmployeeForm({
   const activeDesignations = React.useMemo(() => {
     if (!selectedDepartmentId) return []
     return (designationsQuery.data ?? []).filter(
-      (d) =>
-        (!d.archivedAt || d.id === defaultValues?.designationId) &&
-        d.departmentId === selectedDepartmentId
+      (d) => !d.archivedAt || d.id === defaultValues?.designationId
     )
   }, [
     designationsQuery.data,
@@ -574,14 +577,9 @@ export function EmployeeForm({
                       clearErrors("departmentId")
                       setServerError(null)
                       const currentDesigId = getValues("designationId")
-                      if (currentDesigId) {
-                        const desig = designationsQuery.data?.find(
-                          (d) => d.id === currentDesigId
-                        )
-                        if (!desig || desig.departmentId !== val) {
-                          setValue("designationId", "", { shouldDirty: true })
-                          clearErrors("designationId")
-                        }
+                      if (currentDesigId && val !== field.value) {
+                        setValue("designationId", "", { shouldDirty: true })
+                        clearErrors("designationId")
                       }
                     }}
                     placeholder={t("employee.create.departmentPlaceholder")}

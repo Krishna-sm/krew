@@ -1,5 +1,7 @@
-import { useDepartmentsQuery } from "@/features/departments"
-import { useDesignationsQuery } from "@/features/designations"
+import {
+  useDepartmentDesignationsQuery,
+  useDepartmentsQuery,
+} from "@/features/departments"
 import { useRolesQuery } from "@/features/roles"
 import {
   employeeFormMessages,
@@ -76,7 +78,6 @@ export function EditEmployeeSheet({
   const [rolePickerOpen, setRolePickerOpen] = React.useState(false)
 
   const departmentsQuery = useDepartmentsQuery({ includeArchived: true })
-  const designationsQuery = useDesignationsQuery({ includeArchived: true })
   const rolesQuery = useRolesQuery()
 
   const employeeDetailQuery = useEmployeeQuery(
@@ -98,11 +99,7 @@ export function EditEmployeeSheet({
     activeDepartments.find((d) => d.name === employee?.department)?.id ??
     ""
   const effectiveDesignationId =
-    employee?.designationId ??
-    employeeDetailQuery.data?.designationId ??
-    (designationsQuery.data ?? []).find((d) => d.name === employee?.designation)
-      ?.id ??
-    ""
+    employee?.designationId ?? employeeDetailQuery.data?.designationId ?? ""
   const effectiveRoleId =
     employee?.roleId ??
     employeeDetailQuery.data?.roleId ??
@@ -165,12 +162,15 @@ export function EditEmployeeSheet({
   const selectedDesignationId = useWatch({ control, name: "designationId" })
   const selectedRoleId = useWatch({ control, name: "roleId" })
 
+  const designationsQuery = useDepartmentDesignationsQuery(
+    selectedDepartmentId,
+    Boolean(selectedDepartmentId)
+  )
+
   const activeDesignations = React.useMemo(() => {
     if (!selectedDepartmentId) return []
     return (designationsQuery.data ?? []).filter(
-      (d) =>
-        (!d.archivedAt || d.id === effectiveDesignationId) &&
-        d.departmentId === selectedDepartmentId
+      (d) => !d.archivedAt || d.id === effectiveDesignationId
     )
   }, [designationsQuery.data, selectedDepartmentId, effectiveDesignationId])
 
@@ -674,16 +674,11 @@ export function EditEmployeeSheet({
                       setServerError(null)
                       const currentDesigId = getValues("designationId")
                       if (currentDesigId) {
-                        const desig = designationsQuery.data?.find(
-                          (d) => d.id === currentDesigId
-                        )
-                        if (!desig || desig.departmentId !== dept.id) {
-                          setValue("designationId", "", {
-                            shouldValidate: true,
-                            shouldDirty: true,
-                          })
-                          clearErrors("designationId")
-                        }
+                        setValue("designationId", "", {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        })
+                        clearErrors("designationId")
                       }
                     }
                     setDepartmentPickerOpen(false)

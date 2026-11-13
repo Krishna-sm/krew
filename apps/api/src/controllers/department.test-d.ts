@@ -9,6 +9,7 @@ import type {
   TransferMembersResponse,
   UpdateDepartmentInput,
 } from "@krew/contracts-department"
+import type { DesignationSummaryResponse } from "@krew/contracts-designation"
 import type { hc, InferRequestType, InferResponseType } from "hono/client"
 import { expectTypeOf } from "vitest"
 import type { createDepartmentRoutes } from "./department"
@@ -49,3 +50,6 @@ expectTypeOf<
 expectTypeOf<
   InferResponseType<Client[":identifier"]["members"]["$get"], 200>
 >().toEqualTypeOf<DepartmentMemberResponse[]>()
+expectTypeOf<
+  InferResponseType<Client[":identifier"]["designations"]["$get"], 200>
+>().toEqualTypeOf<DesignationSummaryResponse[]>()

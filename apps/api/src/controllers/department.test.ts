@@ -6,6 +6,7 @@ import {
   transferMembersResponseSchema,
   unarchiveDepartmentResponseSchema,
 } from "@krew/contracts-department"
+import { designationSummaryResponseSchema } from "@krew/contracts-designation"
 import { DEFAULT_SUPER_ADMIN, seedSuperAdmin } from "@krew/db/seed/super-admin"
 import { createTestDatabase, type TestDatabase } from "@krew/db/testing"
 import { noReleaseProvider } from "@krew/feature-app-release/server"
@@ -338,6 +339,41 @@ describe("Department API", () => {
           .parse(await members.json())
           .map((m) => m.id)
       ).toEqual([me.id])
+    })
+
+    it("returns designations for department by slug and by id", async () => {
+      const dept = await createDepartment("Designations Test", "DST")
+      const desigRes = await api.api.designations.$post({
+        json: {
+          name: "Designations Test Role",
+          departmentId: dept.id,
+        },
+      })
+      expect(desigRes.status).toBe(201)
+
+      const bySlug = await api.api.departments[":identifier"].designations.$get(
+        {
+          param: { identifier: dept.slug },
+        }
+      )
+      expect(bySlug.status).toBe(200)
+      const listBySlug = designationSummaryResponseSchema
+        .array()
+        .parse(await bySlug.json())
+      expect(listBySlug.some((d) => d.name === "Designations Test Role")).toBe(
+        true
+      )
+
+      const byId = await api.api.departments[":identifier"].designations.$get({
+        param: { identifier: dept.id },
+      })
+      expect(byId.status).toBe(200)
+      const listById = designationSummaryResponseSchema
+        .array()
+        .parse(await byId.json())
+      expect(listById.some((d) => d.name === "Designations Test Role")).toBe(
+        true
+      )
     })
   })
 

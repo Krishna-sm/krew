@@ -1,5 +1,7 @@
-import { useDepartmentsQuery } from "@/features/departments"
-import { useDesignationsQuery } from "@/features/designations"
+import {
+  useDepartmentDesignationsQuery,
+  useDepartmentsQuery,
+} from "@/features/departments"
 import { useRolesQuery } from "@/features/roles"
 import {
   createEmployeeSchema,
@@ -62,7 +64,6 @@ export function CreateEmployeeSheet({
   const [rolePickerOpen, setRolePickerOpen] = React.useState(false)
 
   const departmentsQuery = useDepartmentsQuery({ includeArchived: true })
-  const designationsQuery = useDesignationsQuery({ includeArchived: true })
   const rolesQuery = useRolesQuery()
 
   const activeDepartments = React.useMemo(() => {
@@ -179,11 +180,14 @@ export function CreateEmployeeSheet({
   const selectedDesignationId = useWatch({ control, name: "designationId" })
   const selectedRoleId = useWatch({ control, name: "roleId" })
 
+  const designationsQuery = useDepartmentDesignationsQuery(
+    selectedDepartmentId,
+    Boolean(selectedDepartmentId)
+  )
+
   const activeDesignations = React.useMemo(() => {
     if (!selectedDepartmentId) return []
-    return (designationsQuery.data ?? []).filter(
-      (d) => !d.archivedAt && d.departmentId === selectedDepartmentId
-    )
+    return (designationsQuery.data ?? []).filter((d) => !d.archivedAt)
   }, [designationsQuery.data, selectedDepartmentId])
 
   const selectedDepartment = activeDepartments.find(
@@ -610,15 +614,10 @@ export function CreateEmployeeSheet({
                       setServerError(null)
                       const currentDesigId = getValues("designationId")
                       if (currentDesigId) {
-                        const desig = designationsQuery.data?.find(
-                          (d) => d.id === currentDesigId
-                        )
-                        if (!desig || desig.departmentId !== dept.id) {
-                          setValue("designationId", "", {
-                            shouldValidate: true,
-                          })
-                          clearErrors("designationId")
-                        }
+                        setValue("designationId", "", {
+                          shouldValidate: true,
+                        })
+                        clearErrors("designationId")
                       }
                     }
                     setDepartmentPickerOpen(false)
