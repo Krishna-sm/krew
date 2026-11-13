@@ -5,6 +5,7 @@ import type { DesignationStatusTab } from "../types"
 
 export interface UseDesignationsScreenOptions {
   departmentId?: string
+  enabled?: boolean
   onCreatePress?: () => void
   onDesignationPress?: (designation: DesignationSummaryResponse) => void
   onEditPress?: (designation: DesignationSummaryResponse) => void
@@ -17,6 +18,7 @@ export function useDesignationsScreen(
 ) {
   const {
     departmentId,
+    enabled = true,
     onCreatePress,
     onEditPress,
     onArchivePress,
@@ -41,18 +43,24 @@ export function useDesignationsScreen(
     isFetching,
     error,
     refetch,
-  } = useDesignationsQuery({
-    departmentId,
-    status: statusTab,
-    search: search.trim() || undefined,
-    includeArchived: true,
-  })
+  } = useDesignationsQuery(
+    {
+      departmentId,
+      status: statusTab,
+      search: search.trim() || undefined,
+      includeArchived: true,
+    },
+    enabled
+  )
 
-  const { data: allActiveDesignations = [] } = useDesignationsQuery({
-    departmentId,
-    status: "active",
-    includeArchived: false,
-  })
+  const { data: allActiveDesignations = [] } = useDesignationsQuery(
+    {
+      departmentId,
+      status: "active",
+      includeArchived: false,
+    },
+    enabled
+  )
 
   const handleCloseSearch = React.useCallback(() => {
     setSearchOpen(false)

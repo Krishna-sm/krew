@@ -74,7 +74,8 @@ vi.mock("@/features/departments", () => ({
 }))
 
 vi.mock("../api/designation-queries", () => ({
-  useDesignationsQuery: (filters: unknown) => mockUseDesignationsQuery(filters),
+  useDesignationsQuery: (filters: unknown, enabled?: boolean) =>
+    mockUseDesignationsQuery(filters, enabled),
   useAddDesignationMutation: () => ({
     mutateAsync: vi.fn(),
     isPending: false,
@@ -189,6 +190,25 @@ describe("DesignationsScreen", () => {
       (c) => c.props?.testID === "designations-loading-skeletons"
     )
     expect(loadingView).toBeDefined()
+  })
+
+  it("renders error state when designations query fails", () => {
+    mockUseDesignationsQuery.mockReturnValue({
+      data: [],
+      isLoading: false,
+      isFetching: false,
+      error: new Error("Failed to load designations"),
+      refetch: vi.fn(),
+    })
+
+    const screen = DesignationsScreen({}) as TestElement
+    const children = React.Children.toArray(
+      screen.props.children
+    ) as TestElement[]
+    const errorView = children.find(
+      (c) => c.props?.testID === "designations-error-state"
+    )
+    expect(errorView).toBeDefined()
   })
 
   it("shows empty state when data is empty and not loading", () => {

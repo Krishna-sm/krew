@@ -5,7 +5,8 @@ import { useDesignationsScreen } from "./use-designations-screen"
 
 const mockUseDesignationsQuery = vi.fn()
 vi.mock("../api/designation-queries", () => ({
-  useDesignationsQuery: (filters: unknown) => mockUseDesignationsQuery(filters),
+  useDesignationsQuery: (filters: unknown, enabled?: boolean) =>
+    mockUseDesignationsQuery(filters, enabled),
 }))
 
 const internals = (
@@ -102,5 +103,13 @@ describe("useDesignationsScreen", () => {
 
     hook.handleRestorePress(mockDesignation)
     expect(onRestorePress).toHaveBeenCalledWith(mockDesignation)
+  })
+
+  it("passes enabled option to useDesignationsQuery", () => {
+    useDesignationsScreen({ enabled: false })
+    expect(mockUseDesignationsQuery).toHaveBeenCalledWith(
+      expect.anything(),
+      false
+    )
   })
 })
