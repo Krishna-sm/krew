@@ -3,7 +3,7 @@
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
 import { Icon } from "@krew/ui/components/icon"
-import { InputGroup } from "@krew/ui/components/input"
+import { Search } from "@krew/ui/components/search"
 import { Select, SelectOption } from "@krew/ui/components/select"
 import { Tabs } from "@krew/ui/components/tabs"
 
@@ -66,33 +66,15 @@ export function EmployeeFilters({
       </div>
 
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 w-full">
-        <div className="w-full sm:w-72">
-          <InputGroup className="h-10">
-            <InputGroup.Prefix>
-              <Icon name="Search" size="sm" color="text-muted" />
-            </InputGroup.Prefix>
-            <InputGroup.Input
-              value={search}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder={t("employee.searchPlaceholder")}
-              className="text-body-14"
-              data-testid="employee-search-input"
-            />
-            {search && (
-              <InputGroup.Suffix>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onSearchChange("")}
-                  className="h-6 w-6 p-0 text-text-muted hover:text-text"
-                  aria-label={t("employee.filters.clear")}
-                >
-                  <Icon name="X" size="sm" color="text-muted" />
-                </Button>
-              </InputGroup.Suffix>
-            )}
-          </InputGroup>
-        </div>
+        <Search
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          onClear={() => onSearchChange("")}
+          placeholder={t("employee.searchPlaceholder")}
+          clearLabel={t("employee.filters.clear")}
+          data-testid="employee-search-input"
+          wrapperClassName="lg:w-96"
+        />
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <div className="w-full sm:w-40">
@@ -107,7 +89,7 @@ export function EmployeeFilters({
                   return t("employee.filters.allDepartments")
                 return departments.find((d) => d.id === val)?.name ?? val
               }}
-              triggerClassName="h-10 w-full"
+              triggerClassName="w-full"
             >
               <SelectOption value="all">
                 {t("employee.filters.allDepartments")}
@@ -132,7 +114,7 @@ export function EmployeeFilters({
                   return t("employee.filters.allDesignations")
                 return designations.find((d) => d.id === val)?.name ?? val
               }}
-              triggerClassName="h-10 w-full"
+              triggerClassName="w-full"
             >
               <SelectOption value="all">
                 {t("employee.filters.allDesignations")}
@@ -156,7 +138,7 @@ export function EmployeeFilters({
                 if (!val || val === "all") return t("employee.filters.allRoles")
                 return roles.find((r) => r.id === val)?.name ?? val
               }}
-              triggerClassName="h-10 w-full"
+              triggerClassName="w-full"
             >
               <SelectOption value="all">
                 {t("employee.filters.allRoles")}

@@ -1,0 +1,47 @@
+import { Canvas, Controls, Meta } from "@storybook/addon-docs/blocks"
+import * as SearchStories from "./search.stories"
+
+<Meta of={SearchStories} />
+
+# Search
+
+A pill-shaped search field for filtering a list. Each list view renders its own `Search` in its toolbar, next to the status tabs and filters. Search never goes in the page header.
+
+```tsx
+import { Search } from "@krew/ui/components/search"
+```
+
+```tsx
+<Search
+  placeholder={t("department.searchPlaceholder")}
+  value={searchQuery}
+  onChange={(e) => setSearchQuery(e.target.value)}
+  onClear={() => setSearchQuery("")}
+  clearLabel={t("department.actions.clearSearch")}
+/>
+```
+
+<Canvas of={SearchStories.Default} />
+<Controls of={SearchStories.Default} />
+
+## Anatomy
+
+- **Container**: `InputGroup` at 48px (`h-12`) with a full pill radius (`rounded-chip`), `px-5`, and the `search` landmark role. It has the same focus, hover and disabled states as `Input`.
+- **Search icon**: a leading `Search` icon, `md`, in `text-muted`.
+- **Input**: `type="search"`, `text-subhead-16` at regular weight. Every other input prop (`placeholder`, `name`, `onChange`, `onBlur`, `data-*`, `aria-*`) passes straight through to it.
+- **Clear button**: a round ghost icon button, shown only while there's a value and the field is enabled. It calls `onClear`.
+
+## Behavior
+
+- Search is controlled: `value` and `onClear` are required.
+- **Escape** calls `onClear` while there's a value.
+- `clearLabel` is the clear button's accessible name. Pass a translated string. It defaults to "Clear search".
+
+<Canvas of={SearchStories.WithValue} />
+<Canvas of={SearchStories.Disabled} />
+
+## In a list view
+
+The header holds the title, subtitle and primary action. Search sits in the view's toolbar row with the status tabs, full width on small screens and a fixed width from `md` up.
+
+<Canvas of={SearchStories.InListView} />
