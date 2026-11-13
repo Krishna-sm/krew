@@ -40,7 +40,6 @@ Read this before you build any UI. It lists only components that exist in code. 
 | Pagination      |       ✓        |                          |
 | Popover         |       ✓        |                          |
 | RadioGroup      |       ✓        |            ✓             |
-| Search          |       ✓        |                          |
 | Select          |       ✓        |                          |
 | Skeleton        |       ✓        |            ✓             |
 | Switch          |       ✓        |            ✓             |
@@ -255,15 +254,6 @@ Hooks follow the same pattern in `packages/ui/src/hooks/<name>/` (`use-x.ts`, `u
 
 - Parts: `RadioGroup.Item` (`value` required), `RadioGroup.Indicator`, `RadioGroup.Label`
 - `value` / `defaultValue` / `onValueChange` · `orientation`: `vertical` | `horizontal`
-
-### Search
-
-**Source:** [`packages/ui/src/components/search/search.tsx`](../packages/ui/src/components/search/search.tsx)
-
-- Pill search field for filtering a list: a 48px `InputGroup` with `rounded-chip`, a leading `Search` icon, a `type="search"` input in `text-subhead-16`, and a round clear button.
-- Controlled: `value` and `onClear` are required. Every other input prop passes through to the input.
-- The clear button shows only while there's a value and the field is enabled. **Escape** clears too. `clearLabel` is its accessible name, so pass a translated string.
-- Each list view renders its own `Search` in its toolbar row, next to the status tabs and filters. Search never goes in the page header, which holds the title, subtitle and primary action.
 
 ### Select
 
