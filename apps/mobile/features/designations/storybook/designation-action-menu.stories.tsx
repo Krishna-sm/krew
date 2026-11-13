@@ -1,7 +1,8 @@
 import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
 import type { DesignationSummaryResponse } from "@krew/contracts-designation"
 import type { Meta, StoryObj } from "@storybook/react-native"
-import { DesignationActionSheet } from "../components/designation-action-sheet"
+import { View } from "react-native"
+import { DesignationActionMenu } from "../components/designation-action-menu"
 
 const mockDesignation: DesignationSummaryResponse = {
   id: "desig-1",
@@ -15,18 +16,22 @@ const mockDesignation: DesignationSummaryResponse = {
 }
 
 const meta = {
-  title: "Features/Designations/DesignationActionSheet",
-  component: DesignationActionSheet,
+  title: "Features/Designations/DesignationActionMenu",
+  component: DesignationActionMenu,
   args: {
-    open: true,
     designation: mockDesignation,
-    onOpenChange: createStorybookAction("onOpenChange"),
     onEditPress: createStorybookAction("onEditPress"),
     onArchivePress: createStorybookAction("onArchivePress"),
   },
-} satisfies Meta<typeof DesignationActionSheet>
+} satisfies Meta<typeof DesignationActionMenu>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Default: Story = {}
+export const Default: Story = {
+  render: (args) => (
+    <View className="flex-1 items-center justify-center p-6 bg-bg">
+      <DesignationActionMenu {...args} />
+    </View>
+  ),
+}

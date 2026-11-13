@@ -102,6 +102,9 @@ interface TestProps {
   background?: string
   resource?: string
   action?: string
+  renderItem?: (info: {
+    item: DesignationSummaryResponse
+  }) => React.ReactElement<TestProps>
 }
 
 type TestElement = React.ReactElement<TestProps>
@@ -236,6 +239,21 @@ describe("DesignationsScreen", () => {
     )
     expect(listView).toBeDefined()
     expect(listView?.props?.data?.length).toBe(1)
+
+    const renderItem = listView?.props?.renderItem
+    expect(renderItem).toBeDefined()
+    const renderedCard = renderItem!({ item: mockDesig })
+    expect(renderedCard.props.testID).toBe("designation-item-desig-1")
+
+    const cardChildren = React.Children.toArray(
+      renderedCard.props.children
+    ) as TestElement[]
+    const topRow = cardChildren[0]!
+    const topRowChildren = React.Children.toArray(
+      topRow.props.children
+    ) as TestElement[]
+    const actionMenu = topRowChildren[1]!
+    expect(actionMenu.props.testID).toBe("designation-actions-desig-1")
   })
 
   it("renders EmptyState and hides designations screen when department slug is not found", () => {

@@ -6,7 +6,6 @@ import type { DesignationStatusTab } from "../types"
 export interface UseDesignationsScreenOptions {
   onCreatePress?: () => void
   onDesignationPress?: (designation: DesignationSummaryResponse) => void
-  onDesignationActionsPress?: (designation: DesignationSummaryResponse) => void
   onEditPress?: (designation: DesignationSummaryResponse) => void
   onArchivePress?: (designation: DesignationSummaryResponse) => void
   onRestorePress?: (designation: DesignationSummaryResponse) => void
@@ -15,17 +14,10 @@ export interface UseDesignationsScreenOptions {
 export function useDesignationsScreen(
   options: UseDesignationsScreenOptions = {}
 ) {
-  const {
-    onCreatePress,
-    onDesignationActionsPress,
-    onEditPress,
-    onArchivePress,
-    onRestorePress,
-  } = options
+  const { onCreatePress, onEditPress, onArchivePress, onRestorePress } = options
 
   const [createOpen, setCreateOpen] = React.useState(false)
   const [editOpen, setEditOpen] = React.useState(false)
-  const [actionSheetOpen, setActionSheetOpen] = React.useState(false)
   const [archiveOpen, setArchiveOpen] = React.useState(false)
   const [restoreAlertOpen, setRestoreAlertOpen] = React.useState(false)
   const [selectedDesignation, setSelectedDesignation] =
@@ -70,18 +62,6 @@ export function useDesignationsScreen(
     setStatusTab((prev) => (prev === "archived" ? "active" : "archived"))
   }, [])
 
-  const handleDesignationActionsPress = React.useCallback(
-    (designation: DesignationSummaryResponse) => {
-      setSelectedDesignation(designation)
-      if (onDesignationActionsPress) {
-        onDesignationActionsPress(designation)
-      } else {
-        setActionSheetOpen(true)
-      }
-    },
-    [onDesignationActionsPress]
-  )
-
   const handleEditPress = React.useCallback(
     (designation: DesignationSummaryResponse) => {
       setSelectedDesignation(designation)
@@ -123,8 +103,6 @@ export function useDesignationsScreen(
     setCreateOpen,
     editOpen,
     setEditOpen,
-    actionSheetOpen,
-    setActionSheetOpen,
     archiveOpen,
     setArchiveOpen,
     restoreAlertOpen,
@@ -140,7 +118,6 @@ export function useDesignationsScreen(
     setSearchOpen,
     handleCloseSearch,
     handleCreatePress,
-    handleDesignationActionsPress,
     handleEditPress,
     handleArchivePress,
     handleRestorePress,

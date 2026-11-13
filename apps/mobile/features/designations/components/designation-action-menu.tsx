@@ -1,0 +1,73 @@
+import { HasPermission } from "@/lib/access-control"
+import type { DesignationSummaryResponse } from "@krew/contracts-designation"
+import { useT } from "@krew/locals/client"
+import { Button } from "@krew/ui-native/components/button"
+import { Icon } from "@krew/ui-native/components/icon"
+import { Menu } from "@krew/ui-native/components/menu"
+import * as React from "react"
+
+export interface DesignationActionMenuProps {
+  designation: DesignationSummaryResponse | null
+  onEditPress?: (designation: DesignationSummaryResponse) => void
+  onArchivePress?: (designation: DesignationSummaryResponse) => void
+  trigger?: React.ReactNode
+  testID?: string
+}
+
+export function DesignationActionMenu({
+  designation,
+  onEditPress,
+  onArchivePress,
+  trigger,
+  testID = designation
+    ? `designation-actions-${designation.id}`
+    : "designation-actions",
+}: DesignationActionMenuProps) {
+  const { t } = useT()
+
+  if (!designation) return null
+
+  return (
+    <Menu>
+      <Menu.Trigger asChild testID={testID}>
+        {trigger ?? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 min-h-0 p-0 -mr-2 -my-1 rounded-chip items-center justify-center"
+            accessibilityLabel={t("designation.table.actions")}
+            testID={testID}
+            onPress={(e) => {
+              e?.stopPropagation?.()
+            }}
+          >
+            <Icon name="DotsThreeVertical" size={20} color="text-muted" />
+          </Button>
+        )}
+      </Menu.Trigger>
+
+      <Menu.Content>
+        <HasPermission resource="designations" action="edit" fallback={null}>
+          <Menu.Item
+            icon="PencilSimple"
+            onPress={() => onEditPress?.(designation)}
+            testID="designation-action-edit"
+          >
+            <Menu.ItemLabel>{t("common.actions.edit")}</Menu.ItemLabel>
+          </Menu.Item>
+        </HasPermission>
+
+        <HasPermission resource="designations" action="archive" fallback={null}>
+          <Menu.Item
+            icon="WarningCircle"
+            variant="destructive"
+            onPress={() => onArchivePress?.(designation)}
+            testID="designation-action-archive"
+          >
+            <Menu.ItemLabel>{t("common.actions.archive")}</Menu.ItemLabel>
+          </Menu.Item>
+        </HasPermission>
+      </Menu.Content>
+    </Menu>
+  )
+}
