@@ -490,16 +490,7 @@ export function CreateEmployeeSheet({
                         ? t("employee.create.designationPlaceholder")
                         : t("employee.create.designationSelectDepartmentFirst"))
                     }
-                    onPress={() => {
-                      if (!selectedDepartmentId) {
-                        toast.warning(
-                          t("employee.create.designationSelectDepartmentFirst"),
-                          { position: "top" }
-                        )
-                        return
-                      }
-                      setDesignationPickerOpen(true)
-                    }}
+                    onPress={() => setDesignationPickerOpen(true)}
                     className="h-[48px] min-h-[48px] w-full flex-row items-center justify-between px-4 rounded-button"
                     testID="create-employee-designation-trigger"
                   >

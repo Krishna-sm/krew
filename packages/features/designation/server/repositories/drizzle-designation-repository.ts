@@ -35,11 +35,11 @@ export class DrizzleDesignationRepository implements IDesignationRepository {
       eq(sql`lower(${designation.name})`, name.toLowerCase().trim()),
     ]
     if (departmentId !== undefined) {
-      if (departmentId === null) {
-        conditions.push(isNull(designation.departmentId))
-      } else {
-        conditions.push(eq(designation.departmentId, departmentId))
-      }
+      conditions.push(
+        departmentId === null
+          ? isNull(designation.departmentId)
+          : eq(designation.departmentId, departmentId)
+      )
     }
 
     const [row] = await this.db
@@ -61,11 +61,11 @@ export class DrizzleDesignationRepository implements IDesignationRepository {
       isNull(designation.archivedAt),
     ]
     if (departmentId !== undefined) {
-      if (departmentId === null) {
-        conditions.push(isNull(designation.departmentId))
-      } else {
-        conditions.push(eq(designation.departmentId, departmentId))
-      }
+      conditions.push(
+        departmentId === null
+          ? isNull(designation.departmentId)
+          : eq(designation.departmentId, departmentId)
+      )
     }
     if (excludeId) {
       conditions.push(ne(designation.id, excludeId))

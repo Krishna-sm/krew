@@ -12,7 +12,10 @@ import {
   ValidationError,
 } from "@krew/infra/errors"
 import type { EmployeeRecord, UserProfile } from "../dtos/user"
-import type { IUserRepository } from "../repositories/user-repository"
+import type {
+  DesignationCheckRecord,
+  IUserRepository,
+} from "../repositories/user-repository"
 
 export class UserService {
   constructor(private readonly users: IUserRepository) {}
@@ -107,9 +110,10 @@ export class UserService {
       }
     }
 
+    let checkedDesig: DesignationCheckRecord | null = null
     if (params.designationId !== undefined) {
-      const desig = await this.users.findDesignationById(params.designationId)
-      if (!desig || desig.archivedAt !== null) {
+      checkedDesig = await this.users.findDesignationById(params.designationId)
+      if (!checkedDesig || checkedDesig.archivedAt !== null) {
         throw new NotFoundError(
           "DESIGNATION_NOT_FOUND",
           `Designation with id "${params.designationId}" was not found`,
@@ -119,7 +123,10 @@ export class UserService {
     }
 
     if (effectiveDeptId && effectiveDesigId) {
-      const desig = await this.users.findDesignationById(effectiveDesigId)
+      const desig =
+        checkedDesig && checkedDesig.id === effectiveDesigId
+          ? checkedDesig
+          : await this.users.findDesignationById(effectiveDesigId)
       if (
         desig &&
         desig.departmentId &&
