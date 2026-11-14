@@ -1,7 +1,7 @@
 {
   "title": "Employees",
   "subtitle": "Manage company employees, designations, and roles.",
-  "searchPlaceholder": "Search employees by name, email, or phone...",
+  "searchPlaceholder": "Search employees",
   "pluralName": "employees",
   "status": {
     "active": "Active",
@@ -28,6 +28,7 @@
     "department": "Department",
     "designation": "Designation",
     "role": "Role",
+    "all": "All",
     "allDepartments": "All Departments",
     "allDesignations": "All Designations",
     "allRoles": "All Roles",

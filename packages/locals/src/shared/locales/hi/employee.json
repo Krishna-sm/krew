@@ -1,7 +1,7 @@
 {
   "title": "कर्मचारी",
   "subtitle": "कंपनी के कर्मचारियों, पदनामों और भूमिकाओं का प्रबंधन करें।",
-  "searchPlaceholder": "नाम, ईमेल या फ़ोन द्वारा कर्मचारी खोजें...",
+  "searchPlaceholder": "कर्मचारी खोजें",
   "pluralName": "कर्मचारी",
   "status": {
     "active": "सक्रिय",
@@ -28,6 +28,7 @@
     "department": "विभाग",
     "designation": "पदनाम",
     "role": "भूमिका",
+    "all": "सभी",
     "allDepartments": "सभी विभाग",
     "allDesignations": "सभी पदनाम",
     "allRoles": "सभी भूमिकाएं",

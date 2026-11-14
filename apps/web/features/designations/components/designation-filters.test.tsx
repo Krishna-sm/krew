@@ -32,7 +32,7 @@ describe("DesignationFilters", () => {
   it("renders search input with placeholder", () => {
     const html = renderFilters({ search: "" })
     expect(html).toContain('data-testid="designation-search-input"')
-    expect(html).toContain('placeholder="Search designations..."')
+    expect(html).toContain('placeholder="Search designations"')
   })
 
   it("renders clear button when search is non-empty", () => {
