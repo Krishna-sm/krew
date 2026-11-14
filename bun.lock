@@ -248,6 +248,21 @@
         "vitest": "catalog:",
       },
     },
+    "packages/contracts/community": {
+      "name": "@krew/contracts-community",
+      "version": "0.0.0",
+      "dependencies": {
+        "@krew/infra": "*",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@krew/typescript-config": "*",
+        "@types/node": "catalog:",
+        "oxlint": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
     "packages/contracts/department": {
       "name": "@krew/contracts-department",
       "version": "0.0.0",
@@ -446,6 +461,24 @@
         "@krew/email": "*",
         "@krew/infra": "*",
         "better-auth": "catalog:",
+        "drizzle-orm": "catalog:",
+      },
+      "devDependencies": {
+        "@krew/env": "*",
+        "@krew/typescript-config": "*",
+        "@types/node": "catalog:",
+        "oxlint": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
+    "packages/features/community": {
+      "name": "@krew/feature-community",
+      "version": "0.0.0",
+      "dependencies": {
+        "@krew/contracts-community": "*",
+        "@krew/db": "*",
+        "@krew/infra": "*",
         "drizzle-orm": "catalog:",
       },
       "devDependencies": {
@@ -1159,6 +1192,8 @@
 
     "@krew/contracts-auth": ["@krew/contracts-auth@workspace:packages/contracts/auth"],
 
+    "@krew/contracts-community": ["@krew/contracts-community@workspace:packages/contracts/community"],
+
     "@krew/contracts-department": ["@krew/contracts-department@workspace:packages/contracts/department"],
 
     "@krew/contracts-designation": ["@krew/contracts-designation@workspace:packages/contracts/designation"],
@@ -1182,6 +1217,8 @@
     "@krew/feature-app-release": ["@krew/feature-app-release@workspace:packages/features/app-release"],
 
     "@krew/feature-auth": ["@krew/feature-auth@workspace:packages/features/auth"],
+
+    "@krew/feature-community": ["@krew/feature-community@workspace:packages/features/community"],
 
     "@krew/feature-department": ["@krew/feature-department@workspace:packages/features/department"],
 

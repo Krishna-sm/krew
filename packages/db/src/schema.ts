@@ -1,4 +1,5 @@
 export * from "./schema/auth"
+export * from "./schema/community"
 export * from "./schema/department"
 export * from "./schema/designation"
 export * from "./schema/role"
