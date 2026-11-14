@@ -1,4 +1,5 @@
 export * from "./archive-employee-dialog"
+export * from "./delete-employee-dialog"
 export * from "./bulk-update-schedule-dialog"
 export * from "./create-employee-modal"
 export * from "./create-employee-page-content"

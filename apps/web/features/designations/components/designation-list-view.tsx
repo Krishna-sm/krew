@@ -12,6 +12,7 @@ import * as React from "react"
 
 import { ArchiveDesignationDialog } from "./archive-designation-dialog"
 import { CreateDesignationModal } from "./create-designation-modal"
+import { DeleteDesignationDialog } from "./delete-designation-dialog"
 import { DesignationHeader } from "./designation-header"
 import { DesignationPagination } from "./designation-pagination"
 import {
@@ -44,6 +45,7 @@ export interface DesignationListViewProps {
     id: string,
     input: ArchiveDesignationInput
   ) => Promise<void> | void
+  onDeleteDesignation?: (id: string) => Promise<void> | void
   onUnarchiveDesignation?: (id: string) => Promise<void> | void
   onTransferMembers?: (
     targetDesignationId: string,
@@ -52,6 +54,7 @@ export interface DesignationListViewProps {
   isCreating?: boolean
   isUpdating?: boolean
   isArchiving?: boolean
+  isDeleting?: boolean
   isTransferring?: boolean
 }
 
@@ -72,15 +75,19 @@ export function DesignationListView({
   onCreateDesignation,
   onUpdateDesignation,
   onArchiveDesignation,
+  onDeleteDesignation,
   onUnarchiveDesignation,
   isCreating = false,
   isUpdating = false,
   isArchiving = false,
+  isDeleting = false,
 }: DesignationListViewProps) {
   const [isCreateOpen, setIsCreateOpen] = React.useState(false)
   const [editingDesignation, setEditingDesignation] =
     React.useState<DesignationSummaryResponse | null>(null)
   const [archivingDesignation, setArchivingDesignation] =
+    React.useState<DesignationSummaryResponse | null>(null)
+  const [deletingDesignation, setDeletingDesignation] =
     React.useState<DesignationSummaryResponse | null>(null)
 
   const effectiveTotal = totalCount ?? designations.length
@@ -112,6 +119,7 @@ export function DesignationListView({
           isLoading={isLoading}
           onEdit={(desig) => setEditingDesignation(desig)}
           onArchive={(desig) => setArchivingDesignation(desig)}
+          onDelete={(desig) => setDeletingDesignation(desig)}
           onUnarchive={(desig) => onUnarchiveDesignation?.(desig.id)}
           onTransferMembers={handleOpenTransfer}
           loadMore={loadMore}
@@ -149,6 +157,18 @@ export function DesignationListView({
         availableDesignations={allDesignations ?? designations}
         onConfirm={onArchiveDesignation}
         isArchiving={isArchiving}
+      />
+
+      <DeleteDesignationDialog
+        open={Boolean(deletingDesignation)}
+        onOpenChange={(open) => !open && setDeletingDesignation(null)}
+        designation={deletingDesignation}
+        onConfirm={onDeleteDesignation ? onDeleteDesignation : () => {}}
+        onTransferClick={(desig) => {
+          setDeletingDesignation(null)
+          handleOpenTransfer(desig)
+        }}
+        isDeleting={isDeleting}
       />
     </div>
   )

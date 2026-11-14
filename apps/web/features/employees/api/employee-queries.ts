@@ -99,3 +99,14 @@ export function useUnarchiveEmployeeMutation() {
     },
   })
 }
+
+export function useDeleteEmployeeMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation<EmployeeResponse, Error, string>({
+    mutationFn: (id: string) => employeeApi.deleteEmployee(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: employeeKeys.all })
+    },
+  })
+}

@@ -15,6 +15,7 @@ import * as React from "react"
 import {
   useAddDepartmentMutation,
   useArchiveDepartmentMutation,
+  useDeleteDepartmentMutation,
   useDepartmentMembersQuery,
   useDepartmentsQuery,
   useTransferMembersMutation,
@@ -147,6 +148,7 @@ export function useDepartmentsFeature(
   const archiveMutation = useArchiveDepartmentMutation()
   const unarchiveMutation = useUnarchiveDepartmentMutation()
   const transferMutation = useTransferMembersMutation()
+  const deleteMutation = useDeleteDepartmentMutation()
 
   const handleCreate = async (data: CreateDepartmentInput) => {
     try {
@@ -209,6 +211,17 @@ export function useDepartmentsFeature(
     }
   }
 
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteMutation.mutateAsync(id)
+      toast.success(t("department.toast.deleted"))
+    } catch (err: unknown) {
+      const apiErr = err as { message?: string }
+      toast.error(apiErr.message || t("department.toast.deleteFailed"))
+      throw err
+    }
+  }
+
   return {
     // Data & Filters
     departments,
@@ -250,6 +263,7 @@ export function useDepartmentsFeature(
     onCreateDepartment: handleCreate,
     onUpdateDepartment: handleUpdate,
     onArchiveDepartment: handleArchive,
+    onDeleteDepartment: handleDelete,
     onUnarchiveDepartment: handleUnarchive,
     onTransferMembers: handleTransfer,
 
@@ -257,6 +271,7 @@ export function useDepartmentsFeature(
     isCreating: addMutation.isPending,
     isUpdating: updateMutation.isPending,
     isArchiving: archiveMutation.isPending,
+    isDeleting: deleteMutation.isPending,
     isUnarchivePending: unarchiveMutation.isPending,
     isTransferring: transferMutation.isPending,
   }

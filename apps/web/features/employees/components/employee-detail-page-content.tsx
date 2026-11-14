@@ -22,10 +22,12 @@ import { HasPermission } from "@/lib/access-control"
 
 import {
   useArchiveEmployeeMutation,
+  useDeleteEmployeeMutation,
   useEmployeeQuery,
   useUnarchiveEmployeeMutation,
 } from "../api"
 import { ArchiveEmployeeDialog } from "./archive-employee-dialog"
+import { DeleteEmployeeDialog } from "./delete-employee-dialog"
 import { EmployeeScheduleSection } from "./employee-schedule-section"
 
 export interface EmployeeDetailPageContentProps {
@@ -41,6 +43,7 @@ export function EmployeeDetailPageContent({
   const id = propId ?? params?.id ?? ""
 
   const [showArchiveDialog, setShowArchiveDialog] = React.useState(false)
+  const [showDeleteDialog, setShowDeleteDialog] = React.useState(false)
 
   const employeeQuery = useEmployeeQuery(id)
   const departmentsQuery = useDepartmentsQuery({ includeArchived: true })
@@ -49,6 +52,7 @@ export function EmployeeDetailPageContent({
 
   const archiveMutation = useArchiveEmployeeMutation()
   const unarchiveMutation = useUnarchiveEmployeeMutation()
+  const deleteMutation = useDeleteEmployeeMutation()
 
   const departmentId = employeeQuery.data?.departmentId
   const designationId = employeeQuery.data?.designationId
@@ -99,6 +103,28 @@ export function EmployeeDetailPageContent({
     } catch (err: unknown) {
       const apiErr = err as { code?: string; message?: string }
       toast.error(apiErr.message || t("employee.notifications.archiveFailed"))
+      throw err
+    }
+  }
+
+  const handleDeleteConfirm = async (targetId: string) => {
+    try {
+      await deleteMutation.mutateAsync(targetId)
+      toast.success(
+        t("employee.notifications.deleted", {
+          name: employeeQuery.data?.name ?? "",
+        })
+      )
+      setShowDeleteDialog(false)
+      router.push("/employees")
+    } catch (err: unknown) {
+      const apiErr = err as { code?: string; message?: string }
+      toast.error(
+        apiErr.message ||
+          t("employee.notifications.deleteFailed", {
+            name: employeeQuery.data?.name ?? "",
+          })
+      )
       throw err
     }
   }
@@ -228,6 +254,22 @@ export function EmployeeDetailPageContent({
                       >
                         <Icon name="XCircle" size="sm" />
                         {t("common.actions.archive")}
+                      </Button>
+                    </HasPermission>
+                    <HasPermission
+                      resource="employees"
+                      action="delete"
+                      fallback={null}
+                    >
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => setShowDeleteDialog(true)}
+                        data-testid="employee-detail-delete-btn"
+                      >
+                        <Icon name="Trash" size="sm" />
+                        {t("common.actions.delete")}
                       </Button>
                     </HasPermission>
                   </>
@@ -484,6 +526,26 @@ export function EmployeeDetailPageContent({
               }}
               onConfirm={handleArchiveConfirm}
               isArchiving={archiveMutation.isPending}
+            />
+
+            <DeleteEmployeeDialog
+              open={showDeleteDialog}
+              onOpenChange={setShowDeleteDialog}
+              employee={{
+                id: employeeQuery.data.id,
+                name: employeeQuery.data.name,
+                email: employeeQuery.data.email,
+                phoneNumber: employeeQuery.data.phoneNumber,
+                image: employeeQuery.data.image,
+                department: departmentName,
+                designation: designationName,
+                role: roleName ?? "employee",
+                status: employeeQuery.data.archivedAt ? "archived" : "active",
+                createdAt: employeeQuery.data.createdAt,
+                archivedAt: employeeQuery.data.archivedAt,
+              }}
+              onConfirm={handleDeleteConfirm}
+              isDeleting={deleteMutation.isPending}
             />
           </>
         )}

@@ -45,6 +45,7 @@ export interface EmployeeListViewProps {
   onViewDetails?: (employee: EmployeeSummaryResponse) => void
   onEditEmployee?: (employee: EmployeeSummaryResponse) => void
   onArchive?: (employee: EmployeeSummaryResponse) => void
+  onDelete?: (employee: EmployeeSummaryResponse) => void
   onUnarchive?: (employee: EmployeeSummaryResponse) => void
   loadMore?: DataTableLoadMore
 }
@@ -78,6 +79,7 @@ export function EmployeeListView({
   onViewDetails,
   onEditEmployee,
   onArchive,
+  onDelete,
   onUnarchive,
   loadMore,
 }: EmployeeListViewProps) {
@@ -177,6 +179,7 @@ export function EmployeeListView({
           onEdit={handleEdit}
           onViewDetails={handleViewDetails}
           onArchive={onArchive}
+          onDelete={onDelete}
           onUnarchive={onUnarchive}
           loadMore={loadMore}
         />

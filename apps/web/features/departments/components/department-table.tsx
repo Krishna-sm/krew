@@ -14,6 +14,8 @@ import { Popover } from "@krew/ui/components/popover"
 import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
 
+import { HasPermission } from "@/lib/access-control"
+
 import { Avatar } from "../../../components/avatar"
 
 export interface DepartmentTableProps {
@@ -22,6 +24,7 @@ export interface DepartmentTableProps {
   isLoading?: boolean
   onEdit: (department: DepartmentSummaryResponse) => void
   onArchive: (department: DepartmentSummaryResponse) => void
+  onDelete?: (department: DepartmentSummaryResponse) => void
   onUnarchive?: (department: DepartmentSummaryResponse) => void
   onTransferMembers?: (department: DepartmentSummaryResponse) => void
   onViewMembers?: (department: DepartmentSummaryResponse) => void
@@ -33,6 +36,7 @@ interface DepartmentRowActionsProps {
   department: DepartmentSummaryResponse
   onEdit: (department: DepartmentSummaryResponse) => void
   onArchive: (department: DepartmentSummaryResponse) => void
+  onDelete?: (department: DepartmentSummaryResponse) => void
   onTransferMembers?: (department: DepartmentSummaryResponse) => void
 }
 
@@ -40,6 +44,7 @@ function DepartmentRowActions({
   department,
   onEdit,
   onArchive,
+  onDelete,
   onTransferMembers,
 }: DepartmentRowActionsProps) {
   const { t } = useT()
@@ -106,6 +111,32 @@ function DepartmentRowActions({
               <Icon name="XCircle" size="sm" className="text-status-rejected" />
               {t("common.actions.archive")}
             </Button>
+
+            {onDelete && (
+              <HasPermission
+                resource="departments"
+                action="delete"
+                fallback={null}
+              >
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setOpen(false)
+                    onDelete(department)
+                  }}
+                  className="flex h-9 w-full items-center justify-start gap-2 rounded-lg px-3 text-caption-12-medium text-status-rejected hover:bg-status-rejected-bg"
+                  data-testid="department-delete-button"
+                >
+                  <Icon
+                    name="Trash"
+                    size="sm"
+                    className="text-status-rejected"
+                  />
+                  {t("common.actions.delete")}
+                </Button>
+              </HasPermission>
+            )}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -119,6 +150,7 @@ export function DepartmentTable({
   isLoading = false,
   onEdit,
   onArchive,
+  onDelete,
   onUnarchive,
   onTransferMembers,
   onViewMembers,
@@ -282,6 +314,7 @@ export function DepartmentTable({
                 department={dept}
                 onEdit={onEdit}
                 onArchive={onArchive}
+                onDelete={onDelete}
                 onTransferMembers={onTransferMembers}
               />
             </div>
@@ -289,7 +322,15 @@ export function DepartmentTable({
         },
       },
     ],
-    [t, onEdit, onArchive, onUnarchive, onTransferMembers, onViewMembers]
+    [
+      t,
+      onEdit,
+      onArchive,
+      onDelete,
+      onUnarchive,
+      onTransferMembers,
+      onViewMembers,
+    ]
   )
 
   const renderMobileCard = React.useCallback(
@@ -335,6 +376,7 @@ export function DepartmentTable({
                   department={dept}
                   onEdit={onEdit}
                   onArchive={onArchive}
+                  onDelete={onDelete}
                   onTransferMembers={onTransferMembers}
                 />
               )}
@@ -397,7 +439,15 @@ export function DepartmentTable({
         </div>
       )
     },
-    [t, onEdit, onArchive, onUnarchive, onTransferMembers, handleRowClick]
+    [
+      t,
+      onEdit,
+      onArchive,
+      onDelete,
+      onUnarchive,
+      onTransferMembers,
+      handleRowClick,
+    ]
   )
 
   const emptyState = (

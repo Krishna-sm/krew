@@ -22,6 +22,7 @@ export interface DesignationTableProps {
   isLoading?: boolean
   onEdit: (designation: DesignationSummaryResponse) => void
   onArchive: (designation: DesignationSummaryResponse) => void
+  onDelete?: (designation: DesignationSummaryResponse) => void
   onUnarchive?: (designation: DesignationSummaryResponse) => void
   onTransferMembers?: (designation: DesignationSummaryResponse) => void
   loadMore?: DataTableLoadMore
@@ -31,6 +32,7 @@ interface DesignationRowActionsProps {
   designation: DesignationSummaryResponse
   onEdit: (designation: DesignationSummaryResponse) => void
   onArchive: (designation: DesignationSummaryResponse) => void
+  onDelete?: (designation: DesignationSummaryResponse) => void
   onTransferMembers?: (designation: DesignationSummaryResponse) => void
 }
 
@@ -38,6 +40,7 @@ function DesignationRowActions({
   designation,
   onEdit,
   onArchive,
+  onDelete,
   onTransferMembers,
 }: DesignationRowActionsProps) {
   const { t } = useT()
@@ -124,6 +127,32 @@ function DesignationRowActions({
                 {t("common.actions.archive")}
               </Button>
             </HasPermission>
+
+            {onDelete && (
+              <HasPermission
+                resource="designations"
+                action="delete"
+                fallback={null}
+              >
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setOpen(false)
+                    onDelete(designation)
+                  }}
+                  className="flex h-9 w-full items-center justify-start gap-2 rounded-lg px-3 text-caption-12-medium text-status-rejected hover:bg-status-rejected-bg"
+                  data-testid="designation-delete-button"
+                >
+                  <Icon
+                    name="Trash"
+                    size="sm"
+                    className="text-status-rejected"
+                  />
+                  {t("common.actions.delete")}
+                </Button>
+              </HasPermission>
+            )}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -137,6 +166,7 @@ export function DesignationTable({
   isLoading = false,
   onEdit,
   onArchive,
+  onDelete,
   onUnarchive,
   onTransferMembers,
   loadMore,
@@ -250,6 +280,7 @@ export function DesignationTable({
                 designation={desig}
                 onEdit={onEdit}
                 onArchive={onArchive}
+                onDelete={onDelete}
                 onTransferMembers={onTransferMembers}
               />
             </div>
@@ -257,7 +288,7 @@ export function DesignationTable({
         },
       },
     ],
-    [t, onEdit, onArchive, onUnarchive, onTransferMembers]
+    [t, onEdit, onArchive, onDelete, onUnarchive, onTransferMembers]
   )
 
   const renderMobileCard = React.useCallback(
@@ -301,6 +332,7 @@ export function DesignationTable({
                   designation={desig}
                   onEdit={onEdit}
                   onArchive={onArchive}
+                  onDelete={onDelete}
                   onTransferMembers={onTransferMembers}
                 />
               )}
@@ -342,7 +374,7 @@ export function DesignationTable({
         </div>
       )
     },
-    [t, onEdit, onArchive, onUnarchive, onTransferMembers]
+    [t, onEdit, onArchive, onDelete, onUnarchive, onTransferMembers]
   )
 
   const emptyState = (

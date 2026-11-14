@@ -29,6 +29,7 @@ export interface EmployeeTableProps {
   onEdit: (employee: EmployeeSummaryResponse) => void
   onViewDetails: (employee: EmployeeSummaryResponse) => void
   onArchive?: (employee: EmployeeSummaryResponse) => void
+  onDelete?: (employee: EmployeeSummaryResponse) => void
   onUnarchive?: (employee: EmployeeSummaryResponse) => void
   loadMore?: DataTableLoadMore
 }
@@ -38,6 +39,7 @@ interface EmployeeRowActionsProps {
   onEdit: (employee: EmployeeSummaryResponse) => void
   onViewDetails: (employee: EmployeeSummaryResponse) => void
   onArchive?: (employee: EmployeeSummaryResponse) => void
+  onDelete?: (employee: EmployeeSummaryResponse) => void
   onUnarchive?: (employee: EmployeeSummaryResponse) => void
 }
 
@@ -46,6 +48,7 @@ function EmployeeRowActions({
   onEdit,
   onViewDetails,
   onArchive,
+  onDelete,
   onUnarchive,
 }: EmployeeRowActionsProps) {
   const { t } = useT()
@@ -138,6 +141,28 @@ function EmployeeRowActions({
                 {t("common.actions.archive")}
               </Button>
             </HasPermission>
+
+            {onDelete && (
+              <HasPermission
+                resource="employees"
+                action="delete"
+                fallback={null}
+              >
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setOpen(false)
+                    onDelete(employee)
+                  }}
+                  className="flex h-9 w-full items-center justify-start gap-2 rounded-lg px-3 text-caption-12-medium text-status-rejected hover:bg-status-rejected-bg/30"
+                  data-testid="employee-delete-button"
+                >
+                  <Icon name="Trash" size="sm" color="status-rejected" />
+                  {t("common.actions.delete")}
+                </Button>
+              </HasPermission>
+            )}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -155,6 +180,7 @@ export function EmployeeTable({
   onEdit,
   onViewDetails,
   onArchive,
+  onDelete,
   onUnarchive,
   loadMore,
 }: EmployeeTableProps) {
@@ -307,6 +333,7 @@ export function EmployeeTable({
               onEdit={onEdit}
               onViewDetails={onViewDetails}
               onArchive={onArchive}
+              onDelete={onDelete}
               onUnarchive={onUnarchive}
             />
           </div>
@@ -322,6 +349,7 @@ export function EmployeeTable({
       onEdit,
       onViewDetails,
       onArchive,
+      onDelete,
       onUnarchive,
     ]
   )
@@ -470,6 +498,24 @@ export function EmployeeTable({
                   >
                     <Icon name="XCircle" size="sm" color="status-rejected" />
                     {t("common.actions.archive")}
+                  </Button>
+                </HasPermission>
+              )}
+              {onDelete && (
+                <HasPermission
+                  resource="employees"
+                  action="delete"
+                  fallback={null}
+                >
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onDelete(emp)}
+                    aria-label={t("common.actions.delete")}
+                    className="text-status-rejected hover:bg-status-rejected-bg/30"
+                  >
+                    <Icon name="Trash" size="sm" color="status-rejected" />
+                    {t("common.actions.delete")}
                   </Button>
                 </HasPermission>
               )}

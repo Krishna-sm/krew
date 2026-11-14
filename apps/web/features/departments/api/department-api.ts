@@ -4,6 +4,7 @@ import type {
   BulkTransferMembersInput,
   CreateDepartmentInput,
   DepartmentMemberResponse,
+  DepartmentResponse,
   DepartmentSummaryResponse,
   ListDepartmentsQuery,
   TransferMembersResponse,
@@ -133,6 +134,15 @@ export function createDepartmentApi(client: ApiClient = apiClient) {
           json: input,
         }),
         "transfer members"
+      )
+    },
+
+    async deleteDepartment(id: string): Promise<DepartmentResponse> {
+      return apiResponse<DepartmentResponse>(
+        client.api.departments[":id"].$delete({
+          param: { id },
+        }),
+        "delete department"
       )
     },
   }

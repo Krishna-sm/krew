@@ -15,6 +15,7 @@ import * as React from "react"
 import {
   useAddDesignationMutation,
   useArchiveDesignationMutation,
+  useDeleteDesignationMutation,
   useDesignationsQuery,
   useTransferMembersMutation,
   useUnarchiveDesignationMutation,
@@ -131,6 +132,7 @@ export function useDesignationsFeature(
   const archiveMutation = useArchiveDesignationMutation()
   const unarchiveMutation = useUnarchiveDesignationMutation()
   const transferMutation = useTransferMembersMutation()
+  const deleteMutation = useDeleteDesignationMutation()
 
   const handleCreate = async (data: CreateDesignationInput) => {
     try {
@@ -195,6 +197,17 @@ export function useDesignationsFeature(
     }
   }
 
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteMutation.mutateAsync(id)
+      toast.success(t("designation.toast.deleted"))
+    } catch (err: unknown) {
+      const apiErr = err as { message?: string }
+      toast.error(apiErr.message || t("designation.toast.deleteFailed"))
+      throw err
+    }
+  }
+
   return {
     designations,
     desktopDesignations,
@@ -224,12 +237,14 @@ export function useDesignationsFeature(
     onCreateDesignation: handleCreate,
     onUpdateDesignation: handleUpdate,
     onArchiveDesignation: handleArchive,
+    onDeleteDesignation: handleDelete,
     onUnarchiveDesignation: handleUnarchive,
     onTransferMembers: handleTransfer,
 
     isCreating: addMutation.isPending,
     isUpdating: updateMutation.isPending,
     isArchiving: archiveMutation.isPending,
+    isDeleting: deleteMutation.isPending,
     isUnarchivePending: unarchiveMutation.isPending,
     isTransferring: transferMutation.isPending,
   }

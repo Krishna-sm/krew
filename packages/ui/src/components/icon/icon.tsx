@@ -43,6 +43,7 @@ import {
   Settings,
   Sparkles,
   Sun,
+  Trash,
   Umbrella,
   User,
   Users,
@@ -418,6 +419,12 @@ export const ICON_REGISTRY = {
     glyph: "languages",
     action: "Select language or translate",
     description: "Character symbols for language preferences",
+  },
+  Trash: {
+    Component: Trash,
+    glyph: "trash",
+    action: "Delete an item, record, or resource permanently",
+    description: "Trash can icon for delete and removal actions",
   },
 } as const satisfies Record<string, IconDefinition>
 

@@ -187,4 +187,33 @@ describe("Designation API client", () => {
     })
     expect(result.transferredCount).toBe(2)
   })
+
+  it("deletes a designation via DELETE", async () => {
+    const mockDelete = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        id: "desig-1",
+        name: "Architect",
+        description: "System design",
+      }),
+    })
+
+    const mockClient = {
+      api: {
+        designations: {
+          ":id": {
+            $delete: mockDelete,
+          },
+        },
+      },
+    } as unknown as ApiClient
+
+    const api = createDesignationApi(mockClient)
+    const result = await api.deleteDesignation("desig-1")
+
+    expect(mockDelete).toHaveBeenCalledWith({
+      param: { id: "desig-1" },
+    })
+    expect(result.id).toBe("desig-1")
+  })
 })

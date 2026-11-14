@@ -119,3 +119,15 @@ export function useTransferMembersMutation() {
     },
   })
 }
+
+export function useDeleteDesignationMutation() {
+  const api = useDesignationApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: string) => api.deleteDesignation(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: designationKeys.all })
+    },
+  })
+}
