@@ -127,7 +127,7 @@ export function EmployeeFilters({
               onValueChange={(val) =>
                 onDesignationChange(val === "all" ? undefined : val)
               }
-              disabled={designations.length === 0}
+              disabled={!departmentId || designations.length === 0}
               placeholder={t("employee.filters.all")}
               renderValue={(val) => {
                 if (!val || val === "all") return t("employee.filters.all")

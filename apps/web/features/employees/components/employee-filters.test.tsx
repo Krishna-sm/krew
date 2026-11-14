@@ -54,8 +54,27 @@ describe("EmployeeFilters", () => {
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Role"/)
   })
 
-  it("enables select when item count is greater than 0", () => {
+  it("disables designation filter until department is selected", () => {
     const html = renderFilters({
+      departmentId: undefined,
+      designations: [{ id: "desig-1", name: "Engineer" }],
+    })
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Designation"/)
+  })
+
+  it("enables designation filter when department is selected and designations exist", () => {
+    const html = renderFilters({
+      departmentId: "dept-1",
+      designations: [{ id: "desig-1", name: "Engineer" }],
+    })
+    expect(html).not.toMatch(
+      /<button[^>]*disabled=""[^>]*aria-label="Designation"/
+    )
+  })
+
+  it("enables select when item count is greater than 0 and department is selected", () => {
+    const html = renderFilters({
+      departmentId: "dept-1",
       departments: [{ id: "dept-1", name: "Engineering" }],
       designations: [{ id: "desig-1", name: "Engineer" }],
       roles: [{ id: "role-1", name: "employee" }],
