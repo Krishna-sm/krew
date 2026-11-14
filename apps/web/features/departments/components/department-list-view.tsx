@@ -13,6 +13,7 @@ import * as React from "react"
 import { ArchiveDepartmentDialog } from "./archive-department-dialog"
 import { CreateDepartmentModal } from "./create-department-modal"
 import { DeleteDepartmentDialog } from "./delete-department-dialog"
+import { DepartmentFilters } from "./department-filters"
 import { DepartmentHeader } from "./department-header"
 import { DepartmentPagination } from "./department-pagination"
 import {
@@ -32,6 +33,7 @@ export interface DepartmentListViewProps {
   onSearchChange: (search: string) => void
   statusTab: DepartmentStatusTab
   onStatusTabChange: (tab: DepartmentStatusTab) => void
+  onClearFilters?: () => void
   page: number
   pageSize?: number
   totalCount?: number
@@ -70,6 +72,7 @@ export function DepartmentListView({
   onSearchChange,
   statusTab,
   onStatusTabChange,
+  onClearFilters,
   page,
   pageSize = DEFAULT_PAGE_SIZE,
   totalCount,
@@ -109,19 +112,21 @@ export function DepartmentListView({
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 bg-surface px-4 py-6 sm:px-6">
-      <DepartmentHeader
-        searchQuery={searchQuery}
-        onSearchChange={onSearchChange}
-        onAddClick={() => setIsCreateOpen(true)}
-      />
+      <DepartmentHeader onAddClick={() => setIsCreateOpen(true)} />
 
-      <div className="w-fit">
-        <DepartmentStatusTabs
-          value={statusTab}
-          onValueChange={onStatusTabChange}
-          variant="switcher"
-        />
-      </div>
+      <DepartmentFilters
+        search={searchQuery}
+        onSearchChange={onSearchChange}
+        status={statusTab}
+        onStatusChange={onStatusTabChange}
+        onClearFilters={
+          onClearFilters ??
+          (() => {
+            onSearchChange("")
+            onStatusTabChange("active")
+          })
+        }
+      />
 
       <div className="flex flex-col gap-4">
         <DepartmentTable

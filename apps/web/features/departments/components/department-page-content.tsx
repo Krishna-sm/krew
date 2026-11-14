@@ -20,6 +20,7 @@ function DepartmentPageInner() {
         onSearchChange={feature.setSearchQuery}
         statusTab={feature.statusTab}
         onStatusTabChange={feature.setStatusTab}
+        onClearFilters={feature.onClearFilters}
         page={feature.page}
         pageSize={feature.pageSize}
         totalCount={feature.totalCount}
