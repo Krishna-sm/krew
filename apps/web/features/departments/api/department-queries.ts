@@ -152,3 +152,15 @@ export function useTransferMembersMutation() {
     },
   })
 }
+
+export function useDeleteDepartmentMutation() {
+  const api = useDepartmentApi()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: string) => api.deleteDepartment(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: departmentKeys.all })
+    },
+  })
+}

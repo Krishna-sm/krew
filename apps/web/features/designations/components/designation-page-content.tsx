@@ -84,11 +84,13 @@ function DesignationPageInner({ departmentSlug }: DesignationPageContentProps) {
         onCreateDesignation={feature.onCreateDesignation}
         onUpdateDesignation={feature.onUpdateDesignation}
         onArchiveDesignation={feature.onArchiveDesignation}
+        onDeleteDesignation={feature.onDeleteDesignation}
         onUnarchiveDesignation={feature.onUnarchiveDesignation}
         onTransferMembers={feature.onTransferMembers}
         isCreating={feature.isCreating}
         isUpdating={feature.isUpdating}
         isArchiving={feature.isArchiving}
+        isDeleting={feature.isDeleting}
         isTransferring={feature.isTransferring}
       />
     </div>

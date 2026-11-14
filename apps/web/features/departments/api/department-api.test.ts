@@ -183,6 +183,36 @@ describe("Department API client", () => {
     expect(result.success).toBe(true)
   })
 
+  it("deletes a department via DELETE", async () => {
+    const mockDelete = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        id: "dept-1",
+        name: "Engineering",
+        code: "ENG",
+        slug: "engineering",
+      }),
+    })
+
+    const mockClient = {
+      api: {
+        departments: {
+          ":id": {
+            $delete: mockDelete,
+          },
+        },
+      },
+    } as unknown as ApiClient
+
+    const api = createDepartmentApi(mockClient)
+    const result = await api.deleteDepartment("dept-1")
+
+    expect(mockDelete).toHaveBeenCalledWith({
+      param: { id: "dept-1" },
+    })
+    expect(result.id).toBe("dept-1")
+  })
+
   it("throws formatted error if response is not ok", async () => {
     const mockGet = vi.fn().mockResolvedValue({
       ok: false,

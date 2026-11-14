@@ -12,6 +12,7 @@ import * as React from "react"
 
 import { ArchiveDepartmentDialog } from "./archive-department-dialog"
 import { CreateDepartmentModal } from "./create-department-modal"
+import { DeleteDepartmentDialog } from "./delete-department-dialog"
 import { DepartmentHeader } from "./department-header"
 import { DepartmentPagination } from "./department-pagination"
 import {
@@ -42,6 +43,7 @@ export interface DepartmentListViewProps {
     data: UpdateDepartmentInput
   ) => Promise<void> | void
   onArchiveDepartment: (id: string, remark: string) => Promise<void> | void
+  onDeleteDepartment?: (id: string) => Promise<void> | void
   onUnarchiveDepartment?: (id: string) => Promise<void> | void
   onTransferMembers?: (
     targetDepartmentId: string,
@@ -55,6 +57,7 @@ export interface DepartmentListViewProps {
   isCreating?: boolean
   isUpdating?: boolean
   isArchiving?: boolean
+  isDeleting?: boolean
   isTransferring?: boolean
 }
 
@@ -75,6 +78,7 @@ export function DepartmentListView({
   onCreateDepartment,
   onUpdateDepartment,
   onArchiveDepartment,
+  onDeleteDepartment,
   onUnarchiveDepartment,
   onTransferMembers,
   membersForTransfer = [],
@@ -83,12 +87,15 @@ export function DepartmentListView({
   isCreating = false,
   isUpdating = false,
   isArchiving = false,
+  isDeleting = false,
   isTransferring = false,
 }: DepartmentListViewProps) {
   const [isCreateOpen, setIsCreateOpen] = React.useState(false)
   const [editingDepartment, setEditingDepartment] =
     React.useState<DepartmentSummaryResponse | null>(null)
   const [archivingDepartment, setArchivingDepartment] =
+    React.useState<DepartmentSummaryResponse | null>(null)
+  const [deletingDepartment, setDeletingDepartment] =
     React.useState<DepartmentSummaryResponse | null>(null)
   const [transferDepartment, setTransferDepartment] =
     React.useState<DepartmentSummaryResponse | null>(null)
@@ -123,6 +130,7 @@ export function DepartmentListView({
           isLoading={isLoading}
           onEdit={(dept) => setEditingDepartment(dept)}
           onArchive={(dept) => setArchivingDepartment(dept)}
+          onDelete={(dept) => setDeletingDepartment(dept)}
           onUnarchive={(dept) => onUnarchiveDepartment?.(dept.id)}
           onTransferMembers={handleOpenTransfer}
           onRowClick={onRowClick}
@@ -165,6 +173,18 @@ export function DepartmentListView({
           handleOpenTransfer(dept)
         }}
         isArchiving={isArchiving}
+      />
+
+      <DeleteDepartmentDialog
+        open={Boolean(deletingDepartment)}
+        onOpenChange={(open) => !open && setDeletingDepartment(null)}
+        department={deletingDepartment}
+        onConfirm={onDeleteDepartment ? onDeleteDepartment : () => {}}
+        onTransferClick={(dept) => {
+          setDeletingDepartment(null)
+          handleOpenTransfer(dept)
+        }}
+        isDeleting={isDeleting}
       />
 
       {onTransferMembers && (

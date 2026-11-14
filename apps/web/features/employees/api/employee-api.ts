@@ -107,6 +107,15 @@ export function createEmployeeApi(client: ApiClient = apiClient) {
         `unarchive employee ${id}`
       )
     },
+
+    async deleteEmployee(id: string): Promise<EmployeeResponse> {
+      return apiResponse<EmployeeResponse>(
+        client.api.employees[":id"].$delete({
+          param: { id },
+        }),
+        `delete employee ${id}`
+      )
+    },
   }
 }
 

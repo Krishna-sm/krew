@@ -15,11 +15,13 @@ import { HasPermission } from "@/lib/access-control"
 
 import {
   useArchiveEmployeeMutation,
+  useDeleteEmployeeMutation,
   useEmployeesQuery,
   useUnarchiveEmployeeMutation,
 } from "../api"
 import { ArchiveEmployeeDialog } from "./archive-employee-dialog"
 import { BulkUpdateScheduleDialog } from "./bulk-update-schedule-dialog"
+import { DeleteEmployeeDialog } from "./delete-employee-dialog"
 import type { EmployeeStatusTab } from "./employee-filters"
 import { EmployeeListView } from "./employee-list-view"
 
@@ -34,12 +36,15 @@ export function EmployeePageContent() {
   const [page, setPage] = React.useState(1)
   const [archivingEmployee, setArchivingEmployee] =
     React.useState<EmployeeSummaryResponse | null>(null)
+  const [deletingEmployee, setDeletingEmployee] =
+    React.useState<EmployeeSummaryResponse | null>(null)
   const [selectedUserIds, setSelectedUserIds] = React.useState<string[]>([])
   const [bulkUpdateOpen, setBulkUpdateOpen] = React.useState(false)
   const pageSize = DEFAULT_PAGE_SIZE
 
   const archiveMutation = useArchiveEmployeeMutation()
   const unarchiveMutation = useUnarchiveEmployeeMutation()
+  const deleteMutation = useDeleteEmployeeMutation()
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
@@ -162,6 +167,27 @@ export function EmployeePageContent() {
     }
   }
 
+  const handleDeleteConfirm = async (id: string) => {
+    try {
+      await deleteMutation.mutateAsync(id)
+      toast.success(
+        t("employee.notifications.deleted", {
+          name: deletingEmployee?.name ?? "",
+        })
+      )
+      setDeletingEmployee(null)
+    } catch (err: unknown) {
+      const apiErr = err as { code?: string; message?: string }
+      toast.error(
+        apiErr.message ||
+          t("employee.notifications.deleteFailed", {
+            name: deletingEmployee?.name ?? "",
+          })
+      )
+      throw err
+    }
+  }
+
   return (
     <HasPermission
       resource="employees"
@@ -203,6 +229,7 @@ export function EmployeePageContent() {
         onToggleSelectAll={handleToggleSelectAll}
         onBulkUpdateSchedule={() => setBulkUpdateOpen(true)}
         onArchive={setArchivingEmployee}
+        onDelete={setDeletingEmployee}
         onUnarchive={handleUnarchive}
       />
 
@@ -219,6 +246,14 @@ export function EmployeePageContent() {
         employee={archivingEmployee}
         onConfirm={handleArchiveConfirm}
         isArchiving={archiveMutation.isPending}
+      />
+
+      <DeleteEmployeeDialog
+        open={Boolean(deletingEmployee)}
+        onOpenChange={(open) => !open && setDeletingEmployee(null)}
+        employee={deletingEmployee}
+        onConfirm={handleDeleteConfirm}
+        isDeleting={deleteMutation.isPending}
       />
     </HasPermission>
   )

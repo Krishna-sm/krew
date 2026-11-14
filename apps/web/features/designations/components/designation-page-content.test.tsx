@@ -57,6 +57,10 @@ vi.mock("../api/designation-queries", () => ({
     mutateAsync: vi.fn(),
     isPending: false,
   }),
+  useDeleteDesignationMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
 }))
 
 function renderContent() {

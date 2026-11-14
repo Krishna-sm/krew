@@ -32,6 +32,7 @@ function DepartmentPageInner() {
         onCreateDepartment={feature.onCreateDepartment}
         onUpdateDepartment={feature.onUpdateDepartment}
         onArchiveDepartment={feature.onArchiveDepartment}
+        onDeleteDepartment={feature.onDeleteDepartment}
         onUnarchiveDepartment={feature.onUnarchiveDepartment}
         onTransferMembers={feature.onTransferMembers}
         onRowClick={feature.onRowClick}
@@ -39,6 +40,7 @@ function DepartmentPageInner() {
         isCreating={feature.isCreating}
         isUpdating={feature.isUpdating}
         isArchiving={feature.isArchiving}
+        isDeleting={feature.isDeleting}
         isTransferring={feature.isTransferring}
       />
     </div>
