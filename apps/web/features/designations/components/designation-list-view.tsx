@@ -13,6 +13,7 @@ import * as React from "react"
 import { ArchiveDesignationDialog } from "./archive-designation-dialog"
 import { CreateDesignationModal } from "./create-designation-modal"
 import { DeleteDesignationDialog } from "./delete-designation-dialog"
+import { DesignationFilters } from "./designation-filters"
 import { DesignationHeader } from "./designation-header"
 import { DesignationPagination } from "./designation-pagination"
 import {
@@ -31,6 +32,7 @@ export interface DesignationListViewProps {
   onSearchChange: (search: string) => void
   statusTab: DesignationStatusTab
   onStatusTabChange: (tab: DesignationStatusTab) => void
+  onClearFilters?: () => void
   page: number
   pageSize?: number
   totalCount?: number
@@ -67,6 +69,7 @@ export function DesignationListView({
   onSearchChange,
   statusTab,
   onStatusTabChange,
+  onClearFilters,
   page,
   pageSize = DEFAULT_PAGE_SIZE,
   totalCount,
@@ -98,19 +101,21 @@ export function DesignationListView({
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 bg-surface px-4 py-6 sm:px-6">
-      <DesignationHeader
-        searchQuery={searchQuery}
-        onSearchChange={onSearchChange}
-        onAddClick={() => setIsCreateOpen(true)}
-      />
+      <DesignationHeader onAddClick={() => setIsCreateOpen(true)} />
 
-      <div className="w-fit">
-        <DesignationStatusTabs
-          value={statusTab}
-          onValueChange={onStatusTabChange}
-          variant="switcher"
-        />
-      </div>
+      <DesignationFilters
+        search={searchQuery}
+        onSearchChange={onSearchChange}
+        status={statusTab}
+        onStatusChange={onStatusTabChange}
+        onClearFilters={
+          onClearFilters ??
+          (() => {
+            onSearchChange("")
+            onStatusTabChange("active")
+          })
+        }
+      />
 
       <div className="flex flex-col gap-4">
         <DesignationTable

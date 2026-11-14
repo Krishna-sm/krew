@@ -219,6 +219,10 @@ export function useDesignationsFeature(
     setSearchQuery: handleSearchChange,
     statusTab,
     setStatusTab: handleStatusTabChange,
+    onClearFilters: () => {
+      handleSearchChange("")
+      handleStatusTabChange("active")
+    },
 
     page,
     pageSize,

@@ -234,6 +234,10 @@ export function useDepartmentsFeature(
     setSearchQuery: handleSearchChange,
     statusTab,
     setStatusTab: handleStatusTabChange,
+    onClearFilters: () => {
+      handleSearchChange("")
+      handleStatusTabChange("active")
+    },
 
     // Desktop Pagination
     page,

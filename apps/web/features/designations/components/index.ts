@@ -1,6 +1,7 @@
 export * from "./archive-designation-dialog"
 export * from "./delete-designation-dialog"
 export * from "./create-designation-modal"
+export * from "./designation-filters"
 export * from "./designation-header"
 export * from "./designation-list-view"
 export * from "./designation-page-content"

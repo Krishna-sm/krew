@@ -1,6 +1,7 @@
 export * from "./archive-department-dialog"
 export * from "./delete-department-dialog"
 export * from "./create-department-modal"
+export * from "./department-filters"
 export * from "./department-header"
 export * from "./department-list-view"
 export * from "./department-page-content"
