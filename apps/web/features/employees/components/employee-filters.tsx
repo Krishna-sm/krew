@@ -101,16 +101,17 @@ export function EmployeeFilters({
               onValueChange={(val) =>
                 onDepartmentChange(val === "all" ? undefined : val)
               }
-              placeholder={t("employee.filters.allDepartments")}
+              disabled={departments.length === 0}
+              placeholder={t("employee.filters.all")}
               renderValue={(val) => {
-                if (!val || val === "all")
-                  return t("employee.filters.allDepartments")
+                if (!val || val === "all") return t("employee.filters.all")
                 return departments.find((d) => d.id === val)?.name ?? val
               }}
               triggerClassName="h-10 w-full"
+              aria-label={t("employee.filters.department")}
             >
               <SelectOption value="all">
-                {t("employee.filters.allDepartments")}
+                {t("employee.filters.all")}
               </SelectOption>
               {departments.map((dept) => (
                 <SelectOption key={dept.id} value={dept.id}>
@@ -126,16 +127,17 @@ export function EmployeeFilters({
               onValueChange={(val) =>
                 onDesignationChange(val === "all" ? undefined : val)
               }
-              placeholder={t("employee.filters.allDesignations")}
+              disabled={designations.length === 0}
+              placeholder={t("employee.filters.all")}
               renderValue={(val) => {
-                if (!val || val === "all")
-                  return t("employee.filters.allDesignations")
+                if (!val || val === "all") return t("employee.filters.all")
                 return designations.find((d) => d.id === val)?.name ?? val
               }}
               triggerClassName="h-10 w-full"
+              aria-label={t("employee.filters.designation")}
             >
               <SelectOption value="all">
-                {t("employee.filters.allDesignations")}
+                {t("employee.filters.all")}
               </SelectOption>
               {designations.map((desig) => (
                 <SelectOption key={desig.id} value={desig.id}>
@@ -151,12 +153,14 @@ export function EmployeeFilters({
               onValueChange={(val) =>
                 onRoleChange(val === "all" ? undefined : val)
               }
+              disabled={roles.length === 0}
               placeholder={t("employee.filters.allRoles")}
               renderValue={(val) => {
                 if (!val || val === "all") return t("employee.filters.allRoles")
                 return roles.find((r) => r.id === val)?.name ?? val
               }}
               triggerClassName="h-10 w-full"
+              aria-label={t("employee.filters.role")}
             >
               <SelectOption value="all">
                 {t("employee.filters.allRoles")}

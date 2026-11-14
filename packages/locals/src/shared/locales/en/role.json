@@ -1,7 +1,7 @@
 {
   "title": "Roles & Permissions",
   "subtitle": "Manage organization roles and access control policies.",
-  "searchPlaceholder": "Search roles...",
+  "searchPlaceholder": "Search roles",
   "pluralName": "roles",
   "locked": "Locked",
   "lockedNotice": "This role is locked. System-level role policies cannot be edited.",

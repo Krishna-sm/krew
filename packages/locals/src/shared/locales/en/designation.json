@@ -1,7 +1,7 @@
 {
   "title": "Designations",
   "subtitle": "Manage org-wide job titles and employee designations.",
-  "searchPlaceholder": "Search designations...",
+  "searchPlaceholder": "Search designations",
   "pluralName": "designations",
   "status": {
     "active": "Active",

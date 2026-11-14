@@ -64,7 +64,10 @@ export function EmployeePageContent() {
   })
 
   const departmentsQuery = useDepartmentsQuery({ includeArchived: true })
-  const designationsQuery = useDesignationsQuery({ includeArchived: true })
+  const designationsQuery = useDesignationsQuery({
+    includeArchived: true,
+    departmentId,
+  })
   const roles = useQuery(rolesQuery())
 
   const departmentOptions = React.useMemo(
@@ -97,6 +100,7 @@ export function EmployeePageContent() {
 
   const handleDepartmentChange = (val?: string) => {
     setDepartmentId(val)
+    setDesignationId(undefined)
     setPage(1)
   }
 
