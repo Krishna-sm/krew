@@ -6,19 +6,21 @@
 
 ## Docs
 
-| Doc                                                            | What's in it                                                                                                                   |
-| :------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
-| **[product.md](./product.md)**                                 | Modules (employee, attendance, leave, feedback), Phase 2 ideas — Hinglish                                                      |
-| **[architecture.md](./architecture.md)**                       | Stack, repo layout, auth, permissions (RBAC + scope), server-side rules, hosting & cost, how features add schema               |
-| **[design.md](./design.md)**                                   | Tokens (Light/Dark), WCAG contrast, typography, icons, 18 components, motion & haptics                                         |
-| **[components.md](./components.md)**                           | Every built component on web and native: source, parts and key props. Read first before building UI                            |
-| **[access-control.md](./access-control.md)**                   | Roles and role policy (RBAC with scope), `withPolicy`, `<HasPermission>`, super admin, and the map of the access-control work  |
-| **[infra.md](./infra.md)**                                     | Infrastructure primitives: domain errors & HTTP mapping, validation helpers, form resolvers, and observability (`@krew/infra`) |
-| **[ci.md](./ci.md)**                                           | The one CI workflow: what each job runs on, how changes are detected, shared setup, cancelling                                 |
-| **[git-labels.md](./git-labels.md)**                           | When a PR needs an issue, every label: when to apply it, who applies it, what it triggers                                      |
-| **[phone-login-flow-design.md](./phone-login-flow-design.md)** | Phone login + OTP design exploration: 5 visual variants, screen anatomy, states. Reference for the phone login epic            |
-| **[phone-login-demo.html](./phone-login-demo.html)**           | Clickable HTML demo of the phone login flow: country picker, OTP boxes, resend timer, errors                                   |
-| **[shift-and-calendar-spec.md](./shift-and-calendar-spec.md)** | Employee Shift & Calendar architecture: week-off policies, effective dates, calendar overrides, and data model                 |
+| Doc                                                                                | What's in it                                                                                                                                      |
+| :--------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **[product.md](./product.md)**                                                     | Modules (employee, attendance, leave, feedback), Phase 2 ideas — Hinglish                                                                         |
+| **[architecture.md](./architecture.md)**                                           | Stack, repo layout, auth, permissions (RBAC + scope), server-side rules, hosting & cost, how features add schema                                  |
+| **[design.md](./design.md)**                                                       | Tokens (Light/Dark), WCAG contrast, typography, icons, 18 components, motion & haptics                                                            |
+| **[components.md](./components.md)**                                               | Every built component on web and native: source, parts and key props. Read first before building UI                                               |
+| **[access-control.md](./access-control.md)**                                       | Roles and role policy (RBAC with scope), `withPolicy`, `<HasPermission>`, super admin, and the map of the access-control work                     |
+| **[infra.md](./infra.md)**                                                         | Infrastructure primitives: domain errors & HTTP mapping, validation helpers, form resolvers, and observability (`@krew/infra`)                    |
+| **[ci.md](./ci.md)**                                                               | The one CI workflow: what each job runs on, how changes are detected, shared setup, cancelling                                                    |
+| **[git-labels.md](./git-labels.md)**                                               | When a PR needs an issue, every label: when to apply it, who applies it, what it triggers                                                         |
+| **[phone-login-flow-design.md](./phone-login-flow-design.md)**                     | Phone login + OTP design exploration: 5 visual variants, screen anatomy, states. Reference for the phone login epic                               |
+| **[phone-login-demo.html](./phone-login-demo.html)**                               | Clickable HTML demo of the phone login flow: country picker, OTP boxes, resend timer, errors                                                      |
+| **[shift-and-calendar-spec.md](./shift-and-calendar-spec.md)**                     | Employee Shift & Calendar architecture: week-off policies, effective dates, calendar overrides, and data model                                    |
+| **[holiday-master-spec.md](./holiday-master-spec.md)**                             | Holiday Master & Calendar Management: weekly-off rules (Sat/Sun/alternate), gazetted & special day leaves, leave rationale, and resolution engine |
+| **[holiday-management-hinglish-guide.md](./holiday-management-hinglish-guide.md)** | Internal Discussion & Industry Guide (Hinglish): Real-world cases (Darwinbox/Keka), Alternate Saturdays, Comp-off, Breakers, and Edge cases       |
 
 ## Git LFS
 
