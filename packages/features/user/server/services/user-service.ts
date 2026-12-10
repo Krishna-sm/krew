@@ -46,7 +46,6 @@ export class UserService {
     departmentId: string | null,
     targetEmployeeId?: string
   ): Promise<void> {
-    // NULL managerId represents reporting directly under the default Super Admin
     if (managerId === null) {
       return
     }
@@ -105,11 +104,9 @@ export class UserService {
   }
 
   private resolveReparentTargetId(employee: EmployeeRecord): string | null {
-    const candidate = employee.managerId ?? null
-    if (!candidate || candidate === employee.id) {
-      return null
-    }
-    return candidate
+    return employee.managerId && employee.managerId !== employee.id
+      ? employee.managerId
+      : null
   }
 
   async createEmployee(params: CreateEmployeeOutput): Promise<EmployeeRecord> {

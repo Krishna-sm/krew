@@ -119,6 +119,41 @@ export interface ReportingManagerOption {
   isConstantRoot: boolean
 }
 
+export const DEFAULT_REPORTING_MANAGER_OPTION: ReportingManagerOption = {
+  value: SUPER_ADMIN_MANAGER_VALUE,
+  managerId: null,
+  name: DEFAULT_REPORTING_MANAGER.name,
+  designation: DEFAULT_REPORTING_MANAGER.designation,
+  department: DEFAULT_REPORTING_MANAGER.department,
+  isConstantRoot: true,
+}
+
+export function buildReportingManagerOptions(
+  employees: readonly EmployeeSummaryResponse[],
+  options: { departmentId?: string; excludeEmployeeId?: string }
+): ReportingManagerOption[] {
+  const { departmentId, excludeEmployeeId } = options
+  if (!departmentId) return []
+
+  const deptEmployees: ReportingManagerOption[] = employees
+    .filter(
+      (emp) =>
+        !emp.isRootAccount &&
+        emp.departmentId === departmentId &&
+        (!excludeEmployeeId || emp.id !== excludeEmployeeId)
+    )
+    .map((emp) => ({
+      value: emp.id,
+      managerId: emp.id,
+      name: emp.name,
+      designation: emp.designation,
+      department: emp.department,
+      isConstantRoot: false,
+    }))
+
+  return [DEFAULT_REPORTING_MANAGER_OPTION, ...deptEmployees]
+}
+
 export const employeeResponseSchema = z.strictObject({
   id: z.uuid(),
   name: z.string(),
