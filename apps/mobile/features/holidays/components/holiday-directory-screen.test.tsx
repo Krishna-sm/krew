@@ -1,6 +1,7 @@
-import type {
-  HolidayResponse,
-  RestrictedHolidayPoolResponse,
+import {
+  HOLIDAY_CATEGORIES,
+  type HolidayResponse,
+  type RestrictedHolidayPoolResponse,
 } from "@krew/contracts-holiday"
 import type { IsoDateString } from "@krew/infra/date"
 import { renderToString } from "react-dom/server"
@@ -196,5 +197,24 @@ describe("HolidayDirectoryScreen", () => {
     expect(html).toContain(
       "holiday-actions-00000000-0000-4000-8000-000000000031"
     )
+  })
+})
+
+describe("HolidayFormSheet", () => {
+  it("renders selectable category enum chips without a free-text category input", () => {
+    const html = renderToString(
+      <HolidayFormSheet
+        open={true}
+        onOpenChange={vi.fn()}
+        calendarId="00000000-0000-4000-8000-000000000010"
+        year={2026}
+      />
+    )
+
+    expect(html).toContain("holiday-form-category-options")
+    for (const category of HOLIDAY_CATEGORIES) {
+      expect(html).toContain(category)
+    }
+    expect(html).not.toContain("holiday-form-category-input")
   })
 })

@@ -6,6 +6,7 @@ import {
   type CreateHolidayOutput,
   type DeleteHolidayResponse,
   type HolidayCalendar,
+  type HolidayCategory,
   type HolidayResponse,
   type ListHolidayCalendarsQuery,
   type ListHolidaysQuery,
@@ -49,7 +50,7 @@ export interface IHolidayChangeHook {
 export interface ResolvedHolidayForDay {
   holidayId: string
   name: string
-  category: string
+  category: HolidayCategory
   reason: string
   isOptional: boolean
   isSubstituted: boolean

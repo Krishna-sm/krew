@@ -1,9 +1,10 @@
 "use client"
 
 import {
-  DEFAULT_HOLIDAY_CATEGORY_SUGGESTIONS,
+  HOLIDAY_CATEGORIES,
   holidayFormMessages,
   holidayFormSchema,
+  type HolidayCategory,
   type HolidayFormValues,
   type HolidayResponse,
 } from "@krew/contracts-holiday"
@@ -16,12 +17,13 @@ import { Field } from "@krew/ui/components/field"
 import { Input } from "@krew/ui/components/input"
 import { Modal } from "@krew/ui/components/modal"
 import { Notice } from "@krew/ui/components/notice"
+import { Select, SelectOption } from "@krew/ui/components/select"
 import { Switch } from "@krew/ui/components/switch"
 import { Textarea } from "@krew/ui/components/textarea"
 import { toast } from "@krew/ui/components/toast"
 import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
-import { Controller, useForm, useWatch } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 
 import { useCreateHolidayMutation, useUpdateHolidayMutation } from "../api"
 
@@ -54,7 +56,6 @@ function HolidayFormBody({
     register,
     control,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm({
     resolver: createZodResolver(holidayFormSchema, holidayFormMessages),
@@ -68,7 +69,6 @@ function HolidayFormBody({
     },
   })
 
-  const currentCategory = useWatch({ control, name: "category" })
   const isSubmitting = createMutation.isPending || updateMutation.isPending
 
   const onSubmit = async (values: HolidayFormValues) => {
@@ -153,32 +153,35 @@ function HolidayFormBody({
               <Field.Label required>
                 {t("holiday.modal.categoryLabel")}
               </Field.Label>
-              <Input
-                placeholder={t("holiday.modal.categoryPlaceholder")}
-                {...register("category")}
+              <Controller
+                control={control}
+                name="category"
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    onValueChange={(val) => {
+                      if (val) {
+                        field.onChange(val as HolidayCategory)
+                      }
+                    }}
+                    placeholder={t("holiday.modal.categoryPlaceholder")}
+                    aria-label={t("holiday.modal.categoryLabel")}
+                    renderValue={(val) => val}
+                  >
+                    {HOLIDAY_CATEGORIES.map((category) => (
+                      <SelectOption
+                        key={category}
+                        value={category}
+                        label={category}
+                      >
+                        {category}
+                      </SelectOption>
+                    ))}
+                  </Select>
+                )}
               />
               <Field.Error>{errors.category?.message}</Field.Error>
             </Field>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5" role="listbox">
-            {DEFAULT_HOLIDAY_CATEGORY_SUGGESTIONS.map((suggestion) => (
-              <Button
-                key={suggestion}
-                type="button"
-                size="sm"
-                role="option"
-                aria-selected={currentCategory === suggestion}
-                variant={
-                  currentCategory === suggestion ? "primary" : "secondary"
-                }
-                onClick={() =>
-                  setValue("category", suggestion, { shouldValidate: true })
-                }
-              >
-                {suggestion}
-              </Button>
-            ))}
           </div>
 
           <Field invalid={Boolean(errors.reason)}>

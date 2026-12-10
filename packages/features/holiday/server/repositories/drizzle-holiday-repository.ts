@@ -2,6 +2,7 @@ import {
   HOLIDAY_DURATION_FULL_DAY,
   type CreateHolidayCalendarOutput,
   type CreateHolidayOutput,
+  type HolidayCategory,
   type ListHolidayCalendarsQuery,
   type ListHolidaysQuery,
   type UpdateHolidayOutput,
@@ -56,7 +57,7 @@ function mapHolidayRow(row: typeof holiday.$inferSelect): HolidayRecord {
     name: row.name,
     code: row.code,
     date: row.date as IsoDateString,
-    category: row.category,
+    category: row.category as HolidayCategory,
     reason: row.reason,
     duration: HOLIDAY_DURATION_FULL_DAY,
     isOptional: row.isOptional,
@@ -418,7 +419,7 @@ export class DrizzleHolidayRepository implements IHolidayRepository {
       name: string
       code: string
       date: IsoDateString
-      category: string
+      category: HolidayCategory
       reason: string
       duration: "FULL_DAY"
       isOptional: boolean

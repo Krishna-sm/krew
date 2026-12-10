@@ -1,6 +1,7 @@
 import type {
   CreateHolidayCalendarOutput,
   CreateHolidayOutput,
+  HolidayCategory,
   ListHolidayCalendarsQuery,
   ListHolidaysQuery,
   UpdateHolidayOutput,
@@ -40,7 +41,7 @@ export interface HolidayRecord {
   name: string
   code: string
   date: IsoDateString
-  category: string
+  category: HolidayCategory
   reason: string
   duration: "FULL_DAY"
   isOptional: boolean
@@ -92,7 +93,7 @@ export interface IHolidayRepository {
       name: string
       code: string
       date: IsoDateString
-      category: string
+      category: HolidayCategory
       reason: string
       duration: "FULL_DAY"
       isOptional: boolean
