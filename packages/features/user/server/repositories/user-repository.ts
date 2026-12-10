@@ -30,6 +30,7 @@ export interface IUserRepository {
   findDesignationById(id: string): Promise<DesignationCheckRecord | null>
   findRoleById(id: string): Promise<RoleCheckRecord | null>
   findEmployeeById(id: string): Promise<EmployeeRecord | null>
+  findAncestorIds(userId: string): Promise<string[]>
   createEmployee(input: CreateEmployeeOutput): Promise<EmployeeRecord>
   updateEmployee(
     id: string,
@@ -44,8 +45,12 @@ export interface IUserRepository {
     items: EmployeeSummaryResponse[]
     totalCount: number
   }>
-  archive(id: string, remark?: string): Promise<void>
+  archive(
+    id: string,
+    remark?: string,
+    reparentToId?: string | null
+  ): Promise<void>
   unarchive(id: string): Promise<void>
-  delete(id: string): Promise<EmployeeRecord>
+  delete(id: string, reparentToId?: string | null): Promise<EmployeeRecord>
   deleteUserSessions(userId: string): Promise<void>
 }

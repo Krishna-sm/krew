@@ -39,6 +39,10 @@ import {
 import { rolesQuery } from "@/features/roles/api"
 
 import { useEmployeeApi } from "../api/employee-api"
+import {
+  ManagerSelectField,
+  useReportingManagerCandidates,
+} from "./manager-select-field"
 
 export interface CreateEmployeeModalProps {
   open: boolean
@@ -103,11 +107,18 @@ export function CreateEmployeeModal({
       departmentId: "",
       designationId: "",
       roleId: "",
+      managerId: undefined,
       image: null,
     },
   })
 
   const selectedDepartmentId = useWatch({ control, name: "departmentId" })
+  const {
+    candidates: managerCandidates,
+    isLoading: isManagerCandidatesLoading,
+  } = useReportingManagerCandidates({
+    departmentId: selectedDepartmentId,
+  })
   const designationsQuery = useDepartmentDesignationsQuery(
     selectedDepartmentId,
     Boolean(selectedDepartmentId)
@@ -127,6 +138,30 @@ export function CreateEmployeeModal({
       setValue("roleId", defaultRoleId, { shouldValidate: false })
     }
   }, [defaultRoleId, setValue])
+
+  React.useEffect(() => {
+    if (!selectedDepartmentId || isManagerCandidatesLoading) return
+    const currentManagerId = getValues("managerId")
+    if (currentManagerId === undefined || currentManagerId === null) return
+    const isCurrentManagerValid = managerCandidates.some(
+      (opt) => opt.managerId === currentManagerId
+    )
+    if (!isCurrentManagerValid) {
+      setValue(
+        "managerId",
+        undefined as unknown as CreateEmployeeInput["managerId"],
+        { shouldValidate: true, shouldDirty: true }
+      )
+      clearErrors("managerId")
+    }
+  }, [
+    clearErrors,
+    getValues,
+    isManagerCandidatesLoading,
+    managerCandidates,
+    selectedDepartmentId,
+    setValue,
+  ])
 
   const currentE164 = nationalNumber.trim()
     ? normalizeToE164(nationalNumber, country)
@@ -251,6 +286,7 @@ export function CreateEmployeeModal({
         departmentId: "",
         designationId: "",
         roleId: defaultRoleId,
+        managerId: undefined,
         image: null,
       })
     }
@@ -283,6 +319,12 @@ export function CreateEmployeeModal({
           DESIGNATION_NOT_IN_DEPARTMENT: "designationId",
           ROLE_NOT_FOUND: "roleId",
           ROLE_NOT_ASSIGNABLE: "roleId",
+          MANAGER_NOT_FOUND: "managerId",
+          ARCHIVED_MANAGER_NOT_ALLOWED: "managerId",
+          INVALID_MANAGER_REFERENCE: "managerId",
+          MANAGER_NOT_IN_DEPARTMENT: "managerId",
+          SELF_MANAGER_NOT_ALLOWED: "managerId",
+          CYCLIC_REPORTING_HIERARCHY: "managerId",
         },
       })
     }
@@ -419,13 +461,25 @@ export function CreateEmployeeModal({
                       return match?.name ?? ""
                     }}
                     onValueChange={(val) => {
+                      const prevDeptId = field.value
                       field.onChange(val)
                       clearErrors("departmentId")
                       setServerError(null)
-                      const currentDesigId = getValues("designationId")
-                      if (currentDesigId && val !== field.value) {
-                        setValue("designationId", "", { shouldDirty: true })
-                        clearErrors("designationId")
+                      if (val !== prevDeptId) {
+                        const currentDesigId = getValues("designationId")
+                        if (currentDesigId) {
+                          setValue("designationId", "", { shouldDirty: true })
+                          clearErrors("designationId")
+                        }
+                        const currentMgrId = getValues("managerId")
+                        if (typeof currentMgrId === "string" && currentMgrId) {
+                          setValue(
+                            "managerId",
+                            undefined as unknown as CreateEmployeeInput["managerId"],
+                            { shouldDirty: true }
+                          )
+                          clearErrors("managerId")
+                        }
                       }
                     }}
                     placeholder={t("employee.create.departmentPlaceholder")}
@@ -523,6 +577,26 @@ export function CreateEmployeeModal({
                     <Field.Error>{errors.roleId.message}</Field.Error>
                   )}
                 </Field>
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="managerId"
+              render={({ field }) => (
+                <ManagerSelectField
+                  id="employee-manager"
+                  disabled={!selectedDepartmentId}
+                  departmentSelected={Boolean(selectedDepartmentId)}
+                  value={field.value}
+                  candidates={managerCandidates}
+                  errorMessage={errors.managerId?.message}
+                  onValueChange={(val) => {
+                    field.onChange(val)
+                    clearErrors("managerId")
+                    setServerError(null)
+                  }}
+                />
               )}
             />
 

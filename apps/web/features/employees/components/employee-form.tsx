@@ -38,6 +38,10 @@ import {
 import { rolesQuery } from "@/features/roles/api"
 
 import { useEmployeeApi } from "../api/employee-api"
+import {
+  ManagerSelectField,
+  useReportingManagerCandidates,
+} from "./manager-select-field"
 
 export interface EmployeeFormProps {
   title: string
@@ -151,6 +155,8 @@ export function EmployeeForm({
           departmentId: defaultValues.departmentId ?? "",
           designationId: defaultValues.designationId ?? "",
           roleId: defaultValues.roleId ?? defaultRoleId,
+          managerId:
+            defaultValues.managerId as CreateEmployeeInput["managerId"],
           image: defaultValues.image ?? null,
         }
       : undefined,
@@ -161,11 +167,19 @@ export function EmployeeForm({
       departmentId: defaultValues?.departmentId ?? "",
       designationId: defaultValues?.designationId ?? "",
       roleId: defaultRoleId,
+      managerId: defaultValues?.managerId,
       image: defaultValues?.image ?? null,
     },
   })
 
   const selectedDepartmentId = useWatch({ control, name: "departmentId" })
+  const {
+    candidates: managerCandidates,
+    isLoading: isManagerCandidatesLoading,
+  } = useReportingManagerCandidates({
+    departmentId: selectedDepartmentId,
+    excludeEmployeeId: defaultValues?.id,
+  })
   const designationsQuery = useDepartmentDesignationsQuery(
     selectedDepartmentId,
     Boolean(selectedDepartmentId)
@@ -204,6 +218,30 @@ export function EmployeeForm({
       }))
     }
   }, [defaultRoleId, defaultValues?.roleId, reset])
+
+  React.useEffect(() => {
+    if (!selectedDepartmentId || isManagerCandidatesLoading) return
+    const currentManagerId = getValues("managerId")
+    if (currentManagerId === undefined || currentManagerId === null) return
+    const isCurrentManagerValid = managerCandidates.some(
+      (opt) => opt.managerId === currentManagerId
+    )
+    if (!isCurrentManagerValid) {
+      setValue(
+        "managerId",
+        undefined as unknown as CreateEmployeeInput["managerId"],
+        { shouldValidate: true, shouldDirty: true }
+      )
+      clearErrors("managerId")
+    }
+  }, [
+    clearErrors,
+    getValues,
+    isManagerCandidatesLoading,
+    managerCandidates,
+    selectedDepartmentId,
+    setValue,
+  ])
 
   const currentE164 = nationalNumber.trim()
     ? normalizeToE164(nationalNumber, country)
@@ -347,6 +385,7 @@ export function EmployeeForm({
       departmentId: defaultValues?.departmentId ?? "",
       designationId: defaultValues?.designationId ?? "",
       roleId: defaultValues?.roleId ?? defaultRoleId,
+      managerId: defaultValues?.managerId,
       image: defaultValues?.image ?? null,
     })
     onCancel?.()
@@ -362,6 +401,7 @@ export function EmployeeForm({
         departmentId: data.departmentId,
         designationId: data.designationId,
         roleId: data.roleId,
+        managerId: data.managerId,
         image:
           data.image &&
           typeof data.image === "string" &&
@@ -383,6 +423,12 @@ export function EmployeeForm({
             DESIGNATION_NOT_IN_DEPARTMENT: "designationId",
             ROLE_NOT_FOUND: "roleId",
             ROLE_NOT_ASSIGNABLE: "roleId",
+            MANAGER_NOT_FOUND: "managerId",
+            ARCHIVED_MANAGER_NOT_ALLOWED: "managerId",
+            INVALID_MANAGER_REFERENCE: "managerId",
+            MANAGER_NOT_IN_DEPARTMENT: "managerId",
+            SELF_MANAGER_NOT_ALLOWED: "managerId",
+            CYCLIC_REPORTING_HIERARCHY: "managerId",
           },
         })
       } else {
@@ -581,13 +627,25 @@ export function EmployeeForm({
                       return match?.name ?? ""
                     }}
                     onValueChange={(val) => {
+                      const prevDeptId = field.value
                       field.onChange(val)
                       clearErrors("departmentId")
                       setServerError(null)
-                      const currentDesigId = getValues("designationId")
-                      if (currentDesigId && val !== field.value) {
-                        setValue("designationId", "", { shouldDirty: true })
-                        clearErrors("designationId")
+                      if (val !== prevDeptId) {
+                        const currentDesigId = getValues("designationId")
+                        if (currentDesigId) {
+                          setValue("designationId", "", { shouldDirty: true })
+                          clearErrors("designationId")
+                        }
+                        const currentMgrId = getValues("managerId")
+                        if (typeof currentMgrId === "string" && currentMgrId) {
+                          setValue(
+                            "managerId",
+                            undefined as unknown as CreateEmployeeInput["managerId"],
+                            { shouldDirty: true }
+                          )
+                          clearErrors("managerId")
+                        }
                       }
                     }}
                     placeholder={t("employee.create.departmentPlaceholder")}
@@ -689,6 +747,28 @@ export function EmployeeForm({
                     <Field.Error>{errors.roleId.message}</Field.Error>
                   )}
                 </Field>
+              )}
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <Controller
+              control={control}
+              name="managerId"
+              render={({ field }) => (
+                <ManagerSelectField
+                  id="form-employee-manager"
+                  disabled={!selectedDepartmentId}
+                  departmentSelected={Boolean(selectedDepartmentId)}
+                  value={field.value}
+                  candidates={managerCandidates}
+                  errorMessage={errors.managerId?.message}
+                  onValueChange={(val) => {
+                    field.onChange(val)
+                    clearErrors("managerId")
+                    setServerError(null)
+                  }}
+                />
               )}
             />
           </div>

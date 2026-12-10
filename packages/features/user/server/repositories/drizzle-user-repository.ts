@@ -23,12 +23,15 @@ import {
   count,
   desc,
   eq,
+  getTableColumns,
   ilike,
   isNotNull,
   isNull,
   ne,
   or,
+  sql,
 } from "drizzle-orm"
+import { alias } from "drizzle-orm/pg-core"
 
 import type { EmployeeRecord, UserProfile } from "../dtos/user"
 import type {
@@ -45,6 +48,10 @@ const profileSelect = {
   phoneNumber: user.phoneNumber,
   designationId: user.designationId,
 }
+
+const childUser = alias(user, "child")
+
+const directReportCountExpr = sql<number>`coalesce((SELECT count(*)::int FROM ${user} AS ${childUser} WHERE ${childUser.managerId} = ${user.id} AND ${childUser.archivedAt} IS NULL), 0)`
 
 export class DrizzleUserRepository implements IUserRepository {
   constructor(private readonly db: Database) {}
@@ -94,12 +101,41 @@ export class DrizzleUserRepository implements IUserRepository {
 
   async findEmployeeById(id: string): Promise<EmployeeRecord | null> {
     const [row] = await this.db
-      .select()
+      .select({
+        ...getTableColumns(user),
+        directReportCount: directReportCountExpr,
+        isRootAccount: role.locked,
+      })
       .from(user)
+      .innerJoin(role, eq(user.roleId, role.id))
       .where(eq(user.id, id))
       .limit(1)
 
-    return row ?? null
+    if (!row) return null
+    const directReportCount = Number(row.directReportCount ?? 0)
+    return {
+      ...row,
+      directReportCount,
+      isActiveManager: directReportCount > 0,
+    }
+  }
+
+  async findAncestorIds(userId: string): Promise<string[]> {
+    const result = await this.db.execute<{ id: string }>(sql`
+      WITH RECURSIVE ancestors AS (
+        SELECT id, manager_id, ARRAY[id] AS visited
+        FROM "user"
+        WHERE id = ${userId}::uuid
+        UNION ALL
+        SELECT parent.id, parent.manager_id, a.visited || parent.id
+        FROM "user" AS parent
+        INNER JOIN ancestors AS a ON parent.id = a.manager_id
+        WHERE a.manager_id IS NOT NULL
+          AND NOT (parent.id = ANY(a.visited))
+      )
+      SELECT id FROM ancestors WHERE id <> ${userId}::uuid
+    `)
+    return result.map((r) => r.id)
   }
 
   async createEmployee(input: CreateEmployeeOutput): Promise<EmployeeRecord> {
@@ -113,6 +149,7 @@ export class DrizzleUserRepository implements IUserRepository {
           departmentId: input.departmentId,
           designationId: input.designationId,
           roleId: input.roleId,
+          managerId: input.managerId,
           image: input.image ?? null,
         })
         .returning()
@@ -121,7 +158,11 @@ export class DrizzleUserRepository implements IUserRepository {
         throw new Error("Failed to insert employee record")
       }
 
-      return row
+      const hydrated = await this.findEmployeeById(row.id)
+      if (!hydrated) {
+        throw new Error("Failed to load created employee record")
+      }
+      return hydrated
     } catch (err: unknown) {
       const e = err as {
         code?: string
@@ -188,6 +229,7 @@ export class DrizzleUserRepository implements IUserRepository {
         designationId: input.designationId,
       }),
       ...(input.roleId !== undefined && { roleId: input.roleId }),
+      ...(input.managerId !== undefined && { managerId: input.managerId }),
       ...(input.image !== undefined && { image: input.image ?? null }),
       updatedAt: new Date(),
     }
@@ -212,7 +254,15 @@ export class DrizzleUserRepository implements IUserRepository {
         )
       }
 
-      return updated
+      const hydrated = await this.findEmployeeById(updated.id)
+      if (!hydrated) {
+        throw new NotFoundError(
+          "EMPLOYEE_NOT_FOUND",
+          `Employee with id "${id}" was not found`,
+          { employeeId: id }
+        )
+      }
+      return hydrated
     } catch (err: unknown) {
       const e = err as {
         code?: string
@@ -368,9 +418,13 @@ export class DrizzleUserRepository implements IUserRepository {
         email: user.email,
         phoneNumber: user.phoneNumber,
         image: user.image,
+        departmentId: user.departmentId,
         department: department.name,
         designation: designation.name,
         role: role.name,
+        isRootAccount: role.locked,
+        managerId: user.managerId,
+        directReportCount: directReportCountExpr,
         createdAt: user.createdAt,
         archivedAt: user.archivedAt,
       })
@@ -383,40 +437,59 @@ export class DrizzleUserRepository implements IUserRepository {
       .limit(query.pageSize)
       .offset(offset)
 
-    const items: EmployeeSummaryResponse[] = rows.map((row) => ({
-      id: row.id,
-      name: row.name,
-      email: row.email,
-      phoneNumber: row.phoneNumber,
-      image: row.image,
-      department: row.department ?? null,
-      designation: row.designation ?? null,
-      role: row.role,
-      status: row.archivedAt ? "archived" : "active",
-      createdAt:
-        row.createdAt instanceof Date
-          ? row.createdAt.toISOString()
-          : String(row.createdAt),
-      archivedAt:
-        row.archivedAt instanceof Date
-          ? row.archivedAt.toISOString()
-          : row.archivedAt
-            ? String(row.archivedAt)
-            : null,
-    }))
+    const items: EmployeeSummaryResponse[] = rows.map((row) => {
+      const directReportCount = Number(row.directReportCount ?? 0)
+      return {
+        id: row.id,
+        name: row.name,
+        email: row.email,
+        phoneNumber: row.phoneNumber,
+        image: row.image,
+        departmentId: row.departmentId ?? null,
+        department: row.department ?? null,
+        designation: row.designation ?? null,
+        role: row.role,
+        managerId: row.managerId ?? null,
+        directReportCount,
+        isActiveManager: directReportCount > 0,
+        isRootAccount: row.isRootAccount,
+        status: row.archivedAt ? "archived" : "active",
+        createdAt:
+          row.createdAt instanceof Date
+            ? row.createdAt.toISOString()
+            : String(row.createdAt),
+        archivedAt:
+          row.archivedAt instanceof Date
+            ? row.archivedAt.toISOString()
+            : row.archivedAt
+              ? String(row.archivedAt)
+              : null,
+      }
+    })
 
     return { items, totalCount }
   }
 
-  async archive(id: string, remark?: string): Promise<void> {
-    await this.db
-      .update(user)
-      .set({
-        archivedAt: new Date(),
-        remark: remark ?? null,
-        updatedAt: new Date(),
-      })
-      .where(eq(user.id, id))
+  async archive(
+    id: string,
+    remark?: string,
+    reparentToId: string | null = null
+  ): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await tx
+        .update(user)
+        .set({ managerId: reparentToId, updatedAt: new Date() })
+        .where(eq(user.managerId, id))
+
+      await tx
+        .update(user)
+        .set({
+          archivedAt: new Date(),
+          remark: remark ?? null,
+          updatedAt: new Date(),
+        })
+        .where(eq(user.id, id))
+    })
   }
 
   async unarchive(id: string): Promise<void> {
@@ -434,8 +507,25 @@ export class DrizzleUserRepository implements IUserRepository {
     await this.db.delete(session).where(eq(session.userId, userId))
   }
 
-  async delete(id: string): Promise<EmployeeRecord> {
+  async delete(
+    id: string,
+    reparentToId: string | null = null
+  ): Promise<EmployeeRecord> {
+    const target = await this.findEmployeeById(id)
+    if (!target) {
+      throw new NotFoundError(
+        "EMPLOYEE_NOT_FOUND",
+        `Employee with id "${id}" was not found`,
+        { employeeId: id }
+      )
+    }
+
     return this.db.transaction(async (tx) => {
+      await tx
+        .update(user)
+        .set({ managerId: reparentToId, updatedAt: new Date() })
+        .where(eq(user.managerId, id))
+
       await tx
         .update(department)
         .set({ leadId: null })
@@ -451,9 +541,9 @@ export class DrizzleUserRepository implements IUserRepository {
       await tx.delete(session).where(eq(session.userId, id))
       await tx.delete(account).where(eq(account.userId, id))
 
-      const [deleted] = await tx.delete(user).where(eq(user.id, id)).returning()
+      await tx.delete(user).where(eq(user.id, id))
 
-      return deleted!
+      return target
     })
   }
 }

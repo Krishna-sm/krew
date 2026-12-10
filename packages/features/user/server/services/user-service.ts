@@ -41,6 +41,74 @@ export class UserService {
     return employee
   }
 
+  private async validateManagerAssignment(
+    managerId: string | null,
+    departmentId: string | null,
+    targetEmployeeId?: string
+  ): Promise<void> {
+    if (managerId === null) {
+      return
+    }
+
+    if (targetEmployeeId && managerId === targetEmployeeId) {
+      throw new ValidationError(
+        "SELF_MANAGER_NOT_ALLOWED",
+        "An employee cannot report to themselves",
+        { employeeId: targetEmployeeId, managerId }
+      )
+    }
+
+    const manager = await this.users.findEmployeeById(managerId)
+    if (!manager) {
+      throw new NotFoundError(
+        "MANAGER_NOT_FOUND",
+        `Reporting manager with id "${managerId}" was not found`,
+        { managerId }
+      )
+    }
+
+    if (manager.isRootAccount) {
+      throw new ValidationError(
+        "INVALID_MANAGER_REFERENCE",
+        "Super Admin reporting uses null managerId rather than a direct user reference",
+        { managerId }
+      )
+    }
+
+    if (manager.archivedAt !== null) {
+      throw new ValidationError(
+        "ARCHIVED_MANAGER_NOT_ALLOWED",
+        "An archived employee cannot be assigned as a reporting manager",
+        { managerId }
+      )
+    }
+
+    if (departmentId && manager.departmentId !== departmentId) {
+      throw new ValidationError(
+        "MANAGER_NOT_IN_DEPARTMENT",
+        "Reporting manager must belong to the employee's department",
+        { managerId, departmentId }
+      )
+    }
+
+    if (targetEmployeeId) {
+      const ancestors = await this.users.findAncestorIds(managerId)
+      if (ancestors.includes(targetEmployeeId)) {
+        throw new ValidationError(
+          "CYCLIC_REPORTING_HIERARCHY",
+          "Assigning this reporting manager would create a cycle in the reporting tree",
+          { employeeId: targetEmployeeId, managerId }
+        )
+      }
+    }
+  }
+
+  private resolveReparentTargetId(employee: EmployeeRecord): string | null {
+    return employee.managerId && employee.managerId !== employee.id
+      ? employee.managerId
+      : null
+  }
+
   async createEmployee(params: CreateEmployeeOutput): Promise<EmployeeRecord> {
     const dept = await this.users.findDepartmentById(params.departmentId)
     if (!dept || dept.archivedAt !== null) {
@@ -87,6 +155,8 @@ export class UserService {
         { roleId: params.roleId }
       )
     }
+
+    await this.validateManagerAssignment(params.managerId, params.departmentId)
 
     return this.users.createEmployee(params)
   }
@@ -163,6 +233,21 @@ export class UserService {
       }
     }
 
+    const effectiveManagerId = params.managerId ?? current.managerId
+    if (params.managerId !== undefined) {
+      await this.validateManagerAssignment(
+        params.managerId,
+        effectiveDeptId,
+        id
+      )
+    } else if (params.departmentId !== undefined && effectiveManagerId) {
+      await this.validateManagerAssignment(
+        effectiveManagerId,
+        effectiveDeptId,
+        id
+      )
+    }
+
     return this.users.updateEmployee(id, params)
   }
 
@@ -221,7 +306,8 @@ export class UserService {
       )
     }
 
-    await this.users.archive(id, input?.remark)
+    const reparentToId = this.resolveReparentTargetId(employee)
+    await this.users.archive(id, input?.remark, reparentToId)
     await this.users.deleteUserSessions(id)
   }
 
@@ -245,7 +331,8 @@ export class UserService {
       )
     }
 
-    return this.users.delete(id)
+    const reparentToId = this.resolveReparentTargetId(employee)
+    return this.users.delete(id, reparentToId)
   }
 
   async unarchiveEmployee(id: string): Promise<void> {

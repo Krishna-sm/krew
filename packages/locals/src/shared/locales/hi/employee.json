@@ -17,7 +17,9 @@
     "status": "स्थिति",
     "actions": "कार्रवाइयां",
     "noDepartment": "कोई विभाग नहीं",
-    "noDesignation": "कोई पदनाम नहीं"
+    "noDesignation": "कोई पदनाम नहीं",
+    "activeManager": "प्रबंधक · {{count}}",
+    "leafNode": "सदस्य"
   },
   "actions": {
     "moreOptions": "{{name}} के लिए और विकल्प"
@@ -69,6 +71,10 @@
     "designationNotInDepartment": "चयनित पद इस विभाग से संबंधित नहीं है।",
     "roleLabel": "भूमिका",
     "rolePlaceholder": "भूमिका चुनें",
+    "managerLabel": "रिपोर्टिंग प्रबंधक",
+    "managerPlaceholder": "कर्मचारी चुनें",
+    "managerSelectDepartmentFirst": "पहले विभाग चुनें",
+    "managerSearchPlaceholder": "कर्मचारी खोजें",
     "imageLabel": "प्रोफ़ाइल फ़ोटो",
     "imageDropTitle": "यहाँ इमेज ड्रॉप करें, या ब्राउज़ करने के लिए क्लिक करें",
     "imageDropSubtitle": "PNG, JPG, WEBP, या GIF 5MB तक",
@@ -117,7 +123,11 @@
     "cannotDeleteSelf": "आप अपना खाता नहीं हटा सकते।",
     "cannotDeleteSuperAdmin": "सुपर एडमिन खाता नहीं हटाया जा सकता।",
     "alreadyArchived": "यह कर्मचारी पहले से संग्रहीत है।",
-    "notArchived": "यह कर्मचारी संग्रहीत नहीं है।"
+    "notArchived": "यह कर्मचारी संग्रहीत नहीं है।",
+    "selfManager": "कोई कर्मचारी स्वयं को रिपोर्ट नहीं कर सकता।",
+    "cyclicManager": "इस प्रबंधक को चुनने से रिपोर्टिंग चक्र बन जाएगा।",
+    "archivedManager": "संग्रहीत कर्मचारी को रिपोर्टिंग प्रबंधक नहीं बनाया जा सकता।",
+    "managerNotInDepartment": "रिपोर्टिंग प्रबंधक चयनित विभाग से संबंधित होना चाहिए।"
   },
   "forbidden": {
     "title": "पहुंच अस्वीकृत",

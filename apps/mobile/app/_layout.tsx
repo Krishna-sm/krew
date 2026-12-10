@@ -56,19 +56,19 @@ export default function RootLayout() {
           maxAge: 1000 * 60 * 60 * 24,
         }}
       >
-        <BottomSheetModalProvider>
-          <LocalsProvider
-            locale={initialLocale ?? undefined}
-            onLocaleChange={(nextLocale) => {
-              setInitialLocale(nextLocale)
-              void storage.set(StorageKey.LOCALE_PREFERENCE, nextLocale)
-            }}
-          >
+        <LocalsProvider
+          locale={initialLocale ?? undefined}
+          onLocaleChange={(nextLocale) => {
+            setInitialLocale(nextLocale)
+            void storage.set(StorageKey.LOCALE_PREFERENCE, nextLocale)
+          }}
+        >
+          <BottomSheetModalProvider>
             <RootContent />
             <NetworkAlertHost />
-          </LocalsProvider>
-        </BottomSheetModalProvider>
-        <Toaster insets={insets} />
+          </BottomSheetModalProvider>
+          <Toaster insets={insets} />
+        </LocalsProvider>
       </PersistQueryClientProvider>
     </GestureHandlerRootView>
   )

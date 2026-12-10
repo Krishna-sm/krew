@@ -183,6 +183,12 @@ describe("CreateEmployeeModal", () => {
     expect(html).toContain("admin")
     expect(html).toContain("employee")
     expect(html).not.toContain("super_admin")
+
+    // Reporting Manager picker: disabled with prompt before department selection, with no default pre-selected
+    expect(html).toContain("Reporting Manager")
+    expect(html).toContain("Select department first")
+    expect(html).not.toContain("Super Admin")
+    expect(html).not.toContain("Leaf Employee")
   })
 
   it("maps DESIGNATION_NOT_IN_DEPARTMENT to designationId via applyApiFormError", () => {
