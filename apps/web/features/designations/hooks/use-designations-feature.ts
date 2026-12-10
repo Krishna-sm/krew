@@ -6,6 +6,7 @@ import type {
   DesignationSummaryResponse,
   UpdateDesignationInput,
 } from "@krew/contracts-designation"
+import { isAbortError } from "@krew/infra/api-error"
 import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
 import { useT } from "@krew/locals/client"
 import { toast } from "@krew/ui/components/toast"
@@ -143,8 +144,10 @@ export function useDesignationsFeature(
       setIsCreateOpen(false)
       toast.success(t("designation.toast.created"))
     } catch (err: unknown) {
-      const apiErr = err as { message?: string }
-      toast.error(apiErr.message || t("designation.toast.createFailed"))
+      if (!isAbortError(err)) {
+        const apiErr = err as { message?: string }
+        toast.error(apiErr.message || t("designation.toast.createFailed"))
+      }
       throw err
     }
   }
@@ -155,8 +158,10 @@ export function useDesignationsFeature(
       setEditingDesignation(null)
       toast.success(t("designation.toast.updated"))
     } catch (err: unknown) {
-      const apiErr = err as { message?: string }
-      toast.error(apiErr.message || t("designation.toast.updateFailed"))
+      if (!isAbortError(err)) {
+        const apiErr = err as { message?: string }
+        toast.error(apiErr.message || t("designation.toast.updateFailed"))
+      }
       throw err
     }
   }
@@ -167,8 +172,10 @@ export function useDesignationsFeature(
       setArchivingDesignation(null)
       toast.success(t("designation.toast.archived"))
     } catch (err: unknown) {
-      const apiErr = err as { message?: string }
-      toast.error(apiErr.message || t("designation.toast.archiveFailed"))
+      if (!isAbortError(err)) {
+        const apiErr = err as { message?: string }
+        toast.error(apiErr.message || t("designation.toast.archiveFailed"))
+      }
       throw err
     }
   }
@@ -178,6 +185,7 @@ export function useDesignationsFeature(
       await unarchiveMutation.mutateAsync(id)
       toast.success(t("designation.toast.unarchived"))
     } catch (err: unknown) {
+      if (isAbortError(err)) return
       const apiErr = err as { message?: string }
       toast.error(apiErr.message || t("designation.toast.unarchiveFailed"))
     }
@@ -191,8 +199,10 @@ export function useDesignationsFeature(
       await transferMutation.mutateAsync({ targetDesignationId, userIds })
       toast.success(t("designation.toast.transferred"))
     } catch (err: unknown) {
-      const apiErr = err as { message?: string }
-      toast.error(apiErr.message || t("designation.toast.transferFailed"))
+      if (!isAbortError(err)) {
+        const apiErr = err as { message?: string }
+        toast.error(apiErr.message || t("designation.toast.transferFailed"))
+      }
       throw err
     }
   }
@@ -202,8 +212,10 @@ export function useDesignationsFeature(
       await deleteMutation.mutateAsync(id)
       toast.success(t("designation.toast.deleted"))
     } catch (err: unknown) {
-      const apiErr = err as { message?: string }
-      toast.error(apiErr.message || t("designation.toast.deleteFailed"))
+      if (!isAbortError(err)) {
+        const apiErr = err as { message?: string }
+        toast.error(apiErr.message || t("designation.toast.deleteFailed"))
+      }
       throw err
     }
   }

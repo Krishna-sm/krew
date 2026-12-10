@@ -2,7 +2,7 @@ import type {
   HolidayResponse,
   RestrictedHolidayPoolResponse,
 } from "@krew/contracts-holiday"
-import { toApiError } from "@krew/infra/api-error"
+import { isAbortError, toApiError } from "@krew/infra/api-error"
 import { formatDisplayDate, localToday } from "@krew/infra/date"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui-native/components/badge"
@@ -145,6 +145,7 @@ export function HolidayDirectoryScreen({
       })
       toast.success(t("holiday.mobile.selectionSaved"))
     } catch (error) {
+      if (isAbortError(error)) return
       toast.error(toApiError(error).message)
     }
   }

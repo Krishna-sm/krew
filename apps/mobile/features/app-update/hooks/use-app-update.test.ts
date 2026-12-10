@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { runHook } from "@/test/run-hook"
 
+import { appReleaseApi } from "../api/app-release-api"
 import { useAppUpdate } from "./use-app-update"
 
 const mocks = vi.hoisted(() => ({
@@ -56,6 +57,20 @@ describe("useAppUpdate", () => {
         retry: false,
       })
     )
+  })
+
+  it("forwards AbortSignal from queryFn to appReleaseApi.latestRelease", async () => {
+    runHook(() => useAppUpdate("android", true))
+
+    const options = mocks.useQuery.mock.calls[0]?.[0] as {
+      queryFn: (ctx: { signal: AbortSignal }) => Promise<unknown>
+    }
+    const controller = new AbortController()
+    await options.queryFn({ signal: controller.signal })
+
+    expect(appReleaseApi.latestRelease).toHaveBeenCalledWith("android", {
+      signal: controller.signal,
+    })
   })
 
   it("shows nothing until the dismissed build is read", () => {

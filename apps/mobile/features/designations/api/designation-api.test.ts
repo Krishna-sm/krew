@@ -195,4 +195,31 @@ describe("Designation API client (Mobile)", () => {
     })
     expect(result.transferredCount).toBe(3)
   })
+
+  it("forwards AbortSignal to Hono RPC init options", async () => {
+    const controller = new AbortController()
+    const mockGet = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [],
+    })
+
+    const mockClient = {
+      api: {
+        designations: {
+          $get: mockGet,
+        },
+      },
+    } as unknown as ApiClient
+
+    const api = createDesignationApi(mockClient)
+    await api.listDesignations(
+      { search: "lead" },
+      { signal: controller.signal }
+    )
+
+    expect(mockGet).toHaveBeenCalledWith(
+      { query: { search: "lead" } },
+      { init: { signal: controller.signal } }
+    )
+  })
 })

@@ -1,8 +1,10 @@
+import { QueryClient } from "@tanstack/react-query"
 import { describe, expect, it, vi } from "vitest"
 
 import type { ApiClient } from "@/lib/api-client"
 
 import { createRoleApi } from "./role-api"
+import { rolePoliciesQuery, rolesQuery } from "./role-queries"
 
 describe("Role API client", () => {
   it("lists roles from GET /api/roles", async () => {
@@ -200,5 +202,62 @@ describe("Role API client", () => {
       success: true,
       roleId: "33333333-3333-4333-8333-333333333333",
     })
+  })
+
+  it("forwards AbortSignal to Hono RPC and role queryOptions", async () => {
+    const controller = new AbortController()
+    const mockList = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [],
+    })
+    const mockPolicies = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ rules: {} }),
+    })
+
+    const mockClient = {
+      api: {
+        roles: {
+          $get: mockList,
+          ":id": {
+            policies: {
+              $get: mockPolicies,
+            },
+          },
+        },
+      },
+    } as unknown as ApiClient
+
+    const api = createRoleApi(mockClient)
+    const qc = new QueryClient()
+
+    const listOpts = rolesQuery(api)
+    if (typeof listOpts.queryFn !== "function") {
+      throw new Error("Expected rolesQuery.queryFn to be a function")
+    }
+    await listOpts.queryFn({
+      queryKey: listOpts.queryKey,
+      signal: controller.signal,
+      meta: undefined,
+      client: qc,
+    })
+    expect(mockList).toHaveBeenCalledWith(undefined, {
+      init: { signal: controller.signal },
+    })
+
+    const policyOpts = rolePoliciesQuery("role-1", api)
+    if (typeof policyOpts.queryFn !== "function") {
+      throw new Error("Expected rolePoliciesQuery.queryFn to be a function")
+    }
+    await policyOpts.queryFn({
+      queryKey: policyOpts.queryKey,
+      signal: controller.signal,
+      meta: undefined,
+      client: qc,
+    })
+    expect(mockPolicies).toHaveBeenCalledWith(
+      { param: { id: "role-1" } },
+      { init: { signal: controller.signal } }
+    )
   })
 })

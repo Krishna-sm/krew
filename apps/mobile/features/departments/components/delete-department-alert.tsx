@@ -1,4 +1,4 @@
-import { getErrorMessage } from "@krew/infra/api-error"
+import { getErrorMessage, isAbortError } from "@krew/infra/api-error"
 import { useT } from "@krew/locals/client"
 import { Alert } from "@krew/ui-native/components/alert"
 import { Icon } from "@krew/ui-native/components/icon"
@@ -41,6 +41,7 @@ export function DeleteDepartmentAlert({
       onOpenChange(false)
       onSuccess?.()
     } catch (err: unknown) {
+      if (isAbortError(err)) return
       toast.error(getErrorMessage(err, t("department.toast.deleteFailed")), {
         position: "top",
       })

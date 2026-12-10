@@ -4,7 +4,12 @@ import type {
   UpdateRoleInput,
 } from "@krew/contracts-access-control"
 import { ME_QUERY_KEY } from "@krew/feature-access-control/client"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
 
 import { roleApi, type RoleApi } from "./role-api"
 
@@ -16,10 +21,10 @@ export const roleKeys = {
 }
 
 export function rolesQuery(api: RoleApi = roleApi) {
-  return {
+  return queryOptions({
     queryKey: roleKeys.lists(),
-    queryFn: () => api.listRoles(),
-  }
+    queryFn: ({ signal }) => api.listRoles({ signal }),
+  })
 }
 
 export function rolePoliciesQuery(
@@ -27,11 +32,11 @@ export function rolePoliciesQuery(
   api: RoleApi = roleApi,
   enabled = true
 ) {
-  return {
+  return queryOptions({
     queryKey: roleKeys.policies(id),
-    queryFn: () => api.getRolePolicies(id),
+    queryFn: ({ signal }) => api.getRolePolicies(id, { signal }),
     enabled: Boolean(id) && enabled,
-  }
+  })
 }
 
 export function useRolesQuery(api: RoleApi = roleApi) {

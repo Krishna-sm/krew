@@ -81,6 +81,154 @@ export function cleanAction(action?: string): string {
   return trimmed
 }
 
+export const DEFAULT_REQUEST_TIMEOUT_MS = 30_000
+
+export interface ApiRequestOptions {
+  signal?: AbortSignal
+}
+
+export class RequestTimeoutError extends Error {
+  constructor(message = "Request timed out.") {
+    super(message)
+    this.name = "TimeoutError"
+  }
+}
+
+/**
+ * Composes multiple optional AbortSignals into one signal, using AbortSignal.any
+ * when available and falling back to event listeners for older runtimes (e.g. Hermes).
+ */
+export function composeAbortSignals(
+  ...signals: Array<AbortSignal | undefined>
+): { signal: AbortSignal | undefined; cleanup: () => void } {
+  const active = signals.filter((s): s is AbortSignal => Boolean(s))
+  if (active.length === 0) {
+    return { signal: undefined, cleanup: () => {} }
+  }
+  if (active.length === 1) {
+    return { signal: active[0], cleanup: () => {} }
+  }
+
+  const abortSignalAny = (
+    AbortSignal as typeof AbortSignal & {
+      any?: (signals: AbortSignal[]) => AbortSignal
+    }
+  ).any
+  if (typeof abortSignalAny === "function") {
+    return { signal: abortSignalAny(active), cleanup: () => {} }
+  }
+
+  const controller = new AbortController()
+  const alreadyAborted = active.find((s) => s.aborted)
+  if (alreadyAborted) {
+    controller.abort(alreadyAborted.reason)
+    return { signal: controller.signal, cleanup: () => {} }
+  }
+
+  const listeners: Array<{ signal: AbortSignal; handler: () => void }> = []
+  const cleanup = () => {
+    for (const { signal, handler } of listeners) {
+      signal.removeEventListener("abort", handler)
+    }
+    listeners.length = 0
+  }
+
+  for (const sig of active) {
+    const handler = () => {
+      cleanup()
+      controller.abort(sig.reason)
+    }
+    sig.addEventListener("abort", handler, { once: true })
+    listeners.push({ signal: sig, handler })
+  }
+
+  return { signal: controller.signal, cleanup }
+}
+
+function toAbortError(cause: unknown): Error {
+  const err = new Error("The operation was aborted.", { cause })
+  err.name = "AbortError"
+  return err
+}
+
+function hasErrorName(err: unknown, name: string): boolean {
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    "name" in err &&
+    (err as { name?: unknown }).name === name
+  )
+}
+
+/**
+ * Wraps fetch with a default AbortController timeout while preserving any caller-supplied AbortSignal.
+ */
+export function createFetchWithTimeout(options?: {
+  fetch?: typeof fetch
+  timeoutMs?: number
+}): typeof fetch {
+  const baseFetch =
+    options?.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args))
+  const timeoutMs = options?.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS
+
+  const wrappedFetch = async (
+    input: Parameters<typeof fetch>[0],
+    init?: Parameters<typeof fetch>[1]
+  ): Promise<Response> => {
+    const externalSignal = init?.signal ?? undefined
+    if (
+      externalSignal?.aborted ||
+      timeoutMs <= 0 ||
+      !Number.isFinite(timeoutMs)
+    ) {
+      try {
+        return await baseFetch(input, init)
+      } catch (err) {
+        if (externalSignal?.aborted && !isAbortError(err)) {
+          throw toAbortError(err)
+        }
+        throw err
+      }
+    }
+
+    const timeoutController = new AbortController()
+    let timedOut = false
+    const timer = setTimeout(() => {
+      timedOut = true
+      timeoutController.abort(new RequestTimeoutError())
+    }, timeoutMs)
+
+    const { signal, cleanup } = composeAbortSignals(
+      externalSignal,
+      timeoutController.signal
+    )
+
+    try {
+      return await baseFetch(input, { ...init, signal })
+    } catch (err) {
+      if (timedOut && !externalSignal?.aborted) {
+        throw new RequestTimeoutError()
+      }
+      if (externalSignal?.aborted && !isAbortError(err)) {
+        throw toAbortError(err)
+      }
+      throw err
+    } finally {
+      clearTimeout(timer)
+      cleanup()
+    }
+  }
+
+  return wrappedFetch as typeof fetch
+}
+
+/** Returns optional Hono RPC request options with `init.signal` only when a signal is supplied. */
+export function rpcInitOptions(
+  options?: ApiRequestOptions
+): [{ init: { signal: AbortSignal } }] | [] {
+  return options?.signal ? [{ init: { signal: options.signal } }] : []
+}
+
 /** Creates an ApiError representing a network or connectivity failure. */
 export function networkError(action?: string, cause?: unknown): ApiError {
   const clean = cleanAction(action)
@@ -96,14 +244,37 @@ export function networkError(action?: string, cause?: unknown): ApiError {
   })
 }
 
-function isAbortError(err: unknown): boolean {
-  return err instanceof Error && err.name === "AbortError"
+/** Creates an ApiError representing a timed-out request. */
+export function timeoutError(action?: string, cause?: unknown): ApiError {
+  const clean = cleanAction(action)
+  const message = `Request to ${clean} timed out. Please try again.`
+  return new ApiError({
+    kind: "network",
+    status: 408,
+    code: "TIMEOUT",
+    message,
+    userMessage: message,
+    action: clean,
+    cause,
+  })
+}
+
+/** Returns true when an error represents an intentional request cancellation (AbortError). */
+export function isAbortError(err: unknown): boolean {
+  if (err instanceof ApiError) return err.kind === "aborted"
+  return hasErrorName(err, "AbortError")
+}
+
+/** Returns true when an error represents a request timeout. */
+export function isTimeoutError(err: unknown): boolean {
+  if (err instanceof ApiError) return err.code === "TIMEOUT"
+  return hasErrorName(err, "TimeoutError")
 }
 
 function isNetworkError(err: unknown): boolean {
   return (
     err instanceof TypeError &&
-    /failed to fetch|networkerror|network error|load failed|fetch failed/i.test(
+    /failed to fetch|network request failed|networkerror|network error|load failed|fetch failed|the internet connection appears to be offline/i.test(
       err.message
     )
   )
@@ -195,6 +366,10 @@ export function toApiError(err: unknown, rawAction?: string): ApiError {
   }
 
   const action = cleanAction(rawAction)
+
+  if (isTimeoutError(err)) {
+    return timeoutError(action, err)
+  }
 
   if (isAbortError(err)) {
     return new ApiError({
@@ -289,6 +464,62 @@ export interface ApplyApiFormErrorOptions<TFieldValues extends FieldValues> {
   onServerError?: (msg: string) => void
 }
 
+/** Extracts a structured ApiError from a non-OK HTTP response. */
+export async function extractErrorFromResponse(
+  res: { status?: number; json: () => Promise<unknown> },
+  action?: string
+): Promise<never> {
+  const body: unknown = await res.json().catch(() => ({}))
+  const parsed = typeof body === "object" && body !== null ? body : {}
+  const status = typeof res.status === "number" ? res.status : 500
+  const code =
+    "code" in parsed && typeof parsed.code === "string"
+      ? parsed.code
+      : "error" in parsed && typeof parsed.error === "string"
+        ? parsed.error
+        : undefined
+  const message =
+    "message" in parsed && typeof parsed.message === "string"
+      ? parsed.message
+      : undefined
+  const details = "details" in parsed ? parsed.details : undefined
+  const errors = "errors" in parsed ? parsed.errors : undefined
+
+  throw toApiError({ status, code, message, details, errors }, action)
+}
+
+/**
+ * Awaits an RPC/fetch response promise, normalizes aborts/timeouts/network/HTTP errors
+ * via `toApiError`, and returns parsed JSON (or `null` on HTTP 204).
+ */
+export async function apiResponse<T>(
+  resPromise: Promise<{
+    ok: boolean
+    status?: number
+    json: () => Promise<unknown>
+  }>,
+  action?: string
+): Promise<T> {
+  let res: { ok: boolean; status?: number; json: () => Promise<unknown> }
+  try {
+    res = await resPromise
+  } catch (err) {
+    throw toApiError(err, action)
+  }
+
+  if (!res.ok) {
+    await extractErrorFromResponse(res, action)
+  }
+  if (res.status === 204) {
+    return null as unknown as T
+  }
+  try {
+    return (await res.json()) as T
+  } catch (err) {
+    throw toApiError(err, action)
+  }
+}
+
 /**
  * Handles an API error in a form by mapping domain/field errors to react-hook-form fields
  * or falling back to a general server error banner / toast callback.
@@ -298,6 +529,9 @@ export function applyApiFormError<TFieldValues extends FieldValues>(
   options: ApplyApiFormErrorOptions<TFieldValues>
 ): ApiError {
   const apiError = toApiError(err, options.action)
+  if (apiError.kind === "aborted") {
+    return apiError
+  }
 
   // 1. Check if specific error code maps to a form field
   const field = apiError.code ? options.fieldMap?.[apiError.code] : undefined

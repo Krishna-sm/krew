@@ -23,7 +23,7 @@ export function useWorkCalendarPolicyQuery() {
   const api = useCalendarApi()
   return useQuery({
     queryKey: calendarKeys.policy(),
-    queryFn: () => api.getWorkCalendarPolicy(),
+    queryFn: ({ signal }) => api.getWorkCalendarPolicy({ signal }),
   })
 }
 
@@ -45,7 +45,7 @@ export function useHolidayCalendarsQuery(
   const api = useCalendarApi()
   return useQuery({
     queryKey: calendarKeys.calendars(query),
-    queryFn: () => api.listCalendars(query),
+    queryFn: ({ signal }) => api.listCalendars(query, { signal }),
   })
 }
 
@@ -68,7 +68,7 @@ export function useHolidaysByCalendarQuery(
   const api = useCalendarApi()
   return useQuery({
     queryKey: calendarKeys.holidays(calendarId ?? "", query),
-    queryFn: () => api.listHolidays(calendarId!, query),
+    queryFn: ({ signal }) => api.listHolidays(calendarId!, query, { signal }),
     enabled: Boolean(calendarId),
   })
 }

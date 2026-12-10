@@ -216,4 +216,44 @@ describe("Designation API client", () => {
     })
     expect(result.id).toBe("desig-1")
   })
+
+  it("forwards AbortSignal to Hono RPC init options", async () => {
+    const controller = new AbortController()
+    const mockGet = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [],
+    })
+    const mockPatch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ id: "desig-1", name: "Staff", description: null }),
+    })
+
+    const mockClient = {
+      api: {
+        designations: {
+          $get: mockGet,
+          ":id": {
+            $patch: mockPatch,
+          },
+        },
+      },
+    } as unknown as ApiClient
+
+    const api = createDesignationApi(mockClient)
+    await api.listDesignations(undefined, { signal: controller.signal })
+    await api.updateDesignation(
+      "desig-1",
+      { name: "Staff" },
+      { signal: controller.signal }
+    )
+
+    expect(mockGet).toHaveBeenCalledWith(
+      { query: {} },
+      { init: { signal: controller.signal } }
+    )
+    expect(mockPatch).toHaveBeenCalledWith(
+      { param: { id: "desig-1" }, json: { name: "Staff" } },
+      { init: { signal: controller.signal } }
+    )
+  })
 })

@@ -134,15 +134,18 @@ export function CreateEmployeeModal({
   const isPhoneValid = Boolean(currentE164 && isValidE164(currentE164))
 
   React.useEffect(() => {
-    if (!isPhoneValid) return
+    if (!open || !isPhoneValid) return
 
-    let cancelled = false
+    const controller = new AbortController()
     const timer = setTimeout(async () => {
       try {
-        const res = await employeeApi.checkAvailability({
-          phoneNumber: currentE164,
-        })
-        if (cancelled) return
+        const res = await employeeApi.checkAvailability(
+          {
+            phoneNumber: currentE164,
+          },
+          { signal: controller.signal }
+        )
+        if (controller.signal.aborted) return
         setPhoneAvailable(res.phoneAvailable)
         if (!res.phoneAvailable) {
           setError("phoneNumber", {
@@ -152,15 +155,15 @@ export function CreateEmployeeModal({
           clearErrors("phoneNumber")
         }
       } catch {
-        // network error ignored
+        // network or abort error ignored
       }
     }, 350)
 
     return () => {
-      cancelled = true
+      controller.abort()
       clearTimeout(timer)
     }
-  }, [isPhoneValid, currentE164, employeeApi, setError, clearErrors, t])
+  }, [open, isPhoneValid, currentE164, employeeApi, setError, clearErrors, t])
 
   const watchedEmail = useWatch({ control, name: "email" })
   const trimmedEmail = (watchedEmail ?? "").trim()
@@ -169,15 +172,18 @@ export function CreateEmployeeModal({
   )
 
   React.useEffect(() => {
-    if (!isEmailValid) return
+    if (!open || !isEmailValid) return
 
-    let cancelled = false
+    const controller = new AbortController()
     const timer = setTimeout(async () => {
       try {
-        const res = await employeeApi.checkAvailability({
-          email: trimmedEmail.toLowerCase(),
-        })
-        if (cancelled) return
+        const res = await employeeApi.checkAvailability(
+          {
+            email: trimmedEmail.toLowerCase(),
+          },
+          { signal: controller.signal }
+        )
+        if (controller.signal.aborted) return
         setEmailAvailable(res.emailAvailable)
         if (!res.emailAvailable) {
           setError("email", {
@@ -187,15 +193,15 @@ export function CreateEmployeeModal({
           clearErrors("email")
         }
       } catch {
-        // network error ignored
+        // network or abort error ignored
       }
     }, 350)
 
     return () => {
-      cancelled = true
+      controller.abort()
       clearTimeout(timer)
     }
-  }, [isEmailValid, trimmedEmail, employeeApi, setError, clearErrors, t])
+  }, [open, isEmailValid, trimmedEmail, employeeApi, setError, clearErrors, t])
 
   const phoneAvailableComputed = isPhoneValid ? phoneAvailable : null
   const emailAvailableComputed = isEmailValid ? emailAvailable : null

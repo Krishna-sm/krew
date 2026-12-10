@@ -13,6 +13,7 @@ import {
   type UpdateRoleInput,
 } from "@krew/contracts-access-control"
 import { ME_QUERY_KEY } from "@krew/feature-access-control/client"
+import { isAbortError } from "@krew/infra/api-error"
 import { useT } from "@krew/locals/client"
 import { toast } from "@krew/ui/components/toast"
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -214,7 +215,8 @@ export function useRolesFeature(api = createRoleApi()) {
       setDrafts({})
       setReviewModalOpen(false)
       toast.success(t("role.notifications.success"))
-    } catch {
+    } catch (error) {
+      if (isAbortError(error)) return
       toast.error(t("role.notifications.error"))
     } finally {
       setIsApplying(false)

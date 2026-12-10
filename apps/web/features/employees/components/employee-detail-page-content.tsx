@@ -1,5 +1,6 @@
 "use client"
 
+import { isAbortError } from "@krew/infra/api-error"
 import { formatDisplayDate } from "@krew/infra/date"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui/components/badge"
@@ -101,8 +102,10 @@ export function EmployeeDetailPageContent({
         })
       )
     } catch (err: unknown) {
-      const apiErr = err as { code?: string; message?: string }
-      toast.error(apiErr.message || t("employee.notifications.archiveFailed"))
+      if (!isAbortError(err)) {
+        const apiErr = err as { code?: string; message?: string }
+        toast.error(apiErr.message || t("employee.notifications.archiveFailed"))
+      }
       throw err
     }
   }
@@ -118,13 +121,15 @@ export function EmployeeDetailPageContent({
       setShowDeleteDialog(false)
       router.push("/employees")
     } catch (err: unknown) {
-      const apiErr = err as { code?: string; message?: string }
-      toast.error(
-        apiErr.message ||
-          t("employee.notifications.deleteFailed", {
-            name: employeeQuery.data?.name ?? "",
-          })
-      )
+      if (!isAbortError(err)) {
+        const apiErr = err as { code?: string; message?: string }
+        toast.error(
+          apiErr.message ||
+            t("employee.notifications.deleteFailed", {
+              name: employeeQuery.data?.name ?? "",
+            })
+        )
+      }
       throw err
     }
   }
@@ -139,6 +144,7 @@ export function EmployeeDetailPageContent({
         })
       )
     } catch (err: unknown) {
+      if (isAbortError(err)) return
       const apiErr = err as { code?: string; message?: string }
       toast.error(apiErr.message || t("employee.notifications.restoreFailed"))
     }

@@ -28,7 +28,7 @@ export const employeeKeys = {
 export function employeesQuery(params: GetEmployeesQuery = {}) {
   return queryOptions({
     queryKey: employeeKeys.list(params),
-    queryFn: () => employeeApi.getEmployees(params),
+    queryFn: ({ signal }) => employeeApi.getEmployees(params, { signal }),
   })
 }
 
@@ -39,7 +39,7 @@ export function useEmployeesQuery(params: GetEmployeesQuery = {}) {
 export function employeeQuery(id: string) {
   return queryOptions({
     queryKey: employeeKeys.detail(id),
-    queryFn: () => employeeApi.getEmployee(id),
+    queryFn: ({ signal }) => employeeApi.getEmployee(id, { signal }),
   })
 }
 

@@ -13,114 +13,162 @@ import type {
 } from "@krew/contracts-holiday"
 import * as React from "react"
 
-import { apiClient, apiResponse, type ApiClient } from "@/lib/api"
+import {
+  apiClient,
+  apiResponse,
+  rpcInitOptions,
+  type ApiClient,
+  type ApiRequestOptions,
+} from "@/lib/api"
 
 export function createCalendarApi(client: ApiClient = apiClient) {
   return {
-    async getWorkCalendarPolicy(): Promise<WorkCalendarPolicy> {
+    async getWorkCalendarPolicy(
+      options?: ApiRequestOptions
+    ): Promise<WorkCalendarPolicy> {
       return apiResponse<WorkCalendarPolicy>(
-        client.api["work-calendar-policy"].$get(),
+        options?.signal
+          ? client.api["work-calendar-policy"].$get(undefined, {
+              init: { signal: options.signal },
+            })
+          : client.api["work-calendar-policy"].$get(),
         "fetch work calendar policy"
       )
     },
 
     async updateWorkCalendarPolicy(
-      input: UpdateWorkCalendarPolicyInput
+      input: UpdateWorkCalendarPolicyInput,
+      options?: ApiRequestOptions
     ): Promise<WorkCalendarPolicy> {
       return apiResponse<WorkCalendarPolicy>(
-        client.api["work-calendar-policy"].$put({
-          json: input,
-        }),
+        client.api["work-calendar-policy"].$put(
+          {
+            json: input,
+          },
+          ...rpcInitOptions(options)
+        ),
         "update work calendar policy"
       )
     },
 
     async listCalendars(
-      query?: Partial<ListHolidayCalendarsQuery>
+      query?: Partial<ListHolidayCalendarsQuery>,
+      options?: ApiRequestOptions
     ): Promise<HolidayCalendar[]> {
       return apiResponse<HolidayCalendar[]>(
-        client.api["holiday-calendars"].$get({
-          query: {
-            year: query?.year !== undefined ? String(query.year) : undefined,
+        client.api["holiday-calendars"].$get(
+          {
+            query: {
+              year: query?.year !== undefined ? String(query.year) : undefined,
+            },
           },
-        }),
+          ...rpcInitOptions(options)
+        ),
         "fetch holiday calendars"
       )
     },
 
     async createCalendar(
-      input: CreateHolidayCalendarInput
+      input: CreateHolidayCalendarInput,
+      options?: ApiRequestOptions
     ): Promise<HolidayCalendar> {
       return apiResponse<HolidayCalendar>(
-        client.api["holiday-calendars"].$post({
-          json: input,
-        }),
+        client.api["holiday-calendars"].$post(
+          {
+            json: input,
+          },
+          ...rpcInitOptions(options)
+        ),
         "create holiday calendar"
       )
     },
 
     async listHolidays(
       calendarId: string,
-      query?: Partial<ListHolidaysQuery>
+      query?: Partial<ListHolidaysQuery>,
+      options?: ApiRequestOptions
     ): Promise<HolidayResponse[]> {
       return apiResponse<HolidayResponse[]>(
-        client.api["holiday-calendars"][":id"].holidays.$get({
-          param: { id: calendarId },
-          query: {
-            year: query?.year !== undefined ? String(query.year) : undefined,
-            category: query?.category || undefined,
-            optionalOnly:
-              query?.optionalOnly !== undefined
-                ? String(query.optionalOnly)
-                : undefined,
-            search: query?.search?.trim() || undefined,
+        client.api["holiday-calendars"][":id"].holidays.$get(
+          {
+            param: { id: calendarId },
+            query: {
+              year: query?.year !== undefined ? String(query.year) : undefined,
+              category: query?.category || undefined,
+              optionalOnly:
+                query?.optionalOnly !== undefined
+                  ? String(query.optionalOnly)
+                  : undefined,
+              search: query?.search?.trim() || undefined,
+            },
           },
-        }),
+          ...rpcInitOptions(options)
+        ),
         "fetch holidays"
       )
     },
 
     async cloneHolidaysFromYear(
       targetCalendarId: string,
-      sourceYear: number
+      sourceYear: number,
+      options?: ApiRequestOptions
     ): Promise<CloneHolidaysResponse> {
       return apiResponse<CloneHolidaysResponse>(
         client.api["holiday-calendars"][":id"]["clone-from"][
           ":sourceYear"
-        ].$post({
-          param: { id: targetCalendarId, sourceYear: String(sourceYear) },
-        }),
+        ].$post(
+          {
+            param: { id: targetCalendarId, sourceYear: String(sourceYear) },
+          },
+          ...rpcInitOptions(options)
+        ),
         "clone holidays"
       )
     },
 
-    async createHoliday(input: CreateHolidayInput): Promise<HolidayResponse> {
+    async createHoliday(
+      input: CreateHolidayInput,
+      options?: ApiRequestOptions
+    ): Promise<HolidayResponse> {
       return apiResponse<HolidayResponse>(
-        client.api.holidays.$post({
-          json: input,
-        }),
+        client.api.holidays.$post(
+          {
+            json: input,
+          },
+          ...rpcInitOptions(options)
+        ),
         "create holiday"
       )
     },
 
     async updateHoliday(
       id: string,
-      input: UpdateHolidayInput
+      input: UpdateHolidayInput,
+      options?: ApiRequestOptions
     ): Promise<HolidayResponse> {
       return apiResponse<HolidayResponse>(
-        client.api.holidays[":id"].$patch({
-          param: { id },
-          json: input,
-        }),
+        client.api.holidays[":id"].$patch(
+          {
+            param: { id },
+            json: input,
+          },
+          ...rpcInitOptions(options)
+        ),
         "update holiday"
       )
     },
 
-    async deleteHoliday(id: string): Promise<DeleteHolidayResponse> {
+    async deleteHoliday(
+      id: string,
+      options?: ApiRequestOptions
+    ): Promise<DeleteHolidayResponse> {
       return apiResponse<DeleteHolidayResponse>(
-        client.api.holidays[":id"].$delete({
-          param: { id },
-        }),
+        client.api.holidays[":id"].$delete(
+          {
+            param: { id },
+          },
+          ...rpcInitOptions(options)
+        ),
         "delete holiday"
       )
     },

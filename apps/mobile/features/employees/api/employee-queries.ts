@@ -26,7 +26,7 @@ export const employeeKeys = {
 export function useEmployeesQuery(filters?: Partial<GetEmployeesQuery>) {
   return useQuery({
     queryKey: employeeKeys.list(filters),
-    queryFn: () => employeeApi.getEmployees(filters),
+    queryFn: ({ signal }) => employeeApi.getEmployees(filters, { signal }),
   })
 }
 
@@ -35,12 +35,15 @@ export function useInfiniteEmployeesQuery(
 ) {
   return useInfiniteQuery({
     queryKey: [...employeeKeys.list(filters), "infinite"] as const,
-    queryFn: ({ pageParam = 1 }) =>
-      employeeApi.getEmployees({
-        ...filters,
-        page: pageParam,
-        pageSize: filters?.pageSize ?? 20,
-      }),
+    queryFn: ({ pageParam = 1, signal }) =>
+      employeeApi.getEmployees(
+        {
+          ...filters,
+          page: pageParam,
+          pageSize: filters?.pageSize ?? 20,
+        },
+        { signal }
+      ),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {
       if (lastPage.page < lastPage.totalPages) {
@@ -54,11 +57,17 @@ export function useInfiniteEmployeesQuery(
 export function useEmployeeQuery(id: string, enabled = true) {
   return useQuery({
     queryKey: employeeKeys.detail(id),
-    queryFn: () => employeeApi.getEmployeeById(id),
+    queryFn: ({ signal }) => employeeApi.getEmployeeById(id, { signal }),
     enabled: Boolean(id) && enabled,
     retry: (failureCount, error) => {
       const apiErr = toApiError(error)
-      if (apiErr.kind === "not_found" || apiErr.status === 404) return false
+      if (
+        apiErr.kind === "aborted" ||
+        apiErr.kind === "not_found" ||
+        apiErr.status === 404
+      ) {
+        return false
+      }
       return failureCount < 1
     },
   })

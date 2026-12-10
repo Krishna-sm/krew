@@ -11,7 +11,7 @@ import * as React from "react"
 export const ME_QUERY_KEY = ["auth", "me"] as const
 
 export interface AccessControlClientOptions {
-  fetchMe: () => Promise<MeResponse>
+  fetchMe: (options?: { signal?: AbortSignal }) => Promise<MeResponse>
 }
 
 export type AccessControlUser = Omit<MeResponse, "rules">
@@ -50,7 +50,7 @@ export function createAccessControlClient(
 ): AccessControlClient {
   const meQuery = queryOptions({
     queryKey: ME_QUERY_KEY,
-    queryFn: options.fetchMe,
+    queryFn: ({ signal }) => options.fetchMe({ signal }),
   })
 
   function usePermissions(): UsePermissionsResult {

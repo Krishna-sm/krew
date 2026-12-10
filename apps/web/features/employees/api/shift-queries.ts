@@ -22,7 +22,7 @@ export const shiftKeys = {
 export function weeklyScheduleQuery(id: string) {
   return queryOptions({
     queryKey: shiftKeys.schedule(id),
-    queryFn: () => shiftApi.getWeeklySchedule(id),
+    queryFn: ({ signal }) => shiftApi.getWeeklySchedule(id, { signal }),
     enabled: Boolean(id),
   })
 }
@@ -34,7 +34,8 @@ export function useWeeklyScheduleQuery(id: string) {
 export function employeeCalendarQuery(id: string, month: string) {
   return queryOptions({
     queryKey: shiftKeys.calendar(id, month),
-    queryFn: () => shiftApi.getEmployeeCalendar(id, month),
+    queryFn: ({ signal }) =>
+      shiftApi.getEmployeeCalendar(id, month, { signal }),
     enabled: Boolean(id && month),
   })
 }

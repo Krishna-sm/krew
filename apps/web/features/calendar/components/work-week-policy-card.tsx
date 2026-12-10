@@ -1,7 +1,7 @@
 "use client"
 
 import type { WorkCalendarPolicy } from "@krew/contracts-holiday"
-import { toApiError } from "@krew/infra/api-error"
+import { isAbortError, toApiError } from "@krew/infra/api-error"
 import type { DayOfWeek, WeekdayOccurrence } from "@krew/infra/date"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui/components/button"
@@ -104,6 +104,7 @@ export function WorkWeekPolicyCard({ policy }: WorkWeekPolicyCardProps) {
       })
       toast.success(t("holiday.workWeek.saved"))
     } catch (error) {
+      if (isAbortError(error)) return
       toast.error(toApiError(error).message)
     }
   }

@@ -225,14 +225,17 @@ export function EditEmployeeSheet({
       return
     }
 
-    let cancelled = false
+    const controller = new AbortController()
     const timer = setTimeout(async () => {
       try {
-        const res = await employeeApi.checkAvailability({
-          phoneNumber: currentE164,
-          excludeUserId: employee.id,
-        })
-        if (cancelled) return
+        const res = await employeeApi.checkAvailability(
+          {
+            phoneNumber: currentE164,
+            excludeUserId: employee.id,
+          },
+          { signal: controller.signal }
+        )
+        if (controller.signal.aborted) return
         if (!res.phoneAvailable) {
           setError("phoneNumber", {
             message: t("employee.create.phoneTaken"),
@@ -244,7 +247,7 @@ export function EditEmployeeSheet({
     }, 350)
 
     return () => {
-      cancelled = true
+      controller.abort()
       clearTimeout(timer)
     }
   }, [clearErrors, currentE164, employee, isPhoneValid, open, setError, t])
@@ -262,14 +265,17 @@ export function EditEmployeeSheet({
       return
     }
 
-    let cancelled = false
+    const controller = new AbortController()
     const timer = setTimeout(async () => {
       try {
-        const res = await employeeApi.checkAvailability({
-          email: trimmedEmail.toLowerCase(),
-          excludeUserId: employee.id,
-        })
-        if (cancelled) return
+        const res = await employeeApi.checkAvailability(
+          {
+            email: trimmedEmail.toLowerCase(),
+            excludeUserId: employee.id,
+          },
+          { signal: controller.signal }
+        )
+        if (controller.signal.aborted) return
         if (!res.emailAvailable) {
           setError("email", {
             message: t("employee.create.emailTaken"),
@@ -281,7 +287,7 @@ export function EditEmployeeSheet({
     }, 350)
 
     return () => {
-      cancelled = true
+      controller.abort()
       clearTimeout(timer)
     }
   }, [clearErrors, employee, isEmailValid, open, setError, t, trimmedEmail])

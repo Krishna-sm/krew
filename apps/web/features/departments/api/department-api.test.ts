@@ -238,4 +238,41 @@ describe("Department API client", () => {
       message: "Department not found",
     })
   })
+
+  it("forwards AbortSignal to Hono RPC init options", async () => {
+    const controller = new AbortController()
+    const mockGet = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [],
+    })
+    const mockPost = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ id: "dept-1", name: "Eng", code: "ENG" }),
+    })
+
+    const mockClient = {
+      api: {
+        departments: {
+          $get: mockGet,
+          $post: mockPost,
+        },
+      },
+    } as unknown as ApiClient
+
+    const api = createDepartmentApi(mockClient)
+    await api.listDepartments({ search: "eng" }, { signal: controller.signal })
+    await api.addDepartment(
+      { name: "Eng", code: "ENG" },
+      { signal: controller.signal }
+    )
+
+    expect(mockGet).toHaveBeenCalledWith(
+      { query: { search: "eng" } },
+      { init: { signal: controller.signal } }
+    )
+    expect(mockPost).toHaveBeenCalledWith(
+      { json: { name: "Eng", code: "ENG" } },
+      { init: { signal: controller.signal } }
+    )
+  })
 })

@@ -22,7 +22,7 @@ export function useAppUpdate(platform: AppPlatform, enabled: boolean) {
   const queryClient = useQueryClient()
   const { data } = useQuery({
     queryKey: appReleaseKeys.latest(platform),
-    queryFn: () => appReleaseApi.latestRelease(platform),
+    queryFn: ({ signal }) => appReleaseApi.latestRelease(platform, { signal }),
     enabled,
     staleTime: STALE_TIME_MS,
     retry: false,

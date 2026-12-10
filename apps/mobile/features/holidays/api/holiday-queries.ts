@@ -30,7 +30,7 @@ export const mobileHolidayKeys = {
 export function useUpcomingHolidaysQuery(limit = 5, enabled = true) {
   return useQuery({
     queryKey: mobileHolidayKeys.upcoming(limit),
-    queryFn: () => holidayApi.getUpcomingHolidays(limit),
+    queryFn: ({ signal }) => holidayApi.getUpcomingHolidays(limit, { signal }),
     enabled,
   })
 }
@@ -38,7 +38,7 @@ export function useUpcomingHolidaysQuery(limit = 5, enabled = true) {
 export function useHolidayCalendarsQuery(year?: number) {
   return useQuery({
     queryKey: mobileHolidayKeys.calendars(year),
-    queryFn: () => holidayApi.listCalendars(year),
+    queryFn: ({ signal }) => holidayApi.listCalendars(year, { signal }),
   })
 }
 
@@ -48,7 +48,8 @@ export function useHolidaysByCalendarQuery(
 ) {
   return useQuery({
     queryKey: mobileHolidayKeys.list(calendarId ?? "", query),
-    queryFn: () => holidayApi.listHolidaysByCalendar(calendarId!, query),
+    queryFn: ({ signal }) =>
+      holidayApi.listHolidaysByCalendar(calendarId!, query, { signal }),
     enabled: Boolean(calendarId),
   })
 }
@@ -56,7 +57,7 @@ export function useHolidaysByCalendarQuery(
 export function useRestrictedHolidayPoolQuery(year?: number) {
   return useQuery({
     queryKey: mobileHolidayKeys.restrictedPool(year),
-    queryFn: () => holidayApi.getRestrictedPool(year),
+    queryFn: ({ signal }) => holidayApi.getRestrictedPool(year, { signal }),
   })
 }
 
@@ -126,8 +127,10 @@ export function useTodayScheduleQuery(userId?: string) {
   const month = extractYearMonth(today)
   return useQuery({
     queryKey: mobileHolidayKeys.todaySchedule(userId ?? "", month),
-    queryFn: async () => {
-      const days = await holidayApi.getEmployeeMonthCalendar(userId!, month)
+    queryFn: async ({ signal }) => {
+      const days = await holidayApi.getEmployeeMonthCalendar(userId!, month, {
+        signal,
+      })
       return days.find((d) => d.date === today) ?? null
     },
     enabled: Boolean(userId),
