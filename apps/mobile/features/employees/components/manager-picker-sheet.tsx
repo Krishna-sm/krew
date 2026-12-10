@@ -1,5 +1,6 @@
 import {
-  DEFAULT_REPORTING_MANAGER,
+  buildReportingManagerOptions,
+  DEFAULT_REPORTING_MANAGER_OPTION,
   SUPER_ADMIN_MANAGER_VALUE,
   type ReportingManagerOption,
 } from "@krew/contracts-employee"
@@ -15,18 +16,11 @@ import { View } from "react-native"
 
 import { useEmployeesQuery } from "../api/employee-queries"
 
+export const VIRTUAL_SUPER_ADMIN_OPTION = DEFAULT_REPORTING_MANAGER_OPTION
+
 export interface UseReportingManagerCandidatesOptions {
   departmentId?: string
   excludeEmployeeId?: string
-}
-
-export const VIRTUAL_SUPER_ADMIN_OPTION: ReportingManagerOption = {
-  value: SUPER_ADMIN_MANAGER_VALUE,
-  managerId: null,
-  name: DEFAULT_REPORTING_MANAGER.name,
-  designation: DEFAULT_REPORTING_MANAGER.designation,
-  department: DEFAULT_REPORTING_MANAGER.department,
-  isConstantRoot: true,
 }
 
 export function useReportingManagerCandidates(
@@ -45,27 +39,14 @@ export function useReportingManagerCandidates(
     { enabled: hasDepartment }
   )
 
-  const candidates = React.useMemo<ReportingManagerOption[]>(() => {
-    if (!hasDepartment) return []
-    const items = employeesQuery.data?.items ?? []
-    const deptEmployees: ReportingManagerOption[] = items
-      .filter(
-        (emp) =>
-          !emp.isRootAccount &&
-          emp.departmentId === departmentId &&
-          (!excludeEmployeeId || emp.id !== excludeEmployeeId)
-      )
-      .map((emp) => ({
-        value: emp.id,
-        managerId: emp.id,
-        name: emp.name,
-        designation: emp.designation,
-        department: emp.department,
-        isConstantRoot: false,
-      }))
-
-    return [VIRTUAL_SUPER_ADMIN_OPTION, ...deptEmployees]
-  }, [departmentId, employeesQuery.data, excludeEmployeeId, hasDepartment])
+  const candidates = React.useMemo<ReportingManagerOption[]>(
+    () =>
+      buildReportingManagerOptions(employeesQuery.data?.items ?? [], {
+        departmentId,
+        excludeEmployeeId,
+      }),
+    [departmentId, employeesQuery.data, excludeEmployeeId]
+  )
 
   return {
     candidates,
