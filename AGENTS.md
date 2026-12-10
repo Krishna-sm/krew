@@ -61,6 +61,5 @@ bun run db:query "select * from role"   # one statement in a read-only transacti
 - **Before you use, change or add a UI component, read [docs/components.md](docs/components.md)**. Use an existing component before writing markup, and ship a new or changed component's test, story and doc section in the same PR.
 - **Button text comes from [docs/glossary.md](docs/glossary.md)**: a general verb as `t("common.actions.<verb>")`, no entity name, and no label change while loading. `krew/button-label` enforces it on web and mobile.
 - **Before you open an issue or a PR, read [docs/git-labels.md](docs/git-labels.md)**. A feature or bug-fix PR needs an issue.
-- **Binary files go through Git LFS** (see `.gitattributes` and [docs/README.md](docs/README.md#git-lfs)). Never commit an image, font or video while `git-lfs` is missing.
 - **Never skip the git hooks**: no `git commit -n`, no `--no-verify`, no `HUSKY=0`, no `core.hooksPath` override. They are the only CI. A Claude Code hook blocks these for agents.
 - Deploys: [docs/ci.md](docs/ci.md) and [apps/api/README.md](apps/api/README.md). Run a production deploy or `--target prod` database command only when the developer says so.

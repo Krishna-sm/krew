@@ -70,8 +70,6 @@ jobs:
           fetch-depth: 0
 
       - uses: ./.github/actions/setup
-        with:
-          lfs: "false"
 
       - name: Restore the Turbo cache
         uses: actions/cache@v4

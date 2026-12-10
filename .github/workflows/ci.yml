@@ -51,8 +51,6 @@ jobs:
           fetch-depth: 0
 
       - uses: ./.github/actions/setup
-        with:
-          lfs: "false"
 
       - name: Plan verify, tests and deploys
         id: plan
@@ -94,8 +92,6 @@ jobs:
           fetch-depth: 0
 
       - uses: ./.github/actions/setup
-        with:
-          lfs: ${{ needs.changes.outputs.code }}
 
       - name: Check code formatting
         run: bun run format:check

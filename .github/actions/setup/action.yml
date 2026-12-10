@@ -1,10 +1,7 @@
 name: Set up the workspace
-description: Pull LFS objects, install Bun and the workspace dependencies from cache, and optionally the Vercel CLI. Run actions/checkout first.
+description: Install Bun and the workspace dependencies from cache, and optionally the Vercel CLI. Run actions/checkout first.
 
 inputs:
-  lfs:
-    description: Pull Git LFS objects (fonts, images). Jobs that ship no binaries skip it.
-    default: "true"
   vercel:
     description: Install the Vercel CLI.
     default: "false"
@@ -12,9 +9,6 @@ inputs:
 runs:
   using: composite
   steps:
-    - if: inputs.lfs == 'true'
-      uses: ./.github/actions/lfs-pull
-
     - uses: oven-sh/setup-bun@v2
       with:
         bun-version: "1.4.3"
