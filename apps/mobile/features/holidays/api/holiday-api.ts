@@ -1,9 +1,13 @@
 import type {
+  CreateHolidayCalendarInput,
+  CreateHolidayInput,
+  DeleteHolidayResponse,
   HolidayCalendar,
   HolidayResponse,
   RestrictedHolidayPoolResponse,
   RestrictedHolidaySelectionResponse,
   UpcomingHoliday,
+  UpdateHolidayInput,
 } from "@krew/contracts-holiday"
 import type { ResolvedDaySchedule } from "@krew/contracts-shift"
 import type { YearMonthString } from "@krew/infra/date"
@@ -31,6 +35,17 @@ export const holidayApi = {
     )
   },
 
+  async createCalendar(
+    input: CreateHolidayCalendarInput
+  ): Promise<HolidayCalendar> {
+    return apiResponse<HolidayCalendar>(
+      apiClient.api["holiday-calendars"].$post({
+        json: input,
+      }),
+      "create holiday calendar"
+    )
+  },
+
   async listHolidaysByCalendar(calendarId: string): Promise<HolidayResponse[]> {
     return apiResponse<HolidayResponse[]>(
       apiClient.api["holiday-calendars"][":id"].holidays.$get({
@@ -38,6 +53,37 @@ export const holidayApi = {
         query: {},
       }),
       "fetch holidays"
+    )
+  },
+
+  async createHoliday(input: CreateHolidayInput): Promise<HolidayResponse> {
+    return apiResponse<HolidayResponse>(
+      apiClient.api.holidays.$post({
+        json: input,
+      }),
+      "create holiday"
+    )
+  },
+
+  async updateHoliday(
+    id: string,
+    input: UpdateHolidayInput
+  ): Promise<HolidayResponse> {
+    return apiResponse<HolidayResponse>(
+      apiClient.api.holidays[":id"].$patch({
+        param: { id },
+        json: input,
+      }),
+      "update holiday"
+    )
+  },
+
+  async deleteHoliday(id: string): Promise<DeleteHolidayResponse> {
+    return apiResponse<DeleteHolidayResponse>(
+      apiClient.api.holidays[":id"].$delete({
+        param: { id },
+      }),
+      "delete holiday"
     )
   },
 
