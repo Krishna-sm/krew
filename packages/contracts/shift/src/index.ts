@@ -93,7 +93,7 @@ export const weeklyScheduleInputSchema = z
 export type WeeklyScheduleInput = z.infer<typeof weeklyScheduleInputSchema>
 
 export const employeeIdParamSchema = z.object({
-  id: z.string().uuid("Invalid employee ID"),
+  id: z.uuid("Invalid employee ID"),
 })
 export type EmployeeIdParam = z.infer<typeof employeeIdParamSchema>
 
@@ -177,7 +177,7 @@ export const dayOverrideFormMessages = {
 } as const
 
 export const deleteDayOverrideParamSchema = z.object({
-  id: z.string().uuid("Invalid employee ID"),
+  id: z.uuid("Invalid employee ID"),
   date: isoDateSchema,
 })
 export type DeleteDayOverrideParam = z.infer<
@@ -187,7 +187,7 @@ export type DeleteDayOverrideParam = z.infer<
 export const bulkScheduleUpdateInputSchema = z
   .object({
     userIds: z
-      .array(z.string().uuid("Invalid employee ID"))
+      .array(z.uuid("Invalid employee ID"))
       .min(1, "At least one employee must be selected"),
     days: z.array(weeklyScheduleDayInputSchema).length(7).optional(),
     timing: z
