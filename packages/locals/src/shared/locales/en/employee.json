@@ -73,6 +73,7 @@
     "rolePlaceholder": "Select role",
     "managerLabel": "Reporting Manager",
     "managerPlaceholder": "Select employee",
+    "managerSelectDepartmentFirst": "Select department first",
     "managerSearchPlaceholder": "Search employees",
     "imageLabel": "Profile Picture",
     "imageDropTitle": "Drop an image here, or click to browse",
@@ -125,7 +126,8 @@
     "notArchived": "This employee is not archived.",
     "selfManager": "An employee cannot report to themselves.",
     "cyclicManager": "Assigning this manager would create a reporting cycle.",
-    "archivedManager": "An archived employee cannot be assigned as a reporting manager."
+    "archivedManager": "An archived employee cannot be assigned as a reporting manager.",
+    "managerNotInDepartment": "Reporting manager must belong to the selected department."
   },
   "forbidden": {
     "title": "Access Denied",

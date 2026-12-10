@@ -19,7 +19,7 @@ const profile: UserProfile = {
   designationId: null,
 }
 
-const ROOT_ADMIN_ID = "00000000-0000-4000-8000-000000000001"
+const MANAGER_ID = "44444444-4444-4000-8000-000000000009"
 
 const mockInput: CreateEmployeeOutput = {
   name: "Jane Doe",
@@ -28,7 +28,7 @@ const mockInput: CreateEmployeeOutput = {
   departmentId: "11111111-1111-4000-8000-000000000001",
   designationId: "22222222-2222-4000-8000-000000000001",
   roleId: "33333333-3333-4000-8000-000000000001",
-  managerId: ROOT_ADMIN_ID,
+  managerId: null,
   image: "https://example.com/avatar.jpg",
 }
 
@@ -63,7 +63,6 @@ const createMockRepo = (options?: {
   employee?: EmployeeRecord | null
   employeesById?: Record<string, EmployeeRecord | null>
   ancestorsById?: Record<string, string[]>
-  rootAccountId?: string | null
   updateEmployeeResult?: EmployeeRecord
   archiveMock?: (
     id: string,
@@ -102,10 +101,6 @@ const createMockRepo = (options?: {
       ? options.employee
       : { ...mockEmployeeRecord, id }
   },
-  findRootAccountId: async () =>
-    options?.rootAccountId !== undefined
-      ? options.rootAccountId
-      : ROOT_ADMIN_ID,
   findAncestorIds: async (id) => options?.ancestorsById?.[id] ?? [],
   createEmployee: async () => {
     if (options?.createEmployeeError) {
@@ -137,10 +132,11 @@ const createMockRepo = (options?: {
           email: mockEmployeeRecord.email,
           phoneNumber: mockEmployeeRecord.phoneNumber,
           image: mockEmployeeRecord.image,
+          departmentId: mockInput.departmentId,
           department: "Engineering",
           designation: "Software Engineer",
           role: "employee",
-          managerId: ROOT_ADMIN_ID,
+          managerId: null,
           directReportCount: 0,
           isActiveManager: false,
           isRootAccount: false,
@@ -591,10 +587,12 @@ describe("UserService reporting tree invariants", () => {
   it("throws MANAGER_NOT_FOUND when managerId does not exist", async () => {
     const service = new UserService(
       createMockRepo({
-        employeesById: { [ROOT_ADMIN_ID]: null },
+        employeesById: { [MANAGER_ID]: null },
       })
     )
-    await expect(service.createEmployee(mockInput)).rejects.toMatchObject({
+    await expect(
+      service.createEmployee({ ...mockInput, managerId: MANAGER_ID })
+    ).rejects.toMatchObject({
       code: "MANAGER_NOT_FOUND",
       name: "NotFoundError",
     })
@@ -604,16 +602,42 @@ describe("UserService reporting tree invariants", () => {
     const service = new UserService(
       createMockRepo({
         employeesById: {
-          [ROOT_ADMIN_ID]: {
+          [MANAGER_ID]: {
             ...mockEmployeeRecord,
-            id: ROOT_ADMIN_ID,
+            id: MANAGER_ID,
             archivedAt: new Date(),
           },
         },
       })
     )
-    await expect(service.createEmployee(mockInput)).rejects.toMatchObject({
+    await expect(
+      service.createEmployee({ ...mockInput, managerId: MANAGER_ID })
+    ).rejects.toMatchObject({
       code: "ARCHIVED_MANAGER_NOT_ALLOWED",
+      name: "ValidationError",
+    })
+  })
+
+  it("rejects assigning super_admin DB user UUID directly via INVALID_MANAGER_REFERENCE", async () => {
+    const rootUuid = "00000000-0000-4000-8000-000000000001"
+    const service = new UserService(
+      createMockRepo({
+        employeesById: {
+          [rootUuid]: {
+            ...mockEmployeeRecord,
+            id: rootUuid,
+            departmentId: null,
+            designationId: null,
+            managerId: null,
+            isRootAccount: true,
+          },
+        },
+      })
+    )
+    await expect(
+      service.createEmployee({ ...mockInput, managerId: rootUuid })
+    ).rejects.toMatchObject({
+      code: "INVALID_MANAGER_REFERENCE",
       name: "ValidationError",
     })
   })
@@ -628,7 +652,7 @@ describe("UserService reporting tree invariants", () => {
           [empB]: { ...mockEmployeeRecord, id: empB, managerId: empA },
         },
         ancestorsById: {
-          [empB]: [empA, ROOT_ADMIN_ID],
+          [empB]: [empA],
         },
       })
     )
@@ -642,16 +666,16 @@ describe("UserService reporting tree invariants", () => {
     ).rejects.toMatchObject({ code: "CYCLIC_REPORTING_HIERARCHY" })
   })
 
-  it("auto-reparents direct reports to the archived manager's own manager", async () => {
+  it("auto-reparents direct reports to the archived manager's own manager (including null for Super Admin)", async () => {
     const midManagerId = "44444444-4444-4000-8000-000000000030"
     let capturedReparentTo: string | null | undefined
 
-    const service = new UserService(
+    const serviceWithNullParent = new UserService(
       createMockRepo({
         employee: {
           ...mockEmployeeRecord,
           id: midManagerId,
-          managerId: ROOT_ADMIN_ID,
+          managerId: null,
         },
         archiveMock: async (_id, _remark, reparentToId) => {
           capturedReparentTo = reparentToId
@@ -659,7 +683,63 @@ describe("UserService reporting tree invariants", () => {
       })
     )
 
-    await service.archiveEmployee(midManagerId, "caller-id")
-    expect(capturedReparentTo).toBe(ROOT_ADMIN_ID)
+    await serviceWithNullParent.archiveEmployee(midManagerId, "caller-id")
+    expect(capturedReparentTo).toBeNull()
+
+    const serviceWithParent = new UserService(
+      createMockRepo({
+        employee: {
+          ...mockEmployeeRecord,
+          id: midManagerId,
+          managerId: MANAGER_ID,
+        },
+        archiveMock: async (_id, _remark, reparentToId) => {
+          capturedReparentTo = reparentToId
+        },
+      })
+    )
+
+    await serviceWithParent.archiveEmployee(midManagerId, "caller-id")
+    expect(capturedReparentTo).toBe(MANAGER_ID)
+  })
+
+  it("rejects reporting manager from a different department and allows null (Super Admin) across departments", async () => {
+    const otherDeptId = "99999999-9999-4000-8000-000000000099"
+    const otherDeptManagerId = "44444444-4444-4000-8000-000000000040"
+    const empA = "44444444-4444-4000-8000-000000000010"
+
+    const service = new UserService(
+      createMockRepo({
+        employeesById: {
+          [otherDeptManagerId]: {
+            ...mockEmployeeRecord,
+            id: otherDeptManagerId,
+            departmentId: otherDeptId,
+            isRootAccount: false,
+          },
+          [empA]: {
+            ...mockEmployeeRecord,
+            id: empA,
+            departmentId: mockInput.departmentId,
+            managerId: otherDeptManagerId,
+          },
+        },
+      })
+    )
+
+    // NULL (Super Admin) is valid for any department
+    await expect(
+      service.createEmployee({ ...mockInput, managerId: null })
+    ).resolves.toBeDefined()
+
+    // Cross-department non-null manager is rejected on create
+    await expect(
+      service.createEmployee({ ...mockInput, managerId: otherDeptManagerId })
+    ).rejects.toMatchObject({ code: "MANAGER_NOT_IN_DEPARTMENT" })
+
+    // Cross-department non-null manager is rejected on update
+    await expect(
+      service.updateEmployee(empA, { managerId: otherDeptManagerId })
+    ).rejects.toMatchObject({ code: "MANAGER_NOT_IN_DEPARTMENT" })
   })
 })

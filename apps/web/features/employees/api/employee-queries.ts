@@ -32,8 +32,14 @@ export function employeesQuery(params: GetEmployeesQuery = {}) {
   })
 }
 
-export function useEmployeesQuery(params: GetEmployeesQuery = {}) {
-  return useQuery(employeesQuery(params))
+export function useEmployeesQuery(
+  params: GetEmployeesQuery = {},
+  options?: { enabled?: boolean }
+) {
+  return useQuery({
+    ...employeesQuery(params),
+    enabled: options?.enabled,
+  })
 }
 
 export function employeeQuery(id: string) {

@@ -88,9 +88,6 @@ export function EditEmployeeSheet({
 
   const departmentsQuery = useDepartmentsQuery({ includeArchived: true })
   const rolesQuery = useRolesQuery()
-  const { candidates: managerCandidates } = useReportingManagerCandidates(
-    employee?.id
-  )
 
   const employeeDetailQuery = useEmployeeQuery(
     employee?.id ?? "",
@@ -118,7 +115,9 @@ export function EditEmployeeSheet({
     assignableRoles.find((r) => r.name === employee?.role)?.id ??
     ""
   const effectiveManagerId =
-    employee?.managerId ?? employeeDetailQuery.data?.managerId ?? ""
+    employee?.managerId !== undefined
+      ? employee.managerId
+      : (employeeDetailQuery.data?.managerId ?? null)
 
   const formValues = React.useMemo(() => {
     if (!employee) return undefined
@@ -129,7 +128,7 @@ export function EditEmployeeSheet({
       departmentId: effectiveDepartmentId || undefined,
       designationId: effectiveDesignationId || undefined,
       roleId: effectiveRoleId || undefined,
-      managerId: effectiveManagerId || undefined,
+      managerId: effectiveManagerId,
     }
   }, [
     employee,
@@ -161,7 +160,7 @@ export function EditEmployeeSheet({
       departmentId: effectiveDepartmentId || undefined,
       designationId: effectiveDesignationId || undefined,
       roleId: effectiveRoleId || undefined,
-      managerId: effectiveManagerId || undefined,
+      managerId: effectiveManagerId,
     },
   })
 
@@ -185,6 +184,41 @@ export function EditEmployeeSheet({
   const selectedRoleId = useWatch({ control, name: "roleId" })
   const selectedManagerId = useWatch({ control, name: "managerId" })
 
+  const resolvedDepartmentId =
+    selectedDepartmentId || effectiveDepartmentId || undefined
+
+  const {
+    candidates: managerCandidates,
+    isLoading: isManagerCandidatesLoading,
+  } = useReportingManagerCandidates({
+    departmentId: resolvedDepartmentId,
+    excludeEmployeeId: employee?.id,
+  })
+
+  React.useEffect(() => {
+    if (!open || !resolvedDepartmentId || isManagerCandidatesLoading) return
+    const currentManagerId = getValues("managerId")
+    if (currentManagerId === undefined || currentManagerId === null) return
+    const isCurrentManagerValid = managerCandidates.some(
+      (opt) => opt.managerId === currentManagerId
+    )
+    if (!isCurrentManagerValid) {
+      setValue("managerId", undefined, {
+        shouldValidate: true,
+        shouldDirty: true,
+      })
+      clearErrors("managerId")
+    }
+  }, [
+    clearErrors,
+    getValues,
+    isManagerCandidatesLoading,
+    managerCandidates,
+    open,
+    resolvedDepartmentId,
+    setValue,
+  ])
+
   const designationsQuery = useDepartmentDesignationsQuery(
     selectedDepartmentId,
     Boolean(selectedDepartmentId)
@@ -205,7 +239,7 @@ export function EditEmployeeSheet({
   )
   const selectedRole = assignableRoles.find((r) => r.id === selectedRoleId)
   const selectedManager = managerCandidates.find(
-    (m) => m.id === selectedManagerId
+    (opt) => opt.managerId === selectedManagerId
   )
 
   const handleCountryChange = React.useCallback(
@@ -363,6 +397,8 @@ export function EditEmployeeSheet({
           ROLE_NOT_ASSIGNABLE: "roleId",
           MANAGER_NOT_FOUND: "managerId",
           ARCHIVED_MANAGER_NOT_ALLOWED: "managerId",
+          INVALID_MANAGER_REFERENCE: "managerId",
+          MANAGER_NOT_IN_DEPARTMENT: "managerId",
           SELF_MANAGER_NOT_ALLOWED: "managerId",
           CYCLIC_REPORTING_HIERARCHY: "managerId",
         },
@@ -650,6 +686,8 @@ export function EditEmployeeSheet({
               render={() => (
                 <ManagerPickerField
                   selectedManager={selectedManager}
+                  disabled={!resolvedDepartmentId}
+                  departmentSelected={Boolean(resolvedDepartmentId)}
                   errorMessage={errors.managerId?.message}
                   onOpenPicker={() => setManagerPickerOpen(true)}
                   testID="edit-employee-manager-trigger"
@@ -719,6 +757,17 @@ export function EditEmployeeSheet({
                           shouldDirty: true,
                         })
                         clearErrors("designationId")
+                      }
+                      const currentManagerId = getValues("managerId")
+                      if (
+                        typeof currentManagerId === "string" &&
+                        currentManagerId
+                      ) {
+                        setValue("managerId", undefined, {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        })
+                        clearErrors("managerId")
                       }
                     }
                     setDepartmentPickerOpen(false)
