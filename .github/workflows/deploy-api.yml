@@ -43,7 +43,6 @@ jobs:
 
       - uses: ./.github/actions/setup
         with:
-          lfs: "false"
           vercel: "true"
 
       # The event payload is from before verify ran. If the PR was closed,
@@ -153,8 +152,6 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: ./.github/actions/setup
-        with:
-          lfs: "false"
 
       # Removing one of Preview:api and Preview:web keeps the API preview while
       # the other is still on the PR.
@@ -196,7 +193,6 @@ jobs:
 
       - uses: ./.github/actions/setup
         with:
-          lfs: "false"
           vercel: "true"
 
       - name: Migrate production database

@@ -22,18 +22,6 @@
 | **[holiday-master-spec.md](./holiday-master-spec.md)**                             | Holiday Master & Calendar Management: weekly-off rules (Sat/Sun/alternate), gazetted & special day leaves, leave rationale, and resolution engine |
 | **[holiday-management-hinglish-guide.md](./holiday-management-hinglish-guide.md)** | Internal Discussion & Industry Guide (Hinglish): Real-world cases (Darwinbox/Keka), Alternate Saturdays, Comp-off, Breakers, and Edge cases       |
 
-## Git LFS
-
-Images, fonts, video and PDFs (see `.gitattributes`) are stored in Git LFS. SVG stays in plain git. Once per machine:
-
-```sh
-brew install git-lfs
-git lfs install --skip-repo   # filters only; husky owns the hooks (.husky/pre-push etc.)
-git lfs pull                  # in an existing clone
-```
-
-Without `git-lfs` on your PATH the husky hooks stop the push, so pointers never reach GitHub without their files. EAS uploads your working copy as is, so run `git lfs pull` before `eas build`, or the app ships pointer files instead of its icons and fonts. CI pulls through `.github/actions/lfs-pull`, which fails if any tracked file is still a pointer.
-
 **Not here on purpose:** database schema and screen layouts. Both are written per feature, when that feature is built — schema in `packages/db/schema/<feature>.ts`, screens in Figma using only the tokens and components from design.md.
 
 ---

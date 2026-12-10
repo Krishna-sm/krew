@@ -146,8 +146,6 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: ./.github/actions/setup
-        with:
-          lfs: "false"
 
       - name: Remove Vercel preview
         run: bun packages/deploy/src/cli/remove-preview.ts --pr ${{ github.event.number }} --host krew-web-pr-${{ github.event.number }}.vercel.app
