@@ -19,6 +19,8 @@ const profile: UserProfile = {
   designationId: null,
 }
 
+const ROOT_ADMIN_ID = "00000000-0000-4000-8000-000000000001"
+
 const mockInput: CreateEmployeeOutput = {
   name: "Jane Doe",
   phoneNumber: "+919876543210",
@@ -26,6 +28,7 @@ const mockInput: CreateEmployeeOutput = {
   departmentId: "11111111-1111-4000-8000-000000000001",
   designationId: "22222222-2222-4000-8000-000000000001",
   roleId: "33333333-3333-4000-8000-000000000001",
+  managerId: ROOT_ADMIN_ID,
   image: "https://example.com/avatar.jpg",
 }
 
@@ -40,6 +43,10 @@ const mockEmployeeRecord: EmployeeRecord = {
   roleId: mockInput.roleId,
   departmentId: mockInput.departmentId,
   designationId: mockInput.designationId,
+  managerId: mockInput.managerId,
+  directReportCount: 0,
+  isActiveManager: false,
+  isRootAccount: false,
   createdAt: new Date(),
   updatedAt: null,
   archivedAt: null,
@@ -54,10 +61,20 @@ const createMockRepo = (options?: {
   createEmployeeResult?: EmployeeRecord
   createEmployeeError?: Error
   employee?: EmployeeRecord | null
+  employeesById?: Record<string, EmployeeRecord | null>
+  ancestorsById?: Record<string, string[]>
+  rootAccountId?: string | null
   updateEmployeeResult?: EmployeeRecord
-  archiveMock?: (id: string, remark?: string) => Promise<void>
+  archiveMock?: (
+    id: string,
+    remark?: string,
+    reparentToId?: string | null
+  ) => Promise<void>
   unarchiveMock?: (id: string) => Promise<void>
-  deleteMock?: (id: string) => Promise<EmployeeRecord>
+  deleteMock?: (
+    id: string,
+    reparentToId?: string | null
+  ) => Promise<EmployeeRecord>
   deleteSessionsMock?: (userId: string) => Promise<void>
 }): IUserRepository => ({
   findProfileById: async (id) =>
@@ -77,10 +94,19 @@ const createMockRepo = (options?: {
         },
   findRoleById: async (id) =>
     options?.role !== undefined ? options.role : { id, locked: false },
-  findEmployeeById: async (id) =>
-    options?.employee !== undefined
+  findEmployeeById: async (id) => {
+    if (options?.employeesById && id in options.employeesById) {
+      return options.employeesById[id] ?? null
+    }
+    return options?.employee !== undefined
       ? options.employee
-      : { ...mockEmployeeRecord, id },
+      : { ...mockEmployeeRecord, id }
+  },
+  findRootAccountId: async () =>
+    options?.rootAccountId !== undefined
+      ? options.rootAccountId
+      : ROOT_ADMIN_ID,
+  findAncestorIds: async (id) => options?.ancestorsById?.[id] ?? [],
   createEmployee: async () => {
     if (options?.createEmployeeError) {
       throw options.createEmployeeError
@@ -114,6 +140,10 @@ const createMockRepo = (options?: {
           department: "Engineering",
           designation: "Software Engineer",
           role: "employee",
+          managerId: ROOT_ADMIN_ID,
+          directReportCount: 0,
+          isActiveManager: false,
+          isRootAccount: false,
           status: "active",
           createdAt: mockEmployeeRecord.createdAt.toISOString(),
           archivedAt: null,
@@ -554,5 +584,82 @@ describe("UserService.unarchiveEmployee", () => {
       expect(deletedId).toBe(mockEmployeeRecord.id)
       expect(result.id).toBe(mockEmployeeRecord.id)
     })
+  })
+})
+
+describe("UserService reporting tree invariants", () => {
+  it("throws MANAGER_NOT_FOUND when managerId does not exist", async () => {
+    const service = new UserService(
+      createMockRepo({
+        employeesById: { [ROOT_ADMIN_ID]: null },
+      })
+    )
+    await expect(service.createEmployee(mockInput)).rejects.toMatchObject({
+      code: "MANAGER_NOT_FOUND",
+      name: "NotFoundError",
+    })
+  })
+
+  it("throws ARCHIVED_MANAGER_NOT_ALLOWED when manager is archived", async () => {
+    const service = new UserService(
+      createMockRepo({
+        employeesById: {
+          [ROOT_ADMIN_ID]: {
+            ...mockEmployeeRecord,
+            id: ROOT_ADMIN_ID,
+            archivedAt: new Date(),
+          },
+        },
+      })
+    )
+    await expect(service.createEmployee(mockInput)).rejects.toMatchObject({
+      code: "ARCHIVED_MANAGER_NOT_ALLOWED",
+      name: "ValidationError",
+    })
+  })
+
+  it("rejects self-assignment and cyclic reporting hierarchy on updateEmployee", async () => {
+    const empA = "44444444-4444-4000-8000-000000000010"
+    const empB = "44444444-4444-4000-8000-000000000020"
+    const service = new UserService(
+      createMockRepo({
+        employeesById: {
+          [empA]: { ...mockEmployeeRecord, id: empA },
+          [empB]: { ...mockEmployeeRecord, id: empB, managerId: empA },
+        },
+        ancestorsById: {
+          [empB]: [empA, ROOT_ADMIN_ID],
+        },
+      })
+    )
+
+    await expect(
+      service.updateEmployee(empA, { managerId: empA })
+    ).rejects.toMatchObject({ code: "SELF_MANAGER_NOT_ALLOWED" })
+
+    await expect(
+      service.updateEmployee(empA, { managerId: empB })
+    ).rejects.toMatchObject({ code: "CYCLIC_REPORTING_HIERARCHY" })
+  })
+
+  it("auto-reparents direct reports to the archived manager's own manager", async () => {
+    const midManagerId = "44444444-4444-4000-8000-000000000030"
+    let capturedReparentTo: string | null | undefined
+
+    const service = new UserService(
+      createMockRepo({
+        employee: {
+          ...mockEmployeeRecord,
+          id: midManagerId,
+          managerId: ROOT_ADMIN_ID,
+        },
+        archiveMock: async (_id, _remark, reparentToId) => {
+          capturedReparentTo = reparentToId
+        },
+      })
+    )
+
+    await service.archiveEmployee(midManagerId, "caller-id")
+    expect(capturedReparentTo).toBe(ROOT_ADMIN_ID)
   })
 })

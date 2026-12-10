@@ -64,6 +64,34 @@ vi.mock("../api/employee-queries", () => ({
   }),
   useEmployeeQuery: (id: string, enabled: boolean) =>
     mockEmployeeQuery(id, enabled),
+  useEmployeesQuery: () => ({
+    data: {
+      items: [
+        {
+          id: "emp-root",
+          name: "Super Admin",
+          email: "super@krew.test",
+          phoneNumber: "+919988776655",
+          image: null,
+          department: null,
+          designation: null,
+          role: "super_admin",
+          managerId: null,
+          directReportCount: 1,
+          isActiveManager: true,
+          isRootAccount: true,
+          status: "active",
+          createdAt: "2026-01-01T00:00:00Z",
+          archivedAt: null,
+        },
+      ],
+      totalCount: 1,
+      page: 1,
+      pageSize: 100,
+      totalPages: 1,
+    },
+    isLoading: false,
+  }),
 }))
 
 vi.mock("@krew/locals/client", () => ({
@@ -97,6 +125,10 @@ const mockEmployee: EmployeeSummaryResponse = {
   department: "Engineering",
   designation: "Developer",
   role: "Employee",
+  managerId: "emp-root",
+  directReportCount: 0,
+  isActiveManager: false,
+  isRootAccount: false,
   status: "active",
   createdAt: "2024-01-01T00:00:00Z",
   archivedAt: null,

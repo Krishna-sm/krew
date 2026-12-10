@@ -32,6 +32,10 @@ export const employeeFormMessages = {
     required: "Role is required.",
     invalid: "Please select a valid role.",
   },
+  managerId: {
+    required: "Reporting manager is required.",
+    invalid: "Please select a valid reporting manager.",
+  },
   image: {
     invalid: "Picture URL must be a valid URL.",
     tooLong: "Picture URL cannot exceed 2048 characters.",
@@ -70,6 +74,7 @@ export const createEmployeeSchema = z.strictObject({
   departmentId: z.uuid(),
   designationId: z.uuid(),
   roleId: z.uuid(),
+  managerId: z.uuid(),
   image: imageSchema,
 })
 
@@ -83,6 +88,7 @@ export const updateEmployeeSchema = z.strictObject({
   departmentId: z.uuid().optional(),
   designationId: z.uuid().optional(),
   roleId: z.uuid().optional(),
+  managerId: z.uuid().optional(),
   image: imageSchema.optional(),
 })
 
@@ -102,6 +108,10 @@ export const employeeResponseSchema = z.strictObject({
   roleId: z.uuid(),
   departmentId: z.uuid().nullable(),
   designationId: z.uuid().nullable(),
+  managerId: z.uuid().nullable(),
+  directReportCount: z.number().int().nonnegative(),
+  isActiveManager: z.boolean(),
+  isRootAccount: z.boolean(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime().nullable(),
   archivedAt: z.iso.datetime().nullable(),
@@ -178,6 +188,10 @@ export const employeeSummaryResponseSchema = z.strictObject({
   department: z.string().nullable(),
   designation: z.string().nullable(),
   role: z.string(),
+  managerId: z.uuid().nullable(),
+  directReportCount: z.number().int().nonnegative(),
+  isActiveManager: z.boolean(),
+  isRootAccount: z.boolean(),
   status: z.enum(["active", "archived"]),
   createdAt: z.iso.datetime(),
   archivedAt: z.iso.datetime().nullable(),

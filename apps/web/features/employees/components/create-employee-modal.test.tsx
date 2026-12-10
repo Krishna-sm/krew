@@ -145,6 +145,60 @@ describe("CreateEmployeeModal", () => {
     })
 
     queryClient.setQueryData(["roles"], mockRoles)
+    queryClient.setQueryData(
+      [
+        "employees",
+        "list",
+        {
+          status: "active",
+          sortBy: "name",
+          sortOrder: "asc",
+          pageSize: 100,
+        },
+      ],
+      {
+        items: [
+          {
+            id: "emp-root",
+            name: "Super Admin",
+            email: "super@krew.test",
+            phoneNumber: "+919988776655",
+            image: null,
+            department: null,
+            designation: null,
+            role: "super_admin",
+            managerId: null,
+            directReportCount: 1,
+            isActiveManager: true,
+            isRootAccount: true,
+            status: "active",
+            createdAt: new Date().toISOString(),
+            archivedAt: null,
+          },
+          {
+            id: "emp-leaf",
+            name: "Leaf Employee",
+            email: "leaf@krew.test",
+            phoneNumber: "+919876543001",
+            image: null,
+            department: "Engineering",
+            designation: "Engineer",
+            role: "employee",
+            managerId: "emp-root",
+            directReportCount: 0,
+            isActiveManager: false,
+            isRootAccount: false,
+            status: "active",
+            createdAt: new Date().toISOString(),
+            archivedAt: null,
+          },
+        ],
+        totalCount: 2,
+        page: 1,
+        pageSize: 100,
+        totalPages: 1,
+      }
+    )
 
     return renderToString(
       <QueryClientProvider client={queryClient}>
@@ -183,6 +237,11 @@ describe("CreateEmployeeModal", () => {
     expect(html).toContain("admin")
     expect(html).toContain("employee")
     expect(html).not.toContain("super_admin")
+
+    // Reporting Manager picker: lists all active employees regardless of role and defaults to Super Admin
+    expect(html).toContain("Reporting Manager")
+    expect(html).toContain("Super Admin")
+    expect(html).toContain("Leaf Employee")
   })
 
   it("maps DESIGNATION_NOT_IN_DEPARTMENT to designationId via applyApiFormError", () => {
