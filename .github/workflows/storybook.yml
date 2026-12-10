@@ -1,0 +1,60 @@
+name: Storybook
+
+on:
+  workflow_call:
+    inputs:
+      upload-artifact:
+        description: "Upload storybook-static artifact for deploy-storybook"
+        required: false
+        type: boolean
+        default: false
+  workflow_dispatch:
+
+concurrency:
+  group: storybook-${{ github.event.action == 'labeled' && github.run_id || github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  storybook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup
+
+      - name: Restore Playwright cache
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+
+      - name: Install Playwright Chromium OS dependencies
+        working-directory: apps/storybook
+        run: bunx playwright install-deps chromium
+
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        working-directory: apps/storybook
+        run: bunx playwright install chromium
+
+      - name: Build Storybook
+        working-directory: apps/storybook
+        run: bun run build
+
+      - name: Run Storybook Vitest Suite
+        working-directory: apps/storybook
+        run: bun run test
+
+      # deploy-storybook.yml ships this tested build instead of building again.
+      - name: Upload Storybook Static Artifact
+        if: inputs.upload-artifact == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: storybook-static
+          path: apps/storybook/storybook-static
+          retention-days: 1

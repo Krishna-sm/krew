@@ -1,0 +1,92 @@
+name: Test
+
+on:
+  workflow_call:
+    inputs:
+      affected:
+        description: "Run only tests affected since base-sha"
+        required: false
+        type: boolean
+        default: false
+      base-sha:
+        description: "Base commit SHA for --affected"
+        required: false
+        type: string
+        default: ""
+  workflow_dispatch:
+
+concurrency:
+  group: test-${{ github.event.action == 'labeled' && github.run_id || github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  DATABASE_URL: "postgres://postgres:postgres@localhost:5432/krew"
+  BETTER_AUTH_SECRET: "ci_secret_32_characters_minimum_length_here"
+  BETTER_AUTH_URL: "http://localhost:3001"
+  WEB_APP_URL: "http://localhost:3000"
+  PORT: "3001"
+  CORS_ORIGINS: "http://localhost:3000"
+  OTP_CHANNEL: "console"
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "465"
+  SMTP_USER: "ci@krew.local"
+  SMTP_PASS: "ci-smtp-password"
+  EMAIL_FROM: "Krew <ci@krew.local>"
+  OTEL_SERVICE_VERSION: "ci"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://localhost:4318"
+  OTEL_SAMPLING_RATE: "1"
+  LOG_LEVEL: "info"
+  API_INTERNAL_URL: "http://localhost:3001"
+  NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+  NEXT_PUBLIC_API_URL: "http://localhost:3001"
+  EXPO_PUBLIC_API_URL: "http://localhost:3001"
+  EXPO_PUBLIC_STORYBOOK: "false"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.2-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: krew
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d krew"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup
+        with:
+          lfs: "false"
+
+      - name: Restore the Turbo cache
+        uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-test-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-test-
+
+      - name: Run unit & integration tests
+        env:
+          TURBO_SCM_BASE: ${{ inputs.base-sha }}
+          TURBO_SCM_HEAD: HEAD
+        run: |
+          if [ "${{ inputs.affected }}" = "true" ] && [ -n "${{ inputs.base-sha }}" ]; then
+            bunx turbo run test --affected --filter='!@krew/storybook'
+          else
+            bunx turbo run test --filter='!@krew/storybook'
+          fi
