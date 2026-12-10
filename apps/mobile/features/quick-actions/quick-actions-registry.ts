@@ -31,4 +31,14 @@ export const QUICK_ACTIONS: readonly QuickActionConfig[] = [
       action: "view",
     },
   },
+  {
+    id: "holidays",
+    icon: "CalendarCheck",
+    label: "holiday.mobile.directoryTitle",
+    href: "/holidays",
+    permission: {
+      resource: "holidays",
+      action: "view",
+    },
+  },
 ] as const

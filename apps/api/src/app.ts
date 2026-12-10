@@ -10,9 +10,12 @@ import { createDepartmentRoutes } from "./controllers/department"
 import { createDesignationRoutes } from "./controllers/designation"
 import { createEmployeeRoutes } from "./controllers/employee"
 import { healthRoute } from "./controllers/health"
+import { createHolidayRoutes } from "./controllers/holiday"
+import { createHolidayCalendarRoutes } from "./controllers/holiday-calendar"
 import { createMeRoutes } from "./controllers/me"
 import { createRoleRoutes } from "./controllers/roles"
 import { createShiftRoutes } from "./controllers/shift"
+import { createWorkCalendarPolicyRoutes } from "./controllers/work-calendar-policy"
 import { createAuthMiddleware } from "./middleware/auth"
 import { createErrorHandler } from "./middleware/error-handler"
 import { createRequestLogger } from "./middleware/request-logger"
@@ -49,6 +52,12 @@ export const createApp = (options: {
     .route("/designations", createDesignationRoutes(options.services))
     .route("/employees", createEmployeeRoutes(options.services))
     .route("/shifts", createShiftRoutes(options.services))
+    .route("/holidays", createHolidayRoutes(options.services))
+    .route("/holiday-calendars", createHolidayCalendarRoutes(options.services))
+    .route(
+      "/work-calendar-policy",
+      createWorkCalendarPolicyRoutes(options.services)
+    )
     .route("/roles", createRoleRoutes(options.services))
     .route("/app-releases", createAppReleaseRoutes(options.services))
 

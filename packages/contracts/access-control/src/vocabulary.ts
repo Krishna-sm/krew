@@ -39,11 +39,19 @@ const employeeRulesSchema = z.strictObject({
   delete: scopes,
 })
 
+const holidayRulesSchema = z.strictObject({
+  view: scopes,
+  create: scopes,
+  edit: scopes,
+  delete: scopes,
+})
+
 export const ruleSetSchema = z.strictObject({
   departments: departmentRulesSchema.optional(),
   designations: designationRulesSchema.optional(),
   roles: roleRulesSchema.optional(),
   employees: employeeRulesSchema.optional(),
+  holidays: holidayRulesSchema.optional(),
 })
 
 export type RuleSet = z.output<typeof ruleSetSchema>
@@ -67,6 +75,7 @@ export const ACTIONS = {
   designations: designationRulesSchema.keyof().options,
   roles: roleRulesSchema.keyof().options,
   employees: employeeRulesSchema.keyof().options,
+  holidays: holidayRulesSchema.keyof().options,
 } as const satisfies { [R in Resource]: readonly Action<R>[] }
 
 export const RESOURCE_PREDICATES = {
@@ -74,4 +83,5 @@ export const RESOURCE_PREDICATES = {
   designations: ["all"],
   roles: ["all"],
   employees: ["all"],
+  holidays: ["all"],
 } as const satisfies { [R in Resource]: readonly Predicate<R>[] }

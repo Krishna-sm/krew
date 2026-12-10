@@ -1,0 +1,83 @@
+{
+  "title": "कार्य कैलेंडर और अवकाश",
+  "subtitle": "कंपनी के साप्ताहिक अवकाश, वैकल्पिक शनिवार और वार्षिक अवकाश मास्टर को कॉन्फ़िगर करें।",
+  "pageTitle": "कैलेंडर सेटिंग्स",
+  "pluralName": "अवकाश",
+  "workWeek": {
+    "title": "कार्य-सप्ताह और कैलेंडर नियम",
+    "description": "डिफ़ॉल्ट कार्य दिवस, वैकल्पिक शनिवार, प्रतिबंधित अवकाश कोटा और पेरोल लॉक सेट करें।",
+    "workingDays": "कार्य दिवस",
+    "alternateSaturdays": "वैकल्पिक शनिवार अवकाश",
+    "saturdaySuffix": "{{nth}} शनि",
+    "restrictedQuota": "वार्षिक प्रतिबंधित अवकाश कोटा",
+    "allowWeekendSubstitution": "सप्ताहांत पर अनिवार्य अवकाश होने पर अगले कार्य दिवस को अवकाश मानें",
+    "payrollLockedUntil": "पेरोल लॉक तिथि",
+    "payrollLockedHint": "इस तिथि या उससे पहले के अवकाश में बदलाव को रोकता है (YYYY-MM-DD)।",
+    "saved": "कार्य कैलेंडर नीति सहेजी गई।"
+  },
+  "calendar": {
+    "yearLabel": "वर्ष",
+    "calendarLabel": "कैलेंडर",
+    "createCalendar": "नया कैलेंडर",
+    "cloneFromPrevious": "{{year}} से क्लोन करें",
+    "cloneConfirmTitle": "{{sourceYear}} से अवकाश क्लोन करें",
+    "cloneConfirmDescription": "क्या {{sourceYear}} के सभी अवकाश {{targetYear}} में कॉपी करें? {{targetYear}} की मौजूदा तिथियाँ सुरक्षित रहेंगी।",
+    "cloned": "{{created}} अवकाश क्लोन किए गए ({{skipped}} पहले से मौजूद थे)।",
+    "emptyTitle": "कोई अवकाश कॉन्फ़िगर नहीं है",
+    "emptyDescription": "स्पष्ट कारणों के साथ कंपनी अवकाश जोड़ें ताकि सभी को अवकाश की वजह पता रहे।",
+    "createCalendarTitle": "अवकाश कैलेंडर बनाएँ",
+    "calendarName": "कैलेंडर का नाम",
+    "calendarCreated": "अवकाश कैलेंडर बनाया गया।"
+  },
+  "table": {
+    "date": "तिथि",
+    "name": "अवकाश",
+    "category": "श्रेणी",
+    "type": "प्रकार",
+    "reason": "कारण",
+    "actions": "क्रियाएँ",
+    "mandatory": "अनिवार्य",
+    "restricted": "प्रतिबंधित",
+    "weekendClash": "सप्ताहांत टकराव",
+    "substituted": "स्थानापन्न {{date}}"
+  },
+  "modal": {
+    "createTitle": "अवकाश जोड़ें",
+    "editTitle": "अवकाश संपादित करें",
+    "description": "यह अवकाश क्यों है इसका कारण लिखें ताकि कर्मचारियों को स्पष्ट संदर्भ मिले।",
+    "nameLabel": "अवकाश का नाम",
+    "namePlaceholder": "उदा. दिवाली / दीपावली",
+    "dateLabel": "तिथि",
+    "categoryLabel": "श्रेणी",
+    "categoryPlaceholder": "उदा. त्योहार, राष्ट्रीय वैधानिक, कंपनी विशेष",
+    "reasonLabel": "कारण (छुट्टी क्यों है?)",
+    "reasonPlaceholder": "सांस्कृतिक महत्व या परिचालन मार्गदर्शन लिखें...",
+    "isOptionalLabel": "प्रतिबंधित / वैकल्पिक अवकाश (कर्मचारी कोटा के अनुसार चुन सकते हैं)",
+    "notifyLabel": "कर्मचारियों को अग्रिम सूचना भेजें",
+    "deleteTitle": "अवकाश हटाएँ",
+    "deleteDescription": "क्या आप वाकई \"{{name}}\" ({{date}}) को हटाना चाहते हैं?",
+    "created": "अवकाश जोड़ा गया।",
+    "updated": "अवकाश अपडेट किया गया।",
+    "deleted": "अवकाश हटाया गया।"
+  },
+  "mobile": {
+    "upcomingTitle": "आगामी अवकाश",
+    "noUpcoming": "कोई आगामी अवकाश निर्धारित नहीं है",
+    "directoryTitle": "कंपनी अवकाश",
+    "directorySubtitle": "{{year}} के आधिकारिक और वैकल्पिक अवकाश।",
+    "restrictedTitle": "प्रतिबंधित अवकाश",
+    "quotaProgress": "{{quota}} में से {{used}} प्रतिबंधित अवकाश चयनित",
+    "selectOption": "चुनें",
+    "selectedOption": "चयनित",
+    "todayCountdown": "आज",
+    "tomorrowCountdown": "कल",
+    "inDaysCountdown": "{{days}} दिनों में",
+    "punchHolidayBanner": "अवकाश के दिन कार्य ({{name}}) — कॉम्प-ऑफ प्रस्तावित किया जाएगा।",
+    "punchWeekOffBanner": "साप्ताहिक अवकाश के दिन कार्य — कॉम्प-ऑफ प्रस्तावित किया जाएगा।",
+    "selectionSaved": "प्रतिबंधित अवकाश चयन अपडेट किया गया।"
+  },
+  "forbidden": {
+    "title": "पहुँच अस्वीकृत",
+    "description": "आपके पास कैलेंडर और अवकाश सेटिंग्स देखने की अनुमति नहीं है।"
+  }
+}

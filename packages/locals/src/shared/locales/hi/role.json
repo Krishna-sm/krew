@@ -43,7 +43,8 @@
     "departments": "विभाग",
     "designations": "पदनाम",
     "roles": "भूमिकाएँ",
-    "employees": "कर्मचारी"
+    "employees": "कर्मचारी",
+    "holidays": "अवकाश"
   },
   "table": {
     "action": "क्रिया",

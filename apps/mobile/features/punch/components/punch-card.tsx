@@ -1,19 +1,28 @@
+import type { DayType } from "@krew/contracts-shift"
 import { useT } from "@krew/locals/client"
 import { Button } from "@krew/ui-native/components/button"
+import { Notice } from "@krew/ui-native/components/notice"
 import { Typography } from "@krew/ui-native/components/typography"
 import { View } from "react-native"
 
 import { usePunchCard } from "../hooks/use-punch-card"
 import { PunchProgressRing } from "./punch-progress-ring"
 
+export interface PunchDayStatus {
+  dayType: DayType
+  holidayName?: string | null
+}
+
 export interface PunchCardProps {
   testID?: string
   cardState?: ReturnType<typeof usePunchCard>
+  dayStatus?: PunchDayStatus | null
 }
 
 export function PunchCard({
   testID = "punch-card",
   cardState: externalCardState,
+  dayStatus,
 }: PunchCardProps) {
   const { t } = useT()
   const internalCardState = usePunchCard()
@@ -102,6 +111,26 @@ export function PunchCard({
           testID={`${testID}-progress-ring`}
         />
       </View>
+
+      {dayStatus?.dayType === "HOLIDAY" && (
+        <View className="mt-4" testID={`${testID}-holiday-banner`}>
+          <Notice
+            variant="warning"
+            description={t("holiday.mobile.punchHolidayBanner", {
+              name: dayStatus.holidayName ?? t("holiday.pluralName"),
+            })}
+          />
+        </View>
+      )}
+
+      {dayStatus?.dayType === "WEEK_OFF" && (
+        <View className="mt-4" testID={`${testID}-week-off-banner`}>
+          <Notice
+            variant="info"
+            description={t("holiday.mobile.punchWeekOffBanner")}
+          />
+        </View>
+      )}
     </View>
   )
 }

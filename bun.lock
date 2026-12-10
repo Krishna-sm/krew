@@ -29,6 +29,7 @@
         "@krew/contracts-department": "*",
         "@krew/contracts-designation": "*",
         "@krew/contracts-employee": "*",
+        "@krew/contracts-holiday": "*",
         "@krew/contracts-shift": "*",
         "@krew/db": "*",
         "@krew/email": "*",
@@ -38,6 +39,7 @@
         "@krew/feature-auth": "*",
         "@krew/feature-department": "*",
         "@krew/feature-designation": "*",
+        "@krew/feature-holiday": "*",
         "@krew/feature-shift": "*",
         "@krew/feature-user": "*",
         "@krew/infra": "*",
@@ -68,6 +70,8 @@
         "@krew/contracts-department": "*",
         "@krew/contracts-designation": "*",
         "@krew/contracts-employee": "*",
+        "@krew/contracts-holiday": "*",
+        "@krew/contracts-shift": "*",
         "@krew/env": "*",
         "@krew/feature-access-control": "*",
         "@krew/infra": "*",
@@ -172,6 +176,7 @@
         "@krew/contracts-department": "*",
         "@krew/contracts-designation": "*",
         "@krew/contracts-employee": "*",
+        "@krew/contracts-holiday": "*",
         "@krew/contracts-shift": "*",
         "@krew/env": "*",
         "@krew/feature-access-control": "*",
@@ -295,6 +300,21 @@
     },
     "packages/contracts/employee": {
       "name": "@krew/contracts-employee",
+      "version": "0.0.0",
+      "dependencies": {
+        "@krew/infra": "*",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@krew/typescript-config": "*",
+        "@types/node": "catalog:",
+        "oxlint": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
+    "packages/contracts/holiday": {
+      "name": "@krew/contracts-holiday",
       "version": "0.0.0",
       "dependencies": {
         "@krew/infra": "*",
@@ -513,6 +533,24 @@
       "version": "0.0.0",
       "dependencies": {
         "@krew/contracts-designation": "*",
+        "@krew/db": "*",
+        "@krew/infra": "*",
+        "drizzle-orm": "catalog:",
+      },
+      "devDependencies": {
+        "@krew/env": "*",
+        "@krew/typescript-config": "*",
+        "@types/node": "catalog:",
+        "oxlint": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
+    "packages/features/holiday": {
+      "name": "@krew/feature-holiday",
+      "version": "0.0.0",
+      "dependencies": {
+        "@krew/contracts-holiday": "*",
         "@krew/db": "*",
         "@krew/infra": "*",
         "drizzle-orm": "catalog:",
@@ -1200,6 +1238,8 @@
 
     "@krew/contracts-employee": ["@krew/contracts-employee@workspace:packages/contracts/employee"],
 
+    "@krew/contracts-holiday": ["@krew/contracts-holiday@workspace:packages/contracts/holiday"],
+
     "@krew/contracts-shift": ["@krew/contracts-shift@workspace:packages/contracts/shift"],
 
     "@krew/db": ["@krew/db@workspace:packages/db"],
@@ -1223,6 +1263,8 @@
     "@krew/feature-department": ["@krew/feature-department@workspace:packages/features/department"],
 
     "@krew/feature-designation": ["@krew/feature-designation@workspace:packages/features/designation"],
+
+    "@krew/feature-holiday": ["@krew/feature-holiday@workspace:packages/features/holiday"],
 
     "@krew/feature-shift": ["@krew/feature-shift@workspace:packages/features/shift"],
 
@@ -3288,6 +3330,8 @@
 
     "@img/sharp-wasm32/@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
 
+    "@krew/mobile/react-native-css-interop": ["react-native-css-interop@0.2.7", "", { "dependencies": { "@babel/helper-module-imports": "^7.22.15", "@babel/traverse": "^7.23.0", "@babel/types": "^7.23.0", "debug": "^4.3.7", "lightningcss": "~1.27.0", "semver": "^7.6.3" }, "peerDependencies": { "react": ">=18", "react-native": "*", "react-native-reanimated": ">=3.6.2", "react-native-safe-area-context": "*", "react-native-svg": "*", "tailwindcss": "~3" }, "optionalPeers": ["react-native-safe-area-context", "react-native-svg"] }, "sha512-8ztp+gkiUE6tJGLFsnLGGAG1cxxkMDxwtoDx2oe18GMl6QRC1lmZ0b2QcE+Ha0fAdG3VmTJggjDitj8FLeIKTA=="],
+
     "@krew/mobile/tailwindcss": ["tailwindcss@3.4.17", "", { "dependencies": { "@alloc/quick-lru": "^5.2.0", "arg": "^5.0.2", "chokidar": "^3.6.0", "didyoumean": "^1.2.2", "dlv": "^1.1.3", "fast-glob": "^3.3.2", "glob-parent": "^6.0.2", "is-glob": "^4.0.3", "jiti": "^1.21.6", "lilconfig": "^3.1.3", "micromatch": "^4.0.8", "normalize-path": "^3.0.0", "object-hash": "^3.0.0", "picocolors": "^1.1.1", "postcss": "^8.4.47", "postcss-import": "^15.1.0", "postcss-js": "^4.0.1", "postcss-load-config": "^4.0.2", "postcss-nested": "^6.2.0", "postcss-selector-parser": "^6.1.2", "resolve": "^1.22.8", "sucrase": "^3.35.0" }, "bin": { "tailwind": "lib/cli.js", "tailwindcss": "lib/cli.js" } }, "sha512-w33E2aCvSDP0tW9RZuNXadXlkHXqFzSkQew/aIa2i/Sj8fThxwovwlXHSPXTbAHwEIhBFXAedUhP2tueAKP8Og=="],
 
     "@krew/mobile/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
@@ -3618,6 +3662,8 @@
 
     "@expo/metro/metro-source-map/source-map": ["source-map@0.5.7", "", {}, "sha512-LbrmJOMUSdEVxIKvdcJzQC+nQhe8FUZQTXQy6+I75skNgn3OoQ0DZA8YnFa7gp8tqtL3KPf1kmo0R5DoApeSGQ=="],
 
+    "@krew/mobile/react-native-css-interop/@babel/traverse": ["@babel/traverse@7.29.10", "", { "dependencies": { "@babel/code-frame": "^7.29.7", "@babel/generator": "^7.29.8", "@babel/helper-globals": "^7.29.7", "@babel/parser": "^7.29.9", "@babel/template": "^7.29.7", "@babel/types": "^7.29.8", "debug": "^4.3.1" } }, "sha512-B3lYAs2nkKskbgQ1nfy8Ma9ao9Q1rntTAQHrzzyDuj+TSO+X3le6PfWwqDvodsb+OumE10eMFfuMCTQSQ5iuIQ=="],
+
     "@krew/mobile/tailwindcss/chokidar": ["chokidar@3.6.0", "", { "dependencies": { "anymatch": "~3.1.2", "braces": "~3.0.2", "glob-parent": "~5.1.2", "is-binary-path": "~2.1.0", "is-glob": "~4.0.1", "normalize-path": "~3.0.0", "readdirp": "~3.6.0" }, "optionalDependencies": { "fsevents": "~2.3.2" } }, "sha512-7VT13fmjotKpGipCW9JEQAusEPE+Ei8nl6/g4FBAmIm0GOOLMua9NDDo/DWp0ZAxCr3cPq5ZpBqmPAQgDda2Pw=="],
 
     "@krew/mobile/tailwindcss/jiti": ["jiti@1.21.7", "", { "bin": { "jiti": "bin/jiti.js" } }, "sha512-/imKNG4EbWNrVjoNC/1H5/9GFy+tqjGBHCaSsN+P2RnPqjsLmv6UD3Ej+Kj8nBWaRAwyk7kK5ZUc+OEatnTR3A=="],
@@ -3877,6 +3923,8 @@
     "vite/esbuild/@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
 
     "@expo/metro/metro-source-map/@babel/traverse/@babel/parser": ["@babel/parser@7.29.11", "", { "dependencies": { "@babel/types": "^7.29.11" }, "bin": "./bin/babel-parser.js" }, "sha512-OZ6+oaK7GMyg3IfCpj8JOmn8n+w2rJbDT0LLfVDTLb1ZFeKDh3AiNELgCMUw175IJHSkLl74hG0M0VLsvx+gag=="],
+
+    "@krew/mobile/react-native-css-interop/@babel/traverse/@babel/parser": ["@babel/parser@7.29.11", "", { "dependencies": { "@babel/types": "^7.29.11" }, "bin": "./bin/babel-parser.js" }, "sha512-OZ6+oaK7GMyg3IfCpj8JOmn8n+w2rJbDT0LLfVDTLb1ZFeKDh3AiNELgCMUw175IJHSkLl74hG0M0VLsvx+gag=="],
 
     "@krew/mobile/tailwindcss/chokidar/glob-parent": ["glob-parent@5.1.2", "", { "dependencies": { "is-glob": "^4.0.1" } }, "sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow=="],
 

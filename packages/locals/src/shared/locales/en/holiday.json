@@ -1,0 +1,83 @@
+{
+  "title": "Work Calendar & Holidays",
+  "subtitle": "Configure company weekly offs, alternate Saturdays, and annual holiday master.",
+  "pageTitle": "Calendar Settings",
+  "pluralName": "holidays",
+  "workWeek": {
+    "title": "Work-Week & Calendar Rules",
+    "description": "Set default working days, alternate Saturdays, restricted holiday quota, and payroll lock.",
+    "workingDays": "Working Days",
+    "alternateSaturdays": "Alternate Saturdays Off",
+    "saturdaySuffix": "{{nth}} Sat",
+    "restrictedQuota": "Annual Restricted Holiday Quota",
+    "allowWeekendSubstitution": "Observe next working day when a mandatory holiday falls on a week-off",
+    "payrollLockedUntil": "Closed Payroll Lock Date",
+    "payrollLockedHint": "Prevents edits to holidays on or before this date (YYYY-MM-DD).",
+    "saved": "Work calendar policy saved."
+  },
+  "calendar": {
+    "yearLabel": "Year",
+    "calendarLabel": "Calendar",
+    "createCalendar": "New Calendar",
+    "cloneFromPrevious": "Clone {{year}}",
+    "cloneConfirmTitle": "Clone Holidays from {{sourceYear}}",
+    "cloneConfirmDescription": "Copy all holidays from {{sourceYear}} into {{targetYear}}? Existing dates in {{targetYear}} will be kept untouched.",
+    "cloned": "Cloned {{created}} holidays ({{skipped}} already existed).",
+    "emptyTitle": "No holidays configured",
+    "emptyDescription": "Add company holidays with clear reasons so everyone sees why a day is off.",
+    "createCalendarTitle": "Create Holiday Calendar",
+    "calendarName": "Calendar Name",
+    "calendarCreated": "Holiday calendar created."
+  },
+  "table": {
+    "date": "Date",
+    "name": "Holiday",
+    "category": "Category",
+    "type": "Type",
+    "reason": "Reason",
+    "actions": "Actions",
+    "mandatory": "Mandatory",
+    "restricted": "Restricted",
+    "weekendClash": "Weekend Clash",
+    "substituted": "Observed {{date}}"
+  },
+  "modal": {
+    "createTitle": "Add Holiday",
+    "editTitle": "Edit Holiday",
+    "description": "Explain why the company is observing this holiday so employees see the context.",
+    "nameLabel": "Holiday Name",
+    "namePlaceholder": "e.g. Diwali / Deepavali",
+    "dateLabel": "Date",
+    "categoryLabel": "Category",
+    "categoryPlaceholder": "e.g. Festival, National Statutory, Company Special",
+    "reasonLabel": "Reason (Why is it a holiday?)",
+    "reasonPlaceholder": "Explain cultural significance or operational guidance...",
+    "isOptionalLabel": "Restricted / Floating Holiday (employees opt in up to quota)",
+    "notifyLabel": "Notify employees in advance",
+    "deleteTitle": "Delete Holiday",
+    "deleteDescription": "Are you sure you want to delete \"{{name}}\" ({{date}})?",
+    "created": "Holiday added.",
+    "updated": "Holiday updated.",
+    "deleted": "Holiday deleted."
+  },
+  "mobile": {
+    "upcomingTitle": "Upcoming Holiday",
+    "noUpcoming": "No upcoming holidays scheduled",
+    "directoryTitle": "Company Holidays",
+    "directorySubtitle": "Official holidays and restricted holiday choices for {{year}}.",
+    "restrictedTitle": "Restricted Holidays",
+    "quotaProgress": "{{used}} of {{quota}} Restricted Holidays Selected",
+    "selectOption": "Select",
+    "selectedOption": "Selected",
+    "todayCountdown": "Today",
+    "tomorrowCountdown": "Tomorrow",
+    "inDaysCountdown": "In {{days}} days",
+    "punchHolidayBanner": "Working on a Holiday ({{name}}) — Comp-off will be proposed.",
+    "punchWeekOffBanner": "Working on a Week-Off — Comp-off will be proposed.",
+    "selectionSaved": "Restricted holiday selection updated."
+  },
+  "forbidden": {
+    "title": "Access Denied",
+    "description": "You do not have permission to view calendar and holiday settings."
+  }
+}

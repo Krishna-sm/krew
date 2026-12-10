@@ -157,4 +157,20 @@ describe("PunchCard", () => {
     button?.props.onPress?.()
     expect(mockHandlePunch).toHaveBeenCalledTimes(1)
   })
+
+  it("shows non-blocking holiday banner without disabling punch action", () => {
+    const element = PunchCard({
+      cardState: defaultMockState,
+      dayStatus: { dayType: "HOLIDAY", holidayName: "Diwali" },
+    }) as TestElement
+
+    const rootChildren = React.Children.toArray(
+      element.props.children
+    ) as TestElement[]
+    expect(rootChildren.length).toBe(3)
+    expect(rootChildren[2]?.props.testID).toBe("punch-card-holiday-banner")
+
+    const button = findButtonInCard(element)
+    expect(button?.props.disabled).toBe(false)
+  })
 })

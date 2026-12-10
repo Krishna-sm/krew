@@ -18,6 +18,14 @@ type TestElement = React.ReactElement<TestProps>
 
 const mockRefetch = vi.fn()
 
+vi.mock("@/features/holidays", () => ({
+  UpcomingHolidayCard: () => null,
+  useTodayScheduleQuery: () => ({
+    data: null,
+    isLoading: false,
+  }),
+}))
+
 vi.mock("@/features/permissions", () => ({
   LocationPermissionSheet: () => null,
 }))

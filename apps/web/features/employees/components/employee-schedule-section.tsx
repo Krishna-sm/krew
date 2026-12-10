@@ -19,6 +19,7 @@ import { Badge } from "@krew/ui/components/badge"
 import { Button } from "@krew/ui/components/button"
 import { Icon } from "@krew/ui/components/icon"
 import { Skeleton } from "@krew/ui/components/skeleton"
+import { Tooltip } from "@krew/ui/components/tooltip"
 import { Typography } from "@krew/ui/components/typography"
 import { useRouter } from "next/navigation"
 import * as React from "react"
@@ -312,12 +313,21 @@ export function EmployeeScheduleSection({
 
                       <div>
                         {day.dayType === DAY_TYPE.HOLIDAY ? (
-                          <Badge variant="warning">
-                            <Badge.Label>
-                              {day.overrideReason ??
-                                t("employee.schedule.holiday")}
-                            </Badge.Label>
-                          </Badge>
+                          <Tooltip
+                            content={
+                              day.holidayReason ??
+                              day.overrideReason ??
+                              t("employee.schedule.holiday")
+                            }
+                          >
+                            <Badge variant="warning">
+                              <Badge.Label>
+                                {day.holidayName ??
+                                  day.overrideReason ??
+                                  t("employee.schedule.holiday")}
+                              </Badge.Label>
+                            </Badge>
+                          </Tooltip>
                         ) : day.isWorkingDay ? (
                           <Badge
                             variant={

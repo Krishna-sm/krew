@@ -1,0 +1,84 @@
+import {
+  extractYearMonth,
+  localToday,
+  type YearMonthString,
+} from "@krew/infra/date"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+
+import { holidayApi } from "./holiday-api"
+
+export const mobileHolidayKeys = {
+  all: ["mobile-holidays"] as const,
+  upcoming: (limit: number) =>
+    [...mobileHolidayKeys.all, "upcoming", limit] as const,
+  calendars: (year?: number) =>
+    [...mobileHolidayKeys.all, "calendars", year ?? "all"] as const,
+  list: (calendarId: string) =>
+    [...mobileHolidayKeys.all, "list", calendarId] as const,
+  restrictedPool: (year?: number) =>
+    [...mobileHolidayKeys.all, "restricted", year ?? "current"] as const,
+  todaySchedule: (userId: string, month: YearMonthString) =>
+    [...mobileHolidayKeys.all, "today", userId, month] as const,
+}
+
+export function useUpcomingHolidaysQuery(limit = 5, enabled = true) {
+  return useQuery({
+    queryKey: mobileHolidayKeys.upcoming(limit),
+    queryFn: () => holidayApi.getUpcomingHolidays(limit),
+    enabled,
+  })
+}
+
+export function useHolidayCalendarsQuery(year?: number) {
+  return useQuery({
+    queryKey: mobileHolidayKeys.calendars(year),
+    queryFn: () => holidayApi.listCalendars(year),
+  })
+}
+
+export function useHolidaysByCalendarQuery(calendarId?: string) {
+  return useQuery({
+    queryKey: mobileHolidayKeys.list(calendarId ?? ""),
+    queryFn: () => holidayApi.listHolidaysByCalendar(calendarId!),
+    enabled: Boolean(calendarId),
+  })
+}
+
+export function useRestrictedHolidayPoolQuery(year?: number) {
+  return useQuery({
+    queryKey: mobileHolidayKeys.restrictedPool(year),
+    queryFn: () => holidayApi.getRestrictedPool(year),
+  })
+}
+
+export function useToggleRestrictedHolidayMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      holidayId,
+      selected,
+    }: {
+      holidayId: string
+      selected: boolean
+    }) =>
+      selected
+        ? holidayApi.deselectRestrictedHoliday(holidayId)
+        : holidayApi.selectRestrictedHoliday(holidayId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: mobileHolidayKeys.all })
+    },
+  })
+}
+
+export function useTodayScheduleQuery(userId?: string) {
+  const today = localToday()
+  const month = extractYearMonth(today)
+  return useQuery({
+    queryKey: mobileHolidayKeys.todaySchedule(userId ?? "", month),
+    queryFn: async () => {
+      const days = await holidayApi.getEmployeeMonthCalendar(userId!, month)
+      return days.find((d) => d.date === today) ?? null
+    },
+    enabled: Boolean(userId),
+  })
+}

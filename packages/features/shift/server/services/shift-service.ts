@@ -14,89 +14,63 @@ import {
   toIsoTime,
   toYearMonth,
   type DayOfWeek,
+  type IsoDateString,
+  type WeekdayOccurrence,
 } from "@krew/infra/date"
 import { NotFoundError, ValidationError } from "@krew/infra/errors"
 
 import type { IShiftRepository } from "../repositories/shift-repository"
 
-// Standard default Indian company holidays for test & production safety
-const COMPANY_HOLIDAYS: Record<string, string> = {
-  "2026-01-26": "Republic Day",
-  "2026-08-15": "Independence Day",
-  "2026-10-02": "Gandhi Jayanti",
-  "2026-11-08": "Diwali",
+export interface ShiftHolidayMatch {
+  holidayId: string
+  name: string
+  category: string
+  reason: string
+  isOptional: boolean
 }
 
-export function getDefaultWeeklySchedule(): WeeklyScheduleDayInput[] {
-  return [
-    {
-      dayOfWeek: 0, // Sunday
-      isWorkingDay: false,
+export interface IShiftHolidayProvider {
+  findActiveHolidayForUserDate(
+    userId: string,
+    date: IsoDateString
+  ): Promise<ShiftHolidayMatch | null>
+}
+
+export interface IShiftWorkPolicyProvider {
+  getWorkCalendarPolicy(): Promise<{
+    weeklyOffDays: DayOfWeek[]
+    alternateSaturdaysOff: WeekdayOccurrence[]
+  }>
+}
+
+export function getDefaultWeeklySchedule(policy?: {
+  weeklyOffDays: DayOfWeek[]
+  alternateSaturdaysOff: WeekdayOccurrence[]
+}): WeeklyScheduleDayInput[] {
+  const offDays = new Set<DayOfWeek>(policy?.weeklyOffDays ?? [0, 6])
+  const altSats = policy?.alternateSaturdaysOff ?? []
+  const allDays: DayOfWeek[] = [0, 1, 2, 3, 4, 5, 6]
+
+  return allDays.map((dayOfWeek) => {
+    const isWorkingDay = !offDays.has(dayOfWeek)
+    return {
+      dayOfWeek,
+      isWorkingDay,
       workMode: "IN_OFFICE",
-      startTime: null,
-      endTime: null,
-      graceMinutes: 0,
-      alternateSaturdaysOff: [],
-    },
-    {
-      dayOfWeek: 1, // Monday
-      isWorkingDay: true,
-      workMode: "IN_OFFICE",
-      startTime: "09:30:00",
-      endTime: "18:30:00",
-      graceMinutes: 15,
-      alternateSaturdaysOff: [],
-    },
-    {
-      dayOfWeek: 2, // Tuesday
-      isWorkingDay: true,
-      workMode: "IN_OFFICE",
-      startTime: "09:30:00",
-      endTime: "18:30:00",
-      graceMinutes: 15,
-      alternateSaturdaysOff: [],
-    },
-    {
-      dayOfWeek: 3, // Wednesday
-      isWorkingDay: true,
-      workMode: "IN_OFFICE",
-      startTime: "09:30:00",
-      endTime: "18:30:00",
-      graceMinutes: 15,
-      alternateSaturdaysOff: [],
-    },
-    {
-      dayOfWeek: 4, // Thursday
-      isWorkingDay: true,
-      workMode: "IN_OFFICE",
-      startTime: "09:30:00",
-      endTime: "18:30:00",
-      graceMinutes: 15,
-      alternateSaturdaysOff: [],
-    },
-    {
-      dayOfWeek: 5, // Friday
-      isWorkingDay: true,
-      workMode: "IN_OFFICE",
-      startTime: "09:30:00",
-      endTime: "18:30:00",
-      graceMinutes: 15,
-      alternateSaturdaysOff: [],
-    },
-    {
-      dayOfWeek: 6, // Saturday
-      isWorkingDay: false,
-      workMode: "IN_OFFICE",
-      startTime: null,
-      endTime: null,
-      graceMinutes: 0,
-      alternateSaturdaysOff: [],
-    },
-  ]
+      startTime: isWorkingDay ? "09:30:00" : null,
+      endTime: isWorkingDay ? "18:30:00" : null,
+      graceMinutes: isWorkingDay ? 15 : 0,
+      alternateSaturdaysOff: dayOfWeek === 6 ? altSats : [],
+    }
+  })
 }
 
 export class ShiftService {
-  constructor(private readonly repo: IShiftRepository) {}
+  constructor(
+    private readonly repo: IShiftRepository,
+    private readonly holidayProvider?: IShiftHolidayProvider,
+    private readonly workPolicyProvider?: IShiftWorkPolicyProvider
+  ) {}
 
   private async ensureUserExists(userId: string) {
     const exists = await this.repo.userExists(userId)
@@ -123,7 +97,10 @@ export class ShiftService {
         alternateSaturdaysOff: r.alternateSaturdaysOff ?? [],
       }))
     }
-    return getDefaultWeeklySchedule()
+    const policy = this.workPolicyProvider
+      ? await this.workPolicyProvider.getWorkCalendarPolicy()
+      : undefined
+    return getDefaultWeeklySchedule(policy)
   }
 
   async updateWeeklySchedule(
@@ -173,23 +150,7 @@ export class ShiftService {
     const dayOfWeek = getDayOfWeek(isoDate)
     const weekOccurrence = getNthWeekdayOccurrence(isoDate)
 
-    // 1. Priority 1: Gazetted Company Holiday
-    if (COMPANY_HOLIDAYS[isoDate]) {
-      return {
-        date: isoDate,
-        dayOfWeek,
-        isWorkingDay: false,
-        workMode: "IN_OFFICE",
-        startTime: null,
-        endTime: null,
-        graceMinutes: 0,
-        dayType: "HOLIDAY",
-        isOverridden: false,
-        overrideReason: COMPANY_HOLIDAYS[isoDate],
-      }
-    }
-
-    // 2. Priority 2: Single-Day Override
+    // 1. Priority 1: Single-Day Override
     const override = await this.repo.findDayOverride(userId, isoDate)
     const scheduleDays = await this.getWeeklySchedule(userId)
     const baseDay = scheduleDays.find((d) => d.dayOfWeek === dayOfWeek)!
@@ -232,7 +193,34 @@ export class ShiftService {
       }
     }
 
-    // 3. Priority 3: Base 7-Day Pattern (with Alternate Saturday calculation)
+    // 2. Priority 2: Approved Employee Leave (reserved hook for upcoming leave module)
+
+    // 3. Priority 3: Company Holiday / Selected Restricted Holiday
+    const activeHoliday = this.holidayProvider
+      ? await this.holidayProvider.findActiveHolidayForUserDate(userId, isoDate)
+      : null
+
+    if (activeHoliday) {
+      return {
+        date: isoDate,
+        dayOfWeek,
+        isWorkingDay: false,
+        workMode: "IN_OFFICE",
+        startTime: null,
+        endTime: null,
+        graceMinutes: 0,
+        dayType: "HOLIDAY",
+        isOverridden: false,
+        overrideReason: `${activeHoliday.name} — ${activeHoliday.reason}`,
+        holidayId: activeHoliday.holidayId,
+        holidayName: activeHoliday.name,
+        holidayCategory: activeHoliday.category,
+        holidayReason: activeHoliday.reason,
+        isOptionalHoliday: activeHoliday.isOptional,
+      }
+    }
+
+    // 4. Priority 4: Base 7-Day Pattern (with Alternate Saturday calculation)
     if (
       dayOfWeek === 6 &&
       baseDay.alternateSaturdaysOff?.includes(weekOccurrence)

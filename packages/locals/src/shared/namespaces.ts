@@ -4,6 +4,7 @@ export const namespaces = [
   "department",
   "designation",
   "employee",
+  "holiday",
   "punch",
   "role",
 ] as const
