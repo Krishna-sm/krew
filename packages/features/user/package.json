@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@krew/contracts-access-control": "*",
     "@krew/contracts-employee": "*",
     "@krew/db": "*",
     "@krew/infra": "*",

@@ -17,6 +17,7 @@ describe("Roles Management View", () => {
     phoneNumber: "+1000000000",
     designationId: null,
     role: "super_admin",
+    manager: null,
     rules: GRANT_ALL,
   }
 

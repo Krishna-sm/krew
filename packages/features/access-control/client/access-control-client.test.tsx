@@ -14,6 +14,7 @@ describe("AccessControlClient (<HasPermission> and usePermissions)", () => {
     phoneNumber: "+1234567890",
     designationId: null,
     role: "manager",
+    manager: null,
     rules: {
       departments: {
         view: ["all"],
@@ -165,6 +166,7 @@ describe("AccessControlClient (<HasPermission> and usePermissions)", () => {
       phoneNumber: baseUser.phoneNumber,
       designationId: baseUser.designationId,
       role: baseUser.role,
+      manager: baseUser.manager,
     })
     expect(hookResult?.rules).toEqual(baseUser.rules)
     expect(hookResult?.hasPermission("departments", "view")).toBe(true)
