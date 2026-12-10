@@ -30,7 +30,6 @@ export interface IUserRepository {
   findDesignationById(id: string): Promise<DesignationCheckRecord | null>
   findRoleById(id: string): Promise<RoleCheckRecord | null>
   findEmployeeById(id: string): Promise<EmployeeRecord | null>
-  findRootAccountId(): Promise<string | null>
   findAncestorIds(userId: string): Promise<string[]>
   createEmployee(input: CreateEmployeeOutput): Promise<EmployeeRecord>
   updateEmployee(

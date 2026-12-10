@@ -239,7 +239,7 @@ export function EditEmployeePageContent({
                     departmentId: employeeQuery.data.departmentId ?? "",
                     designationId: employeeQuery.data.designationId ?? "",
                     roleId: employeeQuery.data.roleId,
-                    managerId: employeeQuery.data.managerId ?? undefined,
+                    managerId: employeeQuery.data.managerId,
                     image: employeeQuery.data.image ?? null,
                   }}
                   onSubmit={handleUpdate}

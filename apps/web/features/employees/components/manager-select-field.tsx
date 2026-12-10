@@ -1,6 +1,10 @@
 "use client"
 
-import type { EmployeeSummaryResponse } from "@krew/contracts-employee"
+import {
+  DEFAULT_REPORTING_MANAGER,
+  SUPER_ADMIN_MANAGER_VALUE,
+  type ReportingManagerOption,
+} from "@krew/contracts-employee"
 import { useT } from "@krew/locals/client"
 import { Field } from "@krew/ui/components/field"
 import { Select, SelectOption } from "@krew/ui/components/select"
@@ -8,49 +12,86 @@ import * as React from "react"
 
 import { useEmployeesQuery } from "../api"
 
-export function useReportingManagerCandidates(excludeEmployeeId?: string) {
-  const employeesQuery = useEmployeesQuery({
-    status: "active",
-    sortBy: "name",
-    sortOrder: "asc",
-    pageSize: 100,
-  })
+export interface UseReportingManagerCandidatesOptions {
+  departmentId?: string
+  excludeEmployeeId?: string
+}
 
-  const candidates = React.useMemo<EmployeeSummaryResponse[]>(() => {
+export const VIRTUAL_SUPER_ADMIN_OPTION: ReportingManagerOption = {
+  value: SUPER_ADMIN_MANAGER_VALUE,
+  managerId: null,
+  name: DEFAULT_REPORTING_MANAGER.name,
+  designation: DEFAULT_REPORTING_MANAGER.designation,
+  department: DEFAULT_REPORTING_MANAGER.department,
+  isConstantRoot: true,
+}
+
+export function useReportingManagerCandidates(
+  options: UseReportingManagerCandidatesOptions = {}
+) {
+  const { departmentId, excludeEmployeeId } = options
+  const hasDepartment = Boolean(departmentId)
+  const employeesQuery = useEmployeesQuery(
+    {
+      status: "active",
+      departmentId: departmentId || undefined,
+      sortBy: "name",
+      sortOrder: "asc",
+      pageSize: 100,
+    },
+    { enabled: hasDepartment }
+  )
+
+  const candidates = React.useMemo<ReportingManagerOption[]>(() => {
+    if (!hasDepartment) return []
     const items = employeesQuery.data?.items ?? []
-    return excludeEmployeeId
-      ? items.filter((emp) => emp.id !== excludeEmployeeId)
-      : items
-  }, [employeesQuery.data, excludeEmployeeId])
+    const deptEmployees: ReportingManagerOption[] = items
+      .filter(
+        (emp) =>
+          !emp.isRootAccount &&
+          emp.departmentId === departmentId &&
+          (!excludeEmployeeId || emp.id !== excludeEmployeeId)
+      )
+      .map((emp) => ({
+        value: emp.id,
+        managerId: emp.id,
+        name: emp.name,
+        designation: emp.designation,
+        department: emp.department,
+        isConstantRoot: false,
+      }))
 
-  const defaultManagerId = React.useMemo(() => {
-    const root = candidates.find((emp) => emp.isRootAccount)
-    return root?.id ?? candidates[0]?.id ?? ""
-  }, [candidates])
+    return [VIRTUAL_SUPER_ADMIN_OPTION, ...deptEmployees]
+  }, [departmentId, employeesQuery.data, excludeEmployeeId, hasDepartment])
 
   return {
     candidates,
-    defaultManagerId,
-    isLoading: employeesQuery.isLoading,
+    isLoading: hasDepartment && employeesQuery.isLoading,
   }
 }
 
 export interface ManagerSelectFieldProps {
   id: string
-  value: string
-  candidates: readonly EmployeeSummaryResponse[]
+  value: string | null | undefined
+  candidates: readonly ReportingManagerOption[]
+  disabled?: boolean
+  departmentSelected?: boolean
   errorMessage?: string
-  onValueChange: (value: string) => void
+  onValueChange: (value: string | null) => void
 }
 
 export function ManagerSelectField({
   id,
   value,
   candidates,
+  disabled = false,
+  departmentSelected = false,
   errorMessage,
   onValueChange,
 }: ManagerSelectFieldProps) {
   const { t } = useT()
+
+  const selectValue = value === null ? SUPER_ADMIN_MANAGER_VALUE : (value ?? "")
 
   return (
     <Field invalid={Boolean(errorMessage)}>
@@ -58,17 +99,28 @@ export function ManagerSelectField({
         {t("employee.create.managerLabel")}
       </Field.Label>
       <Select
-        value={value}
+        disabled={disabled}
+        value={selectValue}
         renderValue={(val) => {
-          const match = candidates.find((emp) => emp.id === val)
-          return match?.name ?? ""
+          const match = candidates.find((opt) => opt.value === val)
+          if (match) return match.name
+          if (val === SUPER_ADMIN_MANAGER_VALUE) {
+            return DEFAULT_REPORTING_MANAGER.name
+          }
+          return ""
         }}
-        onValueChange={onValueChange}
-        placeholder={t("employee.create.managerPlaceholder")}
+        onValueChange={(val) => {
+          onValueChange(val === SUPER_ADMIN_MANAGER_VALUE ? null : val)
+        }}
+        placeholder={
+          departmentSelected
+            ? t("employee.create.managerPlaceholder")
+            : t("employee.create.managerSelectDepartmentFirst")
+        }
       >
-        {candidates.map((emp) => (
-          <SelectOption key={emp.id} value={emp.id} label={emp.name}>
-            {emp.designation ? `${emp.name} — ${emp.designation}` : emp.name}
+        {candidates.map((opt) => (
+          <SelectOption key={opt.value} value={opt.value} label={opt.name}>
+            {opt.designation ? `${opt.name} — ${opt.designation}` : opt.name}
           </SelectOption>
         ))}
       </Select>

@@ -42,9 +42,15 @@ export class UserService {
   }
 
   private async validateManagerAssignment(
-    managerId: string,
+    managerId: string | null,
+    departmentId: string | null,
     targetEmployeeId?: string
   ): Promise<void> {
+    // NULL managerId represents reporting directly under the default Super Admin
+    if (managerId === null) {
+      return
+    }
+
     if (targetEmployeeId && managerId === targetEmployeeId) {
       throw new ValidationError(
         "SELF_MANAGER_NOT_ALLOWED",
@@ -62,11 +68,27 @@ export class UserService {
       )
     }
 
+    if (manager.isRootAccount) {
+      throw new ValidationError(
+        "INVALID_MANAGER_REFERENCE",
+        "Super Admin reporting uses null managerId rather than a direct user reference",
+        { managerId }
+      )
+    }
+
     if (manager.archivedAt !== null) {
       throw new ValidationError(
         "ARCHIVED_MANAGER_NOT_ALLOWED",
         "An archived employee cannot be assigned as a reporting manager",
         { managerId }
+      )
+    }
+
+    if (departmentId && manager.departmentId !== departmentId) {
+      throw new ValidationError(
+        "MANAGER_NOT_IN_DEPARTMENT",
+        "Reporting manager must belong to the employee's department",
+        { managerId, departmentId }
       )
     }
 
@@ -82,11 +104,8 @@ export class UserService {
     }
   }
 
-  private async resolveReparentTargetId(
-    employee: EmployeeRecord
-  ): Promise<string | null> {
-    const candidate =
-      employee.managerId ?? (await this.users.findRootAccountId())
+  private resolveReparentTargetId(employee: EmployeeRecord): string | null {
+    const candidate = employee.managerId ?? null
     if (!candidate || candidate === employee.id) {
       return null
     }
@@ -140,7 +159,7 @@ export class UserService {
       )
     }
 
-    await this.validateManagerAssignment(params.managerId)
+    await this.validateManagerAssignment(params.managerId, params.departmentId)
 
     return this.users.createEmployee(params)
   }
@@ -217,8 +236,19 @@ export class UserService {
       }
     }
 
+    const effectiveManagerId = params.managerId ?? current.managerId
     if (params.managerId !== undefined) {
-      await this.validateManagerAssignment(params.managerId, id)
+      await this.validateManagerAssignment(
+        params.managerId,
+        effectiveDeptId,
+        id
+      )
+    } else if (params.departmentId !== undefined && effectiveManagerId) {
+      await this.validateManagerAssignment(
+        effectiveManagerId,
+        effectiveDeptId,
+        id
+      )
     }
 
     return this.users.updateEmployee(id, params)
@@ -279,7 +309,7 @@ export class UserService {
       )
     }
 
-    const reparentToId = await this.resolveReparentTargetId(employee)
+    const reparentToId = this.resolveReparentTargetId(employee)
     await this.users.archive(id, input?.remark, reparentToId)
     await this.users.deleteUserSessions(id)
   }
@@ -304,7 +334,7 @@ export class UserService {
       )
     }
 
-    const reparentToId = await this.resolveReparentTargetId(employee)
+    const reparentToId = this.resolveReparentTargetId(employee)
     return this.users.delete(id, reparentToId)
   }
 

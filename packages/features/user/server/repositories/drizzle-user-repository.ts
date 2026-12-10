@@ -120,16 +120,6 @@ export class DrizzleUserRepository implements IUserRepository {
     }
   }
 
-  async findRootAccountId(): Promise<string | null> {
-    const [row] = await this.db
-      .select({ id: user.id })
-      .from(user)
-      .innerJoin(role, eq(user.roleId, role.id))
-      .where(and(eq(role.locked, true), isNull(user.archivedAt)))
-      .limit(1)
-    return row?.id ?? null
-  }
-
   async findAncestorIds(userId: string): Promise<string[]> {
     const result = await this.db.execute<{ id: string }>(sql`
       WITH RECURSIVE ancestors AS (
@@ -428,6 +418,7 @@ export class DrizzleUserRepository implements IUserRepository {
         email: user.email,
         phoneNumber: user.phoneNumber,
         image: user.image,
+        departmentId: user.departmentId,
         department: department.name,
         designation: designation.name,
         role: role.name,
@@ -454,6 +445,7 @@ export class DrizzleUserRepository implements IUserRepository {
         email: row.email,
         phoneNumber: row.phoneNumber,
         image: row.image,
+        departmentId: row.departmentId ?? null,
         department: row.department ?? null,
         designation: row.designation ?? null,
         role: row.role,
@@ -481,15 +473,13 @@ export class DrizzleUserRepository implements IUserRepository {
   async archive(
     id: string,
     remark?: string,
-    reparentToId?: string | null
+    reparentToId: string | null = null
   ): Promise<void> {
     await this.db.transaction(async (tx) => {
-      if (reparentToId) {
-        await tx
-          .update(user)
-          .set({ managerId: reparentToId, updatedAt: new Date() })
-          .where(eq(user.managerId, id))
-      }
+      await tx
+        .update(user)
+        .set({ managerId: reparentToId, updatedAt: new Date() })
+        .where(eq(user.managerId, id))
 
       await tx
         .update(user)
@@ -519,7 +509,7 @@ export class DrizzleUserRepository implements IUserRepository {
 
   async delete(
     id: string,
-    reparentToId?: string | null
+    reparentToId: string | null = null
   ): Promise<EmployeeRecord> {
     const target = await this.findEmployeeById(id)
     if (!target) {
@@ -531,12 +521,10 @@ export class DrizzleUserRepository implements IUserRepository {
     }
 
     return this.db.transaction(async (tx) => {
-      if (reparentToId) {
-        await tx
-          .update(user)
-          .set({ managerId: reparentToId, updatedAt: new Date() })
-          .where(eq(user.managerId, id))
-      }
+      await tx
+        .update(user)
+        .set({ managerId: reparentToId, updatedAt: new Date() })
+        .where(eq(user.managerId, id))
 
       await tx
         .update(department)

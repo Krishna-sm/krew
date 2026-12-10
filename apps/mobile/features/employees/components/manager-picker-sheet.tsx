@@ -1,3 +1,8 @@
+import {
+  DEFAULT_REPORTING_MANAGER,
+  SUPER_ADMIN_MANAGER_VALUE,
+  type ReportingManagerOption,
+} from "@krew/contracts-employee"
 import { useT } from "@krew/locals/client"
 import { BottomSheet } from "@krew/ui-native/components/bottom-sheet"
 import { Button } from "@krew/ui-native/components/button"
@@ -9,37 +14,69 @@ import * as React from "react"
 import { View } from "react-native"
 
 import { useEmployeesQuery } from "../api/employee-queries"
-import type { EmployeeSummaryResponse } from "../types"
 
-export function useReportingManagerCandidates(excludeEmployeeId?: string) {
-  const employeesQuery = useEmployeesQuery({
-    status: "active",
-    sortBy: "name",
-    sortOrder: "asc",
-    pageSize: 100,
-  })
+export interface UseReportingManagerCandidatesOptions {
+  departmentId?: string
+  excludeEmployeeId?: string
+}
 
-  const candidates = React.useMemo<EmployeeSummaryResponse[]>(() => {
+export const VIRTUAL_SUPER_ADMIN_OPTION: ReportingManagerOption = {
+  value: SUPER_ADMIN_MANAGER_VALUE,
+  managerId: null,
+  name: DEFAULT_REPORTING_MANAGER.name,
+  designation: DEFAULT_REPORTING_MANAGER.designation,
+  department: DEFAULT_REPORTING_MANAGER.department,
+  isConstantRoot: true,
+}
+
+export function useReportingManagerCandidates(
+  options: UseReportingManagerCandidatesOptions = {}
+) {
+  const { departmentId, excludeEmployeeId } = options
+  const hasDepartment = Boolean(departmentId)
+  const employeesQuery = useEmployeesQuery(
+    {
+      status: "active",
+      departmentId: departmentId || undefined,
+      sortBy: "name",
+      sortOrder: "asc",
+      pageSize: 100,
+    },
+    { enabled: hasDepartment }
+  )
+
+  const candidates = React.useMemo<ReportingManagerOption[]>(() => {
+    if (!hasDepartment) return []
     const items = employeesQuery.data?.items ?? []
-    return excludeEmployeeId
-      ? items.filter((emp) => emp.id !== excludeEmployeeId)
-      : items
-  }, [employeesQuery.data, excludeEmployeeId])
+    const deptEmployees: ReportingManagerOption[] = items
+      .filter(
+        (emp) =>
+          !emp.isRootAccount &&
+          emp.departmentId === departmentId &&
+          (!excludeEmployeeId || emp.id !== excludeEmployeeId)
+      )
+      .map((emp) => ({
+        value: emp.id,
+        managerId: emp.id,
+        name: emp.name,
+        designation: emp.designation,
+        department: emp.department,
+        isConstantRoot: false,
+      }))
 
-  const defaultManagerId = React.useMemo(() => {
-    const root = candidates.find((emp) => emp.isRootAccount)
-    return root?.id ?? candidates[0]?.id ?? ""
-  }, [candidates])
+    return [VIRTUAL_SUPER_ADMIN_OPTION, ...deptEmployees]
+  }, [departmentId, employeesQuery.data, excludeEmployeeId, hasDepartment])
 
   return {
     candidates,
-    defaultManagerId,
-    isLoading: employeesQuery.isLoading,
+    isLoading: hasDepartment && employeesQuery.isLoading,
   }
 }
 
 export interface ManagerPickerFieldProps {
-  selectedManager: EmployeeSummaryResponse | undefined
+  selectedManager: ReportingManagerOption | undefined
+  disabled?: boolean
+  departmentSelected?: boolean
   errorMessage?: string
   onOpenPicker: () => void
   testID: string
@@ -47,21 +84,26 @@ export interface ManagerPickerFieldProps {
 
 export function ManagerPickerField({
   selectedManager,
+  disabled = false,
+  departmentSelected = false,
   errorMessage,
   onOpenPicker,
   testID,
 }: ManagerPickerFieldProps) {
   const { t } = useT()
 
+  const placeholderLabel = departmentSelected
+    ? t("employee.create.managerPlaceholder")
+    : t("employee.create.managerSelectDepartmentFirst")
+
   return (
     <Field invalid={Boolean(errorMessage)}>
       <Field.Label required>{t("employee.create.managerLabel")}</Field.Label>
       <Button
         variant="secondary"
+        disabled={disabled}
         aria-selected={Boolean(selectedManager)}
-        accessibilityLabel={
-          selectedManager?.name ?? t("employee.create.managerPlaceholder")
-        }
+        accessibilityLabel={selectedManager?.name ?? placeholderLabel}
         onPress={onOpenPicker}
         className="h-[48px] min-h-[48px] w-full flex-row items-center justify-between rounded-button px-4"
         testID={testID}
@@ -71,7 +113,7 @@ export function ManagerPickerField({
           color={selectedManager ? "text" : "text-muted"}
           numberOfLines={1}
         >
-          {selectedManager?.name ?? t("employee.create.managerPlaceholder")}
+          {selectedManager?.name ?? placeholderLabel}
         </Typography>
         <Icon name="CaretDown" size={16} color="text-muted" />
       </Button>
@@ -83,9 +125,9 @@ export function ManagerPickerField({
 export interface ManagerPickerSheetProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  candidates: readonly EmployeeSummaryResponse[]
-  selectedManagerId?: string
-  onSelect: (managerId: string) => void
+  candidates: readonly ReportingManagerOption[]
+  selectedManagerId?: string | null
+  onSelect: (managerId: string | null) => void
   testIDPrefix: string
 }
 
@@ -100,14 +142,19 @@ export function ManagerPickerSheet({
   const { t } = useT()
   const [searchQuery, setSearchQuery] = React.useState("")
 
+  const selectedValue =
+    selectedManagerId === null
+      ? SUPER_ADMIN_MANAGER_VALUE
+      : (selectedManagerId ?? "")
+
   const filteredCandidates = React.useMemo(() => {
     const term = searchQuery.trim().toLowerCase()
     if (!term) return candidates
     return candidates.filter(
-      (emp) =>
-        emp.name.toLowerCase().includes(term) ||
-        (emp.designation?.toLowerCase().includes(term) ?? false) ||
-        (emp.department?.toLowerCase().includes(term) ?? false)
+      (opt) =>
+        opt.name.toLowerCase().includes(term) ||
+        (opt.designation?.toLowerCase().includes(term) ?? false) ||
+        (opt.department?.toLowerCase().includes(term) ?? false)
     )
   }, [candidates, searchQuery])
 
@@ -154,21 +201,21 @@ export function ManagerPickerSheet({
             className="gap-1"
             testID={`${testIDPrefix}-manager-picker-list`}
           >
-            {filteredCandidates.map((emp) => {
-              const isSelected = emp.id === selectedManagerId
+            {filteredCandidates.map((opt) => {
+              const isSelected = opt.value === selectedValue
               return (
                 <Button
-                  key={emp.id}
+                  key={opt.value}
                   variant="ghost"
                   accessibilityRole="radio"
                   accessibilityState={{ checked: isSelected }}
-                  accessibilityLabel={emp.name}
+                  accessibilityLabel={opt.name}
                   onPress={() => {
-                    onSelect(emp.id)
+                    onSelect(opt.managerId)
                     handleOpenChange(false)
                   }}
                   className="min-h-[48px] w-full flex-row items-center justify-between rounded-button px-3 py-2"
-                  testID={`${testIDPrefix}-manager-option-${emp.id}`}
+                  testID={`${testIDPrefix}-manager-option-${opt.value}`}
                 >
                   <View className="flex-1 items-start pr-2">
                     <Typography
@@ -176,15 +223,15 @@ export function ManagerPickerSheet({
                       color={isSelected ? "brand" : "text"}
                       numberOfLines={1}
                     >
-                      {emp.name}
+                      {opt.name}
                     </Typography>
-                    {emp.designation ? (
+                    {opt.designation ? (
                       <Typography
                         variant="caption-12"
                         color="text-muted"
                         numberOfLines={1}
                       >
-                        {emp.designation}
+                        {opt.designation}
                       </Typography>
                     ) : null}
                   </View>

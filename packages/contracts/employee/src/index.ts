@@ -35,6 +35,8 @@ export const employeeFormMessages = {
   managerId: {
     required: "Reporting manager is required.",
     invalid: "Please select a valid reporting manager.",
+    notInDepartment:
+      "Selected reporting manager does not belong to the chosen department.",
   },
   image: {
     invalid: "Picture URL must be a valid URL.",
@@ -74,7 +76,7 @@ export const createEmployeeSchema = z.strictObject({
   departmentId: z.uuid(),
   designationId: z.uuid(),
   roleId: z.uuid(),
-  managerId: z.uuid(),
+  managerId: z.uuid().nullable(),
   image: imageSchema,
 })
 
@@ -88,7 +90,7 @@ export const updateEmployeeSchema = z.strictObject({
   departmentId: z.uuid().optional(),
   designationId: z.uuid().optional(),
   roleId: z.uuid().optional(),
-  managerId: z.uuid().optional(),
+  managerId: z.uuid().nullable().optional(),
   image: imageSchema.optional(),
 })
 
@@ -96,6 +98,26 @@ export type UpdateEmployeeInput = z.input<typeof updateEmployeeSchema>
 export type UpdateEmployeeOutput = z.output<typeof updateEmployeeSchema>
 
 export const DEFAULT_EMPLOYEE_ROLE_ID = "00000000-0000-4000-8000-000000000004"
+
+export const SUPER_ADMIN_MANAGER_VALUE = "__super_admin__"
+
+export const DEFAULT_REPORTING_MANAGER = {
+  id: SUPER_ADMIN_MANAGER_VALUE,
+  name: "Super Admin",
+  designation: "Super Admin",
+  department: null,
+  email: "krishna.web18@gmail.com",
+  phoneNumber: "+919988776655",
+} as const
+
+export interface ReportingManagerOption {
+  value: string
+  managerId: string | null
+  name: string
+  designation: string | null
+  department: string | null
+  isConstantRoot: boolean
+}
 
 export const employeeResponseSchema = z.strictObject({
   id: z.uuid(),
@@ -185,6 +207,7 @@ export const employeeSummaryResponseSchema = z.strictObject({
   email: z.string().email(),
   phoneNumber: z.string(),
   image: z.string().nullable(),
+  departmentId: z.uuid().nullable(),
   department: z.string().nullable(),
   designation: z.string().nullable(),
   role: z.string(),

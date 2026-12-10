@@ -62,6 +62,17 @@ describe("createEmployeeSchema", () => {
     }
   })
 
+  it("accepts null managerId on create (explicit Super Admin selection)", () => {
+    const parsed = createEmployeeSchema.safeParse({
+      ...validEmployee,
+      managerId: null,
+    })
+    expect(parsed.success).toBe(true)
+    if (parsed.success) {
+      expect(parsed.data.managerId).toBeNull()
+    }
+  })
+
   it.each([
     ["missing name", { ...validEmployee, name: undefined }],
     ["name too short", { ...validEmployee, name: "J" }],
@@ -84,7 +95,6 @@ describe("createEmployeeSchema", () => {
     ["missing roleId", { ...validEmployee, roleId: undefined }],
     ["invalid roleId uuid", { ...validEmployee, roleId: "not-a-uuid" }],
     ["missing managerId", { ...validEmployee, managerId: undefined }],
-    ["null managerId", { ...validEmployee, managerId: null }],
     ["invalid managerId uuid", { ...validEmployee, managerId: "not-a-uuid" }],
     ["invalid image URL", { ...validEmployee, image: "not-a-url" }],
     [
@@ -158,13 +168,15 @@ describe("updateEmployeeSchema", () => {
     }
   })
 
-  it("rejects invalid partial field or null managerId", () => {
+  it("accepts null managerId on update and rejects invalid managerId uuid", () => {
     expect(
       updateEmployeeSchema.safeParse({ email: "not-an-email" }).success
     ).toBe(false)
-    expect(updateEmployeeSchema.safeParse({ managerId: null }).success).toBe(
-      false
-    )
+    const nullMgr = updateEmployeeSchema.safeParse({ managerId: null })
+    expect(nullMgr.success).toBe(true)
+    if (nullMgr.success) {
+      expect(nullMgr.data.managerId).toBeNull()
+    }
     expect(
       updateEmployeeSchema.safeParse({ managerId: "not-a-uuid" }).success
     ).toBe(false)
@@ -258,6 +270,7 @@ describe("employeeSummaryResponseSchema", () => {
       email: "jane@example.com",
       phoneNumber: "+919876543210",
       image: null,
+      departmentId: null,
       department: null,
       designation: null,
       role: "employee",
@@ -283,6 +296,7 @@ describe("employeeListResponseSchema", () => {
           email: "john@example.com",
           phoneNumber: "+919876543210",
           image: null,
+          departmentId: "00000000-0000-4000-8000-000000000002",
           department: "Engineering",
           designation: "Software Engineer",
           role: "employee",

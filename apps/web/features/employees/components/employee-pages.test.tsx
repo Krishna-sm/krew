@@ -71,10 +71,11 @@ vi.mock("@krew/ui/components/select", () => {
     value?: string
     renderValue?: (val: string | null) => React.ReactNode
   }) => {
-    const rendered = renderValue ? renderValue(value ?? null) : value
+    const rendered =
+      (renderValue ? renderValue(value ?? null) : value) || placeholder
     return (
       <div data-testid="select-root">
-        <span>{rendered ?? placeholder}</span>
+        <span>{rendered}</span>
         <div>{children}</div>
       </div>
     )
@@ -127,39 +128,6 @@ describe("CreateEmployeePageContent", () => {
       queryClient.setQueryData(ME_QUERY_KEY, meData)
     }
     queryClient.setQueryData(["roles"], mockRoles)
-    queryClient.setQueryData(
-      employeeKeys.list({
-        status: "active",
-        sortBy: "name",
-        sortOrder: "asc",
-        pageSize: 100,
-      }),
-      {
-        items: [
-          {
-            id: "emp-root",
-            name: "Super Admin",
-            email: "super@krew.test",
-            phoneNumber: "+919988776655",
-            image: null,
-            department: null,
-            designation: null,
-            role: "super_admin",
-            managerId: null,
-            directReportCount: 1,
-            isActiveManager: true,
-            isRootAccount: true,
-            status: "active",
-            createdAt: new Date().toISOString(),
-            archivedAt: null,
-          },
-        ],
-        totalCount: 1,
-        page: 1,
-        pageSize: 100,
-        totalPages: 1,
-      }
-    )
 
     return renderToString(
       <QueryClientProvider client={queryClient}>
@@ -179,7 +147,8 @@ describe("CreateEmployeePageContent", () => {
     expect(html).toContain("Engineering")
     expect(html).toContain("Engineer")
     expect(html).toContain("Reporting Manager")
-    expect(html).toContain("Super Admin")
+    expect(html).toContain("Select department first")
+    expect(html).not.toContain("Super Admin")
   })
 
   it("shows Access Denied when user lacks employees.create", () => {
@@ -217,7 +186,7 @@ describe("EditEmployeePageContent", () => {
     departmentId: "dept-1",
     designationId: "desig-1",
     roleId: "role-employee",
-    managerId: "emp-root",
+    managerId: null,
     directReportCount: 0,
     isActiveManager: false,
     isRootAccount: false,
@@ -241,6 +210,7 @@ describe("EditEmployeePageContent", () => {
     queryClient.setQueryData(
       employeeKeys.list({
         status: "active",
+        departmentId: "dept-1",
         sortBy: "name",
         sortOrder: "asc",
         pageSize: 100,
@@ -253,6 +223,7 @@ describe("EditEmployeePageContent", () => {
             email: "super@krew.test",
             phoneNumber: "+919988776655",
             image: null,
+            departmentId: null,
             department: null,
             designation: null,
             role: "super_admin",
@@ -265,11 +236,48 @@ describe("EditEmployeePageContent", () => {
             archivedAt: null,
           },
           {
+            id: "emp-eng-mgr",
+            name: "Eng Peer Manager",
+            email: "eng.mgr@krew.test",
+            phoneNumber: "+919876543299",
+            image: null,
+            departmentId: "dept-1",
+            department: "Engineering",
+            designation: "Engineer",
+            role: "employee",
+            managerId: "emp-root",
+            directReportCount: 0,
+            isActiveManager: false,
+            isRootAccount: false,
+            status: "active",
+            createdAt: new Date().toISOString(),
+            archivedAt: null,
+          },
+          {
+            id: "emp-hr-mgr",
+            name: "HR Peer Manager",
+            email: "hr.mgr@krew.test",
+            phoneNumber: "+919876543288",
+            image: null,
+            departmentId: "dept-2",
+            department: "HR",
+            designation: "HR Lead",
+            role: "employee",
+            managerId: "emp-root",
+            directReportCount: 0,
+            isActiveManager: false,
+            isRootAccount: false,
+            status: "active",
+            createdAt: new Date().toISOString(),
+            archivedAt: null,
+          },
+          {
             id: "emp-123",
             name: "Existing Employee",
             email: "existing@krew.test",
             phoneNumber: "+919876543211",
             image: null,
+            departmentId: "dept-1",
             department: "Engineering",
             designation: "Engineer",
             role: "employee",
@@ -282,7 +290,7 @@ describe("EditEmployeePageContent", () => {
             archivedAt: null,
           },
         ],
-        totalCount: 2,
+        totalCount: 4,
         page: 1,
         pageSize: 100,
         totalPages: 1,
@@ -316,6 +324,9 @@ describe("EditEmployeePageContent", () => {
     expect(html).toContain('data-testid="edit-employee-cancel"')
     expect(html).toContain("disabled")
     expect(html).toContain("Reporting Manager")
+    expect(html).toContain("Super Admin")
+    expect(html).toContain("Eng Peer Manager")
+    expect(html).not.toContain("HR Peer Manager")
     expect(html).not.toContain('data-value="emp-123"')
   })
 
@@ -354,7 +365,7 @@ describe("EmployeeDetailPageContent", () => {
     departmentId: "dept-1",
     designationId: "desig-1",
     roleId: "role-employee",
-    managerId: "emp-root",
+    managerId: null,
     directReportCount: 0,
     isActiveManager: false,
     isRootAccount: false,
