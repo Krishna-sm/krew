@@ -24,6 +24,7 @@ const validEmployee: CreateEmployeeInput = {
   departmentId: "00000000-0000-4000-8000-000000000001",
   designationId: "00000000-0000-4000-9000-000000000001",
   roleId: "00000000-0000-4000-8000-000000000004",
+  managerId: "00000000-0000-4000-8000-000000000000",
 }
 
 describe("createEmployeeSchema", () => {
@@ -82,6 +83,9 @@ describe("createEmployeeSchema", () => {
     ],
     ["missing roleId", { ...validEmployee, roleId: undefined }],
     ["invalid roleId uuid", { ...validEmployee, roleId: "not-a-uuid" }],
+    ["missing managerId", { ...validEmployee, managerId: undefined }],
+    ["null managerId", { ...validEmployee, managerId: null }],
+    ["invalid managerId uuid", { ...validEmployee, managerId: "not-a-uuid" }],
     ["invalid image URL", { ...validEmployee, image: "not-a-url" }],
     [
       "image URL exceeding 2048 chars",
@@ -105,6 +109,10 @@ describe("employeeResponseSchema", () => {
     roleId: "00000000-0000-4000-8000-000000000004",
     departmentId: "00000000-0000-4000-8000-000000000001",
     designationId: "00000000-0000-4000-9000-000000000001",
+    managerId: "00000000-0000-4000-8000-000000000000",
+    directReportCount: 0,
+    isActiveManager: false,
+    isRootAccount: false,
     createdAt: new Date().toISOString(),
     updatedAt: null,
     archivedAt: null,
@@ -150,11 +158,16 @@ describe("updateEmployeeSchema", () => {
     }
   })
 
-  it("rejects invalid partial field", () => {
-    const parsed = updateEmployeeSchema.safeParse({
-      email: "not-an-email",
-    })
-    expect(parsed.success).toBe(false)
+  it("rejects invalid partial field or null managerId", () => {
+    expect(
+      updateEmployeeSchema.safeParse({ email: "not-an-email" }).success
+    ).toBe(false)
+    expect(updateEmployeeSchema.safeParse({ managerId: null }).success).toBe(
+      false
+    )
+    expect(
+      updateEmployeeSchema.safeParse({ managerId: "not-a-uuid" }).success
+    ).toBe(false)
   })
 })
 
@@ -248,6 +261,10 @@ describe("employeeSummaryResponseSchema", () => {
       department: null,
       designation: null,
       role: "employee",
+      managerId: "00000000-0000-4000-8000-000000000000",
+      directReportCount: 0,
+      isActiveManager: false,
+      isRootAccount: false,
       status: "active",
       createdAt: new Date().toISOString(),
       archivedAt: null,
@@ -269,6 +286,10 @@ describe("employeeListResponseSchema", () => {
           department: "Engineering",
           designation: "Software Engineer",
           role: "employee",
+          managerId: "00000000-0000-4000-8000-000000000000",
+          directReportCount: 2,
+          isActiveManager: true,
+          isRootAccount: false,
           status: "active",
           createdAt: new Date().toISOString(),
           archivedAt: null,
