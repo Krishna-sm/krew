@@ -38,7 +38,7 @@ export function toHolidayCode(name: string, year: number): string {
 }
 
 export const workCalendarPolicySchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   name: z.string().trim().min(2).max(100),
   weeklyOffDays: z.array(dayOfWeekSchema),
   alternateSaturdaysOff: z.array(weekdayOccurrenceSchema),
@@ -67,7 +67,7 @@ export type UpdateWorkCalendarPolicyOutput = z.output<
 >
 
 export const holidayCalendarSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   name: z.string(),
   year: z.number().int(),
   countryCode: z.string(),
@@ -108,7 +108,7 @@ export type CreateHolidayCalendarOutput = z.output<
 >
 
 export const holidayCalendarIdParamSchema = z.object({
-  id: z.string().uuid("Invalid calendar ID"),
+  id: z.uuid("Invalid calendar ID"),
 })
 
 export const listHolidayCalendarsQuerySchema = z.object({
@@ -120,12 +120,12 @@ export type ListHolidayCalendarsQuery = z.output<
 >
 
 export const cloneHolidaysParamSchema = z.object({
-  id: z.string().uuid("Invalid calendar ID"),
+  id: z.uuid("Invalid calendar ID"),
   sourceYear: z.coerce.number().int().min(2020).max(2100),
 })
 
 export const cloneHolidaysResponseSchema = z.object({
-  targetCalendarId: z.string().uuid(),
+  targetCalendarId: z.uuid(),
   sourceYear: z.number().int(),
   targetYear: z.number().int(),
   createdCount: z.number().int().min(0),
@@ -135,7 +135,7 @@ export const cloneHolidaysResponseSchema = z.object({
 export type CloneHolidaysResponse = z.infer<typeof cloneHolidaysResponseSchema>
 
 export const createHolidaySchema = z.object({
-  calendarId: z.string().uuid("Invalid calendar ID"),
+  calendarId: z.uuid("Invalid calendar ID"),
   name: z.string().trim().min(2).max(150),
   code: z
     .string()
@@ -171,7 +171,7 @@ export type UpdateHolidayInput = z.input<typeof updateHolidaySchema>
 export type UpdateHolidayOutput = z.output<typeof updateHolidaySchema>
 
 export const holidayIdParamSchema = z.object({
-  id: z.string().uuid("Invalid holiday ID"),
+  id: z.uuid("Invalid holiday ID"),
 })
 
 export const listHolidaysQuerySchema = z.object({
@@ -184,8 +184,8 @@ export const listHolidaysQuerySchema = z.object({
 export type ListHolidaysQuery = z.output<typeof listHolidaysQuerySchema>
 
 export const holidayResponseSchema = z.object({
-  id: z.string().uuid(),
-  calendarId: z.string().uuid(),
+  id: z.uuid(),
+  calendarId: z.uuid(),
   name: z.string(),
   code: z.string(),
   date: isoDateSchema,
@@ -205,7 +205,7 @@ export type HolidayResponse = z.infer<typeof holidayResponseSchema>
 
 export const deleteHolidayResponseSchema = z.object({
   success: z.literal(true),
-  holidayId: z.string().uuid(),
+  holidayId: z.uuid(),
 })
 
 export type DeleteHolidayResponse = z.infer<typeof deleteHolidayResponseSchema>
@@ -235,7 +235,7 @@ export type RestrictedHolidayPoolResponse = z.infer<
 >
 
 export const selectRestrictedHolidaySchema = z.object({
-  holidayId: z.string().uuid("Invalid holiday ID"),
+  holidayId: z.uuid("Invalid holiday ID"),
 })
 
 export type SelectRestrictedHolidayInput = z.input<
@@ -246,12 +246,12 @@ export type SelectRestrictedHolidayOutput = z.output<
 >
 
 export const restrictedHolidayParamSchema = z.object({
-  holidayId: z.string().uuid("Invalid holiday ID"),
+  holidayId: z.uuid("Invalid holiday ID"),
 })
 
 export const restrictedHolidaySelectionResponseSchema = z.object({
   success: z.literal(true),
-  holidayId: z.string().uuid(),
+  holidayId: z.uuid(),
   year: z.number().int(),
   usedCount: z.number().int().min(0),
   quota: z.number().int().min(0),
