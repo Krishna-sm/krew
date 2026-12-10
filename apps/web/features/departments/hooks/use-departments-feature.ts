@@ -6,6 +6,7 @@ import type {
   DepartmentSummaryResponse,
   UpdateDepartmentInput,
 } from "@krew/contracts-department"
+import { isAbortError } from "@krew/infra/api-error"
 import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
 import { useT } from "@krew/locals/client"
 import { toast } from "@krew/ui/components/toast"
@@ -156,8 +157,10 @@ export function useDepartmentsFeature(
       setIsCreateOpen(false)
       toast.success(t("department.toast.created"))
     } catch (err: unknown) {
-      const apiErr = err as { message?: string }
-      toast.error(apiErr.message || t("department.toast.createFailed"))
+      if (!isAbortError(err)) {
+        const apiErr = err as { message?: string }
+        toast.error(apiErr.message || t("department.toast.createFailed"))
+      }
       throw err
     }
   }
@@ -168,8 +171,10 @@ export function useDepartmentsFeature(
       setEditingDepartment(null)
       toast.success(t("department.toast.updated"))
     } catch (err: unknown) {
-      const apiErr = err as { message?: string }
-      toast.error(apiErr.message || t("department.toast.updateFailed"))
+      if (!isAbortError(err)) {
+        const apiErr = err as { message?: string }
+        toast.error(apiErr.message || t("department.toast.updateFailed"))
+      }
       throw err
     }
   }
@@ -180,8 +185,10 @@ export function useDepartmentsFeature(
       setArchivingDepartment(null)
       toast.success(t("department.toast.archived"))
     } catch (err: unknown) {
-      const apiErr = err as { message?: string }
-      toast.error(apiErr.message || t("department.toast.archiveFailed"))
+      if (!isAbortError(err)) {
+        const apiErr = err as { message?: string }
+        toast.error(apiErr.message || t("department.toast.archiveFailed"))
+      }
       throw err
     }
   }
@@ -191,6 +198,7 @@ export function useDepartmentsFeature(
       await unarchiveMutation.mutateAsync(id)
       toast.success(t("department.toast.unarchived"))
     } catch (err: unknown) {
+      if (isAbortError(err)) return
       const apiErr = err as { message?: string }
       toast.error(apiErr.message || t("department.toast.unarchiveFailed"))
     }
@@ -205,8 +213,10 @@ export function useDepartmentsFeature(
       setTransferDepartment(null)
       toast.success(t("department.toast.transferred"))
     } catch (err: unknown) {
-      const apiErr = err as { message?: string }
-      toast.error(apiErr.message || t("department.toast.transferFailed"))
+      if (!isAbortError(err)) {
+        const apiErr = err as { message?: string }
+        toast.error(apiErr.message || t("department.toast.transferFailed"))
+      }
       throw err
     }
   }
@@ -216,8 +226,10 @@ export function useDepartmentsFeature(
       await deleteMutation.mutateAsync(id)
       toast.success(t("department.toast.deleted"))
     } catch (err: unknown) {
-      const apiErr = err as { message?: string }
-      toast.error(apiErr.message || t("department.toast.deleteFailed"))
+      if (!isAbortError(err)) {
+        const apiErr = err as { message?: string }
+        toast.error(apiErr.message || t("department.toast.deleteFailed"))
+      }
       throw err
     }
   }

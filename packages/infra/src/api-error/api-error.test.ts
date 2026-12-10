@@ -2,11 +2,19 @@ import { describe, expect, it, vi } from "vitest"
 
 import {
   ApiError,
+  apiResponse,
   applyApiFormError,
   cleanAction,
+  composeAbortSignals,
+  createFetchWithTimeout,
   getErrorMessage,
+  isAbortError,
   isApiError,
+  isTimeoutError,
   networkError,
+  RequestTimeoutError,
+  rpcInitOptions,
+  timeoutError,
   toApiError,
 } from "./index"
 
@@ -199,6 +207,169 @@ describe("api-error utilities (@krew/infra)", () => {
       expect(setError).not.toHaveBeenCalled()
       expect(setServerError).toHaveBeenCalledWith("Database connection failed")
       expect(onServerError).toHaveBeenCalledWith("Database connection failed")
+    })
+
+    it("does not surface server errors or toasts for aborted requests", () => {
+      const setError = vi.fn()
+      const setServerError = vi.fn()
+      const onServerError = vi.fn()
+
+      const abortErr = new Error("The operation was aborted")
+      abortErr.name = "AbortError"
+
+      const result = applyApiFormError(abortErr, {
+        setError,
+        setServerError,
+        onServerError,
+        action: "save department",
+      })
+
+      expect(result.kind).toBe("aborted")
+      expect(setError).not.toHaveBeenCalled()
+      expect(setServerError).not.toHaveBeenCalled()
+      expect(onServerError).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("abort and timeout utilities", () => {
+    it("identifies abort and timeout errors across representations", () => {
+      const abortErr = new Error("Aborted")
+      abortErr.name = "AbortError"
+      const timeoutErr = new RequestTimeoutError()
+
+      expect(isAbortError(abortErr)).toBe(true)
+      expect(isAbortError({ name: "AbortError" })).toBe(true)
+      expect(isAbortError(toApiError(abortErr))).toBe(true)
+      expect(isAbortError(timeoutErr)).toBe(false)
+
+      expect(isTimeoutError(timeoutErr)).toBe(true)
+      expect(isTimeoutError(toApiError(timeoutErr, "load roles"))).toBe(true)
+      expect(isTimeoutError(abortErr)).toBe(false)
+
+      const mappedTimeout = toApiError(timeoutErr, "load roles")
+      expect(mappedTimeout.kind).toBe("network")
+      expect(mappedTimeout.status).toBe(408)
+      expect(mappedTimeout.code).toBe("TIMEOUT")
+      expect(mappedTimeout.message).toContain("timed out")
+      expect(timeoutError("load roles").code).toBe("TIMEOUT")
+    })
+
+    it("builds rpcInitOptions only when signal is present", () => {
+      expect(rpcInitOptions()).toEqual([])
+      expect(rpcInitOptions({})).toEqual([])
+      const controller = new AbortController()
+      expect(rpcInitOptions({ signal: controller.signal })).toEqual([
+        { init: { signal: controller.signal } },
+      ])
+    })
+
+    it("composes signals with AbortSignal.any and fallback listeners", () => {
+      const c1 = new AbortController()
+      const c2 = new AbortController()
+
+      const empty = composeAbortSignals(undefined, undefined)
+      expect(empty.signal).toBeUndefined()
+
+      const single = composeAbortSignals(c1.signal, undefined)
+      expect(single.signal).toBe(c1.signal)
+
+      const originalAny = (AbortSignal as unknown as { any?: unknown }).any
+      try {
+        ;(AbortSignal as unknown as { any?: unknown }).any = undefined
+
+        const { signal, cleanup } = composeAbortSignals(c1.signal, c2.signal)
+        expect(signal).toBeDefined()
+        expect(signal?.aborted).toBe(false)
+
+        c2.abort("cancelled-2")
+        expect(signal?.aborted).toBe(true)
+        cleanup()
+
+        const already = new AbortController()
+        already.abort("already")
+        const c3 = new AbortController()
+        const preAborted = composeAbortSignals(already.signal, c3.signal)
+        expect(preAborted.signal?.aborted).toBe(true)
+        preAborted.cleanup()
+      } finally {
+        ;(AbortSignal as unknown as { any?: unknown }).any = originalAny
+      }
+    })
+
+    it("createFetchWithTimeout aborts hung requests as TimeoutError and preserves caller AbortError", async () => {
+      vi.useFakeTimers()
+      try {
+        const baseFetch = vi.fn(
+          (_input: RequestInfo | URL, init?: RequestInit) =>
+            new Promise<Response>((_resolve, reject) => {
+              init?.signal?.addEventListener(
+                "abort",
+                () => {
+                  const err = new Error("Aborted")
+                  err.name = "AbortError"
+                  reject(err)
+                },
+                { once: true }
+              )
+            })
+        ) as unknown as typeof fetch
+
+        const timedFetch = createFetchWithTimeout({
+          fetch: baseFetch,
+          timeoutMs: 100,
+        })
+
+        const timeoutPromise = timedFetch("http://localhost/test")
+        const timeoutAssertion =
+          expect(timeoutPromise).rejects.toThrow(RequestTimeoutError)
+        await vi.advanceTimersByTimeAsync(100)
+        await timeoutAssertion
+
+        const externalController = new AbortController()
+        const abortPromise = timedFetch("http://localhost/test", {
+          signal: externalController.signal,
+        })
+        externalController.abort()
+        await expect(abortPromise).rejects.toMatchObject({ name: "AbortError" })
+
+        const customReasonFetch = vi.fn(
+          (_input: RequestInfo | URL, init?: RequestInit) =>
+            Promise.reject(init?.signal?.reason)
+        ) as unknown as typeof fetch
+        const customTimedFetch = createFetchWithTimeout({
+          fetch: customReasonFetch,
+          timeoutMs: 100,
+        })
+        const preAborted = new AbortController()
+        preAborted.abort("user-cancelled")
+        await expect(
+          customTimedFetch("http://localhost/test", {
+            signal: preAborted.signal,
+          })
+        ).rejects.toMatchObject({ name: "AbortError" })
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it("apiResponse normalizes rejected AbortError and TimeoutError", async () => {
+      const abortErr = new Error("Aborted")
+      abortErr.name = "AbortError"
+      await expect(
+        apiResponse(Promise.reject(abortErr), "load items")
+      ).rejects.toMatchObject({
+        kind: "aborted",
+        code: "ABORTED",
+        name: "AbortError",
+      })
+
+      await expect(
+        apiResponse(Promise.reject(new RequestTimeoutError()), "load items")
+      ).rejects.toMatchObject({
+        kind: "network",
+        status: 408,
+        code: "TIMEOUT",
+      })
     })
   })
 })

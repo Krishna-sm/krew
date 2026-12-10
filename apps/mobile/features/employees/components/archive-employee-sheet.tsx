@@ -1,3 +1,4 @@
+import { isAbortError } from "@krew/infra/api-error"
 import { useT } from "@krew/locals/client"
 import { Alert } from "@krew/ui-native/components/alert"
 import { BottomSheet } from "@krew/ui-native/components/bottom-sheet"
@@ -94,6 +95,7 @@ export function ArchiveEmployeeSheet({
       handleClose(false)
       onSuccess?.()
     } catch (err: unknown) {
+      if (isAbortError(err)) return
       const apiErr = err as { code?: string; message?: string }
       let message = apiErr?.message || t("employee.notifications.archiveFailed")
       if (apiErr?.code === "CANNOT_ARCHIVE_SELF") {

@@ -26,18 +26,24 @@ export const departmentKeys = {
 export function useDepartmentsQuery(filters?: Partial<ListDepartmentsQuery>) {
   return useQuery({
     queryKey: departmentKeys.list(filters),
-    queryFn: () => departmentApi.listDepartments(filters),
+    queryFn: ({ signal }) => departmentApi.listDepartments(filters, { signal }),
   })
 }
 
 export function useDepartmentQuery(id: string, enabled = true) {
   return useQuery({
     queryKey: departmentKeys.detail(id),
-    queryFn: () => departmentApi.getDepartment(id),
+    queryFn: ({ signal }) => departmentApi.getDepartment(id, { signal }),
     enabled: Boolean(id) && enabled,
     retry: (failureCount, error) => {
       const apiErr = toApiError(error)
-      if (apiErr.kind === "not_found" || apiErr.status === 404) return false
+      if (
+        apiErr.kind === "aborted" ||
+        apiErr.kind === "not_found" ||
+        apiErr.status === 404
+      ) {
+        return false
+      }
       return failureCount < 1
     },
   })
@@ -46,11 +52,18 @@ export function useDepartmentQuery(id: string, enabled = true) {
 export function useDepartmentBySlugQuery(slug: string, enabled = true) {
   return useQuery({
     queryKey: departmentKeys.bySlug(slug),
-    queryFn: () => departmentApi.getDepartmentBySlug(slug),
+    queryFn: ({ signal }) =>
+      departmentApi.getDepartmentBySlug(slug, { signal }),
     enabled: Boolean(slug) && enabled,
     retry: (failureCount, error) => {
       const apiErr = toApiError(error)
-      if (apiErr.kind === "not_found" || apiErr.status === 404) return false
+      if (
+        apiErr.kind === "aborted" ||
+        apiErr.kind === "not_found" ||
+        apiErr.status === 404
+      ) {
+        return false
+      }
       return failureCount < 1
     },
   })
@@ -59,7 +72,7 @@ export function useDepartmentBySlugQuery(slug: string, enabled = true) {
 export function useDepartmentMembersQuery(id: string, enabled = true) {
   return useQuery({
     queryKey: departmentKeys.members(id),
-    queryFn: () => departmentApi.getDepartmentMembers(id),
+    queryFn: ({ signal }) => departmentApi.getDepartmentMembers(id, { signal }),
     enabled: Boolean(id) && enabled,
   })
 }
@@ -67,7 +80,8 @@ export function useDepartmentMembersQuery(id: string, enabled = true) {
 export function useDepartmentDesignationsQuery(id?: string, enabled = true) {
   return useQuery({
     queryKey: departmentKeys.designations(id ?? ""),
-    queryFn: () => departmentApi.getDepartmentDesignations(id!),
+    queryFn: ({ signal }) =>
+      departmentApi.getDepartmentDesignations(id!, { signal }),
     enabled: Boolean(id) && enabled,
   })
 }

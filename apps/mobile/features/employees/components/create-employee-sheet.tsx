@@ -123,13 +123,16 @@ export function CreateEmployeeSheet({
   React.useEffect(() => {
     if (!open || !isPhoneValid) return
 
-    let cancelled = false
+    const controller = new AbortController()
     const timer = setTimeout(async () => {
       try {
-        const res = await employeeApi.checkAvailability({
-          phoneNumber: currentE164,
-        })
-        if (cancelled) return
+        const res = await employeeApi.checkAvailability(
+          {
+            phoneNumber: currentE164,
+          },
+          { signal: controller.signal }
+        )
+        if (controller.signal.aborted) return
         if (!res.phoneAvailable) {
           setError("phoneNumber", {
             message: t("employee.create.phoneTaken"),
@@ -141,7 +144,7 @@ export function CreateEmployeeSheet({
     }, 350)
 
     return () => {
-      cancelled = true
+      controller.abort()
       clearTimeout(timer)
     }
   }, [clearErrors, currentE164, isPhoneValid, open, setError, t])
@@ -155,13 +158,16 @@ export function CreateEmployeeSheet({
   React.useEffect(() => {
     if (!open || !isEmailValid) return
 
-    let cancelled = false
+    const controller = new AbortController()
     const timer = setTimeout(async () => {
       try {
-        const res = await employeeApi.checkAvailability({
-          email: trimmedEmail.toLowerCase(),
-        })
-        if (cancelled) return
+        const res = await employeeApi.checkAvailability(
+          {
+            email: trimmedEmail.toLowerCase(),
+          },
+          { signal: controller.signal }
+        )
+        if (controller.signal.aborted) return
         if (!res.emailAvailable) {
           setError("email", {
             message: t("employee.create.emailTaken"),
@@ -173,7 +179,7 @@ export function CreateEmployeeSheet({
     }, 350)
 
     return () => {
-      cancelled = true
+      controller.abort()
       clearTimeout(timer)
     }
   }, [clearErrors, isEmailValid, open, setError, t, trimmedEmail])

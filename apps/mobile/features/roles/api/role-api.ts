@@ -1,4 +1,10 @@
-import { apiClient, apiResponse, type ApiClient } from "@/lib/api-client"
+import {
+  apiClient,
+  apiResponse,
+  rpcInitOptions,
+  type ApiClient,
+  type ApiRequestOptions,
+} from "@/lib/api-client"
 
 import type {
   CreateRoleInput,
@@ -12,62 +18,94 @@ import type {
 
 export function createRoleApi(client: ApiClient = apiClient) {
   return {
-    async listRoles(): Promise<RoleSummaryResponse[]> {
+    async listRoles(
+      options?: ApiRequestOptions
+    ): Promise<RoleSummaryResponse[]> {
       return apiResponse<RoleSummaryResponse[]>(
-        client.api.roles.$get(),
+        options?.signal
+          ? client.api.roles.$get(undefined, {
+              init: { signal: options.signal },
+            })
+          : client.api.roles.$get(),
         "fetch roles"
       )
     },
 
-    async createRole(input: CreateRoleInput): Promise<RoleResponse> {
+    async createRole(
+      input: CreateRoleInput,
+      options?: ApiRequestOptions
+    ): Promise<RoleResponse> {
       return apiResponse<RoleResponse>(
-        client.api.roles.$post({
-          json: input,
-        }),
+        client.api.roles.$post(
+          {
+            json: input,
+          },
+          ...rpcInitOptions(options)
+        ),
         "create role"
       )
     },
 
     async updateRole(
       id: string,
-      input: UpdateRoleInput
+      input: UpdateRoleInput,
+      options?: ApiRequestOptions
     ): Promise<RoleResponse> {
       return apiResponse<RoleResponse>(
-        client.api.roles[":id"].$patch({
-          param: { id },
-          json: input,
-        }),
+        client.api.roles[":id"].$patch(
+          {
+            param: { id },
+            json: input,
+          },
+          ...rpcInitOptions(options)
+        ),
         "update role"
       )
     },
 
-    async deleteRole(id: string): Promise<DeleteRoleResponse> {
+    async deleteRole(
+      id: string,
+      options?: ApiRequestOptions
+    ): Promise<DeleteRoleResponse> {
       return apiResponse<DeleteRoleResponse>(
-        client.api.roles[":id"].$delete({
-          param: { id },
-        }),
+        client.api.roles[":id"].$delete(
+          {
+            param: { id },
+          },
+          ...rpcInitOptions(options)
+        ),
         "delete role"
       )
     },
 
-    async getRolePolicies(id: string): Promise<RolePolicies> {
+    async getRolePolicies(
+      id: string,
+      options?: ApiRequestOptions
+    ): Promise<RolePolicies> {
       return apiResponse<RolePolicies>(
-        client.api.roles[":id"].policies.$get({
-          param: { id },
-        }),
+        client.api.roles[":id"].policies.$get(
+          {
+            param: { id },
+          },
+          ...rpcInitOptions(options)
+        ),
         "fetch role policies"
       )
     },
 
     async updateRolePolicies(
       id: string,
-      rules: RuleSet
+      rules: RuleSet,
+      options?: ApiRequestOptions
     ): Promise<RolePolicies> {
       return apiResponse<RolePolicies>(
-        client.api.roles[":id"].policies.$put({
-          param: { id },
-          json: { rules },
-        }),
+        client.api.roles[":id"].policies.$put(
+          {
+            param: { id },
+            json: { rules },
+          },
+          ...rpcInitOptions(options)
+        ),
         "update role policies"
       )
     },

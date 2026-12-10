@@ -213,14 +213,17 @@ export function EmployeeForm({
   React.useEffect(() => {
     if (!isPhoneValid) return
 
-    let cancelled = false
+    const controller = new AbortController()
     const timer = setTimeout(async () => {
       try {
-        const res = await employeeApi.checkAvailability({
-          phoneNumber: currentE164,
-          excludeUserId: defaultValues?.id,
-        })
-        if (cancelled) return
+        const res = await employeeApi.checkAvailability(
+          {
+            phoneNumber: currentE164,
+            excludeUserId: defaultValues?.id,
+          },
+          { signal: controller.signal }
+        )
+        if (controller.signal.aborted) return
         setPhoneAvailable(res.phoneAvailable)
         if (!res.phoneAvailable) {
           setError("phoneNumber", {
@@ -230,12 +233,12 @@ export function EmployeeForm({
           clearErrors("phoneNumber")
         }
       } catch {
-        // network error ignored
+        // network or abort error ignored
       }
     }, 350)
 
     return () => {
-      cancelled = true
+      controller.abort()
       clearTimeout(timer)
     }
   }, [
@@ -257,14 +260,17 @@ export function EmployeeForm({
   React.useEffect(() => {
     if (!isEmailValid) return
 
-    let cancelled = false
+    const controller = new AbortController()
     const timer = setTimeout(async () => {
       try {
-        const res = await employeeApi.checkAvailability({
-          email: trimmedEmail.toLowerCase(),
-          excludeUserId: defaultValues?.id,
-        })
-        if (cancelled) return
+        const res = await employeeApi.checkAvailability(
+          {
+            email: trimmedEmail.toLowerCase(),
+            excludeUserId: defaultValues?.id,
+          },
+          { signal: controller.signal }
+        )
+        if (controller.signal.aborted) return
         setEmailAvailable(res.emailAvailable)
         if (!res.emailAvailable) {
           setError("email", {
@@ -274,12 +280,12 @@ export function EmployeeForm({
           clearErrors("email")
         }
       } catch {
-        // network error ignored
+        // network or abort error ignored
       }
     }, 350)
 
     return () => {
-      cancelled = true
+      controller.abort()
       clearTimeout(timer)
     }
   }, [

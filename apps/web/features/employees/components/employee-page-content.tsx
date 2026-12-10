@@ -1,6 +1,7 @@
 "use client"
 
 import type { EmployeeSummaryResponse } from "@krew/contracts-employee"
+import { isAbortError } from "@krew/infra/api-error"
 import { DEFAULT_PAGE_SIZE } from "@krew/infra/pagination"
 import { useT } from "@krew/locals/client"
 import { toast } from "@krew/ui/components/toast"
@@ -154,8 +155,10 @@ export function EmployeePageContent() {
         })
       )
     } catch (err: unknown) {
-      const apiErr = err as { code?: string; message?: string }
-      toast.error(apiErr.message || t("employee.notifications.archiveFailed"))
+      if (!isAbortError(err)) {
+        const apiErr = err as { code?: string; message?: string }
+        toast.error(apiErr.message || t("employee.notifications.archiveFailed"))
+      }
       throw err
     }
   }
@@ -169,6 +172,7 @@ export function EmployeePageContent() {
         })
       )
     } catch (err: unknown) {
+      if (isAbortError(err)) return
       const apiErr = err as { code?: string; message?: string }
       toast.error(apiErr.message || t("employee.notifications.restoreFailed"))
     }
@@ -184,13 +188,15 @@ export function EmployeePageContent() {
       )
       setDeletingEmployee(null)
     } catch (err: unknown) {
-      const apiErr = err as { code?: string; message?: string }
-      toast.error(
-        apiErr.message ||
-          t("employee.notifications.deleteFailed", {
-            name: deletingEmployee?.name ?? "",
-          })
-      )
+      if (!isAbortError(err)) {
+        const apiErr = err as { code?: string; message?: string }
+        toast.error(
+          apiErr.message ||
+            t("employee.notifications.deleteFailed", {
+              name: deletingEmployee?.name ?? "",
+            })
+        )
+      }
       throw err
     }
   }

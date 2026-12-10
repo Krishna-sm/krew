@@ -13,137 +13,200 @@ import type {
 import type { ResolvedDaySchedule } from "@krew/contracts-shift"
 import type { YearMonthString } from "@krew/infra/date"
 
-import { apiClient, apiResponse } from "@/lib/api-client"
+import {
+  apiClient,
+  apiResponse,
+  rpcInitOptions,
+  type ApiClient,
+  type ApiRequestOptions,
+} from "@/lib/api-client"
 
-export const holidayApi = {
-  async getUpcomingHolidays(limit = 5): Promise<UpcomingHoliday[]> {
-    return apiResponse<UpcomingHoliday[]>(
-      apiClient.api.holidays.upcoming.$get({
-        query: { limit: String(limit) },
-      }),
-      "fetch upcoming holidays"
-    )
-  },
+export function createHolidayApi(client: ApiClient = apiClient) {
+  return {
+    async getUpcomingHolidays(
+      limit = 5,
+      options?: ApiRequestOptions
+    ): Promise<UpcomingHoliday[]> {
+      return apiResponse<UpcomingHoliday[]>(
+        client.api.holidays.upcoming.$get(
+          {
+            query: { limit: String(limit) },
+          },
+          ...rpcInitOptions(options)
+        ),
+        "fetch upcoming holidays"
+      )
+    },
 
-  async listCalendars(year?: number): Promise<HolidayCalendar[]> {
-    return apiResponse<HolidayCalendar[]>(
-      apiClient.api["holiday-calendars"].$get({
-        query: {
-          year: year !== undefined ? String(year) : undefined,
-        },
-      }),
-      "fetch holiday calendars"
-    )
-  },
+    async listCalendars(
+      year?: number,
+      options?: ApiRequestOptions
+    ): Promise<HolidayCalendar[]> {
+      return apiResponse<HolidayCalendar[]>(
+        client.api["holiday-calendars"].$get(
+          {
+            query: {
+              year: year !== undefined ? String(year) : undefined,
+            },
+          },
+          ...rpcInitOptions(options)
+        ),
+        "fetch holiday calendars"
+      )
+    },
 
-  async createCalendar(
-    input: CreateHolidayCalendarInput
-  ): Promise<HolidayCalendar> {
-    return apiResponse<HolidayCalendar>(
-      apiClient.api["holiday-calendars"].$post({
-        json: input,
-      }),
-      "create holiday calendar"
-    )
-  },
+    async createCalendar(
+      input: CreateHolidayCalendarInput,
+      options?: ApiRequestOptions
+    ): Promise<HolidayCalendar> {
+      return apiResponse<HolidayCalendar>(
+        client.api["holiday-calendars"].$post(
+          {
+            json: input,
+          },
+          ...rpcInitOptions(options)
+        ),
+        "create holiday calendar"
+      )
+    },
 
-  async listHolidaysByCalendar(
-    calendarId: string,
-    query?: Partial<ListHolidaysQuery>
-  ): Promise<HolidayResponse[]> {
-    return apiResponse<HolidayResponse[]>(
-      apiClient.api["holiday-calendars"][":id"].holidays.$get({
-        param: { id: calendarId },
-        query: {
-          year: query?.year !== undefined ? String(query.year) : undefined,
-          category: query?.category || undefined,
-          optionalOnly:
-            query?.optionalOnly !== undefined
-              ? String(query.optionalOnly)
-              : undefined,
-          search: query?.search?.trim() || undefined,
-        },
-      }),
-      "fetch holidays"
-    )
-  },
+    async listHolidaysByCalendar(
+      calendarId: string,
+      query?: Partial<ListHolidaysQuery>,
+      options?: ApiRequestOptions
+    ): Promise<HolidayResponse[]> {
+      return apiResponse<HolidayResponse[]>(
+        client.api["holiday-calendars"][":id"].holidays.$get(
+          {
+            param: { id: calendarId },
+            query: {
+              year: query?.year !== undefined ? String(query.year) : undefined,
+              category: query?.category || undefined,
+              optionalOnly:
+                query?.optionalOnly !== undefined
+                  ? String(query.optionalOnly)
+                  : undefined,
+              search: query?.search?.trim() || undefined,
+            },
+          },
+          ...rpcInitOptions(options)
+        ),
+        "fetch holidays"
+      )
+    },
 
-  async createHoliday(input: CreateHolidayInput): Promise<HolidayResponse> {
-    return apiResponse<HolidayResponse>(
-      apiClient.api.holidays.$post({
-        json: input,
-      }),
-      "create holiday"
-    )
-  },
+    async createHoliday(
+      input: CreateHolidayInput,
+      options?: ApiRequestOptions
+    ): Promise<HolidayResponse> {
+      return apiResponse<HolidayResponse>(
+        client.api.holidays.$post(
+          {
+            json: input,
+          },
+          ...rpcInitOptions(options)
+        ),
+        "create holiday"
+      )
+    },
 
-  async updateHoliday(
-    id: string,
-    input: UpdateHolidayInput
-  ): Promise<HolidayResponse> {
-    return apiResponse<HolidayResponse>(
-      apiClient.api.holidays[":id"].$patch({
-        param: { id },
-        json: input,
-      }),
-      "update holiday"
-    )
-  },
+    async updateHoliday(
+      id: string,
+      input: UpdateHolidayInput,
+      options?: ApiRequestOptions
+    ): Promise<HolidayResponse> {
+      return apiResponse<HolidayResponse>(
+        client.api.holidays[":id"].$patch(
+          {
+            param: { id },
+            json: input,
+          },
+          ...rpcInitOptions(options)
+        ),
+        "update holiday"
+      )
+    },
 
-  async deleteHoliday(id: string): Promise<DeleteHolidayResponse> {
-    return apiResponse<DeleteHolidayResponse>(
-      apiClient.api.holidays[":id"].$delete({
-        param: { id },
-      }),
-      "delete holiday"
-    )
-  },
+    async deleteHoliday(
+      id: string,
+      options?: ApiRequestOptions
+    ): Promise<DeleteHolidayResponse> {
+      return apiResponse<DeleteHolidayResponse>(
+        client.api.holidays[":id"].$delete(
+          {
+            param: { id },
+          },
+          ...rpcInitOptions(options)
+        ),
+        "delete holiday"
+      )
+    },
 
-  async getRestrictedPool(
-    year?: number
-  ): Promise<RestrictedHolidayPoolResponse> {
-    return apiResponse<RestrictedHolidayPoolResponse>(
-      apiClient.api.holidays["restricted-pool"].$get({
-        query: {
-          year: year !== undefined ? String(year) : undefined,
-        },
-      }),
-      "fetch restricted holiday pool"
-    )
-  },
+    async getRestrictedPool(
+      year?: number,
+      options?: ApiRequestOptions
+    ): Promise<RestrictedHolidayPoolResponse> {
+      return apiResponse<RestrictedHolidayPoolResponse>(
+        client.api.holidays["restricted-pool"].$get(
+          {
+            query: {
+              year: year !== undefined ? String(year) : undefined,
+            },
+          },
+          ...rpcInitOptions(options)
+        ),
+        "fetch restricted holiday pool"
+      )
+    },
 
-  async selectRestrictedHoliday(
-    holidayId: string
-  ): Promise<RestrictedHolidaySelectionResponse> {
-    return apiResponse<RestrictedHolidaySelectionResponse>(
-      apiClient.api.holidays["restricted-selection"].$post({
-        json: { holidayId },
-      }),
-      "select restricted holiday"
-    )
-  },
+    async selectRestrictedHoliday(
+      holidayId: string,
+      options?: ApiRequestOptions
+    ): Promise<RestrictedHolidaySelectionResponse> {
+      return apiResponse<RestrictedHolidaySelectionResponse>(
+        client.api.holidays["restricted-selection"].$post(
+          {
+            json: { holidayId },
+          },
+          ...rpcInitOptions(options)
+        ),
+        "select restricted holiday"
+      )
+    },
 
-  async deselectRestrictedHoliday(
-    holidayId: string
-  ): Promise<RestrictedHolidaySelectionResponse> {
-    return apiResponse<RestrictedHolidaySelectionResponse>(
-      apiClient.api.holidays["restricted-selection"][":holidayId"].$delete({
-        param: { holidayId },
-      }),
-      "deselect restricted holiday"
-    )
-  },
+    async deselectRestrictedHoliday(
+      holidayId: string,
+      options?: ApiRequestOptions
+    ): Promise<RestrictedHolidaySelectionResponse> {
+      return apiResponse<RestrictedHolidaySelectionResponse>(
+        client.api.holidays["restricted-selection"][":holidayId"].$delete(
+          {
+            param: { holidayId },
+          },
+          ...rpcInitOptions(options)
+        ),
+        "deselect restricted holiday"
+      )
+    },
 
-  async getEmployeeMonthCalendar(
-    userId: string,
-    month: YearMonthString
-  ): Promise<ResolvedDaySchedule[]> {
-    return apiResponse<ResolvedDaySchedule[]>(
-      apiClient.api.shifts[":id"].calendar.$get({
-        param: { id: userId },
-        query: { month },
-      }),
-      "fetch employee calendar"
-    )
-  },
+    async getEmployeeMonthCalendar(
+      userId: string,
+      month: YearMonthString,
+      options?: ApiRequestOptions
+    ): Promise<ResolvedDaySchedule[]> {
+      return apiResponse<ResolvedDaySchedule[]>(
+        client.api.shifts[":id"].calendar.$get(
+          {
+            param: { id: userId },
+            query: { month },
+          },
+          ...rpcInitOptions(options)
+        ),
+        "fetch employee calendar"
+      )
+    },
+  }
 }
+
+export type HolidayApi = ReturnType<typeof createHolidayApi>
+export const holidayApi = createHolidayApi()

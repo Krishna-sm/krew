@@ -1,4 +1,4 @@
-import { getErrorMessage } from "@krew/infra/api-error"
+import { getErrorMessage, isAbortError } from "@krew/infra/api-error"
 import { useT } from "@krew/locals/client"
 import { toast } from "@krew/ui-native/components/toast"
 import { router } from "expo-router"
@@ -63,12 +63,14 @@ export function useRolesScreen({
         setCreateOpen(false)
         toast.success(t("role.notifications.created", { name: created.name }))
       } catch (err: unknown) {
-        toast.error(
-          getErrorMessage(err, t("role.createModal.errors.nameRequired")),
-          {
-            position: "top",
-          }
-        )
+        if (!isAbortError(err)) {
+          toast.error(
+            getErrorMessage(err, t("role.createModal.errors.nameRequired")),
+            {
+              position: "top",
+            }
+          )
+        }
         throw err
       }
     },
@@ -82,12 +84,14 @@ export function useRolesScreen({
         setEditOpen(false)
         toast.success(t("role.notifications.updated"))
       } catch (err: unknown) {
-        toast.error(
-          getErrorMessage(err, t("role.editModal.errors.nameRequired")),
-          {
-            position: "top",
-          }
-        )
+        if (!isAbortError(err)) {
+          toast.error(
+            getErrorMessage(err, t("role.editModal.errors.nameRequired")),
+            {
+              position: "top",
+            }
+          )
+        }
         throw err
       }
     },
@@ -102,9 +106,11 @@ export function useRolesScreen({
         setSelectedRole(null)
         toast.success(t("role.notifications.deleted"))
       } catch (err: unknown) {
-        toast.error(getErrorMessage(err, t("role.notifications.error")), {
-          position: "top",
-        })
+        if (!isAbortError(err)) {
+          toast.error(getErrorMessage(err, t("role.notifications.error")), {
+            position: "top",
+          })
+        }
         throw err
       }
     },

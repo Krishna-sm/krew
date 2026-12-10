@@ -25,7 +25,7 @@ export function useDesignationsQuery(
   const api = useDesignationApi()
   return useQuery({
     queryKey: designationKeys.list(filters),
-    queryFn: () => api.listDesignations(filters),
+    queryFn: ({ signal }) => api.listDesignations(filters, { signal }),
     enabled,
   })
 }
@@ -34,7 +34,7 @@ export function useDesignationQuery(id: string, enabled = true) {
   const api = useDesignationApi()
   return useQuery({
     queryKey: designationKeys.detail(id),
-    queryFn: () => api.getDesignation(id),
+    queryFn: ({ signal }) => api.getDesignation(id, { signal }),
     enabled: Boolean(id) && enabled,
   })
 }

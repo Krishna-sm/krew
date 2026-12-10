@@ -3,13 +3,25 @@ import type {
   LatestReleaseResponse,
 } from "@krew/contracts-app-release"
 
-import { apiClient, apiResponse, type ApiClient } from "@/lib/api-client"
+import {
+  apiClient,
+  apiResponse,
+  rpcInitOptions,
+  type ApiClient,
+  type ApiRequestOptions,
+} from "@/lib/api-client"
 
 export function createAppReleaseApi(client: ApiClient = apiClient) {
   return {
-    latestRelease(platform: AppPlatform): Promise<LatestReleaseResponse> {
+    latestRelease(
+      platform: AppPlatform,
+      options?: ApiRequestOptions
+    ): Promise<LatestReleaseResponse> {
       return apiResponse<LatestReleaseResponse>(
-        client.api["app-releases"].latest.$get({ query: { platform } }),
+        client.api["app-releases"].latest.$get(
+          { query: { platform } },
+          ...rpcInitOptions(options)
+        ),
         "fetch the latest app release"
       )
     },

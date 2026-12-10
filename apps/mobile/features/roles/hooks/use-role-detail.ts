@@ -7,7 +7,7 @@ import {
   type RuleSet,
   type Scope,
 } from "@krew/contracts-access-control"
-import { getErrorMessage } from "@krew/infra/api-error"
+import { getErrorMessage, isAbortError } from "@krew/infra/api-error"
 import { useT } from "@krew/locals/client"
 import { toast } from "@krew/ui-native/components/toast"
 import { router } from "expo-router"
@@ -151,9 +151,11 @@ export function useRoleDetail({
       setReviewOpen(false)
       toast.success(t("role.notifications.success"))
     } catch (err: unknown) {
-      toast.error(getErrorMessage(err, t("role.notifications.error")), {
-        position: "top",
-      })
+      if (!isAbortError(err)) {
+        toast.error(getErrorMessage(err, t("role.notifications.error")), {
+          position: "top",
+        })
+      }
       throw err
     }
   }, [
@@ -173,12 +175,14 @@ export function useRoleDetail({
         setEditOpen(false)
         toast.success(t("role.notifications.updated"))
       } catch (err: unknown) {
-        toast.error(
-          getErrorMessage(err, t("role.editModal.errors.nameRequired")),
-          {
-            position: "top",
-          }
-        )
+        if (!isAbortError(err)) {
+          toast.error(
+            getErrorMessage(err, t("role.editModal.errors.nameRequired")),
+            {
+              position: "top",
+            }
+          )
+        }
         throw err
       }
     },
@@ -197,9 +201,11 @@ export function useRoleDetail({
           router.replace("/(main)/roles")
         }
       } catch (err: unknown) {
-        toast.error(getErrorMessage(err, t("role.notifications.error")), {
-          position: "top",
-        })
+        if (!isAbortError(err)) {
+          toast.error(getErrorMessage(err, t("role.notifications.error")), {
+            position: "top",
+          })
+        }
         throw err
       }
     },

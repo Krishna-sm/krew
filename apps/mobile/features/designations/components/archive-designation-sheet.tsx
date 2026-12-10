@@ -1,4 +1,5 @@
 import type { DesignationSummaryResponse } from "@krew/contracts-designation"
+import { isAbortError } from "@krew/infra/api-error"
 import { useT } from "@krew/locals/client"
 import { BottomSheet } from "@krew/ui-native/components/bottom-sheet"
 import { Button } from "@krew/ui-native/components/button"
@@ -97,6 +98,7 @@ export function ArchiveDesignationSheet({
       handleClose(false)
       onSuccess?.()
     } catch (err: unknown) {
+      if (isAbortError(err)) return
       const message =
         (err as { message?: string })?.message ||
         t("designation.toast.archiveFailed")

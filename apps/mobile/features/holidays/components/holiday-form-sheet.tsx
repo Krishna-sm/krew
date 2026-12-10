@@ -5,7 +5,7 @@ import {
   type HolidayFormValues,
   type HolidayResponse,
 } from "@krew/contracts-holiday"
-import { toApiError } from "@krew/infra/api-error"
+import { isAbortError, toApiError } from "@krew/infra/api-error"
 import { localToday } from "@krew/infra/date"
 import { createZodResolver } from "@krew/infra/forms"
 import { useT } from "@krew/locals/client"
@@ -126,6 +126,7 @@ export function HolidayFormSheet({
       }
       onOpenChange(false)
     } catch (error) {
+      if (isAbortError(error)) return
       setServerError(toApiError(error).message)
     }
   }

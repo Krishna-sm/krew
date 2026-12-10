@@ -1,5 +1,5 @@
 import type { HolidayResponse } from "@krew/contracts-holiday"
-import { toApiError } from "@krew/infra/api-error"
+import { isAbortError, toApiError } from "@krew/infra/api-error"
 import { formatDisplayDate } from "@krew/infra/date"
 import { useT } from "@krew/locals/client"
 import { Alert } from "@krew/ui-native/components/alert"
@@ -31,6 +31,7 @@ export function DeleteHolidayAlert({
       toast.success(t("holiday.modal.deleted"), { position: "top" })
       onOpenChange(false)
     } catch (error) {
+      if (isAbortError(error)) return
       toast.error(toApiError(error).message, { position: "top" })
     }
   }

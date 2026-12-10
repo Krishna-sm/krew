@@ -1,7 +1,7 @@
 "use client"
 
 import type { HolidayResponse } from "@krew/contracts-holiday"
-import { toApiError } from "@krew/infra/api-error"
+import { isAbortError, toApiError } from "@krew/infra/api-error"
 import { formatDisplayDate, localToday } from "@krew/infra/date"
 import { LocalsProvider, useT } from "@krew/locals/client"
 import { Alert } from "@krew/ui/components/alert"
@@ -105,6 +105,7 @@ function CalendarPageInner() {
       toast.success(t("holiday.modal.deleted"))
       setDeletingHoliday(null)
     } catch (error) {
+      if (isAbortError(error)) return
       toast.error(toApiError(error).message)
     }
   }
@@ -124,6 +125,7 @@ function CalendarPageInner() {
       )
       setCloneAlertOpen(false)
     } catch (error) {
+      if (isAbortError(error)) return
       toast.error(toApiError(error).message)
     }
   }
@@ -142,6 +144,7 @@ function CalendarPageInner() {
       setNewCalendarModalOpen(false)
       toast.success(t("holiday.calendar.calendarCreated"))
     } catch (error) {
+      if (isAbortError(error)) return
       toast.error(toApiError(error).message)
     }
   }

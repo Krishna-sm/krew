@@ -2,7 +2,7 @@ import type { MeResponse } from "@krew/contracts-access-control"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import * as React from "react"
 import { renderToString } from "react-dom/server"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { createAccessControlClient, ME_QUERY_KEY } from "./index"
 
@@ -169,5 +169,24 @@ describe("AccessControlClient (<HasPermission> and usePermissions)", () => {
     expect(hookResult?.rules).toEqual(baseUser.rules)
     expect(hookResult?.hasPermission("departments", "view")).toBe(true)
     expect(hookResult?.hasPermission("departments", "create")).toBe(false)
+  })
+
+  it("forwards AbortSignal from meQuery.queryFn to fetchMe", async () => {
+    const fetchMe = vi.fn().mockResolvedValue(baseUser)
+    const client = createAccessControlClient({ fetchMe })
+    const queryClient = new QueryClient()
+    const controller = new AbortController()
+
+    if (typeof client.meQuery.queryFn !== "function") {
+      throw new Error("Expected meQuery.queryFn to be a function")
+    }
+    await client.meQuery.queryFn({
+      queryKey: ME_QUERY_KEY,
+      signal: controller.signal,
+      meta: undefined,
+      client: queryClient,
+    })
+
+    expect(fetchMe).toHaveBeenCalledWith({ signal: controller.signal })
   })
 })
