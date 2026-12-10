@@ -40,6 +40,11 @@ import {
   useUpdateEmployeeMutation,
 } from "../api/employee-queries"
 import type { EmployeeIdentity } from "../types"
+import {
+  ManagerPickerField,
+  ManagerPickerSheet,
+  useReportingManagerCandidates,
+} from "./manager-picker-sheet"
 
 export interface EditEmployeeSheetProps {
   open: boolean
@@ -51,6 +56,7 @@ export interface EditEmployeeSheetProps {
         departmentId?: string | null
         designationId?: string | null
         roleId?: string
+        managerId?: string | null
         department?: string | null
         designation?: string | null
         role?: string
@@ -78,9 +84,13 @@ export function EditEmployeeSheet({
   const [designationPickerOpen, setDesignationPickerOpen] =
     React.useState(false)
   const [rolePickerOpen, setRolePickerOpen] = React.useState(false)
+  const [managerPickerOpen, setManagerPickerOpen] = React.useState(false)
 
   const departmentsQuery = useDepartmentsQuery({ includeArchived: true })
   const rolesQuery = useRolesQuery()
+  const { candidates: managerCandidates } = useReportingManagerCandidates(
+    employee?.id
+  )
 
   const employeeDetailQuery = useEmployeeQuery(
     employee?.id ?? "",
@@ -107,6 +117,8 @@ export function EditEmployeeSheet({
     employeeDetailQuery.data?.roleId ??
     assignableRoles.find((r) => r.name === employee?.role)?.id ??
     ""
+  const effectiveManagerId =
+    employee?.managerId ?? employeeDetailQuery.data?.managerId ?? ""
 
   const formValues = React.useMemo(() => {
     if (!employee) return undefined
@@ -117,8 +129,15 @@ export function EditEmployeeSheet({
       departmentId: effectiveDepartmentId || undefined,
       designationId: effectiveDesignationId || undefined,
       roleId: effectiveRoleId || undefined,
+      managerId: effectiveManagerId || undefined,
     }
-  }, [employee, effectiveDepartmentId, effectiveDesignationId, effectiveRoleId])
+  }, [
+    employee,
+    effectiveDepartmentId,
+    effectiveDesignationId,
+    effectiveRoleId,
+    effectiveManagerId,
+  ])
 
   const {
     control,
@@ -142,6 +161,7 @@ export function EditEmployeeSheet({
       departmentId: effectiveDepartmentId || undefined,
       designationId: effectiveDesignationId || undefined,
       roleId: effectiveRoleId || undefined,
+      managerId: effectiveManagerId || undefined,
     },
   })
 
@@ -163,6 +183,7 @@ export function EditEmployeeSheet({
   const selectedDepartmentId = useWatch({ control, name: "departmentId" })
   const selectedDesignationId = useWatch({ control, name: "designationId" })
   const selectedRoleId = useWatch({ control, name: "roleId" })
+  const selectedManagerId = useWatch({ control, name: "managerId" })
 
   const designationsQuery = useDepartmentDesignationsQuery(
     selectedDepartmentId,
@@ -183,6 +204,9 @@ export function EditEmployeeSheet({
     (d) => d.id === selectedDesignationId
   )
   const selectedRole = assignableRoles.find((r) => r.id === selectedRoleId)
+  const selectedManager = managerCandidates.find(
+    (m) => m.id === selectedManagerId
+  )
 
   const handleCountryChange = React.useCallback(
     (nextCountry: SupportedCountryCode) => {
@@ -337,6 +361,10 @@ export function EditEmployeeSheet({
           DESIGNATION_NOT_IN_DEPARTMENT: "designationId",
           ROLE_NOT_FOUND: "roleId",
           ROLE_NOT_ASSIGNABLE: "roleId",
+          MANAGER_NOT_FOUND: "managerId",
+          ARCHIVED_MANAGER_NOT_ALLOWED: "managerId",
+          SELF_MANAGER_NOT_ALLOWED: "managerId",
+          CYCLIC_REPORTING_HIERARCHY: "managerId",
         },
       })
       const message = getErrorMessage(err, t("employee.edit.title"))
@@ -615,6 +643,19 @@ export function EditEmployeeSheet({
                 </Field>
               )}
             />
+
+            <Controller
+              control={control}
+              name="managerId"
+              render={() => (
+                <ManagerPickerField
+                  selectedManager={selectedManager}
+                  errorMessage={errors.managerId?.message}
+                  onOpenPicker={() => setManagerPickerOpen(true)}
+                  testID="edit-employee-manager-trigger"
+                />
+              )}
+            />
           </View>
         </BottomSheet.Body>
 
@@ -800,6 +841,22 @@ export function EditEmployeeSheet({
           </View>
         </BottomSheet.Body>
       </BottomSheet>
+
+      <ManagerPickerSheet
+        open={managerPickerOpen}
+        onOpenChange={setManagerPickerOpen}
+        candidates={managerCandidates}
+        selectedManagerId={selectedManagerId}
+        onSelect={(managerId) => {
+          setValue("managerId", managerId, {
+            shouldValidate: true,
+            shouldDirty: true,
+          })
+          clearErrors("managerId")
+          setServerError(null)
+        }}
+        testIDPrefix="edit-employee"
+      />
     </>
   )
 }

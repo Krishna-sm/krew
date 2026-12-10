@@ -39,6 +39,10 @@ import {
 import { rolesQuery } from "@/features/roles/api"
 
 import { useEmployeeApi } from "../api/employee-api"
+import {
+  ManagerSelectField,
+  useReportingManagerCandidates,
+} from "./manager-select-field"
 
 export interface CreateEmployeeModalProps {
   open: boolean
@@ -67,6 +71,8 @@ export function CreateEmployeeModal({
 
   const departmentsQuery = useDepartmentsQuery({ includeArchived: true })
   const rolesDataQuery = useQuery(rolesQuery())
+  const { candidates: managerCandidates, defaultManagerId } =
+    useReportingManagerCandidates()
 
   const activeDepartments = React.useMemo(() => {
     return (departmentsQuery.data ?? []).filter((d) => !d.archivedAt)
@@ -103,6 +109,7 @@ export function CreateEmployeeModal({
       departmentId: "",
       designationId: "",
       roleId: "",
+      managerId: "",
       image: null,
     },
   })
@@ -127,6 +134,12 @@ export function CreateEmployeeModal({
       setValue("roleId", defaultRoleId, { shouldValidate: false })
     }
   }, [defaultRoleId, setValue])
+
+  React.useEffect(() => {
+    if (defaultManagerId && !getValues("managerId")) {
+      setValue("managerId", defaultManagerId, { shouldValidate: false })
+    }
+  }, [defaultManagerId, getValues, setValue])
 
   const currentE164 = nationalNumber.trim()
     ? normalizeToE164(nationalNumber, country)
@@ -251,6 +264,7 @@ export function CreateEmployeeModal({
         departmentId: "",
         designationId: "",
         roleId: defaultRoleId,
+        managerId: defaultManagerId,
         image: null,
       })
     }
@@ -283,6 +297,10 @@ export function CreateEmployeeModal({
           DESIGNATION_NOT_IN_DEPARTMENT: "designationId",
           ROLE_NOT_FOUND: "roleId",
           ROLE_NOT_ASSIGNABLE: "roleId",
+          MANAGER_NOT_FOUND: "managerId",
+          ARCHIVED_MANAGER_NOT_ALLOWED: "managerId",
+          SELF_MANAGER_NOT_ALLOWED: "managerId",
+          CYCLIC_REPORTING_HIERARCHY: "managerId",
         },
       })
     }
@@ -523,6 +541,24 @@ export function CreateEmployeeModal({
                     <Field.Error>{errors.roleId.message}</Field.Error>
                   )}
                 </Field>
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="managerId"
+              render={({ field }) => (
+                <ManagerSelectField
+                  id="employee-manager"
+                  value={field.value}
+                  candidates={managerCandidates}
+                  errorMessage={errors.managerId?.message}
+                  onValueChange={(val) => {
+                    field.onChange(val)
+                    clearErrors("managerId")
+                    setServerError(null)
+                  }}
+                />
               )}
             />
 

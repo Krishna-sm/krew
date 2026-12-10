@@ -38,6 +38,10 @@ import {
 import { rolesQuery } from "@/features/roles/api"
 
 import { useEmployeeApi } from "../api/employee-api"
+import {
+  ManagerSelectField,
+  useReportingManagerCandidates,
+} from "./manager-select-field"
 
 export interface EmployeeFormProps {
   title: string
@@ -117,6 +121,8 @@ export function EmployeeForm({
 
   const departmentsQuery = useDepartmentsQuery({ includeArchived: true })
   const rolesDataQuery = useQuery(rolesQuery())
+  const { candidates: managerCandidates, defaultManagerId } =
+    useReportingManagerCandidates(defaultValues?.id)
 
   const assignableRoles = React.useMemo(() => {
     return (rolesDataQuery.data ?? []).filter((r) => !r.locked)
@@ -151,6 +157,7 @@ export function EmployeeForm({
           departmentId: defaultValues.departmentId ?? "",
           designationId: defaultValues.designationId ?? "",
           roleId: defaultValues.roleId ?? defaultRoleId,
+          managerId: defaultValues.managerId ?? defaultManagerId,
           image: defaultValues.image ?? null,
         }
       : undefined,
@@ -161,6 +168,7 @@ export function EmployeeForm({
       departmentId: defaultValues?.departmentId ?? "",
       designationId: defaultValues?.designationId ?? "",
       roleId: defaultRoleId,
+      managerId: defaultValues?.managerId ?? defaultManagerId,
       image: defaultValues?.image ?? null,
     },
   })
@@ -204,6 +212,15 @@ export function EmployeeForm({
       }))
     }
   }, [defaultRoleId, defaultValues?.roleId, reset])
+
+  React.useEffect(() => {
+    if (!defaultValues?.managerId && defaultManagerId) {
+      reset((prev) => ({
+        ...prev,
+        managerId: prev.managerId || defaultManagerId,
+      }))
+    }
+  }, [defaultManagerId, defaultValues?.managerId, reset])
 
   const currentE164 = nationalNumber.trim()
     ? normalizeToE164(nationalNumber, country)
@@ -347,6 +364,7 @@ export function EmployeeForm({
       departmentId: defaultValues?.departmentId ?? "",
       designationId: defaultValues?.designationId ?? "",
       roleId: defaultValues?.roleId ?? defaultRoleId,
+      managerId: defaultValues?.managerId ?? defaultManagerId,
       image: defaultValues?.image ?? null,
     })
     onCancel?.()
@@ -362,6 +380,7 @@ export function EmployeeForm({
         departmentId: data.departmentId,
         designationId: data.designationId,
         roleId: data.roleId,
+        managerId: data.managerId,
         image:
           data.image &&
           typeof data.image === "string" &&
@@ -383,6 +402,10 @@ export function EmployeeForm({
             DESIGNATION_NOT_IN_DEPARTMENT: "designationId",
             ROLE_NOT_FOUND: "roleId",
             ROLE_NOT_ASSIGNABLE: "roleId",
+            MANAGER_NOT_FOUND: "managerId",
+            ARCHIVED_MANAGER_NOT_ALLOWED: "managerId",
+            SELF_MANAGER_NOT_ALLOWED: "managerId",
+            CYCLIC_REPORTING_HIERARCHY: "managerId",
           },
         })
       } else {
@@ -689,6 +712,26 @@ export function EmployeeForm({
                     <Field.Error>{errors.roleId.message}</Field.Error>
                   )}
                 </Field>
+              )}
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <Controller
+              control={control}
+              name="managerId"
+              render={({ field }) => (
+                <ManagerSelectField
+                  id="form-employee-manager"
+                  value={field.value}
+                  candidates={managerCandidates}
+                  errorMessage={errors.managerId?.message}
+                  onValueChange={(val) => {
+                    field.onChange(val)
+                    clearErrors("managerId")
+                    setServerError(null)
+                  }}
+                />
               )}
             />
           </div>

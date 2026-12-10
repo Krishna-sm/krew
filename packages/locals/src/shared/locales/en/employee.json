@@ -17,7 +17,9 @@
     "status": "Status",
     "actions": "Actions",
     "noDepartment": "No department",
-    "noDesignation": "No designation"
+    "noDesignation": "No designation",
+    "activeManager": "Manager · {{count}}",
+    "leafNode": "Member"
   },
   "actions": {
     "moreOptions": "More options for {{name}}"
@@ -69,6 +71,9 @@
     "designationNotInDepartment": "The selected designation does not belong to this department.",
     "roleLabel": "Role",
     "rolePlaceholder": "Select role",
+    "managerLabel": "Reporting Manager",
+    "managerPlaceholder": "Select employee",
+    "managerSearchPlaceholder": "Search employees",
     "imageLabel": "Profile Picture",
     "imageDropTitle": "Drop an image here, or click to browse",
     "imageDropSubtitle": "PNG, JPG, WEBP, or GIF up to 5MB",
@@ -117,7 +122,10 @@
     "cannotDeleteSelf": "You cannot delete your own account.",
     "cannotDeleteSuperAdmin": "The super admin account cannot be deleted.",
     "alreadyArchived": "This employee is already archived.",
-    "notArchived": "This employee is not archived."
+    "notArchived": "This employee is not archived.",
+    "selfManager": "An employee cannot report to themselves.",
+    "cyclicManager": "Assigning this manager would create a reporting cycle.",
+    "archivedManager": "An archived employee cannot be assigned as a reporting manager."
   },
   "forbidden": {
     "title": "Access Denied",

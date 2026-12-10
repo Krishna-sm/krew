@@ -45,6 +45,7 @@ let archivedDepartmentId: string
 let validDesignationId: string
 let otherDesignationId: string
 let archivedDesignationId: string
+let superAdminId: string
 
 beforeAll(async () => {
   testDb = await createTestDatabase()
@@ -78,6 +79,10 @@ beforeAll(async () => {
 
   anonymous = createClient(app)
   api = createClient(app, cookie)
+
+  const meRes = await api.api.me.$get()
+  expect(meRes.status).toBe(200)
+  superAdminId = ((await meRes.json()) as { id: string }).id
 
   // Seed active and archived departments
   const deptRes = await api.api.departments.$post({
@@ -150,6 +155,7 @@ describe("POST /api/employees", () => {
         departmentId: validDepartmentId,
         designationId: validDesignationId,
         roleId: ROLE_IDS.employee,
+        managerId: superAdminId,
       },
     })
     expect(res.status).toBe(401)
@@ -167,6 +173,7 @@ describe("POST /api/employees", () => {
         departmentId: validDepartmentId,
         designationId: validDesignationId,
         roleId: ROLE_IDS.employee,
+        managerId: superAdminId,
         image: "https://example.com/avatar.jpg",
       },
     })
@@ -179,6 +186,9 @@ describe("POST /api/employees", () => {
     expect(body.departmentId).toBe(validDepartmentId)
     expect(body.designationId).toBe(validDesignationId)
     expect(body.roleId).toBe(ROLE_IDS.employee)
+    expect(body.managerId).toBe(superAdminId)
+    expect(body.directReportCount).toBe(0)
+    expect(body.isActiveManager).toBe(false)
     expect(body.image).toBe("https://example.com/avatar.jpg")
 
     // The created employee can immediately log in with phone OTP
@@ -224,6 +234,7 @@ describe("POST /api/employees", () => {
         departmentId: validDepartmentId,
         designationId: validDesignationId,
         roleId: ROLE_IDS.superAdmin,
+        managerId: superAdminId,
       },
     })
 
@@ -241,6 +252,7 @@ describe("POST /api/employees", () => {
         departmentId: validDepartmentId,
         designationId: validDesignationId,
         roleId: "00000000-0000-4000-8000-999999999999",
+        managerId: superAdminId,
       },
     })
 
@@ -258,6 +270,7 @@ describe("POST /api/employees", () => {
         departmentId: validDepartmentId,
         designationId: otherDesignationId,
         roleId: ROLE_IDS.employee,
+        managerId: superAdminId,
       },
     })
 
@@ -275,6 +288,7 @@ describe("POST /api/employees", () => {
         departmentId: "00000000-0000-4000-8000-999999999999",
         designationId: validDesignationId,
         roleId: ROLE_IDS.employee,
+        managerId: superAdminId,
       },
     })
 
@@ -292,6 +306,7 @@ describe("POST /api/employees", () => {
         departmentId: archivedDepartmentId,
         designationId: validDesignationId,
         roleId: ROLE_IDS.employee,
+        managerId: superAdminId,
       },
     })
 
@@ -309,6 +324,7 @@ describe("POST /api/employees", () => {
         departmentId: validDepartmentId,
         designationId: "00000000-0000-4000-8000-999999999999",
         roleId: ROLE_IDS.employee,
+        managerId: superAdminId,
       },
     })
 
@@ -326,6 +342,7 @@ describe("POST /api/employees", () => {
         departmentId: validDepartmentId,
         designationId: archivedDesignationId,
         roleId: ROLE_IDS.employee,
+        managerId: superAdminId,
       },
     })
 
@@ -344,6 +361,7 @@ describe("POST /api/employees", () => {
         departmentId: validDepartmentId,
         designationId: validDesignationId,
         roleId: ROLE_IDS.employee,
+        managerId: superAdminId,
       },
     })
     expect(firstRes.status).toBe(201)
@@ -356,6 +374,7 @@ describe("POST /api/employees", () => {
         departmentId: validDepartmentId,
         designationId: validDesignationId,
         roleId: ROLE_IDS.employee,
+        managerId: superAdminId,
       },
     })
 
@@ -374,6 +393,7 @@ describe("POST /api/employees", () => {
         departmentId: validDepartmentId,
         designationId: validDesignationId,
         roleId: ROLE_IDS.employee,
+        managerId: superAdminId,
       },
     })
     expect(firstRes.status).toBe(201)
@@ -386,6 +406,7 @@ describe("POST /api/employees", () => {
         departmentId: validDepartmentId,
         designationId: validDesignationId,
         roleId: ROLE_IDS.employee,
+        managerId: superAdminId,
       },
     })
 
@@ -403,6 +424,7 @@ describe("POST /api/employees", () => {
         departmentId: validDepartmentId,
         designationId: validDesignationId,
         roleId: ROLE_IDS.employee,
+        managerId: superAdminId,
         extraProperty: "not-allowed",
       } as unknown as Parameters<typeof api.api.employees.$post>[0]["json"],
     })
@@ -421,6 +443,7 @@ describe("POST /api/employees", () => {
         departmentId: validDepartmentId,
         designationId: validDesignationId,
         roleId: ROLE_IDS.employee,
+        managerId: superAdminId,
       },
     })
     expect(createRes.status).toBe(201)
@@ -453,6 +476,7 @@ describe("POST /api/employees", () => {
         departmentId: validDepartmentId,
         designationId: validDesignationId,
         roleId: ROLE_IDS.employee,
+        managerId: superAdminId,
       },
     })
     expect(createRes.status).toBe(201)
@@ -478,6 +502,7 @@ describe("POST /api/employees", () => {
         departmentId: validDepartmentId,
         designationId: validDesignationId,
         roleId: ROLE_IDS.employee,
+        managerId: superAdminId,
       },
     })
     expect(createRes.status).toBe(201)
@@ -559,6 +584,7 @@ describe("POST /api/employees", () => {
         departmentId: validDepartmentId,
         designationId: validDesignationId,
         roleId: ROLE_IDS.employee,
+        managerId: superAdminId,
       },
     })
     expect(createRes.status).toBe(201)
@@ -639,6 +665,7 @@ describe("POST /api/employees", () => {
           departmentId: validDepartmentId,
           designationId: validDesignationId,
           roleId: ROLE_IDS.employee,
+          managerId: superAdminId,
         },
       })
       expect(createRes.status).toBe(201)
@@ -675,6 +702,137 @@ describe("POST /api/employees", () => {
         param: { id: "00000000-0000-4000-8000-0000000000ff" },
       })
       expect(delRes.status).toBe(404)
+    })
+  })
+
+  describe("reporting tree (managerId & dynamic isActiveManager)", () => {
+    it("rejects missing or null managerId on POST and null managerId on PATCH", async () => {
+      const missingRes = await api.api.employees.$post({
+        json: {
+          name: "Missing Manager",
+          phoneNumber: "+919876543501",
+          email: "missing.mgr@krew.test",
+          departmentId: validDepartmentId,
+          designationId: validDesignationId,
+          roleId: ROLE_IDS.employee,
+        } as unknown as Parameters<typeof api.api.employees.$post>[0]["json"],
+      })
+      expect(missingRes.status).toBe(400)
+
+      const nullRes = await api.api.employees.$post({
+        json: {
+          name: "Null Manager",
+          phoneNumber: "+919876543502",
+          email: "null.mgr@krew.test",
+          departmentId: validDepartmentId,
+          designationId: validDesignationId,
+          roleId: ROLE_IDS.employee,
+          managerId: null,
+        } as unknown as Parameters<typeof api.api.employees.$post>[0]["json"],
+      })
+      expect(nullRes.status).toBe(400)
+    })
+
+    it("dynamically flips isActiveManager based on active child count, blocks cycles/self/archived, and reparents on archive", async () => {
+      const nodeARes = await api.api.employees.$post({
+        json: {
+          name: "Tree Node A",
+          phoneNumber: "+919876543510",
+          email: "tree.a@krew.test",
+          departmentId: validDepartmentId,
+          designationId: validDesignationId,
+          roleId: ROLE_IDS.employee,
+          managerId: superAdminId,
+        },
+      })
+      expect(nodeARes.status).toBe(201)
+      const nodeA = employeeResponseSchema.parse(await nodeARes.json())
+      expect(nodeA.isActiveManager).toBe(false)
+      expect(nodeA.directReportCount).toBe(0)
+
+      const nodeBRes = await api.api.employees.$post({
+        json: {
+          name: "Tree Node B",
+          phoneNumber: "+919876543511",
+          email: "tree.b@krew.test",
+          departmentId: validDepartmentId,
+          designationId: validDesignationId,
+          roleId: ROLE_IDS.employee,
+          managerId: nodeA.id,
+        },
+      })
+      expect(nodeBRes.status).toBe(201)
+      const nodeB = employeeResponseSchema.parse(await nodeBRes.json())
+
+      const refreshedA = employeeResponseSchema.parse(
+        await (
+          await api.api.employees[":id"].$get({ param: { id: nodeA.id } })
+        ).json()
+      )
+      expect(refreshedA.isActiveManager).toBe(true)
+      expect(refreshedA.directReportCount).toBe(1)
+
+      const nodeCRes = await api.api.employees.$post({
+        json: {
+          name: "Tree Node C",
+          phoneNumber: "+919876543512",
+          email: "tree.c@krew.test",
+          departmentId: validDepartmentId,
+          designationId: validDesignationId,
+          roleId: ROLE_IDS.employee,
+          managerId: nodeB.id,
+        },
+      })
+      expect(nodeCRes.status).toBe(201)
+      const nodeC = employeeResponseSchema.parse(await nodeCRes.json())
+
+      const selfRes = await api.api.employees[":id"].$patch({
+        param: { id: nodeA.id },
+        json: { managerId: nodeA.id },
+      })
+      expect(selfRes.status).toBe(400)
+      expect(errorBody.parse(await selfRes.json()).code).toBe(
+        "SELF_MANAGER_NOT_ALLOWED"
+      )
+
+      const cycleRes = await api.api.employees[":id"].$patch({
+        param: { id: nodeA.id },
+        json: { managerId: nodeC.id },
+      })
+      expect(cycleRes.status).toBe(400)
+      expect(errorBody.parse(await cycleRes.json()).code).toBe(
+        "CYCLIC_REPORTING_HIERARCHY"
+      )
+
+      const patchNullRes = await api.api.employees[":id"].$patch({
+        param: { id: nodeB.id },
+        json: { managerId: null } as unknown as Parameters<
+          (typeof api.api.employees)[":id"]["$patch"]
+        >[0]["json"],
+      })
+      expect(patchNullRes.status).toBe(400)
+
+      const archBRes = await api.api.employees[":id"].archive.$post({
+        param: { id: nodeB.id },
+        json: {},
+      })
+      expect(archBRes.status).toBe(200)
+
+      const refreshedC = employeeResponseSchema.parse(
+        await (
+          await api.api.employees[":id"].$get({ param: { id: nodeC.id } })
+        ).json()
+      )
+      expect(refreshedC.managerId).toBe(nodeA.id)
+
+      const archivedMgrRes = await api.api.employees[":id"].$patch({
+        param: { id: nodeC.id },
+        json: { managerId: nodeB.id },
+      })
+      expect(archivedMgrRes.status).toBe(400)
+      expect(errorBody.parse(await archivedMgrRes.json()).code).toBe(
+        "ARCHIVED_MANAGER_NOT_ALLOWED"
+      )
     })
   })
 })

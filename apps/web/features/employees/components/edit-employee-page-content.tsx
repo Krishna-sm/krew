@@ -109,6 +109,7 @@ export function EditEmployeePageContent({
       departmentId: data.departmentId,
       designationId: data.designationId,
       roleId: data.roleId,
+      managerId: data.managerId,
       image: data.image,
     })
     setIsPersonalDirty(false)
@@ -238,6 +239,7 @@ export function EditEmployeePageContent({
                     departmentId: employeeQuery.data.departmentId ?? "",
                     designationId: employeeQuery.data.designationId ?? "",
                     roleId: employeeQuery.data.roleId,
+                    managerId: employeeQuery.data.managerId ?? undefined,
                     image: employeeQuery.data.image ?? null,
                   }}
                   onSubmit={handleUpdate}

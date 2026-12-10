@@ -2,6 +2,8 @@ import { sql } from "drizzle-orm"
 import {
   type AnyPgColumn,
   boolean,
+  check,
+  index,
   pgTable,
   text,
   uniqueIndex,
@@ -40,11 +42,16 @@ export const user = pgTable(
         onDelete: "set null",
       }
     ),
+    managerId: uuid("manager_id").references((): AnyPgColumn => user.id, {
+      onDelete: "set null",
+    }),
     ...commonColumns(),
   },
   (table) => [
     uniqueIndex("user_single_super_admin")
       .on(table.roleId)
       .where(sql`${table.roleId} = ${sql.raw(`'${ROLE_IDS.superAdmin}'`)}`),
+    index("user_manager_id_idx").on(table.managerId),
+    check("user_no_self_manager", sql`${table.managerId} <> ${table.id}`),
   ]
 )

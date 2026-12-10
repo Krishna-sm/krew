@@ -36,6 +36,11 @@ import { useRolesQuery } from "@/features/roles"
 
 import { employeeApi } from "../api/employee-api"
 import { useCreateEmployeeMutation } from "../api/employee-queries"
+import {
+  ManagerPickerField,
+  ManagerPickerSheet,
+  useReportingManagerCandidates,
+} from "./manager-picker-sheet"
 
 export interface CreateEmployeeSheetProps {
   open: boolean
@@ -64,9 +69,12 @@ export function CreateEmployeeSheet({
   const [designationPickerOpen, setDesignationPickerOpen] =
     React.useState(false)
   const [rolePickerOpen, setRolePickerOpen] = React.useState(false)
+  const [managerPickerOpen, setManagerPickerOpen] = React.useState(false)
 
   const departmentsQuery = useDepartmentsQuery({ includeArchived: true })
   const rolesQuery = useRolesQuery()
+  const { candidates: managerCandidates, defaultManagerId } =
+    useReportingManagerCandidates()
 
   const activeDepartments = React.useMemo(() => {
     return (departmentsQuery.data ?? []).filter((d) => !d.archivedAt)
@@ -105,6 +113,7 @@ export function CreateEmployeeSheet({
       departmentId: "",
       designationId: "",
       roleId: defaultRoleId,
+      managerId: defaultManagerId,
       image: null,
     },
   })
@@ -114,6 +123,12 @@ export function CreateEmployeeSheet({
       setValue("roleId", defaultRoleId)
     }
   }, [defaultRoleId, setValue])
+
+  React.useEffect(() => {
+    if (defaultManagerId && !getValues("managerId")) {
+      setValue("managerId", defaultManagerId)
+    }
+  }, [defaultManagerId, getValues, setValue])
 
   const currentE164 = nationalNumber.trim()
     ? normalizeToE164(nationalNumber, country)
@@ -187,6 +202,7 @@ export function CreateEmployeeSheet({
   const selectedDepartmentId = useWatch({ control, name: "departmentId" })
   const selectedDesignationId = useWatch({ control, name: "designationId" })
   const selectedRoleId = useWatch({ control, name: "roleId" })
+  const selectedManagerId = useWatch({ control, name: "managerId" })
 
   const designationsQuery = useDepartmentDesignationsQuery(
     selectedDepartmentId,
@@ -205,6 +221,9 @@ export function CreateEmployeeSheet({
     (d) => d.id === selectedDesignationId
   )
   const selectedRole = assignableRoles.find((r) => r.id === selectedRoleId)
+  const selectedManager = managerCandidates.find(
+    (m) => m.id === selectedManagerId
+  )
 
   const isBusy = isSubmitting || internalSubmitting || createMutation.isPending
 
@@ -221,6 +240,7 @@ export function CreateEmployeeSheet({
           departmentId: "",
           designationId: "",
           roleId: defaultRoleId,
+          managerId: defaultManagerId,
           image: null,
         })
         setCountry("IN")
@@ -228,7 +248,7 @@ export function CreateEmployeeSheet({
       }
       onOpenChange(nextOpen)
     },
-    [defaultRoleId, isBusy, onOpenChange, reset]
+    [defaultManagerId, defaultRoleId, isBusy, onOpenChange, reset]
   )
 
   const handleCountryChange = React.useCallback(
@@ -287,6 +307,10 @@ export function CreateEmployeeSheet({
           DESIGNATION_NOT_IN_DEPARTMENT: "designationId",
           ROLE_NOT_FOUND: "roleId",
           ROLE_NOT_ASSIGNABLE: "roleId",
+          MANAGER_NOT_FOUND: "managerId",
+          ARCHIVED_MANAGER_NOT_ALLOWED: "managerId",
+          SELF_MANAGER_NOT_ALLOWED: "managerId",
+          CYCLIC_REPORTING_HIERARCHY: "managerId",
         },
       })
       const message = getErrorMessage(err, t("employee.create.title"))
@@ -555,6 +579,19 @@ export function CreateEmployeeSheet({
                 </Field>
               )}
             />
+
+            <Controller
+              control={control}
+              name="managerId"
+              render={() => (
+                <ManagerPickerField
+                  selectedManager={selectedManager}
+                  errorMessage={errors.managerId?.message}
+                  onOpenPicker={() => setManagerPickerOpen(true)}
+                  testID="create-employee-manager-trigger"
+                />
+              )}
+            />
           </View>
         </BottomSheet.Body>
 
@@ -726,6 +763,19 @@ export function CreateEmployeeSheet({
           </View>
         </BottomSheet.Body>
       </BottomSheet>
+
+      <ManagerPickerSheet
+        open={managerPickerOpen}
+        onOpenChange={setManagerPickerOpen}
+        candidates={managerCandidates}
+        selectedManagerId={selectedManagerId}
+        onSelect={(managerId) => {
+          setValue("managerId", managerId, { shouldValidate: true })
+          clearErrors("managerId")
+          setServerError(null)
+        }}
+        testIDPrefix="create-employee"
+      />
     </>
   )
 }

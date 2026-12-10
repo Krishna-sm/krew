@@ -10,6 +10,34 @@ vi.mock("../api/employee-queries", () => ({
     mutateAsync: mockCreateMutateAsync,
     isPending: false,
   }),
+  useEmployeesQuery: () => ({
+    data: {
+      items: [
+        {
+          id: "emp-root",
+          name: "Super Admin",
+          email: "super@krew.test",
+          phoneNumber: "+919988776655",
+          image: null,
+          department: null,
+          designation: null,
+          role: "super_admin",
+          managerId: null,
+          directReportCount: 1,
+          isActiveManager: true,
+          isRootAccount: true,
+          status: "active",
+          createdAt: "2026-01-01T00:00:00Z",
+          archivedAt: null,
+        },
+      ],
+      totalCount: 1,
+      page: 1,
+      pageSize: 100,
+      totalPages: 1,
+    },
+    isLoading: false,
+  }),
 }))
 
 vi.mock("@/features/departments", () => ({

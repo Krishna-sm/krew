@@ -41,6 +41,58 @@ export class UserService {
     return employee
   }
 
+  private async validateManagerAssignment(
+    managerId: string,
+    targetEmployeeId?: string
+  ): Promise<void> {
+    if (targetEmployeeId && managerId === targetEmployeeId) {
+      throw new ValidationError(
+        "SELF_MANAGER_NOT_ALLOWED",
+        "An employee cannot report to themselves",
+        { employeeId: targetEmployeeId, managerId }
+      )
+    }
+
+    const manager = await this.users.findEmployeeById(managerId)
+    if (!manager) {
+      throw new NotFoundError(
+        "MANAGER_NOT_FOUND",
+        `Reporting manager with id "${managerId}" was not found`,
+        { managerId }
+      )
+    }
+
+    if (manager.archivedAt !== null) {
+      throw new ValidationError(
+        "ARCHIVED_MANAGER_NOT_ALLOWED",
+        "An archived employee cannot be assigned as a reporting manager",
+        { managerId }
+      )
+    }
+
+    if (targetEmployeeId) {
+      const ancestors = await this.users.findAncestorIds(managerId)
+      if (ancestors.includes(targetEmployeeId)) {
+        throw new ValidationError(
+          "CYCLIC_REPORTING_HIERARCHY",
+          "Assigning this reporting manager would create a cycle in the reporting tree",
+          { employeeId: targetEmployeeId, managerId }
+        )
+      }
+    }
+  }
+
+  private async resolveReparentTargetId(
+    employee: EmployeeRecord
+  ): Promise<string | null> {
+    const candidate =
+      employee.managerId ?? (await this.users.findRootAccountId())
+    if (!candidate || candidate === employee.id) {
+      return null
+    }
+    return candidate
+  }
+
   async createEmployee(params: CreateEmployeeOutput): Promise<EmployeeRecord> {
     const dept = await this.users.findDepartmentById(params.departmentId)
     if (!dept || dept.archivedAt !== null) {
@@ -87,6 +139,8 @@ export class UserService {
         { roleId: params.roleId }
       )
     }
+
+    await this.validateManagerAssignment(params.managerId)
 
     return this.users.createEmployee(params)
   }
@@ -163,6 +217,10 @@ export class UserService {
       }
     }
 
+    if (params.managerId !== undefined) {
+      await this.validateManagerAssignment(params.managerId, id)
+    }
+
     return this.users.updateEmployee(id, params)
   }
 
@@ -221,7 +279,8 @@ export class UserService {
       )
     }
 
-    await this.users.archive(id, input?.remark)
+    const reparentToId = await this.resolveReparentTargetId(employee)
+    await this.users.archive(id, input?.remark, reparentToId)
     await this.users.deleteUserSessions(id)
   }
 
@@ -245,7 +304,8 @@ export class UserService {
       )
     }
 
-    return this.users.delete(id)
+    const reparentToId = await this.resolveReparentTargetId(employee)
+    return this.users.delete(id, reparentToId)
   }
 
   async unarchiveEmployee(id: string): Promise<void> {
