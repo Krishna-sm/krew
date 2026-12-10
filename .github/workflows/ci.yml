@@ -1,0 +1,266 @@
+name: CI
+
+# Single entry point for push and PR events. `changes` plans once what this
+# event needs; `ci`, `test`, and `storybook` run conditionally, and each deploy
+# runs only after its required checks pass in the same run.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types:
+      [
+        opened,
+        synchronize,
+        reopened,
+        ready_for_review,
+        converted_to_draft,
+        labeled,
+        unlabeled,
+        closed,
+      ]
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  changes:
+    # Draft PRs, non-Preview labels, and close/draft/unlabel events skip checks
+    # and deploys. Cleanup jobs below handle close/draft/unlabel.
+    if: >-
+      github.event_name == 'push' ||
+      (!github.event.pull_request.draft && (
+        contains(fromJSON('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) ||
+        (github.event.action == 'labeled' && startsWith(github.event.label.name, 'Preview:'))
+      ))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      verify: ${{ steps.plan.outputs.verify }}
+      code: ${{ steps.plan.outputs.code }}
+      tests: ${{ steps.plan.outputs.tests }}
+      storybook-tests: ${{ steps.plan.outputs.storybook-tests }}
+      api: ${{ steps.plan.outputs.api }}
+      web: ${{ steps.plan.outputs.web }}
+      storybook: ${{ steps.plan.outputs.storybook }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup
+        with:
+          lfs: "false"
+
+      - name: Plan verify, tests and deploys
+        id: plan
+        run: bun packages/deploy/src/cli/changes.ts
+
+  ci:
+    needs: changes
+    if: needs.changes.outputs.verify == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: ci-${{ github.event.action == 'labeled' && github.run_id || github.event.pull_request.number || github.sha }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    env:
+      DATABASE_URL: "postgres://postgres:postgres@localhost:5432/krew"
+      BETTER_AUTH_SECRET: "ci_secret_32_characters_minimum_length_here"
+      BETTER_AUTH_URL: "http://localhost:3001"
+      WEB_APP_URL: "http://localhost:3000"
+      PORT: "3001"
+      CORS_ORIGINS: "http://localhost:3000"
+      OTP_CHANNEL: "console"
+      SMTP_HOST: "smtp.gmail.com"
+      SMTP_PORT: "465"
+      SMTP_USER: "ci@krew.local"
+      SMTP_PASS: "ci-smtp-password"
+      EMAIL_FROM: "Krew <ci@krew.local>"
+      OTEL_SERVICE_VERSION: "ci"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://localhost:4318"
+      OTEL_SAMPLING_RATE: "1"
+      LOG_LEVEL: "info"
+      API_INTERNAL_URL: "http://localhost:3001"
+      NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+      NEXT_PUBLIC_API_URL: "http://localhost:3001"
+      EXPO_PUBLIC_API_URL: "http://localhost:3001"
+      EXPO_PUBLIC_STORYBOOK: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup
+        with:
+          lfs: ${{ needs.changes.outputs.code }}
+
+      - name: Check code formatting
+        run: bun run format:check
+
+      # Docs-only changes stop after the format check.
+      - name: Restore the Turbo cache
+        if: needs.changes.outputs.code == 'true'
+        uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-ci-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-ci-
+
+      - name: Check dependency catalog
+        if: needs.changes.outputs.code == 'true'
+        run: bun run check:deps
+
+      - name: Check every component is documented
+        if: needs.changes.outputs.code == 'true'
+        run: bun run check:components-doc
+
+      - name: Lint
+        if: needs.changes.outputs.code == 'true'
+        env:
+          TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
+          TURBO_SCM_HEAD: HEAD
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            bunx turbo run lint --affected && bun scripts/check-rules.ts && bun run check:canonical
+          else
+            bun run lint
+          fi
+
+      - name: Typecheck
+        if: needs.changes.outputs.code == 'true'
+        env:
+          TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
+          TURBO_SCM_HEAD: HEAD
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            bunx turbo run typecheck --affected
+          else
+            bun run typecheck
+          fi
+
+      - name: Build packages and apps
+        if: needs.changes.outputs.code == 'true'
+        env:
+          NODE_ENV: production
+          TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
+          TURBO_SCM_HEAD: HEAD
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            bunx turbo run build --affected --filter='!@krew/storybook'
+          else
+            bunx turbo run build --filter='!@krew/storybook'
+          fi
+
+  test:
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
+    uses: ./.github/workflows/test.yml
+    with:
+      affected: ${{ github.event_name == 'pull_request' }}
+      base-sha: ${{ github.event.pull_request.base.sha || '' }}
+
+  storybook:
+    needs: changes
+    if: needs.changes.outputs.storybook-tests == 'true'
+    uses: ./.github/workflows/storybook.yml
+    with:
+      upload-artifact: ${{ needs.changes.outputs.storybook != '' }}
+
+  deploy-api:
+    needs: [changes, ci, test]
+    if: >-
+      !cancelled() &&
+      needs.changes.outputs.api != '' &&
+      needs.ci.result == 'success' &&
+      (needs.test.result == 'success' || needs.test.result == 'skipped')
+    uses: ./.github/workflows/deploy-api.yml
+    with:
+      target: ${{ needs.changes.outputs.api }}
+    permissions:
+      contents: read
+      pull-requests: write
+    secrets: inherit
+
+  deploy-web:
+    needs: [changes, ci, test]
+    if: >-
+      !cancelled() &&
+      needs.changes.outputs.web != '' &&
+      needs.ci.result == 'success' &&
+      (needs.test.result == 'success' || needs.test.result == 'skipped')
+    uses: ./.github/workflows/deploy-web.yml
+    with:
+      target: ${{ needs.changes.outputs.web }}
+    permissions:
+      contents: read
+      pull-requests: write
+    secrets: inherit
+
+  deploy-storybook:
+    needs: [changes, ci, storybook]
+    if: >-
+      !cancelled() &&
+      needs.changes.outputs.storybook != '' &&
+      needs.ci.result == 'success' &&
+      needs.storybook.result == 'success'
+    uses: ./.github/workflows/deploy-storybook.yml
+    with:
+      target: ${{ needs.changes.outputs.storybook }}
+    permissions:
+      contents: read
+      pull-requests: write
+    secrets: inherit
+
+  # Closing or drafting a PR removes the previews its labels asked for, and
+  # removing a label removes that app's preview. These need no verify, so they
+  # sit outside the deploy jobs above.
+  cleanup-api:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository && (
+        (contains(fromJSON('["closed","converted_to_draft"]'), github.event.action) &&
+          (contains(github.event.pull_request.labels.*.name, 'Preview:api') || contains(github.event.pull_request.labels.*.name, 'Preview:web'))) ||
+        (github.event.action == 'unlabeled' && (github.event.label.name == 'Preview:api' || github.event.label.name == 'Preview:web'))
+      )
+    uses: ./.github/workflows/deploy-api.yml
+    with:
+      target: cleanup
+    permissions:
+      contents: read
+      pull-requests: write
+    secrets: inherit
+
+  cleanup-web:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository && (
+        (contains(fromJSON('["closed","converted_to_draft"]'), github.event.action) &&
+          (contains(github.event.pull_request.labels.*.name, 'Preview:web'))) ||
+        (github.event.action == 'unlabeled' && (github.event.label.name == 'Preview:web'))
+      )
+    uses: ./.github/workflows/deploy-web.yml
+    with:
+      target: cleanup
+    permissions:
+      contents: read
+      pull-requests: write
+    secrets: inherit
+
+  cleanup-storybook:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository && (
+        (contains(fromJSON('["closed","converted_to_draft"]'), github.event.action) &&
+          (contains(github.event.pull_request.labels.*.name, 'Preview:ui'))) ||
+        (github.event.action == 'unlabeled' && (github.event.label.name == 'Preview:ui'))
+      )
+    uses: ./.github/workflows/deploy-storybook.yml
+    with:
+      target: cleanup
+    permissions:
+      contents: read
+      pull-requests: write
+    secrets: inherit
