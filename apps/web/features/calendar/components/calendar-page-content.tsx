@@ -11,7 +11,7 @@ import { Card } from "@krew/ui/components/card"
 import { EmptyState } from "@krew/ui/components/empty-state"
 import { Field } from "@krew/ui/components/field"
 import { Icon } from "@krew/ui/components/icon"
-import { Input } from "@krew/ui/components/input"
+import { Input, InputGroup } from "@krew/ui/components/input"
 import { Modal } from "@krew/ui/components/modal"
 import { Select, SelectOption } from "@krew/ui/components/select"
 import { Skeleton } from "@krew/ui/components/skeleton"
@@ -43,6 +43,8 @@ function CalendarPageInner() {
 
   const [selectedYear, setSelectedYear] = React.useState<number>(currentYear)
   const [selectedCalendarId, setSelectedCalendarId] = React.useState<string>("")
+  const [searchQuery, setSearchQuery] = React.useState("")
+  const [debouncedSearch, setDebouncedSearch] = React.useState("")
   const [formOpen, setFormOpen] = React.useState(false)
   const [editingHoliday, setEditingHoliday] =
     React.useState<HolidayResponse | null>(null)
@@ -67,7 +69,21 @@ function CalendarPageInner() {
     )
   }, [calendars, selectedCalendarId])
 
-  const holidaysQuery = useHolidaysByCalendarQuery(activeCalendar?.id)
+  React.useEffect(() => {
+    const trimmed = searchQuery.trim()
+    if (!trimmed) {
+      setDebouncedSearch("")
+      return
+    }
+    const timer = setTimeout(() => {
+      setDebouncedSearch(trimmed)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchQuery])
+
+  const holidaysQuery = useHolidaysByCalendarQuery(activeCalendar?.id, {
+    search: debouncedSearch || undefined,
+  })
   const deleteMutation = useDeleteHolidayMutation()
   const cloneMutation = useCloneHolidaysMutation()
   const createCalendarMutation = useCreateHolidayCalendarMutation()
@@ -236,16 +252,58 @@ function CalendarPageInner() {
               )}
             </div>
 
-            <HasPermission resource="holidays" action="create" fallback={null}>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setNewCalendarModalOpen(true)}
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="w-full sm:w-64">
+                <InputGroup className="h-10">
+                  <InputGroup.Prefix>
+                    <Icon name="Search" size="sm" color="text-muted" />
+                  </InputGroup.Prefix>
+                  <InputGroup.Input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t("common.search.placeholder", {
+                      resource: t("holiday.pluralName"),
+                    })}
+                    aria-label={t("common.search.placeholder", {
+                      resource: t("holiday.pluralName"),
+                    })}
+                    data-testid="holiday-search-input"
+                  />
+                  {searchQuery && (
+                    <InputGroup.Suffix>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setSearchQuery("")
+                          setDebouncedSearch("")
+                        }}
+                        className="h-6 w-6 p-0 text-text-muted hover:text-text"
+                        aria-label={t("common.search.clear")}
+                      >
+                        <Icon name="X" size="sm" color="text-muted" />
+                      </Button>
+                    </InputGroup.Suffix>
+                  )}
+                </InputGroup>
+              </div>
+
+              <HasPermission
+                resource="holidays"
+                action="create"
+                fallback={null}
               >
-                <Icon name="CalendarCheck" size="sm" />
-                {t("common.actions.create")}
-              </Button>
-            </HasPermission>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setNewCalendarModalOpen(true)}
+                >
+                  <Icon name="CalendarCheck" size="sm" />
+                  {t("common.actions.create")}
+                </Button>
+              </HasPermission>
+            </div>
           </div>
 
           {!activeCalendar && !calendarsQuery.isLoading ? (
@@ -283,7 +341,11 @@ function CalendarPageInner() {
                 {(holidaysQuery.data ?? []).length === 0 ? (
                   <Table.Empty colSpan={6}>
                     <Typography variant="body-14" color="text-muted">
-                      {t("holiday.calendar.emptyDescription")}
+                      {debouncedSearch
+                        ? t("common.search.resultsFor", {
+                            query: debouncedSearch,
+                          })
+                        : t("holiday.calendar.emptyDescription")}
                     </Typography>
                   </Table.Empty>
                 ) : (

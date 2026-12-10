@@ -12,6 +12,7 @@ import { Chip } from "@krew/ui-native/components/chip"
 import { EmptyState } from "@krew/ui-native/components/empty-state"
 import { Header } from "@krew/ui-native/components/header"
 import { Icon } from "@krew/ui-native/components/icon"
+import { Search } from "@krew/ui-native/components/search"
 import { Skeleton } from "@krew/ui-native/components/skeleton"
 import { toast } from "@krew/ui-native/components/toast"
 import { Typography } from "@krew/ui-native/components/typography"
@@ -80,6 +81,8 @@ export function HolidayDirectoryScreen({
   const [filterMode, setFilterMode] = React.useState<"all" | "restricted">(
     "all"
   )
+  const [search, setSearch] = React.useState("")
+  const [debouncedSearch, setDebouncedSearch] = React.useState("")
   const [formOpen, setFormOpen] = React.useState(false)
   const [editingHoliday, setEditingHoliday] =
     React.useState<HolidayResponse | null>(null)
@@ -92,8 +95,21 @@ export function HolidayDirectoryScreen({
     return list.find((c) => c.isDefault) ?? list[0]
   }, [calendarsQuery.data])
 
+  React.useEffect(() => {
+    const trimmed = search.trim()
+    if (!trimmed) {
+      setDebouncedSearch("")
+      return
+    }
+    const timer = setTimeout(() => {
+      setDebouncedSearch(trimmed)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [search])
+
   const holidaysQuery = useHolidaysByCalendarQuery(
-    holidaysOverride ? undefined : defaultCalendar?.id
+    holidaysOverride ? undefined : defaultCalendar?.id,
+    { search: debouncedSearch || undefined }
   )
   const poolQuery = useRestrictedHolidayPoolQuery(currentYear)
   const toggleMutation = useToggleRestrictedHolidayMutation()
@@ -105,11 +121,21 @@ export function HolidayDirectoryScreen({
     (calendarsQuery.isLoading || holidaysQuery.isLoading || poolQuery.isLoading)
 
   const filteredHolidays = React.useMemo(() => {
+    let list = holidays
     if (filterMode === "restricted") {
-      return holidays.filter((h) => h.isOptional)
+      list = list.filter((h) => h.isOptional)
     }
-    return holidays
-  }, [holidays, filterMode])
+    if (holidaysOverride && debouncedSearch) {
+      const q = debouncedSearch.toLowerCase()
+      list = list.filter((h) =>
+        [h.name, h.code, h.category, h.reason]
+          .join(" ")
+          .toLowerCase()
+          .includes(q)
+      )
+    }
+    return list
+  }, [holidays, filterMode, holidaysOverride, debouncedSearch])
 
   const handleToggleRestricted = async (item: HolidayResponse) => {
     try {
@@ -134,6 +160,9 @@ export function HolidayDirectoryScreen({
   }
 
   const canCreate = hasPermission("holidays", "create")
+  const searchPlaceholder = t("common.search.placeholder", {
+    resource: t("holiday.pluralName"),
+  })
 
   return (
     <View testID="holiday-directory-screen" className="flex-1 bg-bg">
@@ -151,6 +180,24 @@ export function HolidayDirectoryScreen({
           <Header.Title>{t("holiday.mobile.directoryTitle")}</Header.Title>
         </Header.Content>
       </Header>
+
+      <View className="px-4 pt-3 pb-1">
+        <Search
+          value={search}
+          onChangeText={setSearch}
+          onClear={() => {
+            setSearch("")
+            setDebouncedSearch("")
+          }}
+          placeholder={searchPlaceholder}
+          accessibilityLabel={searchPlaceholder}
+          clearLabel={t("common.search.clear")}
+          resultsLabel={t("common.search.resultsFor", {
+            query: search.trim(),
+          })}
+          testID="holidays-search"
+        />
+      </View>
 
       <ScrollView
         className="flex-1"

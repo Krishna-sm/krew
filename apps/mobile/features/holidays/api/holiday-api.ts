@@ -4,6 +4,7 @@ import type {
   DeleteHolidayResponse,
   HolidayCalendar,
   HolidayResponse,
+  ListHolidaysQuery,
   RestrictedHolidayPoolResponse,
   RestrictedHolidaySelectionResponse,
   UpcomingHoliday,
@@ -46,11 +47,22 @@ export const holidayApi = {
     )
   },
 
-  async listHolidaysByCalendar(calendarId: string): Promise<HolidayResponse[]> {
+  async listHolidaysByCalendar(
+    calendarId: string,
+    query?: Partial<ListHolidaysQuery>
+  ): Promise<HolidayResponse[]> {
     return apiResponse<HolidayResponse[]>(
       apiClient.api["holiday-calendars"][":id"].holidays.$get({
         param: { id: calendarId },
-        query: {},
+        query: {
+          year: query?.year !== undefined ? String(query.year) : undefined,
+          category: query?.category || undefined,
+          optionalOnly:
+            query?.optionalOnly !== undefined
+              ? String(query.optionalOnly)
+              : undefined,
+          search: query?.search?.trim() || undefined,
+        },
       }),
       "fetch holidays"
     )

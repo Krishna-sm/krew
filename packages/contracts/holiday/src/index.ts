@@ -178,6 +178,7 @@ export const listHolidaysQuerySchema = z.object({
   year: z.coerce.number().int().min(2020).max(2100).optional(),
   category: holidayCategorySchema.optional(),
   optionalOnly: z.stringbool().optional(),
+  search: z.string().trim().max(100).optional(),
 })
 
 export type ListHolidaysQuery = z.output<typeof listHolidaysQuerySchema>

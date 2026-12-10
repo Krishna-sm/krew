@@ -5,6 +5,7 @@ import {
   createHolidayCalendarSchema,
   createHolidaySchema,
   holidayFormSchema,
+  listHolidaysQuerySchema,
   selectRestrictedHolidaySchema,
   toHolidayCode,
   updateWorkCalendarPolicySchema,
@@ -139,5 +140,13 @@ describe("holiday contracts", () => {
         notifyEmployees: true,
       }).success
     ).toBe(false)
+
+    const parsedSearch = listHolidaysQuerySchema.safeParse({
+      search: "  diwali  ",
+    })
+    expect(parsedSearch.success).toBe(true)
+    if (parsedSearch.success) {
+      expect(parsedSearch.data.search).toBe("diwali")
+    }
   })
 })

@@ -63,7 +63,7 @@
   "mobile": {
     "upcomingTitle": "आगामी अवकाश",
     "noUpcoming": "कोई आगामी अवकाश निर्धारित नहीं है",
-    "directoryTitle": "कंपनी अवकाश",
+    "directoryTitle": "अवकाश",
     "directorySubtitle": "{{year}} के आधिकारिक और वैकल्पिक अवकाश।",
     "restrictedTitle": "प्रतिबंधित अवकाश",
     "quotaProgress": "{{quota}} में से {{used}} प्रतिबंधित अवकाश चयनित",

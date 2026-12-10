@@ -134,6 +134,7 @@ describe("Web Calendar & Holiday Master Hub", () => {
     )
 
     expect(html).toContain("Work Calendar &amp; Holidays")
+    expect(html).toContain("holiday-search-input")
     expect(html).toContain("Diwali / Deepavali")
     expect(html).toContain("Festival of lights")
     expect(html).toContain("Weekend Clash")

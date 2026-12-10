@@ -174,6 +174,8 @@ describe("HolidayDirectoryScreen", () => {
       />
     )
 
+    expect(html).toContain("holiday.mobile.directoryTitle")
+    expect(html).toContain("holidays-search")
     expect(html).toContain("Republic Day")
     expect(html).toContain("Commemorates Constitution of India.")
     expect(html).toContain("Onam")
