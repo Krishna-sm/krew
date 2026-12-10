@@ -95,7 +95,14 @@
     "standardShift": "Standard shift (09:00 AM – 06:00 PM)",
     "department": "Department",
     "assignedTeam": "Assigned workspace team",
-    "teamMember": "Team Member"
+    "teamMember": "Team Member",
+    "reportingManager": "Reporting Manager",
+    "noReportingManager": "Root account — no reporting manager",
+    "designation": "Designation",
+    "email": "Email",
+    "phone": "Mobile Number",
+    "noDesignation": "No designation",
+    "noDepartment": "No department"
   },
   "appUpdate": {
     "title": "Update available",

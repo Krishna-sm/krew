@@ -11,6 +11,7 @@ import {
   SidebarProvider,
   useSidebar,
 } from "@krew/ui/components/sidebar"
+import { Skeleton } from "@krew/ui/components/skeleton"
 import { Switch } from "@krew/ui/components/switch"
 import { Topbar } from "@krew/ui/components/topbar"
 import { Typography } from "@krew/ui/components/typography"
@@ -25,6 +26,8 @@ import {
   isRouteActive,
   NAVIGATION_ROUTES,
 } from "@/components/navigation-route"
+import { ProfileDialog } from "@/components/profile-dialog"
+import { usePermissions } from "@/lib/access-control"
 import { useTheme } from "@/lib/theme"
 import { authClient, authSession } from "@/lib/use-auth"
 
@@ -118,12 +121,17 @@ export function AppShell({
 }: AppShellProps) {
   const router = useRouter()
   const { user } = authSession()
+  const { user: meUser, isLoading: isMeLoading } = usePermissions()
   const { t } = useT()
   const { isDark, setTheme, toggleTheme } = useTheme()
+  const [profileDialogOpen, setProfileDialogOpen] = React.useState(false)
 
-  const userName = user?.name || USER_PROFILE.name
-  const userEmail = user?.email || USER_PROFILE.email
+  const userName = user?.name || meUser?.name || USER_PROFILE.name
+  const userEmail = user?.email || meUser?.email || USER_PROFILE.email
+  const userPhone = user?.phoneNumber || meUser?.phoneNumber
   const userImage = user?.image ?? undefined
+  const manager = meUser?.manager ?? null
+  const isManagerLoading = isMeLoading && !meUser
 
   const handleSignOut = async () => {
     try {
@@ -205,7 +213,7 @@ export function AppShell({
                 </Popover.Trigger>
                 <Popover.Portal>
                   <Popover.Positioner side="bottom" align="end" sideOffset={6}>
-                    <Popover.Popup className="w-56 rounded-xl border border-border bg-surface p-1 text-text shadow-xl outline-none">
+                    <Popover.Popup className="w-64 rounded-xl border border-border bg-surface p-1 text-text shadow-xl outline-none">
                       {/* User Info Header */}
                       <div className="px-2.5 py-2">
                         <Typography
@@ -225,12 +233,81 @@ export function AppShell({
 
                       <div className="my-1 border-t border-border" />
 
+                      {/* Reporting Manager Summary */}
+                      <div
+                        className="px-2.5 py-1.5"
+                        data-testid="profile-menu-reporting-manager"
+                      >
+                        <Typography
+                          as="p"
+                          variant="caption-12"
+                          color="text-muted"
+                          className="text-[11px]"
+                        >
+                          {t("common.profile.reportingManager")}
+                        </Typography>
+                        {isManagerLoading ? (
+                          <Skeleton className="mt-1 h-3.5 w-32" />
+                        ) : manager === null ? (
+                          <Typography
+                            as="p"
+                            variant="caption-12"
+                            color="text-muted"
+                            className="mt-0.5 truncate"
+                          >
+                            {t("common.profile.noReportingManager")}
+                          </Typography>
+                        ) : (
+                          <div className="mt-0.5 space-y-0.5">
+                            <Typography
+                              as="p"
+                              variant="caption-12-medium"
+                              color="text"
+                              className="truncate"
+                            >
+                              {manager.name}
+                            </Typography>
+                            {(manager.designation || manager.department) && (
+                              <Typography
+                                as="p"
+                                variant="caption-12"
+                                color="text-muted"
+                                className="truncate text-[11px]"
+                              >
+                                {[manager.designation, manager.department]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </Typography>
+                            )}
+                            <Typography
+                              as="p"
+                              variant="caption-12"
+                              color="text-muted"
+                              className="truncate text-[11px]"
+                            >
+                              {manager.email}
+                            </Typography>
+                            <Typography
+                              as="p"
+                              variant="caption-12"
+                              color="text-muted"
+                              className="truncate text-[11px]"
+                            >
+                              {manager.phoneNumber}
+                            </Typography>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="my-1 border-t border-border" />
+
                       {/* Menu Actions */}
                       <div className="space-y-0.5">
                         <Button
                           variant="ghost"
                           size="sm"
                           role="menuitem"
+                          onClick={() => setProfileDialogOpen(true)}
                           className="h-8 w-full justify-start gap-2.5 rounded-lg px-2 text-body-14 font-normal text-text-muted transition-colors hover:bg-bg hover:text-text"
                         >
                           <Icon name="User" size="sm" />
@@ -305,6 +382,18 @@ export function AppShell({
           </Playground>
         </div>
       </SidebarProvider>
+
+      <ProfileDialog
+        open={profileDialogOpen}
+        onOpenChange={setProfileDialogOpen}
+        name={userName}
+        email={userEmail}
+        phoneNumber={userPhone}
+        image={userImage}
+        role={meUser?.role}
+        manager={manager}
+        isLoading={isManagerLoading}
+      />
     </div>
   )
 }

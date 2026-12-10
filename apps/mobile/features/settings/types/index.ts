@@ -1,3 +1,4 @@
+import type { PublicManagerSummary } from "@krew/contracts-access-control"
 import type { Locale } from "@krew/locals"
 import type { IconName } from "@krew/ui-native/components/icon"
 import type * as React from "react"
@@ -38,6 +39,20 @@ export interface ProfileHeroProps {
   readonly subtitle?: string | null
   readonly image?: string | null
   readonly onPress?: () => void
+  readonly testID?: string
+}
+
+export interface ReportingManagerCardProps {
+  readonly manager: PublicManagerSummary | null
+  readonly isLoading?: boolean
+  readonly onPress?: () => void
+  readonly testID?: string
+}
+
+export interface ReportingManagerScreenProps {
+  readonly manager: PublicManagerSummary | null
+  readonly isLoading?: boolean
+  readonly onBack?: () => void
   readonly testID?: string
 }
 
