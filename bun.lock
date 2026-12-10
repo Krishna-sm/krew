@@ -586,6 +586,7 @@
       "name": "@krew/feature-user",
       "version": "0.0.0",
       "dependencies": {
+        "@krew/contracts-access-control": "*",
         "@krew/contracts-employee": "*",
         "@krew/db": "*",
         "@krew/infra": "*",

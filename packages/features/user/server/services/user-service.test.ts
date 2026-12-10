@@ -17,6 +17,14 @@ const profile: UserProfile = {
   email: "asha@krew.test",
   phoneNumber: "+919876543210",
   designationId: null,
+  manager: {
+    id: "44444444-4444-4000-8000-000000000009",
+    name: "Priya Nair",
+    designation: "Engineering Manager",
+    department: "Engineering",
+    email: "priya@krew.test",
+    phoneNumber: "+919876543211",
+  },
 }
 
 const MANAGER_ID = "44444444-4444-4000-8000-000000000009"
@@ -156,6 +164,12 @@ const createMockRepo = (options?: {
 })
 
 describe("UserService.getProfile", () => {
+  it("returns profile with manager details when found", async () => {
+    const service = new UserService(createMockRepo({ profiles: [profile] }))
+
+    await expect(service.getProfile(profile.id)).resolves.toEqual(profile)
+  })
+
   it("throws USER_NOT_FOUND for a missing or archived user", async () => {
     const service = new UserService(createMockRepo({ profiles: [] }))
 

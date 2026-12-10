@@ -110,6 +110,7 @@ describe("CreateEmployeePageContent", () => {
     phoneNumber: "+919876543210",
     designationId: null,
     role: "admin",
+    manager: null,
     rules: {
       employees: {
         create: ["all"],
@@ -169,6 +170,7 @@ describe("EditEmployeePageContent", () => {
     phoneNumber: "+919876543210",
     designationId: null,
     role: "admin",
+    manager: null,
     rules: {
       employees: {
         create: ["all"],
@@ -348,6 +350,7 @@ describe("EmployeeDetailPageContent", () => {
     phoneNumber: "+919876543210",
     designationId: null,
     role: "admin",
+    manager: null,
     rules: {
       employees: {
         view: ["all"],

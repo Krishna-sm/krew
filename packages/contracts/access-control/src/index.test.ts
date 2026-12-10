@@ -5,6 +5,8 @@ import {
   GRANT_ALL,
   createRoleSchema,
   deleteRoleResponseSchema,
+  meResponseSchema,
+  publicManagerSummarySchema,
   rolePoliciesSchema,
   ruleSetSchema,
   rulesFromRows,
@@ -132,5 +134,64 @@ describe("rulesFromRows", () => {
         { resource: "departments", action: "edit", scopes: "all" },
       ])
     ).toEqual({ departments: { view: ["all"] } })
+  })
+})
+
+describe("publicManagerSummarySchema & meResponseSchema", () => {
+  const validManager = {
+    id: "00000000-0000-4000-8000-000000000010",
+    name: "Priya Nair",
+    designation: "Engineering Manager",
+    department: "Engineering",
+    email: "priya@krew.test",
+    phoneNumber: "+919876543210",
+  }
+
+  it("accepts strictly public manager fields and nullable designation/department", () => {
+    expect(publicManagerSummarySchema.safeParse(validManager).success).toBe(
+      true
+    )
+    expect(
+      publicManagerSummarySchema.safeParse({
+        ...validManager,
+        designation: null,
+        department: null,
+      }).success
+    ).toBe(true)
+  })
+
+  it.each([
+    ["role", { ...validManager, role: "manager" }],
+    [
+      "roleId",
+      { ...validManager, roleId: "00000000-0000-4000-8000-000000000003" },
+    ],
+    ["remark", { ...validManager, remark: "Internal note" }],
+    ["archivedAt", { ...validManager, archivedAt: null }],
+    ["emailVerified", { ...validManager, emailVerified: true }],
+    ["phoneNumberVerified", { ...validManager, phoneNumberVerified: true }],
+    ["createdAt", { ...validManager, createdAt: "2026-01-01T00:00:00.000Z" }],
+  ])("rejects private/audit field %s via strictObject", (_, payload) => {
+    expect(publicManagerSummarySchema.safeParse(payload).success).toBe(false)
+  })
+
+  it("validates meResponseSchema with populated manager or null", () => {
+    const baseMe = {
+      id: "00000000-0000-4000-8000-000000000001",
+      name: "Asha Rao",
+      email: "asha@krew.test",
+      phoneNumber: "+919876543211",
+      designationId: null,
+      role: "employee",
+      rules: {},
+    }
+
+    expect(
+      meResponseSchema.safeParse({ ...baseMe, manager: null }).success
+    ).toBe(true)
+    expect(
+      meResponseSchema.safeParse({ ...baseMe, manager: validManager }).success
+    ).toBe(true)
+    expect(meResponseSchema.safeParse(baseMe).success).toBe(false)
   })
 })

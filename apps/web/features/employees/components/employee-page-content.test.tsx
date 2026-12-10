@@ -86,6 +86,7 @@ describe("EmployeePageContent", () => {
     phoneNumber: "+919876543210",
     designationId: null,
     role: "admin",
+    manager: null,
     rules: {
       employees: {
         view: ["all"],
