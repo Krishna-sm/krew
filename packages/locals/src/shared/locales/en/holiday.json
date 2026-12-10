@@ -63,7 +63,7 @@
   "mobile": {
     "upcomingTitle": "Upcoming Holiday",
     "noUpcoming": "No upcoming holidays scheduled",
-    "directoryTitle": "Company Holidays",
+    "directoryTitle": "Holidays",
     "directorySubtitle": "Official holidays and restricted holiday choices for {{year}}.",
     "restrictedTitle": "Restricted Holidays",
     "quotaProgress": "{{used}} of {{quota}} Restricted Holidays Selected",

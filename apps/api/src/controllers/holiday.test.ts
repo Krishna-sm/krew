@@ -233,6 +233,26 @@ describe("Holiday Master & Centralized Calendar API", () => {
     expect(upcomingRes.status).toBe(200)
     z.array(upcomingHolidaySchema).parse(await upcomingRes.json())
 
+    // Server-side search filters holidays in DB across name, code, category, reason
+    const searchRes = await t.request(
+      employeeCookie,
+      "GET",
+      `/api/holiday-calendars/${calendar2026Id}/holidays?search=govardhan`
+    )
+    expect(searchRes.status).toBe(200)
+    const searchResults = z
+      .array(holidayResponseSchema)
+      .parse(await searchRes.json())
+    expect(searchResults.map((h) => h.name)).toEqual(["Govardhan Puja"])
+
+    const noMatchRes = await t.request(
+      employeeCookie,
+      "GET",
+      `/api/holiday-calendars/${calendar2026Id}/holidays?search=nonexistentholidayxyz`
+    )
+    expect(noMatchRes.status).toBe(200)
+    expect(await noMatchRes.json()).toEqual([])
+
     // Clone 2026 -> 2027 idempotently
     const cal2027Res = await t.request(
       superAdminCookie,

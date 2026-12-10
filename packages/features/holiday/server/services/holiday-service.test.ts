@@ -122,6 +122,7 @@ class MockHolidayRepository implements IHolidayRepository {
     calendarId: string,
     query?: ListHolidaysQuery
   ): Promise<HolidayRecord[]> {
+    const searchTerm = query?.search?.trim().toLowerCase()
     return [...this.holidays.values()]
       .filter((h) => {
         if (h.calendarId !== calendarId) return false
@@ -131,6 +132,14 @@ class MockHolidayRepository implements IHolidayRepository {
           h.isOptional !== query.optionalOnly
         ) {
           return false
+        }
+        if (searchTerm) {
+          const haystack = [h.name, h.code, h.category, h.reason]
+            .join(" ")
+            .toLowerCase()
+          if (!haystack.includes(searchTerm)) {
+            return false
+          }
         }
         return true
       })
@@ -545,5 +554,38 @@ describe("HolidayService & System Breakers", () => {
     expect(upcoming).toHaveLength(1)
     expect(upcoming[0]?.name).toBe("New Year 2027")
     expect(upcoming[0]?.daysUntil).toBe(4)
+  })
+
+  it("filters holidays by server-side search query across name, category, and reason", async () => {
+    await service.createHoliday({
+      calendarId: cal2026Id,
+      name: "Diwali",
+      date: "2026-11-08" as IsoDateString,
+      category: "Festival",
+      reason: "Festival of lights",
+      duration: "FULL_DAY",
+      isOptional: false,
+      notifyEmployees: true,
+    })
+    await service.createHoliday({
+      calendarId: cal2026Id,
+      name: "Republic Day",
+      date: "2026-01-26" as IsoDateString,
+      category: "National Statutory",
+      reason: "Constitution Day celebration",
+      duration: "FULL_DAY",
+      isOptional: false,
+      notifyEmployees: true,
+    })
+
+    const byName = await service.listHolidaysByCalendar(cal2026Id, userId, {
+      search: "diw",
+    })
+    expect(byName.map((h) => h.name)).toEqual(["Diwali"])
+
+    const byReason = await service.listHolidaysByCalendar(cal2026Id, userId, {
+      search: "constitution",
+    })
+    expect(byReason.map((h) => h.name)).toEqual(["Republic Day"])
   })
 })

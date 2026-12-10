@@ -1,6 +1,7 @@
 import type {
   CreateHolidayCalendarInput,
   CreateHolidayInput,
+  ListHolidaysQuery,
   UpdateHolidayInput,
 } from "@krew/contracts-holiday"
 import {
@@ -18,8 +19,8 @@ export const mobileHolidayKeys = {
     [...mobileHolidayKeys.all, "upcoming", limit] as const,
   calendars: (year?: number) =>
     [...mobileHolidayKeys.all, "calendars", year ?? "all"] as const,
-  list: (calendarId: string) =>
-    [...mobileHolidayKeys.all, "list", calendarId] as const,
+  list: (calendarId: string, query?: Partial<ListHolidaysQuery>) =>
+    [...mobileHolidayKeys.all, "list", calendarId, query ?? {}] as const,
   restrictedPool: (year?: number) =>
     [...mobileHolidayKeys.all, "restricted", year ?? "current"] as const,
   todaySchedule: (userId: string, month: YearMonthString) =>
@@ -41,10 +42,13 @@ export function useHolidayCalendarsQuery(year?: number) {
   })
 }
 
-export function useHolidaysByCalendarQuery(calendarId?: string) {
+export function useHolidaysByCalendarQuery(
+  calendarId?: string,
+  query?: Partial<ListHolidaysQuery>
+) {
   return useQuery({
-    queryKey: mobileHolidayKeys.list(calendarId ?? ""),
-    queryFn: () => holidayApi.listHolidaysByCalendar(calendarId!),
+    queryKey: mobileHolidayKeys.list(calendarId ?? "", query),
+    queryFn: () => holidayApi.listHolidaysByCalendar(calendarId!, query),
     enabled: Boolean(calendarId),
   })
 }

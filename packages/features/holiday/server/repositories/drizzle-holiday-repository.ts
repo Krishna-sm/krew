@@ -23,7 +23,7 @@ import type {
 } from "@krew/infra/date"
 import { ConflictError, NotFoundError } from "@krew/infra/errors"
 import { buildRowPatch } from "@krew/infra/validation"
-import { and, asc, desc, eq, sql } from "drizzle-orm"
+import { and, asc, desc, eq, ilike, or, sql } from "drizzle-orm"
 
 import type {
   HolidayCalendarRecord,
@@ -298,6 +298,19 @@ export class DrizzleHolidayRepository implements IHolidayRepository {
     }
     if (query?.optionalOnly !== undefined) {
       conditions.push(eq(holiday.isOptional, query.optionalOnly))
+    }
+    const trimmedSearch = query?.search?.trim()
+    if (trimmedSearch) {
+      const pattern = `%${trimmedSearch}%`
+      const searchCondition = or(
+        ilike(holiday.name, pattern),
+        ilike(holiday.code, pattern),
+        ilike(holiday.category, pattern),
+        ilike(holiday.reason, pattern)
+      )
+      if (searchCondition) {
+        conditions.push(searchCondition)
+      }
     }
 
     const rows = await this.db

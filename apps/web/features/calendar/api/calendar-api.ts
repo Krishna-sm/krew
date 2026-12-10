@@ -73,6 +73,7 @@ export function createCalendarApi(client: ApiClient = apiClient) {
               query?.optionalOnly !== undefined
                 ? String(query.optionalOnly)
                 : undefined,
+            search: query?.search?.trim() || undefined,
           },
         }),
         "fetch holidays"
