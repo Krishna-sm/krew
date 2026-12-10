@@ -4,9 +4,38 @@ import type {
 } from "@krew/contracts-holiday"
 import type { IsoDateString } from "@krew/infra/date"
 import { renderToString } from "react-dom/server"
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { HolidayDirectoryScreen } from "./holiday-directory-screen"
+import { HolidayFormSheet } from "./holiday-form-sheet"
+
+let mockCanManage = false
+
+vi.mock("@krew/ui-native/components/bottom-sheet", () => {
+  const BottomSheet = ({
+    open,
+    children,
+  }: {
+    open: boolean
+    children: React.ReactNode
+  }) => (open ? <>{children}</> : null)
+  BottomSheet.Backdrop = () => null
+  BottomSheet.Handle = () => null
+  BottomSheet.Header = ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  )
+  BottomSheet.Title = ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  )
+  BottomSheet.CloseButton = () => null
+  BottomSheet.Body = ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  )
+  BottomSheet.Footer = ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  )
+  return { BottomSheet }
+})
 
 vi.mock("@krew/locals/client", () => ({
   useT: () => ({
@@ -24,6 +53,25 @@ vi.mock("expo-router", () => ({
     canGoBack: () => true,
     back: vi.fn(),
     replace: vi.fn(),
+  },
+}))
+
+vi.mock("@/lib/access-control", () => ({
+  usePermissions: () => ({
+    hasPermission: (_resource: string, action: string) =>
+      action === "view" ? true : mockCanManage,
+  }),
+  HasPermission: ({
+    action,
+    fallback,
+    children,
+  }: {
+    action: string
+    fallback: React.ReactNode
+    children: React.ReactNode
+  }) => {
+    const allowed = action === "view" ? true : mockCanManage
+    return allowed ? children : fallback
   },
 }))
 
@@ -48,59 +96,79 @@ vi.mock("../api", () => ({
     mutateAsync: vi.fn(),
     isPending: false,
   }),
+  useCreateHolidayCalendarMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
+  useCreateHolidayMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
+  useUpdateHolidayMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
+  useDeleteHolidayMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
 }))
 
+const sampleHolidays: HolidayResponse[] = [
+  {
+    id: "00000000-0000-4000-8000-000000000031",
+    calendarId: "00000000-0000-4000-8000-000000000010",
+    name: "Republic Day",
+    code: "REPUBLIC_DAY_2026",
+    date: "2026-01-26" as IsoDateString,
+    category: "National Statutory",
+    reason: "Commemorates Constitution of India.",
+    duration: "FULL_DAY",
+    isOptional: false,
+    notifyEmployees: true,
+    dayOfWeek: 1,
+    isWeekendClash: false,
+    isSubstituted: false,
+    substitutedDate: null,
+    isSelectedByUser: false,
+  },
+  {
+    id: "00000000-0000-4000-8000-000000000032",
+    calendarId: "00000000-0000-4000-8000-000000000010",
+    name: "Onam",
+    code: "ONAM_2026",
+    date: "2026-08-26" as IsoDateString,
+    category: "Optional Floating",
+    reason: "Harvest festival of Kerala.",
+    duration: "FULL_DAY",
+    isOptional: true,
+    notifyEmployees: true,
+    dayOfWeek: 3,
+    isWeekendClash: false,
+    isSubstituted: false,
+    substitutedDate: null,
+    isSelectedByUser: true,
+  },
+]
+
+const samplePool: RestrictedHolidayPoolResponse = {
+  year: 2026,
+  quota: 2,
+  usedCount: 1,
+  remainingCount: 1,
+  holidays: [sampleHolidays[1]!],
+}
+
 describe("HolidayDirectoryScreen", () => {
-  it("renders holiday timeline and restricted holiday quota tracker", () => {
-    const holidays: HolidayResponse[] = [
-      {
-        id: "00000000-0000-4000-8000-000000000031",
-        calendarId: "00000000-0000-4000-8000-000000000010",
-        name: "Republic Day",
-        code: "REPUBLIC_DAY_2026",
-        date: "2026-01-26" as IsoDateString,
-        category: "National Statutory",
-        reason: "Commemorates Constitution of India.",
-        duration: "FULL_DAY",
-        isOptional: false,
-        notifyEmployees: true,
-        dayOfWeek: 1,
-        isWeekendClash: false,
-        isSubstituted: false,
-        substitutedDate: null,
-        isSelectedByUser: false,
-      },
-      {
-        id: "00000000-0000-4000-8000-000000000032",
-        calendarId: "00000000-0000-4000-8000-000000000010",
-        name: "Onam",
-        code: "ONAM_2026",
-        date: "2026-08-26" as IsoDateString,
-        category: "Optional Floating",
-        reason: "Harvest festival of Kerala.",
-        duration: "FULL_DAY",
-        isOptional: true,
-        notifyEmployees: true,
-        dayOfWeek: 3,
-        isWeekendClash: false,
-        isSubstituted: false,
-        substitutedDate: null,
-        isSelectedByUser: true,
-      },
-    ]
+  beforeEach(() => {
+    mockCanManage = false
+  })
 
-    const pool: RestrictedHolidayPoolResponse = {
-      year: 2026,
-      quota: 2,
-      usedCount: 1,
-      remainingCount: 1,
-      holidays: [holidays[1]!],
-    }
-
+  it("renders holiday timeline and restricted holiday quota tracker without admin FAB for employees", () => {
     const html = renderToString(
       <HolidayDirectoryScreen
-        holidaysOverride={holidays}
-        restrictedPoolOverride={pool}
+        holidaysOverride={sampleHolidays}
+        restrictedPoolOverride={samplePool}
         isLoadingOverride={false}
       />
     )
@@ -110,5 +178,23 @@ describe("HolidayDirectoryScreen", () => {
     expect(html).toContain("Onam")
     expect(html).toContain("1/2")
     expect(html).toContain("holiday.mobile.selectedOption")
+    expect(html).not.toContain("holidays-create-fab")
+    expect(html).not.toContain("holiday-actions-")
+  })
+
+  it("renders create FAB and action menus for super admin / admin", () => {
+    mockCanManage = true
+    const html = renderToString(
+      <HolidayDirectoryScreen
+        holidaysOverride={sampleHolidays}
+        restrictedPoolOverride={samplePool}
+        isLoadingOverride={false}
+      />
+    )
+
+    expect(html).toContain("holidays-create-fab")
+    expect(html).toContain(
+      "holiday-actions-00000000-0000-4000-8000-000000000031"
+    )
   })
 })

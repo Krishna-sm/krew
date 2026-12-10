@@ -1,3 +1,8 @@
+import type {
+  CreateHolidayCalendarInput,
+  CreateHolidayInput,
+  UpdateHolidayInput,
+} from "@krew/contracts-holiday"
 import {
   extractYearMonth,
   localToday,
@@ -64,6 +69,48 @@ export function useToggleRestrictedHolidayMutation() {
       selected
         ? holidayApi.deselectRestrictedHoliday(holidayId)
         : holidayApi.selectRestrictedHoliday(holidayId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: mobileHolidayKeys.all })
+    },
+  })
+}
+
+export function useCreateHolidayCalendarMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: CreateHolidayCalendarInput) =>
+      holidayApi.createCalendar(input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: mobileHolidayKeys.all })
+    },
+  })
+}
+
+export function useCreateHolidayMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: CreateHolidayInput) => holidayApi.createHoliday(input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: mobileHolidayKeys.all })
+    },
+  })
+}
+
+export function useUpdateHolidayMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: UpdateHolidayInput }) =>
+      holidayApi.updateHoliday(id, input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: mobileHolidayKeys.all })
+    },
+  })
+}
+
+export function useDeleteHolidayMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => holidayApi.deleteHoliday(id),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: mobileHolidayKeys.all })
     },

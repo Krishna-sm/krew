@@ -1,3 +1,6 @@
 export * from "./api"
+export * from "./components/delete-holiday-alert"
+export * from "./components/holiday-action-menu"
 export * from "./components/holiday-directory-screen"
+export * from "./components/holiday-form-sheet"
 export * from "./components/upcoming-holiday-card"

@@ -11,13 +11,22 @@ import { Card } from "@krew/ui-native/components/card"
 import { Chip } from "@krew/ui-native/components/chip"
 import { EmptyState } from "@krew/ui-native/components/empty-state"
 import { Header } from "@krew/ui-native/components/header"
+import { Icon } from "@krew/ui-native/components/icon"
 import { Skeleton } from "@krew/ui-native/components/skeleton"
 import { toast } from "@krew/ui-native/components/toast"
 import { Typography } from "@krew/ui-native/components/typography"
 import { router } from "expo-router"
 import * as React from "react"
-import { RefreshControl, ScrollView, View } from "react-native"
+import {
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+
+import { HasPermission, usePermissions } from "@/lib/access-control"
 
 import {
   useHolidayCalendarsQuery,
@@ -25,6 +34,33 @@ import {
   useRestrictedHolidayPoolQuery,
   useToggleRestrictedHolidayMutation,
 } from "../api"
+import { DeleteHolidayAlert } from "./delete-holiday-alert"
+import { HolidayActionMenu } from "./holiday-action-menu"
+import { HolidayFormSheet } from "./holiday-form-sheet"
+
+const fabStyles = StyleSheet.create({
+  fab: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    ...Platform.select({
+      ios: {
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.25,
+        shadowRadius: 6,
+      },
+      android: {
+        elevation: 6,
+      },
+      default: {},
+    }),
+  },
+})
 
 export interface HolidayDirectoryScreenProps {
   holidaysOverride?: HolidayResponse[]
@@ -39,10 +75,16 @@ export function HolidayDirectoryScreen({
 }: HolidayDirectoryScreenProps) {
   const { t } = useT()
   const insets = useSafeAreaInsets()
+  const { hasPermission } = usePermissions()
   const currentYear = React.useMemo(() => Number(localToday().slice(0, 4)), [])
   const [filterMode, setFilterMode] = React.useState<"all" | "restricted">(
     "all"
   )
+  const [formOpen, setFormOpen] = React.useState(false)
+  const [editingHoliday, setEditingHoliday] =
+    React.useState<HolidayResponse | null>(null)
+  const [deletingHoliday, setDeletingHoliday] =
+    React.useState<HolidayResponse | null>(null)
 
   const calendarsQuery = useHolidayCalendarsQuery(currentYear)
   const defaultCalendar = React.useMemo(() => {
@@ -81,6 +123,18 @@ export function HolidayDirectoryScreen({
     }
   }
 
+  const handleOpenCreate = () => {
+    setEditingHoliday(null)
+    setFormOpen(true)
+  }
+
+  const handleOpenEdit = (item: HolidayResponse) => {
+    setEditingHoliday(item)
+    setFormOpen(true)
+  }
+
+  const canCreate = hasPermission("holidays", "create")
+
   return (
     <View testID="holiday-directory-screen" className="flex-1 bg-bg">
       <Header topInset={insets.top}>
@@ -103,7 +157,7 @@ export function HolidayDirectoryScreen({
         contentContainerStyle={{
           paddingHorizontal: 16,
           paddingTop: 16,
-          paddingBottom: Math.max(insets.bottom, 16) + 24,
+          paddingBottom: Math.max(insets.bottom, 16) + 96,
         }}
         refreshControl={
           <RefreshControl
@@ -168,6 +222,15 @@ export function HolidayDirectoryScreen({
               media="empty"
               title={t("holiday.calendar.emptyTitle")}
               description={t("holiday.calendar.emptyDescription")}
+              action={
+                canCreate
+                  ? {
+                      children: t("common.actions.create"),
+                      onPress: handleOpenCreate,
+                      variant: "primary",
+                    }
+                  : undefined
+              }
             />
           </View>
         ) : (
@@ -198,6 +261,11 @@ export function HolidayDirectoryScreen({
                           : t("holiday.table.mandatory")
                       }
                     />
+                    <HolidayActionMenu
+                      holiday={item}
+                      onEditPress={handleOpenEdit}
+                      onDeletePress={setDeletingHoliday}
+                    />
                   </View>
                 </View>
 
@@ -227,6 +295,43 @@ export function HolidayDirectoryScreen({
           </View>
         )}
       </ScrollView>
+
+      <HasPermission resource="holidays" action="create" fallback={null}>
+        <Button
+          variant="primary"
+          size="md"
+          onPress={handleOpenCreate}
+          accessibilityLabel={t("holiday.modal.createTitle")}
+          testID="holidays-create-fab"
+          className="items-center justify-center rounded-full bg-brand-strong p-0"
+          style={[
+            fabStyles.fab,
+            {
+              position: "absolute",
+              right: 16,
+              bottom: Math.max(insets.bottom, 16) + 16,
+            },
+          ]}
+        >
+          <Icon name="Plus" size={24} color="surface" />
+        </Button>
+      </HasPermission>
+
+      <HolidayFormSheet
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        calendarId={defaultCalendar?.id}
+        year={currentYear}
+        holiday={editingHoliday}
+      />
+
+      <DeleteHolidayAlert
+        open={Boolean(deletingHoliday)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingHoliday(null)
+        }}
+        holiday={deletingHoliday}
+      />
     </View>
   )
 }
