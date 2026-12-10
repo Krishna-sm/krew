@@ -9,6 +9,7 @@ export type WebRoutePath =
   | `/employees/${string}`
   | `/employees/${string}/edit`
   | "/roles"
+  | "/settings/calendar"
   | (string & {})
 
 export interface NavItemConfig {
@@ -88,5 +89,11 @@ export const NAVIGATION_ROUTES: readonly NavRouteConfig[] = [
     label: "Roles",
     href: "/roles",
     icon: "Lock",
+  },
+  {
+    id: "calendar",
+    label: "Calendar",
+    href: "/settings/calendar",
+    icon: "CalendarBlank",
   },
 ] as const

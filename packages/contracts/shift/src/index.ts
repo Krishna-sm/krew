@@ -316,6 +316,11 @@ export const resolvedDayScheduleSchema = z.object({
   dayType: dayTypeSchema,
   isOverridden: z.boolean(),
   overrideReason: z.string().optional(),
+  holidayId: z.uuid().optional(),
+  holidayName: z.string().optional(),
+  holidayCategory: z.string().optional(),
+  holidayReason: z.string().optional(),
+  isOptionalHoliday: z.boolean().optional(),
 })
 
 export type ResolvedDaySchedule = z.infer<typeof resolvedDayScheduleSchema>

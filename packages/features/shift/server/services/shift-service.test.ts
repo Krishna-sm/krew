@@ -323,12 +323,53 @@ describe("ShiftService domain logic & test cases (Issue #237)", () => {
     expect(overriddenSunday.startTime).toBe("10:00:00")
   })
 
-  it("Test 5: Holiday Precedence — Company Holiday overrides scheduled working day", async () => {
-    // 2026-08-15 is a Saturday, let's check Republic Day 2026-01-26 which is a Monday
-    const holidayDay = await service.resolveEmployeeDay(userId, "2026-01-26")
+  it("Test 5: Holiday Precedence — Company Holiday overrides scheduled working day, and Day Override wins over Holiday", async () => {
+    const holidayService = new ShiftService(repo, {
+      async findActiveHolidayForUserDate(_uid, date) {
+        if (date === "2026-01-26") {
+          return {
+            holidayId: "00000000-0000-4000-8000-000000000777",
+            name: "Republic Day",
+            category: "National Statutory",
+            reason: "Constitution of India adoption day",
+            isOptional: false,
+          }
+        }
+        return null
+      },
+    })
+
+    // 2026-01-26 is a Monday (normally working day)
+    const holidayDay = await holidayService.resolveEmployeeDay(
+      userId,
+      "2026-01-26"
+    )
     expect(holidayDay.dayType).toBe("HOLIDAY")
     expect(holidayDay.isWorkingDay).toBe(false)
-    expect(holidayDay.overrideReason).toBe("Republic Day")
+    expect(holidayDay.holidayName).toBe("Republic Day")
+    expect(holidayDay.holidayReason).toBe("Constitution of India adoption day")
+    expect(holidayDay.overrideReason).toBe(
+      "Republic Day — Constitution of India adoption day"
+    )
+
+    // Priority 1: Individual Day Override supersedes Holiday
+    await holidayService.setDayOverride(userId, adminId, {
+      date: "2026-01-26",
+      isOff: false,
+      overrideWorkMode: "REMOTE_WFH",
+      overrideStartTime: "10:00:00",
+      overrideEndTime: "18:00:00",
+      reason: "On-call holiday release",
+    })
+
+    const overriddenHoliday = await holidayService.resolveEmployeeDay(
+      userId,
+      "2026-01-26"
+    )
+    expect(overriddenHoliday.dayType).toBe("WORKING_DAY")
+    expect(overriddenHoliday.isWorkingDay).toBe(true)
+    expect(overriddenHoliday.isOverridden).toBe(true)
+    expect(overriddenHoliday.overrideReason).toBe("On-call holiday release")
   })
 
   it("Test 6: Mandatory Override Reason — throws ValidationError if reason is empty or <3 chars", async () => {

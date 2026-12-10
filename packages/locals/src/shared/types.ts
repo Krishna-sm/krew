@@ -3,6 +3,7 @@ import type commonEn from "./locales/en/common.json"
 import type departmentEn from "./locales/en/department.json"
 import type designationEn from "./locales/en/designation.json"
 import type employeeEn from "./locales/en/employee.json"
+import type holidayEn from "./locales/en/holiday.json"
 import type punchEn from "./locales/en/punch.json"
 import type roleEn from "./locales/en/role.json"
 
@@ -12,6 +13,7 @@ export interface MasterTranslations {
   department: typeof departmentEn
   designation: typeof designationEn
   employee: typeof employeeEn
+  holiday: typeof holidayEn
   punch: typeof punchEn
   role: typeof roleEn
 }

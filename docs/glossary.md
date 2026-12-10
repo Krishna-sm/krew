@@ -27,6 +27,7 @@ Enforced by:
 | `archive`      | Archive       | Hide a record from active use, keeping its history                         |
 | `restore`      | Restore       | Bring an archived record back                                              |
 | `transfer`     | Transfer      | Move members or employees to another record                                |
+| `clone`        | Clone         | Copy records from another year or template                                 |
 | `discard`      | Discard       | Throw away unsaved draft changes                                           |
 | `review`       | Review        | Open the summary of draft changes before applying them                     |
 | `apply`        | Apply         | Commit reviewed draft changes                                              |

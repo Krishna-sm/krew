@@ -74,6 +74,7 @@ describe("GET /api/roles/:id/policies", () => {
       rules: {
         departments: { view: ["all"] },
         designations: { view: ["all"] },
+        holidays: { view: ["all"] },
       },
     })
   })

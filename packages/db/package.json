@@ -9,7 +9,8 @@
     ".": "./src/index.ts",
     "./testing": "./src/testing.ts",
     "./seed/super-admin": "./src/seed/super-admin.ts",
-    "./seed/departments-designations": "./src/seed/departments-designations.ts"
+    "./seed/departments-designations": "./src/seed/departments-designations.ts",
+    "./seed/holidays": "./src/seed/holidays.ts"
   },
   "scripts": {
     "db:generate": "drizzle-kit generate",
@@ -19,7 +20,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:seed:super-admin": "bun ./src/seed/run-super-admin.ts",
-    "db:seed:filters": "bun ./src/seed/run-departments-designations.ts"
+    "db:seed:filters": "bun ./src/seed/run-departments-designations.ts",
+    "db:seed:holidays": "bun ./src/seed/run-holidays.ts"
   },
   "dependencies": {
     "@krew/env": "*",

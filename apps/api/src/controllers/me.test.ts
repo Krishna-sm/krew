@@ -57,6 +57,7 @@ describe("GET /api/me", () => {
     expect(me.rules).toEqual({
       departments: { view: ["all"] },
       designations: { view: ["all"] },
+      holidays: { view: ["all"] },
     })
   })
 

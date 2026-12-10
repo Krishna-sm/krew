@@ -9,6 +9,7 @@
     "archive": "Archive",
     "restore": "Restore",
     "transfer": "Transfer",
+    "clone": "Clone",
     "discard": "Discard",
     "review": "Review",
     "apply": "Apply",

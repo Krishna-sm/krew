@@ -249,6 +249,7 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core"
+
 import { commonColumns } from "../utils/common"
 import { user } from "./user"
 
@@ -360,8 +361,8 @@ export const employeeHolidaySelection = pgTable(
 ### 5.1 Zod Schemas
 
 ```typescript
-import { z } from "zod"
 import { dateStringSchema } from "@krew/contracts-shift"
+import { z } from "zod"
 
 export const holidayCategorySchema = z.enum([
   "NATIONAL_MANDATORY",

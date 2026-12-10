@@ -8,6 +8,7 @@ import { RefreshControl, ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { TAB_ROUTES } from "@/components/navigation/tab-routes"
+import { UpcomingHolidayCard, useTodayScheduleQuery } from "@/features/holidays"
 import { LocationPermissionSheet } from "@/features/permissions"
 import { PunchCard, usePunchCard } from "@/features/punch"
 import { QuickActionsSection } from "@/features/quick-actions"
@@ -19,6 +20,7 @@ export default function MainHomeRoute() {
   const insets = useSafeAreaInsets()
   const { data: session } = authClient.useSession()
   const punchCard = usePunchCard()
+  const todaySchedule = useTodayScheduleQuery(session?.user?.id)
   const { refetch: refetchPermissions, isRefetching } = usePermissions()
 
   const userName = session?.user?.name
@@ -92,7 +94,22 @@ export default function MainHomeRoute() {
           />
         }
       >
-        <PunchCard cardState={punchCard} />
+        <PunchCard
+          cardState={punchCard}
+          dayStatus={
+            todaySchedule.data
+              ? {
+                  dayType: todaySchedule.data.dayType,
+                  holidayName:
+                    todaySchedule.data.holidayName ??
+                    todaySchedule.data.overrideReason ??
+                    null,
+                }
+              : null
+          }
+        />
+
+        <UpcomingHolidayCard />
 
         <QuickActionsSection />
 

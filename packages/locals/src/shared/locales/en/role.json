@@ -43,7 +43,8 @@
     "departments": "Departments",
     "designations": "Designations",
     "roles": "Roles",
-    "employees": "Employees"
+    "employees": "Employees",
+    "holidays": "Holidays"
   },
   "table": {
     "action": "Action",

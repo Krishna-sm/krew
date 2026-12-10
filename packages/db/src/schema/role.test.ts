@@ -44,7 +44,7 @@ describe("seeded roles", () => {
     expect(await rulesOf(ROLE_IDS.superAdmin)).toEqual([])
   })
 
-  it("grants admin every departments action, every designations action, roles.view and employees actions", async () => {
+  it("grants admin every departments action, every designations action, holidays actions, roles.view and employees actions", async () => {
     expect(await rulesOf(ROLE_IDS.admin)).toEqual([
       { resource: "departments", action: "archive", scopes: ["all"] },
       { resource: "departments", action: "create", scopes: ["all"] },
@@ -62,14 +62,19 @@ describe("seeded roles", () => {
       { resource: "employees", action: "delete", scopes: ["all"] },
       { resource: "employees", action: "edit", scopes: ["all"] },
       { resource: "employees", action: "view", scopes: ["all"] },
+      { resource: "holidays", action: "create", scopes: ["all"] },
+      { resource: "holidays", action: "delete", scopes: ["all"] },
+      { resource: "holidays", action: "edit", scopes: ["all"] },
+      { resource: "holidays", action: "view", scopes: ["all"] },
       { resource: "roles", action: "view", scopes: ["all"] },
     ])
   })
 
-  it("grants manager and employee departments.view and designations.view only", async () => {
+  it("grants manager and employee departments.view, designations.view, and holidays.view", async () => {
     const viewOnly = [
       { resource: "departments", action: "view", scopes: ["all"] },
       { resource: "designations", action: "view", scopes: ["all"] },
+      { resource: "holidays", action: "view", scopes: ["all"] },
     ]
     expect(await rulesOf(ROLE_IDS.manager)).toEqual(viewOnly)
     expect(await rulesOf(ROLE_IDS.employee)).toEqual(viewOnly)
