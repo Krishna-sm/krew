@@ -46,24 +46,18 @@ function UpcomingHolidayCardInner({
 
   if (loading) {
     return (
-      <View className="mt-4">
-        <Skeleton variant="rectangular" height={112} radius="card" />
+      <View className="mt-8 gap-3">
+        <Skeleton variant="text" width={160} height={24} className="rounded" />
+        <Skeleton variant="rectangular" height={96} radius="card" />
       </View>
     )
   }
 
-  const countdownLabel = nextHoliday
-    ? nextHoliday.daysUntil === 0
-      ? t("holiday.mobile.todayCountdown")
-      : nextHoliday.daysUntil === 1
-        ? t("holiday.mobile.tomorrowCountdown")
-        : t("holiday.mobile.inDaysCountdown", {
-            days: nextHoliday.daysUntil,
-          })
-    : null
-
   return (
-    <View testID={testID} className="mt-4">
+    <View testID={testID} className="mt-8 gap-3">
+      <Typography variant="heading-20" color="text">
+        {t("holiday.mobile.upcomingTitle")}
+      </Typography>
       <Button
         variant="ghost"
         accessibilityRole="link"
@@ -73,38 +67,36 @@ function UpcomingHolidayCardInner({
         className="h-auto w-full items-stretch p-0"
       >
         <Card padding="md" className="w-full gap-2">
-          <View className="flex-row items-center justify-between gap-2">
-            <View className="flex-row items-center gap-2">
-              <View className="h-8 w-8 items-center justify-center rounded-chip bg-status-pending-bg">
-                <Icon name="CalendarCheck" size={18} color="status-pending" />
-              </View>
-              <Typography variant="caption-12-medium" color="text-muted">
-                {t("holiday.mobile.upcomingTitle")}
-              </Typography>
-            </View>
-
-            {countdownLabel ? (
-              <Badge variant="warning" label={countdownLabel} />
-            ) : (
-              <Icon name="ChevronRight" size={18} color="text-muted" />
-            )}
-          </View>
-
           {nextHoliday ? (
-            <View className="gap-1">
+            <>
               <View className="flex-row items-center justify-between gap-2">
-                <Typography
-                  variant="subhead-16"
-                  color="text"
-                  numberOfLines={1}
-                  className="flex-1 font-semibold"
-                >
-                  {nextHoliday.name}
-                </Typography>
-                <Typography variant="caption-12-medium" color="brand-text">
-                  {formatDisplayDate(nextHoliday.date)}
-                </Typography>
+                <View className="flex-1 flex-row items-center gap-2.5">
+                  <View className="h-8 w-8 items-center justify-center rounded-chip bg-status-pending-bg">
+                    <Icon
+                      name="CalendarCheck"
+                      size={18}
+                      color="status-pending"
+                    />
+                  </View>
+                  <Typography
+                    variant="subhead-16"
+                    color="text"
+                    numberOfLines={1}
+                    className="flex-1 font-semibold"
+                  >
+                    {nextHoliday.name}
+                  </Typography>
+                </View>
+
+                <View className="flex-row items-center gap-1.5">
+                  <Badge
+                    variant="neutral"
+                    label={formatDisplayDate(nextHoliday.date)}
+                  />
+                  <Icon name="ChevronRight" size={16} color="text-muted" />
+                </View>
               </View>
+
               <Typography
                 variant="caption-12"
                 color="text-muted"
@@ -112,11 +104,14 @@ function UpcomingHolidayCardInner({
               >
                 {nextHoliday.reason}
               </Typography>
-            </View>
+            </>
           ) : (
-            <Typography variant="body-14" color="text-muted">
-              {t("holiday.mobile.noUpcoming")}
-            </Typography>
+            <View className="flex-row items-center justify-between gap-2">
+              <Typography variant="body-14" color="text-muted">
+                {t("holiday.mobile.noUpcoming")}
+              </Typography>
+              <Icon name="ChevronRight" size={16} color="text-muted" />
+            </View>
           )}
         </Card>
       </Button>

@@ -32,7 +32,7 @@ vi.mock("../api", () => ({
 }))
 
 describe("UpcomingHolidayCard", () => {
-  it("renders upcoming holiday name, countdown, and rationale", () => {
+  it("renders upcoming holiday section heading, name, date, and rationale without days-left countdown", () => {
     const sampleHoliday: UpcomingHoliday = {
       id: "00000000-0000-4000-8000-000000000021",
       calendarId: "00000000-0000-4000-8000-000000000010",
@@ -56,10 +56,13 @@ describe("UpcomingHolidayCard", () => {
       <UpcomingHolidayCard holiday={sampleHoliday} isLoading={false} />
     )
 
+    expect(html).toContain("holiday.mobile.upcomingTitle")
     expect(html).toContain("Diwali / Deepavali")
     expect(html).toContain("Festival of lights and homecoming of Lord Rama.")
     expect(html).toContain("08 Nov 2026")
-    expect(html).toContain("holiday.mobile.inDaysCountdown")
+    expect(html).not.toContain("holiday.mobile.inDaysCountdown")
+    expect(html).not.toContain("holiday.mobile.todayCountdown")
+    expect(html).not.toContain("holiday.mobile.tomorrowCountdown")
   })
 
   it("renders empty fallback when no upcoming holidays exist", () => {
