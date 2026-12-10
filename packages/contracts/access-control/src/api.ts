@@ -31,6 +31,17 @@ export const deleteRoleResponseSchema = z.strictObject({
 
 export type DeleteRoleResponse = z.infer<typeof deleteRoleResponseSchema>
 
+export const publicManagerSummarySchema = z.strictObject({
+  id: z.uuid(),
+  name: z.string(),
+  designation: z.string().nullable(),
+  department: z.string().nullable(),
+  email: z.string(),
+  phoneNumber: z.string(),
+})
+
+export type PublicManagerSummary = z.output<typeof publicManagerSummarySchema>
+
 export const meResponseSchema = z.strictObject({
   id: z.uuid(),
   name: z.string(),
@@ -39,6 +50,7 @@ export const meResponseSchema = z.strictObject({
   designationId: z.uuid().nullable(),
   role: z.string(),
   rules: ruleSetSchema,
+  manager: publicManagerSummarySchema.nullable(),
 })
 
 export type MeResponse = z.output<typeof meResponseSchema>

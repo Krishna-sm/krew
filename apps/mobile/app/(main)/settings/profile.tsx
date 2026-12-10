@@ -10,17 +10,23 @@ import * as React from "react"
 import { ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { ReportingManagerCard } from "@/features/settings"
+import { usePermissions } from "@/lib/access-control"
 import { authClient } from "@/lib/auth-client"
 
 export default function ProfileViewRoute() {
   const { t } = useT()
   const insets = useSafeAreaInsets()
   const { data: session } = authClient.useSession()
+  const { user: meUser, isLoading: isMeLoading } = usePermissions()
   const [activeTab, setActiveTab] = React.useState<"overview" | "activity">(
     "overview"
   )
 
   const user = session?.user
+  const displayName = user?.name ?? meUser?.name
+  const displayEmail = user?.email ?? meUser?.email
+  const displayPhone = user?.phoneNumber ?? meUser?.phoneNumber
   const stats = {
     attendance: "98%",
     leavesLeft: 12,
@@ -102,16 +108,16 @@ export default function ProfileViewRoute() {
 
         <View className="mt-4 gap-1">
           <Typography variant="body-14-medium" color="text">
-            {user?.name ?? t("common.profile.teamMember")}
+            {displayName ?? t("common.profile.teamMember")}
           </Typography>
-          {user?.email ? (
+          {displayEmail ? (
             <Typography variant="caption-12" color="text-muted">
-              {user.email}
+              {displayEmail}
             </Typography>
           ) : null}
-          {user?.phoneNumber ? (
+          {displayPhone ? (
             <Typography variant="caption-12" color="text-muted">
-              {user.phoneNumber}
+              {displayPhone}
             </Typography>
           ) : null}
         </View>
@@ -190,6 +196,12 @@ export default function ProfileViewRoute() {
                 </View>
               </View>
             </Card>
+
+            <ReportingManagerCard
+              manager={meUser?.manager ?? null}
+              isLoading={isMeLoading && !meUser}
+              onPress={() => router.push("/settings/reporting-manager")}
+            />
           </View>
         ) : (
           <View className="mt-8 items-center justify-center py-8">

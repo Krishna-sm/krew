@@ -19,6 +19,7 @@ const storybookMe: MeResponse = {
   phoneNumber: "+1234567890",
   designationId: null,
   role: "admin",
+  manager: null,
   rules: {
     designations: {
       view: ["all"],

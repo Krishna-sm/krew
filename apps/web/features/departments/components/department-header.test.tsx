@@ -15,6 +15,7 @@ describe("DepartmentHeader with <HasPermission>", () => {
     phoneNumber: "+1000000000",
     designationId: null,
     role: "employee",
+    manager: null,
     rules: {},
   }
 
