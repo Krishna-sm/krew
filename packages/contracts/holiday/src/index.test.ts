@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  HOLIDAY_CATEGORIES,
   createHolidayCalendarSchema,
   createHolidaySchema,
   holidayFormSchema,
@@ -22,7 +23,7 @@ describe("holiday contracts", () => {
       calendarId: "00000000-0000-4000-8000-000000000010",
       name: "  Diwali  ",
       date: "2026-11-08",
-      category: "  Festival  ",
+      category: "Festival",
       reason: "  Celebration of lights  ",
     })
     expect(parsed.success).toBe(true)
@@ -104,5 +105,39 @@ describe("holiday contracts", () => {
         notifyEmployees: true,
       }).success
     ).toBe(true)
+
+    for (const category of HOLIDAY_CATEGORIES) {
+      expect(
+        holidayFormSchema.safeParse({
+          name: "Holi",
+          date: "2026-03-04",
+          category,
+          reason: "Festival of colors",
+          isOptional: false,
+          notifyEmployees: true,
+        }).success
+      ).toBe(true)
+    }
+
+    expect(
+      createHolidaySchema.safeParse({
+        calendarId: "00000000-0000-4000-8000-000000000010",
+        name: "Custom Holiday",
+        date: "2026-11-08",
+        category: "Custom Arbitrary Category",
+        reason: "Not a valid enum value",
+      }).success
+    ).toBe(false)
+
+    expect(
+      holidayFormSchema.safeParse({
+        name: "Holi",
+        date: "2026-03-04",
+        category: "Custom Arbitrary Category",
+        reason: "Festival of colors",
+        isOptional: false,
+        notifyEmployees: true,
+      }).success
+    ).toBe(false)
   })
 })

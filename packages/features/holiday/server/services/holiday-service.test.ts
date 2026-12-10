@@ -1,6 +1,7 @@
 import type {
   CreateHolidayCalendarOutput,
   CreateHolidayOutput,
+  HolidayCategory,
   ListHolidayCalendarsQuery,
   ListHolidaysQuery,
   UpdateHolidayOutput,
@@ -194,7 +195,7 @@ class MockHolidayRepository implements IHolidayRepository {
       name: string
       code: string
       date: IsoDateString
-      category: string
+      category: HolidayCategory
       reason: string
       duration: "FULL_DAY"
       isOptional: boolean

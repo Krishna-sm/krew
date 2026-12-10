@@ -9,13 +9,16 @@ import { z } from "zod"
 
 export const HOLIDAY_DURATION_FULL_DAY = "FULL_DAY" as const
 
-export const DEFAULT_HOLIDAY_CATEGORY_SUGGESTIONS = [
+export const HOLIDAY_CATEGORIES = [
   "National Statutory",
   "Festival",
   "Company Special",
   "Optional Floating",
   "Emergency",
 ] as const
+
+export const holidayCategorySchema = z.enum(HOLIDAY_CATEGORIES)
+export type HolidayCategory = z.infer<typeof holidayCategorySchema>
 
 export const holidayCodeRegex = /^[A-Za-z0-9_-]+$/
 
@@ -143,7 +146,7 @@ export const createHolidaySchema = z.object({
     .transform((v) => v.toUpperCase())
     .optional(),
   date: isoDateSchema,
-  category: z.string().trim().min(1).max(50),
+  category: holidayCategorySchema,
   reason: z.string().trim().min(3).max(1000),
   duration: z
     .literal(HOLIDAY_DURATION_FULL_DAY)
@@ -158,7 +161,7 @@ export type CreateHolidayOutput = z.output<typeof createHolidaySchema>
 export const updateHolidaySchema = z.object({
   name: z.string().trim().min(2).max(150).optional(),
   date: isoDateSchema.optional(),
-  category: z.string().trim().min(1).max(50).optional(),
+  category: holidayCategorySchema.optional(),
   reason: z.string().trim().min(3).max(1000).optional(),
   isOptional: z.boolean().optional(),
   notifyEmployees: z.boolean().optional(),
@@ -173,7 +176,7 @@ export const holidayIdParamSchema = z.object({
 
 export const listHolidaysQuerySchema = z.object({
   year: z.coerce.number().int().min(2020).max(2100).optional(),
-  category: z.string().trim().optional(),
+  category: holidayCategorySchema.optional(),
   optionalOnly: z.stringbool().optional(),
 })
 
@@ -185,7 +188,7 @@ export const holidayResponseSchema = z.object({
   name: z.string(),
   code: z.string(),
   date: isoDateSchema,
-  category: z.string(),
+  category: holidayCategorySchema,
   reason: z.string(),
   duration: z.literal(HOLIDAY_DURATION_FULL_DAY),
   isOptional: z.boolean(),
@@ -266,7 +269,7 @@ export const holidayFormSchema = z.object({
     .refine((val): val is IsoDateString => isIsoDate(val), {
       message: "Please enter a valid date (YYYY-MM-DD).",
     }),
-  category: z.string().trim().min(1).max(50),
+  category: holidayCategorySchema,
   reason: z.string().trim().min(1).min(3).max(1000),
   isOptional: z.boolean(),
   notifyEmployees: z.boolean(),
@@ -287,8 +290,7 @@ export const holidayFormMessages = {
   },
   category: {
     required: "Category is required.",
-    tooLong: "Category cannot exceed 50 characters.",
-    invalid: "Please enter a valid category.",
+    invalid: "Please select a valid category.",
   },
   reason: {
     required: "Please explain why this holiday exists.",

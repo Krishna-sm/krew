@@ -1,5 +1,5 @@
 import {
-  DEFAULT_HOLIDAY_CATEGORY_SUGGESTIONS,
+  HOLIDAY_CATEGORIES,
   holidayFormMessages,
   holidayFormSchema,
   type HolidayFormValues,
@@ -20,7 +20,7 @@ import { Switch } from "@krew/ui-native/components/switch"
 import { toast } from "@krew/ui-native/components/toast"
 import { Typography } from "@krew/ui-native/components/typography"
 import * as React from "react"
-import { Controller, useForm, useWatch } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { View } from "react-native"
 
 import {
@@ -55,7 +55,6 @@ export function HolidayFormSheet({
     control,
     handleSubmit,
     reset,
-    setValue,
     clearErrors,
     formState: { errors },
   } = useForm({
@@ -69,8 +68,6 @@ export function HolidayFormSheet({
       notifyEmployees: holiday?.notifyEmployees ?? true,
     },
   })
-
-  const currentCategory = useWatch({ control, name: "category" })
 
   React.useEffect(() => {
     if (!open) return
@@ -228,39 +225,32 @@ export function HolidayFormSheet({
             <Controller
               control={control}
               name="category"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input
-                  value={value}
-                  onChangeText={(text) => {
-                    clearErrors("category")
-                    setServerError(null)
-                    onChange(text)
-                  }}
-                  onBlur={onBlur}
-                  placeholder={t("holiday.modal.categoryPlaceholder")}
-                  testID="holiday-form-category-input"
-                />
+              render={({ field: { onChange, value } }) => (
+                <View
+                  className="flex-row flex-wrap gap-2"
+                  testID="holiday-form-category-options"
+                >
+                  {HOLIDAY_CATEGORIES.map((category) => (
+                    <Chip
+                      key={category}
+                      variant="filter"
+                      size="sm"
+                      selected={value === category}
+                      label={category}
+                      onPress={() => {
+                        clearErrors("category")
+                        setServerError(null)
+                        onChange(category)
+                      }}
+                    />
+                  ))}
+                </View>
               )}
             />
             {errors.category?.message ? (
               <Field.Error>{errors.category.message}</Field.Error>
             ) : null}
           </Field>
-
-          <View className="flex-row flex-wrap gap-2">
-            {DEFAULT_HOLIDAY_CATEGORY_SUGGESTIONS.map((suggestion) => (
-              <Chip
-                key={suggestion}
-                variant="filter"
-                size="sm"
-                selected={currentCategory === suggestion}
-                label={suggestion}
-                onPress={() =>
-                  setValue("category", suggestion, { shouldValidate: true })
-                }
-              />
-            ))}
-          </View>
 
           <Field invalid={Boolean(errors.reason)}>
             <Field.Label required>{t("holiday.modal.reasonLabel")}</Field.Label>
