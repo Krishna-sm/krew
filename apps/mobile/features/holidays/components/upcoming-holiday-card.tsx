@@ -3,7 +3,6 @@ import { formatDisplayDate } from "@krew/infra/date"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui-native/components/badge"
 import { Button } from "@krew/ui-native/components/button"
-import { Card } from "@krew/ui-native/components/card"
 import { Icon } from "@krew/ui-native/components/icon"
 import { Skeleton } from "@krew/ui-native/components/skeleton"
 import { Typography } from "@krew/ui-native/components/typography"
@@ -59,61 +58,55 @@ function UpcomingHolidayCardInner({
         {t("holiday.mobile.upcomingTitle")}
       </Typography>
       <Button
-        variant="ghost"
+        variant="secondary"
         accessibilityRole="link"
         accessibilityLabel={t("holiday.mobile.upcomingTitle")}
         onPress={handlePress}
         testID={`${testID}-link`}
-        className="h-auto w-full items-stretch p-0"
+        className="h-auto w-full flex-col items-stretch justify-start gap-2 rounded-card p-4 shadow-none"
       >
-        <Card padding="md" className="w-full gap-2">
-          {nextHoliday ? (
-            <>
-              <View className="flex-row items-center justify-between gap-2">
-                <View className="flex-1 flex-row items-center gap-2.5">
-                  <View className="h-8 w-8 items-center justify-center rounded-chip bg-status-pending-bg">
-                    <Icon
-                      name="CalendarCheck"
-                      size={18}
-                      color="status-pending"
-                    />
-                  </View>
-                  <Typography
-                    variant="subhead-16"
-                    color="text"
-                    numberOfLines={1}
-                    className="flex-1 font-semibold"
-                  >
-                    {nextHoliday.name}
-                  </Typography>
+        {nextHoliday ? (
+          <>
+            <View className="flex-row items-center justify-between gap-2">
+              <View className="flex-1 flex-row items-center gap-2.5">
+                <View className="h-8 w-8 items-center justify-center rounded-chip bg-status-pending-bg">
+                  <Icon name="CalendarCheck" size={18} color="status-pending" />
                 </View>
-
-                <View className="flex-row items-center gap-1.5">
-                  <Badge
-                    variant="neutral"
-                    label={formatDisplayDate(nextHoliday.date)}
-                  />
-                  <Icon name="ChevronRight" size={16} color="text-muted" />
-                </View>
+                <Typography
+                  variant="subhead-16"
+                  color="text"
+                  numberOfLines={1}
+                  className="flex-1 font-semibold"
+                >
+                  {nextHoliday.name}
+                </Typography>
               </View>
 
-              <Typography
-                variant="caption-12"
-                color="text-muted"
-                numberOfLines={2}
-              >
-                {nextHoliday.reason}
-              </Typography>
-            </>
-          ) : (
-            <View className="flex-row items-center justify-between gap-2">
-              <Typography variant="body-14" color="text-muted">
-                {t("holiday.mobile.noUpcoming")}
-              </Typography>
-              <Icon name="ChevronRight" size={16} color="text-muted" />
+              <View className="flex-row items-center gap-1.5">
+                <Badge
+                  variant="neutral"
+                  label={formatDisplayDate(nextHoliday.date)}
+                />
+                <Icon name="ChevronRight" size={16} color="text-muted" />
+              </View>
             </View>
-          )}
-        </Card>
+
+            <Typography
+              variant="caption-12"
+              color="text-muted"
+              numberOfLines={2}
+            >
+              {nextHoliday.reason}
+            </Typography>
+          </>
+        ) : (
+          <View className="flex-row items-center justify-between gap-2">
+            <Typography variant="body-14" color="text-muted">
+              {t("holiday.mobile.noUpcoming")}
+            </Typography>
+            <Icon name="ChevronRight" size={16} color="text-muted" />
+          </View>
+        )}
       </Button>
     </View>
   )
