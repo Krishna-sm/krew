@@ -73,8 +73,6 @@ export function CreateEmployeeSheet({
 
   const departmentsQuery = useDepartmentsQuery({ includeArchived: true })
   const rolesQuery = useRolesQuery()
-  const { candidates: managerCandidates, defaultManagerId } =
-    useReportingManagerCandidates()
 
   const activeDepartments = React.useMemo(() => {
     return (departmentsQuery.data ?? []).filter((d) => !d.archivedAt)
@@ -113,7 +111,7 @@ export function CreateEmployeeSheet({
       departmentId: "",
       designationId: "",
       roleId: defaultRoleId,
-      managerId: defaultManagerId,
+      managerId: undefined,
       image: null,
     },
   })
@@ -123,12 +121,6 @@ export function CreateEmployeeSheet({
       setValue("roleId", defaultRoleId)
     }
   }, [defaultRoleId, setValue])
-
-  React.useEffect(() => {
-    if (defaultManagerId && !getValues("managerId")) {
-      setValue("managerId", defaultManagerId)
-    }
-  }, [defaultManagerId, getValues, setValue])
 
   const currentE164 = nationalNumber.trim()
     ? normalizeToE164(nationalNumber, country)
@@ -204,6 +196,37 @@ export function CreateEmployeeSheet({
   const selectedRoleId = useWatch({ control, name: "roleId" })
   const selectedManagerId = useWatch({ control, name: "managerId" })
 
+  const {
+    candidates: managerCandidates,
+    isLoading: isManagerCandidatesLoading,
+  } = useReportingManagerCandidates({
+    departmentId: selectedDepartmentId,
+  })
+
+  React.useEffect(() => {
+    if (!selectedDepartmentId || isManagerCandidatesLoading) return
+    const currentManagerId = getValues("managerId")
+    if (currentManagerId === undefined || currentManagerId === null) return
+    const isCurrentManagerValid = managerCandidates.some(
+      (opt) => opt.managerId === currentManagerId
+    )
+    if (!isCurrentManagerValid) {
+      setValue(
+        "managerId",
+        undefined as unknown as CreateEmployeeInput["managerId"],
+        { shouldValidate: true }
+      )
+      clearErrors("managerId")
+    }
+  }, [
+    clearErrors,
+    getValues,
+    isManagerCandidatesLoading,
+    managerCandidates,
+    selectedDepartmentId,
+    setValue,
+  ])
+
   const designationsQuery = useDepartmentDesignationsQuery(
     selectedDepartmentId,
     Boolean(selectedDepartmentId)
@@ -222,7 +245,7 @@ export function CreateEmployeeSheet({
   )
   const selectedRole = assignableRoles.find((r) => r.id === selectedRoleId)
   const selectedManager = managerCandidates.find(
-    (m) => m.id === selectedManagerId
+    (opt) => opt.managerId === selectedManagerId
   )
 
   const isBusy = isSubmitting || internalSubmitting || createMutation.isPending
@@ -240,7 +263,7 @@ export function CreateEmployeeSheet({
           departmentId: "",
           designationId: "",
           roleId: defaultRoleId,
-          managerId: defaultManagerId,
+          managerId: undefined,
           image: null,
         })
         setCountry("IN")
@@ -248,7 +271,7 @@ export function CreateEmployeeSheet({
       }
       onOpenChange(nextOpen)
     },
-    [defaultManagerId, defaultRoleId, isBusy, onOpenChange, reset]
+    [defaultRoleId, isBusy, onOpenChange, reset]
   )
 
   const handleCountryChange = React.useCallback(
@@ -309,6 +332,8 @@ export function CreateEmployeeSheet({
           ROLE_NOT_ASSIGNABLE: "roleId",
           MANAGER_NOT_FOUND: "managerId",
           ARCHIVED_MANAGER_NOT_ALLOWED: "managerId",
+          INVALID_MANAGER_REFERENCE: "managerId",
+          MANAGER_NOT_IN_DEPARTMENT: "managerId",
           SELF_MANAGER_NOT_ALLOWED: "managerId",
           CYCLIC_REPORTING_HIERARCHY: "managerId",
         },
@@ -586,6 +611,8 @@ export function CreateEmployeeSheet({
               render={() => (
                 <ManagerPickerField
                   selectedManager={selectedManager}
+                  disabled={!selectedDepartmentId}
+                  departmentSelected={Boolean(selectedDepartmentId)}
                   errorMessage={errors.managerId?.message}
                   onOpenPicker={() => setManagerPickerOpen(true)}
                   testID="create-employee-manager-trigger"
@@ -654,6 +681,18 @@ export function CreateEmployeeSheet({
                           shouldValidate: true,
                         })
                         clearErrors("designationId")
+                      }
+                      const currentManagerId = getValues("managerId")
+                      if (
+                        typeof currentManagerId === "string" &&
+                        currentManagerId
+                      ) {
+                        setValue(
+                          "managerId",
+                          undefined as unknown as CreateEmployeeInput["managerId"],
+                          { shouldValidate: true }
+                        )
+                        clearErrors("managerId")
                       }
                     }
                     setDepartmentPickerOpen(false)

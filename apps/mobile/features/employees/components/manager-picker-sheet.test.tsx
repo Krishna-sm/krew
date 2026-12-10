@@ -1,3 +1,4 @@
+import { SUPER_ADMIN_MANAGER_VALUE } from "@krew/contracts-employee"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -6,6 +7,7 @@ import {
   ManagerPickerField,
   ManagerPickerSheet,
   useReportingManagerCandidates,
+  VIRTUAL_SUPER_ADMIN_OPTION,
 } from "./manager-picker-sheet"
 
 const mockEmployees: EmployeeSummaryResponse[] = [
@@ -15,10 +17,29 @@ const mockEmployees: EmployeeSummaryResponse[] = [
     email: "aarav@krew.test",
     phoneNumber: "+919876543001",
     image: null,
+    departmentId: "dept-eng",
     department: "Engineering",
     designation: "Engineer",
     role: "employee",
-    managerId: "emp-root",
+    managerId: null,
+    directReportCount: 0,
+    isActiveManager: false,
+    isRootAccount: false,
+    status: "active",
+    createdAt: "2026-01-01T00:00:00Z",
+    archivedAt: null,
+  },
+  {
+    id: "emp-hr",
+    name: "Neha HR",
+    email: "neha@krew.test",
+    phoneNumber: "+919876543002",
+    image: null,
+    departmentId: "dept-hr",
+    department: "HR",
+    designation: "HR Lead",
+    role: "manager",
+    managerId: null,
     directReportCount: 0,
     isActiveManager: false,
     isRootAccount: false,
@@ -28,16 +49,17 @@ const mockEmployees: EmployeeSummaryResponse[] = [
   },
   {
     id: "emp-root",
-    name: "Super Admin",
+    name: "Super Admin DB Row",
     email: "super@krew.test",
     phoneNumber: "+919988776655",
     image: null,
+    departmentId: null,
     department: null,
     designation: null,
     role: "super_admin",
     managerId: null,
-    directReportCount: 1,
-    isActiveManager: true,
+    directReportCount: 0,
+    isActiveManager: false,
     isRootAccount: true,
     status: "active",
     createdAt: "2026-01-01T00:00:00Z",
@@ -49,7 +71,7 @@ vi.mock("../api/employee-queries", () => ({
   useEmployeesQuery: () => ({
     data: {
       items: mockEmployees,
-      totalCount: 2,
+      totalCount: 3,
       page: 1,
       pageSize: 100,
       totalPages: 1,
@@ -95,16 +117,40 @@ describe("useReportingManagerCandidates", () => {
     withHooks()
   })
 
-  it("includes all active employees without role filtering and defaults to the root account", () => {
-    const result = useReportingManagerCandidates()
-    expect(result.candidates.map((e) => e.id)).toEqual(["emp-leaf", "emp-root"])
-    expect(result.defaultManagerId).toBe("emp-root")
+  it("returns no candidates before department selection, then prepends constant Super Admin to department employees", () => {
+    const withoutDept = useReportingManagerCandidates()
+    expect(withoutDept.candidates).toEqual([])
+
+    const withEng = useReportingManagerCandidates({ departmentId: "dept-eng" })
+    expect(withEng.candidates.map((e) => e.value)).toEqual([
+      SUPER_ADMIN_MANAGER_VALUE,
+      "emp-leaf",
+    ])
+    expect(withEng.candidates[0]?.managerId).toBeNull()
+
+    const withHr = useReportingManagerCandidates({ departmentId: "dept-hr" })
+    expect(withHr.candidates.map((e) => e.value)).toEqual([
+      SUPER_ADMIN_MANAGER_VALUE,
+      "emp-hr",
+    ])
+
+    // Empty department still has Super Admin constant as the at-least-one option
+    const withEmptyDept = useReportingManagerCandidates({
+      departmentId: "dept-empty",
+    })
+    expect(withEmptyDept.candidates.map((e) => e.value)).toEqual([
+      SUPER_ADMIN_MANAGER_VALUE,
+    ])
   })
 
   it("excludes only the edited employee when excludeEmployeeId is provided", () => {
-    const result = useReportingManagerCandidates("emp-leaf")
-    expect(result.candidates.map((e) => e.id)).toEqual(["emp-root"])
-    expect(result.defaultManagerId).toBe("emp-root")
+    const result = useReportingManagerCandidates({
+      departmentId: "dept-eng",
+      excludeEmployeeId: "emp-leaf",
+    })
+    expect(result.candidates.map((e) => e.value)).toEqual([
+      SUPER_ADMIN_MANAGER_VALUE,
+    ])
   })
 })
 
@@ -114,9 +160,10 @@ describe("ManagerPickerField & ManagerPickerSheet", () => {
     withHooks()
   })
 
-  it("renders trigger and picker sheet elements", () => {
+  it("renders trigger and picker sheet elements with constant Super Admin", () => {
     const field = ManagerPickerField({
-      selectedManager: mockEmployees[1],
+      selectedManager: VIRTUAL_SUPER_ADMIN_OPTION,
+      departmentSelected: true,
       onOpenPicker: vi.fn(),
       testID: "manager-trigger",
     })
@@ -125,8 +172,18 @@ describe("ManagerPickerField & ManagerPickerSheet", () => {
     const sheet = ManagerPickerSheet({
       open: true,
       onOpenChange: vi.fn(),
-      candidates: mockEmployees,
-      selectedManagerId: "emp-root",
+      candidates: [
+        VIRTUAL_SUPER_ADMIN_OPTION,
+        {
+          value: "emp-leaf",
+          managerId: "emp-leaf",
+          name: "Aarav Leaf",
+          designation: "Engineer",
+          department: "Engineering",
+          isConstantRoot: false,
+        },
+      ],
+      selectedManagerId: null,
       onSelect: vi.fn(),
       testIDPrefix: "create-employee",
     })

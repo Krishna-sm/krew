@@ -99,6 +99,7 @@ describe("EmployeePageContent", () => {
     email: "aarav@krew.test",
     phoneNumber: "+919876543999",
     image: null,
+    departmentId: "00000000-0000-4000-8000-000000000010",
     department: "Engineering",
     designation: "Software Engineer",
     role: "employee",

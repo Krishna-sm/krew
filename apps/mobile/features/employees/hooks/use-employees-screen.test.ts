@@ -62,6 +62,7 @@ const mockEmployee: EmployeeSummaryResponse = {
   email: "active@example.com",
   phoneNumber: "+919876543210",
   image: null,
+  departmentId: "dept-1",
   department: "Engineering",
   designation: "Developer",
   role: "employee",

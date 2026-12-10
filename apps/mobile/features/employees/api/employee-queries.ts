@@ -23,10 +23,14 @@ export const employeeKeys = {
   detail: (id: string) => [...employeeKeys.details(), id] as const,
 }
 
-export function useEmployeesQuery(filters?: Partial<GetEmployeesQuery>) {
+export function useEmployeesQuery(
+  filters?: Partial<GetEmployeesQuery>,
+  options?: { enabled?: boolean }
+) {
   return useQuery({
     queryKey: employeeKeys.list(filters),
     queryFn: ({ signal }) => employeeApi.getEmployees(filters, { signal }),
+    enabled: options?.enabled,
   })
 }
 

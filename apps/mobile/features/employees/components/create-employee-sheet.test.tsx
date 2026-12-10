@@ -19,6 +19,7 @@ vi.mock("../api/employee-queries", () => ({
           email: "super@krew.test",
           phoneNumber: "+919988776655",
           image: null,
+          departmentId: null,
           department: null,
           designation: null,
           role: "super_admin",

@@ -16,17 +16,7 @@ afterAll(async () => {
 })
 
 describe("user reporting tree constraints", () => {
-  it("allows a valid manager_id chain and clears it via onDelete set null when manager is deleted", async () => {
-    const [root] = await testDb.db
-      .insert(user)
-      .values({
-        name: "Root Admin",
-        email: "root-tree@example.com",
-        phoneNumber: "+919000000001",
-        roleId: ROLE_IDS.superAdmin,
-      })
-      .returning()
-
+  it("defaults manager_id to null (under Super Admin) and clears manager_id via onDelete set null", async () => {
     const [lead] = await testDb.db
       .insert(user)
       .values({
@@ -34,7 +24,6 @@ describe("user reporting tree constraints", () => {
         email: "lead-tree@example.com",
         phoneNumber: "+919000000002",
         roleId: ROLE_IDS.employee,
-        managerId: root!.id,
       })
       .returning()
 
@@ -49,7 +38,7 @@ describe("user reporting tree constraints", () => {
       })
       .returning()
 
-    expect(lead?.managerId).toBe(root!.id)
+    expect(lead?.managerId).toBeNull()
     expect(member?.managerId).toBe(lead!.id)
 
     await testDb.db.delete(user).where(eq(user.id, lead!.id))

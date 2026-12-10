@@ -49,7 +49,7 @@ const attemptCreateEmployee = async (cookie: string, tag: string) => {
     departmentId,
     designationId,
     roleId: ROLE_IDS.employee,
-    managerId: t.superAdmin.id,
+    managerId: null,
   })
 }
 

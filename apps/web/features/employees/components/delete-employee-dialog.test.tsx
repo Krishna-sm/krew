@@ -51,6 +51,7 @@ describe("DeleteEmployeeDialog", () => {
     email: "john@example.com",
     phoneNumber: "+1234567890",
     image: null,
+    departmentId: "dept-1",
     department: "Engineering",
     designation: "Software Engineer",
     role: "employee",
