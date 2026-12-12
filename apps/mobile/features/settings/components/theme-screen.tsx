@@ -13,6 +13,7 @@ import {
   type ThemePreference,
 } from "@krew/ui-shared/themes"
 import type { ColorName } from "@krew/ui-shared/tokens"
+import * as React from "react"
 import { ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -144,49 +145,59 @@ export function ThemeScreen({
           title={t("common.theme.paletteLabel")}
           testID="theme-palette-section"
         >
-          <Card padding="sm" className="mt-1 gap-1">
-            {themes.map((item) => {
+          <Card
+            padding="none"
+            className="mt-1 overflow-hidden"
+            testID="theme-palette-card"
+          >
+            {themes.map((item, index) => {
               const isSelected = item.id === activeThemeId
               return (
-                <Button
-                  key={item.id}
-                  variant="ghost"
-                  onPress={() => onSelectTheme(item.id)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: isSelected }}
-                  accessibilityLabel={item.label}
-                  testID={`theme-option-${item.id}`}
-                  style={({ pressed }) => ({
-                    justifyContent: "space-between",
-                    transform: [{ scale: 1 }],
-                    backgroundColor: pressed
-                      ? isDark
-                        ? "rgba(255, 255, 255, 0.08)"
-                        : "rgba(0, 0, 0, 0.05)"
-                      : "transparent",
-                  })}
-                  className="w-full flex-row items-center justify-between rounded-button px-3 py-3"
-                >
-                  <View className="flex-1 flex-row items-center gap-3 pr-3">
-                    <ThemeSwatchStrip theme={item} mode={resolvedMode} />
-                    <View className="flex-1 gap-0.5">
-                      <Typography variant="body-14-medium" color="text">
-                        {item.label}
-                      </Typography>
-                      <Typography
-                        variant="caption-12"
-                        color="text-muted"
-                        numberOfLines={2}
-                      >
-                        {item.description}
-                      </Typography>
+                <React.Fragment key={item.id}>
+                  {index > 0 ? <View className="h-px bg-border" /> : null}
+                  <Button
+                    variant="ghost"
+                    onPress={() => onSelectTheme(item.id)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: isSelected }}
+                    accessibilityLabel={item.label}
+                    testID={`theme-option-${item.id}`}
+                    style={({ pressed }) => ({
+                      width: "100%",
+                      justifyContent: "space-between",
+                      borderRadius: 0,
+                      paddingHorizontal: 16,
+                      paddingVertical: 14,
+                      transform: [{ scale: 1 }],
+                      backgroundColor: pressed
+                        ? isDark
+                          ? "rgba(255, 255, 255, 0.08)"
+                          : "rgba(0, 0, 0, 0.05)"
+                        : "transparent",
+                    })}
+                    className="w-full flex-row items-center justify-between"
+                  >
+                    <View className="flex-1 flex-row items-center gap-3 pr-3">
+                      <ThemeSwatchStrip theme={item} mode={resolvedMode} />
+                      <View className="flex-1 gap-0.5">
+                        <Typography variant="body-14-medium" color="text">
+                          {item.label}
+                        </Typography>
+                        <Typography
+                          variant="caption-12"
+                          color="text-muted"
+                          numberOfLines={2}
+                        >
+                          {item.description}
+                        </Typography>
+                      </View>
                     </View>
-                  </View>
-                  <RadioGroup.Indicator
-                    selected={isSelected}
-                    testID={`theme-radio-${item.id}`}
-                  />
-                </Button>
+                    <RadioGroup.Indicator
+                      selected={isSelected}
+                      testID={`theme-radio-${item.id}`}
+                    />
+                  </Button>
+                </React.Fragment>
               )
             })}
           </Card>
