@@ -29,7 +29,8 @@
     "openSettings": "Open settings",
     "turnOn": "Turn on",
     "notNow": "Not now",
-    "later": "Later"
+    "later": "Later",
+    "switch": "Switch"
   },
   "status": {
     "loading": "Loading...",
@@ -80,6 +81,8 @@
     "modeLabel": "Color Mode",
     "paletteLabel": "Theme Palette",
     "activeMode": "{{theme}} · {{mode}}",
+    "switchConfirmTitle": "Switch theme?",
+    "switchConfirmDescription": "Do you want to switch to the {{theme}} theme?",
     "presets": {
       "krew-green": {
         "label": "Krew Green",

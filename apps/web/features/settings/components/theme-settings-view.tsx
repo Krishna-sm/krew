@@ -9,11 +9,13 @@ import {
   type ThemePreference,
 } from "@krew/ui-shared/themes"
 import type { ColorName } from "@krew/ui-shared/tokens"
+import { Alert } from "@krew/ui/components/alert"
 import { Button } from "@krew/ui/components/button"
 import { Card } from "@krew/ui/components/card"
 import { Icon, type IconName } from "@krew/ui/components/icon"
 import { RadioGroup } from "@krew/ui/components/radio-group"
 import { Typography } from "@krew/ui/components/typography"
+import * as React from "react"
 
 export interface ThemeSettingsViewProps {
   readonly themes: readonly ThemeContract[]
@@ -119,6 +121,14 @@ function ThemeMiniPreview({
   )
 }
 
+function getThemeCopy(theme: ThemeContract, t: ReturnType<typeof useT>["t"]) {
+  const presetKeys = PRESET_COPY_KEYS[theme.id]
+  return {
+    label: presetKeys ? t(presetKeys.label) : theme.label,
+    description: presetKeys ? t(presetKeys.description) : theme.description,
+  }
+}
+
 export function ThemeSettingsView({
   themes,
   activeThemeId,
@@ -128,6 +138,25 @@ export function ThemeSettingsView({
   onSelectPreference,
 }: ThemeSettingsViewProps) {
   const { t } = useT()
+  const [pendingThemeId, setPendingThemeId] = React.useState<string | null>(
+    null
+  )
+
+  const pendingTheme = pendingThemeId
+    ? (themes.find((item) => item.id === pendingThemeId) ?? null)
+    : null
+
+  const handleRequestThemeSwitch = (nextId: string) => {
+    if (nextId === activeThemeId) return
+    setPendingThemeId(nextId)
+  }
+
+  const handleConfirmThemeSwitch = () => {
+    if (!pendingTheme) return
+    const nextId = pendingTheme.id
+    setPendingThemeId(null)
+    onSelectTheme(nextId)
+  }
 
   return (
     <div
@@ -202,17 +231,14 @@ export function ThemeSettingsView({
         </Typography>
         <RadioGroup
           value={activeThemeId}
-          onValueChange={onSelectTheme}
+          onValueChange={handleRequestThemeSwitch}
           aria-label={t("common.theme.paletteLabel")}
           className="grid grid-cols-1 gap-4 sm:grid-cols-2"
         >
           {themes.map((item) => {
             const isSelected = item.id === activeThemeId
-            const presetKeys = PRESET_COPY_KEYS[item.id]
-            const itemLabel = presetKeys ? t(presetKeys.label) : item.label
-            const itemDescription = presetKeys
-              ? t(presetKeys.description)
-              : item.description
+            const { label: itemLabel, description: itemDescription } =
+              getThemeCopy(item, t)
             return (
               <Card
                 key={item.id}
@@ -274,6 +300,41 @@ export function ThemeSettingsView({
           })}
         </RadioGroup>
       </section>
+
+      <Alert
+        open={Boolean(pendingTheme)}
+        onOpenChange={(open) => {
+          if (!open) setPendingThemeId(null)
+        }}
+        data-testid="theme-switch-alert"
+        brand={
+          <div className="flex size-12 items-center justify-center rounded-full bg-brand-soft">
+            <Icon name="Palette" size="md" color="brand-text" />
+          </div>
+        }
+        title={t("common.theme.switchConfirmTitle")}
+        description={
+          pendingTheme
+            ? t("common.theme.switchConfirmDescription", {
+                theme: getThemeCopy(pendingTheme, t).label,
+              })
+            : undefined
+        }
+        actions={[
+          {
+            children: t("common.actions.cancel"),
+            variant: "secondary",
+            onClick: () => setPendingThemeId(null),
+            "data-testid": "theme-switch-cancel",
+          },
+          {
+            children: t("common.actions.switch"),
+            variant: "primary",
+            onClick: handleConfirmThemeSwitch,
+            "data-testid": "theme-switch-confirm",
+          },
+        ]}
+      />
     </div>
   )
 }

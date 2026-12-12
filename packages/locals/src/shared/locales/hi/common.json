@@ -29,7 +29,8 @@
     "openSettings": "सेटिंग्स खोलें",
     "turnOn": "चालू करें",
     "notNow": "अभी नहीं",
-    "later": "बाद में"
+    "later": "बाद में",
+    "switch": "बदलें"
   },
   "status": {
     "loading": "लोड हो रहा है...",
@@ -80,6 +81,8 @@
     "modeLabel": "रंग मोड",
     "paletteLabel": "थीम पैलेट",
     "activeMode": "{{theme}} · {{mode}}",
+    "switchConfirmTitle": "थीम बदलें?",
+    "switchConfirmDescription": "क्या आप {{theme}} थीम पर स्विच करना चाहते हैं?",
     "presets": {
       "krew-green": {
         "label": "क्रू ग्रीन",

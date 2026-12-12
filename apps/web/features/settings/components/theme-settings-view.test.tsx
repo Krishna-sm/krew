@@ -99,6 +99,38 @@ describe("ThemeSettingsView", () => {
     await act(async () => {
       indigoOption.click()
     })
+    expect(onSelectTheme).not.toHaveBeenCalled()
+
+    const switchAlert = document.querySelector(
+      '[data-testid="theme-switch-alert"]'
+    ) as HTMLElement
+    expect(switchAlert).not.toBeNull()
+    expect(switchAlert.textContent).toContain("Switch theme?")
+    expect(switchAlert.textContent).toContain("Indigo Test")
+
+    const cancelBtn = document.querySelector(
+      '[data-testid="theme-switch-cancel"]'
+    ) as HTMLButtonElement
+    await act(async () => {
+      cancelBtn.click()
+    })
+    expect(onSelectTheme).not.toHaveBeenCalled()
+    expect(
+      document.querySelector('[data-testid="theme-switch-alert"]')
+    ).toBeNull()
+
+    await act(async () => {
+      indigoOption.click()
+    })
+    const confirmBtn = document.querySelector(
+      '[data-testid="theme-switch-confirm"]'
+    ) as HTMLButtonElement
+    await act(async () => {
+      confirmBtn.click()
+    })
     expect(onSelectTheme).toHaveBeenCalledWith("indigo-test")
+    expect(
+      document.querySelector('[data-testid="theme-switch-alert"]')
+    ).toBeNull()
   })
 })
