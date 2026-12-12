@@ -39,6 +39,7 @@ describe("ThemeSettingsView", () => {
   it("renders mode selector, full-card clickable palette options, and miniature token previews", async () => {
     const onSelectTheme = vi.fn()
     const onSelectPreference = vi.fn()
+    const onApplyCustomTheme = vi.fn()
 
     await act(async () => {
       root.render(
@@ -48,7 +49,9 @@ describe("ThemeSettingsView", () => {
             activeThemeId={krewGreenTheme.id}
             preference="system"
             resolvedMode="light"
+            customRgb={{ r: 14, g: 165, b: 233 }}
             onSelectTheme={onSelectTheme}
+            onApplyCustomTheme={onApplyCustomTheme}
             onSelectPreference={onSelectPreference}
           />
         </LocalsProvider>
@@ -173,5 +176,59 @@ describe("ThemeSettingsView", () => {
     expect(
       document.querySelector('[data-testid="theme-switch-alert"]')
     ).toBeNull()
+
+    const customOption = container.querySelector(
+      '[data-testid="theme-option-custom"]'
+    ) as HTMLLabelElement
+    expect(customOption).not.toBeNull()
+    expect(customOption.textContent).toContain("Create own theme")
+
+    await act(async () => {
+      customOption.click()
+    })
+
+    const builder = document.querySelector(
+      '[data-testid="theme-custom-builder"]'
+    ) as HTMLElement
+    expect(builder).not.toBeNull()
+    expect(builder.textContent).toContain("Create own theme")
+
+    const warmTone = document.querySelector(
+      '[data-testid="theme-custom-tone-warm"]'
+    ) as HTMLButtonElement
+    await act(async () => {
+      warmTone.click()
+    })
+    expect(warmTone.getAttribute("aria-selected")).toBe("true")
+
+    const redInput = document.querySelector(
+      '[data-testid="theme-custom-input-r"]'
+    ) as HTMLInputElement
+    const greenInput = document.querySelector(
+      '[data-testid="theme-custom-input-g"]'
+    ) as HTMLInputElement
+    const blueInput = document.querySelector(
+      '[data-testid="theme-custom-input-b"]'
+    ) as HTMLInputElement
+    const valueSetter = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value"
+    )?.set
+    await act(async () => {
+      valueSetter?.call(redInput, "200")
+      redInput.dispatchEvent(new Event("input", { bubbles: true }))
+      valueSetter?.call(greenInput, "80")
+      greenInput.dispatchEvent(new Event("input", { bubbles: true }))
+      valueSetter?.call(blueInput, "40")
+      blueInput.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+
+    const customConfirmBtn = document.querySelector(
+      '[data-testid="theme-switch-confirm"]'
+    ) as HTMLButtonElement
+    await act(async () => {
+      customConfirmBtn.click()
+    })
+    expect(onApplyCustomTheme).toHaveBeenCalledWith({ r: 200, g: 80, b: 40 })
   })
 })

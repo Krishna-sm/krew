@@ -1,5 +1,9 @@
-import type { ThemeMode } from "@krew/ui-shared/themes"
-import { krewGreenTheme, themeFactory } from "@krew/ui-shared/themes"
+import type { RgbColor, ThemeMode } from "@krew/ui-shared/themes"
+import {
+  CUSTOM_THEME_ID,
+  krewGreenTheme,
+  themeFactory,
+} from "@krew/ui-shared/themes"
 import * as React from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -10,9 +14,13 @@ interface TestProps {
   testID?: string
   children?: React.ReactNode
   onPress?: () => void
+  onChangeText?: (text: string) => void
   onOpenChange?: (open: boolean) => void
   onConfirmSwitch?: (themeId: string) => void
+  onConfirmCustomTheme?: (rgb: RgbColor) => void
   theme?: unknown
+  isCustomMode?: boolean
+  customRgb?: RgbColor
   initialMode?: ThemeMode
   selected?: boolean
   accessibilityRole?: string
@@ -87,6 +95,8 @@ const secondTheme = themeFactory.extend({
 let pendingThemeId: string | null = null
 let previewMode: ThemeMode = "light"
 let previewTab = "home"
+let draftRgb: RgbColor = { r: 14, g: 165, b: 233 }
+let customTone = "balanced"
 
 describe("ThemeScreen", () => {
   beforeEach(() => {
@@ -94,6 +104,8 @@ describe("ThemeScreen", () => {
     pendingThemeId = null
     previewMode = "light"
     previewTab = "home"
+    draftRgb = { r: 14, g: 165, b: 233 }
+    customTone = "balanced"
     if (internals) {
       internals.H = {
         useState: (init: unknown) => {
@@ -118,6 +130,22 @@ describe("ThemeScreen", () => {
               previewTab,
               (next: string) => {
                 previewTab = next
+              },
+            ]
+          }
+          if (init === "balanced") {
+            return [
+              customTone,
+              (next: string) => {
+                customTone = next
+              },
+            ]
+          }
+          if (typeof init === "object" && init !== null && "r" in init) {
+            return [
+              draftRgb,
+              (next: RgbColor | ((prev: RgbColor) => RgbColor)) => {
+                draftRgb = typeof next === "function" ? next(draftRgb) : next
               },
             ]
           }
@@ -235,5 +263,39 @@ describe("ThemeScreen", () => {
     findByTestID(sheetElement, "theme-switch-confirm")?.props.onPress?.()
     expect(pendingThemeId).toBeNull()
     expect(onSelectTheme).toHaveBeenCalledWith("indigo-test")
+
+    const customOption = findByTestID(element, "theme-option-custom")
+    expect(customOption).toBeDefined()
+    customOption?.props.onPress?.()
+    expect(pendingThemeId).toBe(CUSTOM_THEME_ID)
+
+    const onConfirmCustomTheme = vi.fn()
+    const renderCustomSheet = () =>
+      ThemePreviewSheet({
+        theme: null,
+        isCustomMode: true,
+        customRgb: { r: 14, g: 165, b: 233 },
+        initialMode: "light",
+        onOpenChange,
+        onConfirmSwitch: vi.fn(),
+        onConfirmCustomTheme,
+        testID: "theme-switch-alert",
+      }) as TestElement
+
+    const customSheet = renderCustomSheet()
+    expect(findByTestID(customSheet, "theme-custom-builder")).toBeDefined()
+    findByTestID(customSheet, "theme-custom-tone-warm")?.props.onPress?.()
+    expect(customTone).toBe("warm")
+
+    findByTestID(customSheet, "theme-custom-input-r")?.props.onChangeText?.(
+      "215"
+    )
+    expect(draftRgb.r).toBe(215)
+
+    findByTestID(customSheet, "theme-custom-generate")?.props.onPress?.()
+    const updatedSheet = renderCustomSheet()
+
+    findByTestID(updatedSheet, "theme-switch-confirm")?.props.onPress?.()
+    expect(onConfirmCustomTheme).toHaveBeenCalledWith(draftRgb)
   })
 })

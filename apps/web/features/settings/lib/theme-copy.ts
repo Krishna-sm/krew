@@ -13,6 +13,26 @@ const PRESET_COPY_KEYS: Record<
     label: "common.theme.presets.indigo.label",
     description: "common.theme.presets.indigo.description",
   },
+  goibibo: {
+    label: "common.theme.presets.goibibo.label",
+    description: "common.theme.presets.goibibo.description",
+  },
+  airbnb: {
+    label: "common.theme.presets.airbnb.label",
+    description: "common.theme.presets.airbnb.description",
+  },
+  ocean: {
+    label: "common.theme.presets.ocean.label",
+    description: "common.theme.presets.ocean.description",
+  },
+  violet: {
+    label: "common.theme.presets.violet.label",
+    description: "common.theme.presets.violet.description",
+  },
+  custom: {
+    label: "common.theme.presets.custom.label",
+    description: "common.theme.presets.custom.description",
+  },
 }
 
 export function getThemeCopy(

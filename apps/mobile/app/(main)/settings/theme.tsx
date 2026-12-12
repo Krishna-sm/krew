@@ -6,7 +6,15 @@ import { ThemeScreen } from "@/features/settings"
 import { useAppTheme } from "@/features/theme/components/mobile-theme-provider"
 
 export default function ThemeRoute() {
-  const { themeId, preference, mode, setThemeId, setPreference } = useAppTheme()
+  const {
+    themeId,
+    preference,
+    mode,
+    customRgb,
+    setThemeId,
+    setCustomTheme,
+    setPreference,
+  } = useAppTheme()
   const themes = React.useMemo(() => listThemes(), [])
 
   return (
@@ -15,8 +23,12 @@ export default function ThemeRoute() {
       activeThemeId={themeId}
       preference={preference}
       resolvedMode={mode}
+      customRgb={customRgb}
       onSelectTheme={(nextId) => {
         void setThemeId(nextId)
+      }}
+      onApplyCustomTheme={(rgb) => {
+        void setCustomTheme(rgb)
       }}
       onSelectPreference={(nextPref) => {
         void setPreference(nextPref)

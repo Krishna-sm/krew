@@ -943,3 +943,51 @@ export const IndigoTheme: StoryObj = {
     expect(canvas.getByTestId("wordmark-dark-card")).toBeInTheDocument()
   },
 }
+
+export const GoibiboTheme: StoryObj = {
+  render: () => <WordmarkStory />,
+  globals: {
+    themeName: "goibibo",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    expect(canvas.getByTestId("wordmark-light-card")).toBeInTheDocument()
+    expect(canvas.getByTestId("wordmark-dark-card")).toBeInTheDocument()
+  },
+}
+
+export const AirbnbTheme: StoryObj = {
+  render: () => <WordmarkStory />,
+  globals: {
+    themeName: "airbnb",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    expect(canvas.getByTestId("wordmark-light-card")).toBeInTheDocument()
+    expect(canvas.getByTestId("wordmark-dark-card")).toBeInTheDocument()
+  },
+}
+
+export const OceanTheme: StoryObj = {
+  render: () => <WordmarkStory />,
+  globals: {
+    themeName: "ocean",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    expect(canvas.getByTestId("wordmark-light-card")).toBeInTheDocument()
+    expect(canvas.getByTestId("wordmark-dark-card")).toBeInTheDocument()
+  },
+}
+
+export const VioletTheme: StoryObj = {
+  render: () => <WordmarkStory />,
+  globals: {
+    themeName: "violet",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    expect(canvas.getByTestId("wordmark-light-card")).toBeInTheDocument()
+    expect(canvas.getByTestId("wordmark-dark-card")).toBeInTheDocument()
+  },
+}
