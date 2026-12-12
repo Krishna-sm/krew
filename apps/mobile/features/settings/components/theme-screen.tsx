@@ -172,6 +172,11 @@ export function ThemeScreen({
             {THEME_PREFERENCES.map((item) => {
               const isSelected = preference === item
               const meta = MODE_META[item]
+              const itemColor = isSelected
+                ? isDark
+                  ? "bg"
+                  : "surface"
+                : "text"
               return (
                 <Button
                   key={item}
@@ -184,15 +189,8 @@ export function ThemeScreen({
                   testID={`theme-mode-${item}`}
                   className="flex-1 gap-1.5"
                 >
-                  <Icon
-                    name={meta.icon}
-                    size={16}
-                    color={isSelected ? (isDark ? "bg" : "surface") : "text"}
-                  />
-                  <Typography
-                    variant="caption-12-medium"
-                    color={isSelected ? (isDark ? "bg" : "surface") : "text"}
-                  >
+                  <Icon name={meta.icon} size={16} color={itemColor} />
+                  <Typography variant="caption-12-medium" color={itemColor}>
                     {t(meta.labelKey)}
                   </Typography>
                 </Button>

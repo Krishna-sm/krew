@@ -77,10 +77,6 @@ function renderTree(
   }
 
   const element = node as React.ReactElement<Record<string, unknown>>
-  const elementType = element.type as unknown as {
-    $$typeof?: symbol
-    _context?: unknown
-  }
 
   if (
     typeof element.type === "object" &&
@@ -89,16 +85,6 @@ function renderTree(
   ) {
     const nextMap = new Map(contextMap)
     nextMap.set(element.type, element.props.value)
-    return renderTree(element.props.children as React.ReactNode, nextMap)
-  }
-
-  if (
-    elementType &&
-    typeof elementType === "object" &&
-    elementType._context !== undefined
-  ) {
-    const nextMap = new Map(contextMap)
-    nextMap.set(elementType._context, element.props.value)
     return renderTree(element.props.children as React.ReactNode, nextMap)
   }
 

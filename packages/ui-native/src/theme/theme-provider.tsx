@@ -3,7 +3,6 @@ import {
   getTheme,
   type HexColor,
   type ResolvedThemeColors,
-  resolveThemeColors,
   type ThemeContract,
   type ThemeKrewMark,
   type ThemeMode,
@@ -46,15 +45,11 @@ export function buildThemeValue(
   customTheme?: ThemeContract
 ): ThemeContextValue {
   const theme = customTheme ?? getTheme(themeId)
-  const colors = customTheme
-    ? resolveColorsFromContract(customTheme, mode)
-    : resolveThemeColors(theme.id, mode)
-
   return {
     theme,
     themeId: theme.id,
     mode,
-    colors,
+    colors: resolveColorsFromContract(theme, mode),
     krewMark: theme.krewMark,
   }
 }
@@ -88,12 +83,8 @@ function readOptionalThemeContext(): ThemeContextValue | null {
   if (!dispatcher || typeof dispatcher.useContext !== "function") {
     return null
   }
-  try {
-    const value = dispatcher.useContext(ThemeContext)
-    return isThemeContextValue(value) ? value : null
-  } catch {
-    return null
-  }
+  const value = dispatcher.useContext(ThemeContext)
+  return isThemeContextValue(value) ? value : null
 }
 
 export function ThemeProvider({
