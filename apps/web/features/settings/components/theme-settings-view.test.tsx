@@ -99,6 +99,79 @@ describe("ThemeSettingsView", () => {
     await act(async () => {
       indigoOption.click()
     })
+    expect(onSelectTheme).not.toHaveBeenCalled()
+
+    const switchAlert = document.querySelector(
+      '[data-testid="theme-switch-alert"]'
+    ) as HTMLElement
+    expect(switchAlert).not.toBeNull()
+    expect(switchAlert.textContent).toContain("Indigo Test")
+    expect(switchAlert.textContent).toContain("Today's Attendance")
+    expect(switchAlert.textContent).toContain("Casual Leave")
+    expect(
+      document.querySelector('[data-testid="theme-preview-tabbar"]')
+    ).not.toBeNull()
+
+    const stage = document.querySelector(
+      '[data-testid="theme-preview-stage"]'
+    ) as HTMLElement
+    expect(stage.style.getPropertyValue("--bg")).toBe(
+      secondTheme.colors.bg.light
+    )
+
+    const darkPreviewBtn = document.querySelector(
+      '[data-testid="theme-preview-mode-dark"]'
+    ) as HTMLButtonElement
+    await act(async () => {
+      darkPreviewBtn.click()
+    })
+    expect(darkPreviewBtn.getAttribute("aria-selected")).toBe("true")
+    expect(stage.style.getPropertyValue("--bg")).toBe(
+      secondTheme.colors.bg.dark
+    )
+
+    const leavesTabBtn = document.querySelector(
+      '[data-testid="theme-preview-tab-leaves"]'
+    ) as HTMLButtonElement
+    await act(async () => {
+      leavesTabBtn.click()
+    })
+    expect(leavesTabBtn.getAttribute("aria-selected")).toBe("true")
+    expect(switchAlert.textContent).toContain("12 days left")
+    expect(switchAlert.textContent).not.toContain("Punch In")
+
+    const settingsTabBtn = document.querySelector(
+      '[data-testid="theme-preview-tab-settings"]'
+    ) as HTMLButtonElement
+    await act(async () => {
+      settingsTabBtn.click()
+    })
+    expect(settingsTabBtn.getAttribute("aria-selected")).toBe("true")
+    expect(switchAlert.textContent).toContain("Notifications")
+
+    const cancelBtn = document.querySelector(
+      '[data-testid="theme-switch-cancel"]'
+    ) as HTMLButtonElement
+    await act(async () => {
+      cancelBtn.click()
+    })
+    expect(onSelectTheme).not.toHaveBeenCalled()
+    expect(
+      document.querySelector('[data-testid="theme-switch-alert"]')
+    ).toBeNull()
+
+    await act(async () => {
+      indigoOption.click()
+    })
+    const confirmBtn = document.querySelector(
+      '[data-testid="theme-switch-confirm"]'
+    ) as HTMLButtonElement
+    await act(async () => {
+      confirmBtn.click()
+    })
     expect(onSelectTheme).toHaveBeenCalledWith("indigo-test")
+    expect(
+      document.querySelector('[data-testid="theme-switch-alert"]')
+    ).toBeNull()
   })
 })

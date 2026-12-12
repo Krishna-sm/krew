@@ -931,3 +931,15 @@ export const DosAndDonts: StoryObj = {
     expect(dontCards.length).toBeGreaterThanOrEqual(5)
   },
 }
+
+export const IndigoTheme: StoryObj = {
+  render: () => <WordmarkStory />,
+  globals: {
+    themeName: "indigo",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    expect(canvas.getByTestId("wordmark-light-card")).toBeInTheDocument()
+    expect(canvas.getByTestId("wordmark-dark-card")).toBeInTheDocument()
+  },
+}

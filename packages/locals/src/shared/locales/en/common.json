@@ -29,7 +29,8 @@
     "openSettings": "Open settings",
     "turnOn": "Turn on",
     "notNow": "Not now",
-    "later": "Later"
+    "later": "Later",
+    "switch": "Switch"
   },
   "status": {
     "loading": "Loading...",
@@ -79,7 +80,34 @@
     "toggle": "Toggle theme",
     "modeLabel": "Color Mode",
     "paletteLabel": "Theme Palette",
-    "activeMode": "{{theme}} · {{mode}}"
+    "activeMode": "{{theme}} · {{mode}}",
+    "switchConfirmTitle": "Switch theme?",
+    "switchConfirmDescription": "Do you want to switch to the {{theme}} theme?",
+    "preview": {
+      "badge": "Preview",
+      "greeting": "Hi, Aarav",
+      "attendanceTitle": "Today's Attendance",
+      "punchInTime": "09:30 AM",
+      "workedHours": "06:45 hrs",
+      "leaveTitle": "Casual Leave",
+      "leaveStatus": "Approved",
+      "leaveBalance": "12 days left",
+      "tabHome": "Home",
+      "tabLeaves": "Leaves",
+      "tabSettings": "Settings",
+      "active": "Active",
+      "specimen": "Aa"
+    },
+    "presets": {
+      "krew-green": {
+        "label": "Emerald",
+        "description": "Balanced emerald palette with warm neutral surfaces"
+      },
+      "indigo": {
+        "label": "Indigo",
+        "description": "Crisp enterprise indigo with cool slate surfaces"
+      }
+    }
   },
   "settings": {
     "preferences": "Preferences",

@@ -29,7 +29,8 @@
     "openSettings": "सेटिंग्स खोलें",
     "turnOn": "चालू करें",
     "notNow": "अभी नहीं",
-    "later": "बाद में"
+    "later": "बाद में",
+    "switch": "बदलें"
   },
   "status": {
     "loading": "लोड हो रहा है...",
@@ -79,7 +80,34 @@
     "toggle": "थीम बदलें",
     "modeLabel": "रंग मोड",
     "paletteLabel": "थीम पैलेट",
-    "activeMode": "{{theme}} · {{mode}}"
+    "activeMode": "{{theme}} · {{mode}}",
+    "switchConfirmTitle": "थीम बदलें?",
+    "switchConfirmDescription": "क्या आप {{theme}} थीम पर स्विच करना चाहते हैं?",
+    "preview": {
+      "badge": "पूर्वावलोकन",
+      "greeting": "नमस्ते, आरव",
+      "attendanceTitle": "आज की उपस्थिति",
+      "punchInTime": "09:30 AM",
+      "workedHours": "06:45 घंटे",
+      "leaveTitle": "आकस्मिक अवकाश",
+      "leaveStatus": "स्वीकृत",
+      "leaveBalance": "12 दिन शेष",
+      "tabHome": "होम",
+      "tabLeaves": "अवकाश",
+      "tabSettings": "सेटिंग्स",
+      "active": "सक्रिय",
+      "specimen": "अआ"
+    },
+    "presets": {
+      "krew-green": {
+        "label": "एमरल्ड",
+        "description": "संतुलित एमरल्ड रंग और शांत कार्यक्षेत्र"
+      },
+      "indigo": {
+        "label": "इंडिगो",
+        "description": "कूल स्लेट सतहों के साथ शार्प एंटरप्राइज़ इंडिगो"
+      }
+    }
   },
   "settings": {
     "preferences": "प्राथमिकताएं",

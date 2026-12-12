@@ -1,9 +1,5 @@
 import { LocalsProvider } from "@krew/locals/client"
-import {
-  listThemes,
-  themeFactory,
-  type ThemePreference,
-} from "@krew/ui-shared/themes"
+import { listThemes, type ThemePreference } from "@krew/ui-shared/themes"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 
@@ -12,21 +8,7 @@ import {
   type ThemeSettingsViewProps,
 } from "../components/theme-settings-view"
 
-const previewThemes = [
-  ...listThemes(),
-  themeFactory.extend({
-    id: "preview-indigo",
-    label: "Indigo Preview",
-    description: "Storybook preview preset for multi-theme verification",
-    status: "preview",
-    colors: {
-      brand: { light: "#4f46e5", dark: "#818cf8" },
-      "brand-text": { light: "#4338ca", dark: "#a5b4fc" },
-      "brand-strong": { light: "#3730a3", dark: "#6366f1" },
-      "brand-soft": { light: "#eef2ff", dark: "#1e1b4b" },
-    },
-  }),
-]
+const registeredThemes = listThemes()
 
 const meta = {
   title: "Features/Settings/ThemeSettingsView",
@@ -35,7 +17,7 @@ const meta = {
     layout: "fullscreen",
   },
   args: {
-    themes: previewThemes,
+    themes: registeredThemes,
     activeThemeId: "krew-green",
     preference: "system",
     resolvedMode: "light",
@@ -68,11 +50,27 @@ export const DarkMode: Story = {
   },
 }
 
-export const CustomActiveTheme: Story = {
+export const IndigoLight: Story = {
   args: {
-    activeThemeId: "preview-indigo",
+    activeThemeId: "indigo",
     preference: "light",
     resolvedMode: "light",
+  },
+  globals: {
+    theme: "light",
+    themeName: "indigo",
+  },
+}
+
+export const IndigoDark: Story = {
+  args: {
+    activeThemeId: "indigo",
+    preference: "dark",
+    resolvedMode: "dark",
+  },
+  globals: {
+    theme: "dark",
+    themeName: "indigo",
   },
 }
 

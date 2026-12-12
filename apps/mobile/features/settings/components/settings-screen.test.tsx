@@ -59,7 +59,7 @@ describe("SettingsScreen", () => {
     const element = SettingsScreen({
       userName: "Ryan Schnetzer",
       userEmail: "ryansc@acme.co",
-      themeLabel: "Krew Green · Dark Mode",
+      themeLabel: "Emerald · Dark Mode",
       appVersion: "v1.2.3",
       onBack,
       onSignOut,
