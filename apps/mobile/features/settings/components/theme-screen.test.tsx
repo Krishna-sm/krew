@@ -9,6 +9,7 @@ interface TestProps {
   children?: React.ReactNode
   onPress?: () => void
   selected?: boolean
+  padding?: string
   accessibilityRole?: string
   accessibilityState?: { checked?: boolean }
   style?: unknown
@@ -114,6 +115,9 @@ describe("ThemeScreen", () => {
 
     const systemModeBtn = findByTestID(element, "theme-mode-system")
     expect(systemModeBtn?.props.accessibilityState?.checked).toBe(true)
+
+    const paletteCard = findByTestID(element, "theme-palette-card")
+    expect(paletteCard?.props.padding).toBe("none")
 
     const greenOption = findByTestID(element, "theme-option-krew-green")
     const indigoOption = findByTestID(element, "theme-option-indigo-test")
