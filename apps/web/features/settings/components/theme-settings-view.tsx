@@ -14,7 +14,6 @@ import { Card } from "@krew/ui/components/card"
 import { Icon, type IconName } from "@krew/ui/components/icon"
 import { RadioGroup } from "@krew/ui/components/radio-group"
 import { Typography } from "@krew/ui/components/typography"
-import * as React from "react"
 
 export interface ThemeSettingsViewProps {
   readonly themes: readonly ThemeContract[]
