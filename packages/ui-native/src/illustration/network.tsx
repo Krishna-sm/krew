@@ -6,9 +6,9 @@ import {
   SIGNAL_HUNT,
   UNPLUGGED_DOT,
 } from "@krew/ui-shared/state-illustration"
-import { krewMark } from "@krew/ui-shared/tokens"
 import { Circle, Path } from "react-native-svg"
 
+import { useTheme } from "../theme"
 import { useIllustrationColors } from "./kit"
 import {
   AbsentDot,
@@ -31,6 +31,7 @@ export function SignalHuntIllustration({
   testID = "illustration-signal-hunt",
   className,
 }: ConnectionIllustrationProps) {
+  const { krewMark } = useTheme()
   const palette = useIllustrationColors()
   const scene = SIGNAL_HUNT
   const online = status === "online"
@@ -88,6 +89,7 @@ export function UnpluggedDotIllustration({
   testID = "illustration-unplugged-dot",
   className,
 }: ConnectionIllustrationProps) {
+  const { krewMark } = useTheme()
   const palette = useIllustrationColors()
   const scene = UNPLUGGED_DOT
   const online = status === "online"
@@ -129,6 +131,7 @@ export function RadarIllustration({
   testID = "illustration-radar",
   className,
 }: ConnectionIllustrationProps) {
+  const { krewMark } = useTheme()
   const palette = useIllustrationColors()
   const scene = RADAR
   const online = status === "online"

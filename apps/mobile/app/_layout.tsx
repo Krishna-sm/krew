@@ -16,9 +16,12 @@ import {
   NetworkAlertHost,
   NetworkOfflineBannerProvider,
 } from "@/features/network"
+import {
+  MobileThemeProvider,
+  useAppTheme,
+} from "@/features/theme/components/mobile-theme-provider"
 import { NavigationThemeProvider } from "@/features/theme/components/navigation-theme-provider"
 import { ThemeSystemUI } from "@/features/theme/components/theme-system-ui"
-import { useRestoredThemePreference } from "@/features/theme/hooks/use-restored-theme-preference"
 import { storage, StorageKey } from "@/hooks/use-storage"
 import {
   asyncStoragePersister,
@@ -48,34 +51,36 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <PersistQueryClientProvider
-        client={queryClient}
-        persistOptions={{
-          persister: asyncStoragePersister,
-          buster: QUERY_CACHE_BUSTER,
-          maxAge: 1000 * 60 * 60 * 24,
-        }}
-      >
-        <BottomSheetModalProvider>
-          <LocalsProvider
-            locale={initialLocale ?? undefined}
-            onLocaleChange={(nextLocale) => {
-              setInitialLocale(nextLocale)
-              void storage.set(StorageKey.LOCALE_PREFERENCE, nextLocale)
-            }}
-          >
-            <RootContent />
-            <NetworkAlertHost />
-          </LocalsProvider>
-        </BottomSheetModalProvider>
-        <Toaster insets={insets} />
-      </PersistQueryClientProvider>
+      <MobileThemeProvider>
+        <PersistQueryClientProvider
+          client={queryClient}
+          persistOptions={{
+            persister: asyncStoragePersister,
+            buster: QUERY_CACHE_BUSTER,
+            maxAge: 1000 * 60 * 60 * 24,
+          }}
+        >
+          <BottomSheetModalProvider>
+            <LocalsProvider
+              locale={initialLocale ?? undefined}
+              onLocaleChange={(nextLocale) => {
+                setInitialLocale(nextLocale)
+                void storage.set(StorageKey.LOCALE_PREFERENCE, nextLocale)
+              }}
+            >
+              <RootContent />
+              <NetworkAlertHost />
+            </LocalsProvider>
+          </BottomSheetModalProvider>
+          <Toaster insets={insets} />
+        </PersistQueryClientProvider>
+      </MobileThemeProvider>
     </GestureHandlerRootView>
   )
 }
 
 function RootContent() {
-  const themeRestored = useRestoredThemePreference()
+  const { restored: themeRestored } = useAppTheme()
   const [fontsLoaded] = useFonts({
     Geist_400Regular: require("../assets/fonts/Geist_400Regular.ttf"),
     Geist_500Medium: require("../assets/fonts/Geist_500Medium.ttf"),

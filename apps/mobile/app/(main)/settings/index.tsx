@@ -1,19 +1,26 @@
-import type { Locale } from "@krew/locals"
+import type { Locale, TranslationKey } from "@krew/locals"
 import { useT } from "@krew/locals/client"
+import type { ThemePreference } from "@krew/ui-shared/themes"
 import { router } from "expo-router"
 import * as React from "react"
 
 import { authGateway } from "@/features/auth/lib/auth-gateway"
 import { SettingsScreen } from "@/features/settings"
 import { LanguageSheet } from "@/features/settings/components/language-sheet"
-import { useDarkThemeSwitch } from "@/features/theme/hooks/use-dark-theme-switch"
+import { useAppTheme } from "@/features/theme/components/mobile-theme-provider"
 import { authClient } from "@/lib/auth-client"
+
+const PREFERENCE_LABEL_KEYS: Record<ThemePreference, TranslationKey> = {
+  system: "common.theme.system",
+  light: "common.theme.light",
+  dark: "common.theme.dark",
+}
 
 export default function SettingsRoute() {
   const { t, locale, setLocale } = useT()
   const { data: session } = authClient.useSession()
   const [signingOut, setSigningOut] = React.useState(false)
-  const { isDark, setDark } = useDarkThemeSwitch()
+  const { theme, preference } = useAppTheme()
   const [languageSheetOpen, setLanguageSheetOpen] = React.useState(false)
 
   const handleSignOut = async () => {
@@ -36,6 +43,11 @@ export default function SettingsRoute() {
   const languageLabel =
     locale === "hi" ? t("common.language.hindi") : t("common.language.english")
 
+  const themeLabel = t("common.theme.activeMode", {
+    theme: theme.label,
+    mode: t(PREFERENCE_LABEL_KEYS[preference]),
+  })
+
   return (
     <>
       <SettingsScreen
@@ -43,8 +55,8 @@ export default function SettingsRoute() {
         userEmail={session?.user?.email}
         userPhone={session?.user?.phoneNumber}
         userImage={session?.user?.image}
-        isDarkTheme={isDark}
-        onThemeToggle={(checked) => void setDark(checked)}
+        themeLabel={themeLabel}
+        onThemePress={() => router.push("/settings/theme")}
         languageLabel={languageLabel}
         notificationsLabel={t("common.status.enabled")}
         onLanguagePress={() => setLanguageSheetOpen(true)}

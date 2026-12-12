@@ -72,10 +72,14 @@
   },
   "theme": {
     "title": "दिखावट",
+    "subtitle": "चुनें कि लाइट और डार्क मोड में Krew कैसा दिखे।",
     "light": "लाइट मोड",
     "dark": "डार्क मोड",
     "system": "सिस्टम",
-    "toggle": "थीम बदलें"
+    "toggle": "थीम बदलें",
+    "modeLabel": "रंग मोड",
+    "paletteLabel": "थीम पैलेट",
+    "activeMode": "{{theme}} · {{mode}}"
   },
   "settings": {
     "preferences": "प्राथमिकताएं",

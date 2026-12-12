@@ -1,4 +1,4 @@
-import { colors, illustration } from "@krew/ui-shared/tokens"
+import { illustration } from "@krew/ui-shared/tokens"
 import { Animated } from "react-native"
 import Svg, { Circle, Ellipse, G, Path } from "react-native-svg"
 
@@ -8,6 +8,7 @@ import {
   type ArtFrame,
   type IllustrationColors,
 } from "../internal/illustration"
+import { useTheme } from "../theme"
 import {
   Art,
   IllustrationRoot,
@@ -28,6 +29,7 @@ function Glass({
   rotate: number
   palette: IllustrationColors
 }) {
+  const { theme } = useTheme()
   return (
     <G transform={`translate(${x} 236) rotate(${rotate})`}>
       <Path
@@ -42,7 +44,7 @@ function Glass({
       <Path d="M-23 -58 H23 L22.4 -50 H-22.4Z" fill={illustration.chaiFoam} />
       <Path
         d="M-14 -70 L-11 -8"
-        stroke={colors.surface.light}
+        stroke={theme.colors.surface.light}
         strokeOpacity={0.45}
         strokeWidth={4}
         strokeLinecap="round"

@@ -4,7 +4,7 @@ import type {
   ButtonVariant,
 } from "@krew/ui-shared/button"
 import type { IconSize } from "@krew/ui-shared/icon"
-import { type ColorName, colors } from "@krew/ui-shared/tokens"
+import type { ColorName } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import {
   ActivityIndicator,
@@ -13,7 +13,6 @@ import {
   type TextProps as RNTextProps,
   type StyleProp,
   StyleSheet,
-  useColorScheme,
   type ViewStyle,
 } from "react-native"
 
@@ -22,6 +21,7 @@ import {
   type ButtonContextValue,
   useButtonContext,
 } from "../internal/button-context"
+import { useTheme } from "../theme"
 import { Icon, type IconName } from "./icon"
 import { Typography, type TypographyVariant } from "./typography"
 
@@ -171,7 +171,8 @@ export function ButtonRoot({
   className,
   children,
 }: ButtonProps) {
-  const isDark = useColorScheme() === "dark"
+  const { colors: themeColors, mode } = useTheme()
+  const isDark = mode === "dark"
   const isDisabled = disabled || loading
   // NativeWind drops a function `style` on a Pressable that also has a
   // className, so track the pressed state here and pass a plain style array.
@@ -184,16 +185,12 @@ export function ButtonRoot({
         : "surface"
       : BUTTON_CONTENT_COLORS[variant]
   const spinnerColor = isDisabled
-    ? isDark
-      ? colors["text-muted"].dark
-      : colors["text-muted"].light
+    ? themeColors["text-muted"]
     : variant === "primary"
       ? isDark
-        ? colors.bg.dark
-        : colors.surface.light
-      : isDark
-        ? colors[BUTTON_CONTENT_COLORS[variant]].dark
-        : colors[BUTTON_CONTENT_COLORS[variant]].light
+        ? themeColors.bg
+        : themeColors.surface
+      : themeColors[BUTTON_CONTENT_COLORS[variant]]
   const iconSize = BUTTON_ICON_SIZES[size]
 
   const variantClass = isDisabled
@@ -265,8 +262,7 @@ export function ButtonRoot({
             !isDisabled && [
               styles.pressed,
               variant === "ghost" && {
-                backgroundColor:
-                  colors["brand-soft"][isDark ? "dark" : "light"],
+                backgroundColor: themeColors["brand-soft"],
               },
             ],
           typeof style === "function" ? style({ pressed }) : style,

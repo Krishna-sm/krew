@@ -1,15 +1,14 @@
-import { colors } from "@krew/ui-shared/tokens"
+import { useTheme } from "@krew/ui-native/theme"
 import { StatusBar } from "expo-status-bar"
 import * as SystemUI from "expo-system-ui"
 import * as React from "react"
-import { useColorScheme } from "react-native"
 
 export function ThemeSystemUI() {
-  const scheme = useColorScheme() === "dark" ? "dark" : "light"
+  const { colors, mode } = useTheme()
 
   React.useEffect(() => {
-    void SystemUI.setBackgroundColorAsync(colors.bg[scheme])
-  }, [scheme])
+    void SystemUI.setBackgroundColorAsync(colors.bg)
+  }, [colors.bg])
 
-  return <StatusBar style="auto" animated />
+  return <StatusBar style={mode === "dark" ? "light" : "dark"} animated />
 }

@@ -1,12 +1,7 @@
-import { colors, springs } from "@krew/ui-shared/tokens"
+import { springs } from "@krew/ui-shared/tokens"
 import * as Haptics from "expo-haptics"
 import * as React from "react"
-import {
-  Platform,
-  Switch as RNSwitch,
-  StyleSheet,
-  useColorScheme,
-} from "react-native"
+import { Platform, Switch as RNSwitch, StyleSheet } from "react-native"
 import * as RNGH from "react-native-gesture-handler"
 import Animated, {
   cancelAnimation,
@@ -17,6 +12,8 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated"
 import { scheduleOnRN } from "react-native-worklets"
+
+import { useThemeColors } from "../theme"
 
 const { GestureDetector } = RNGH
 type GestureBuilder = typeof RNGH.Gesture
@@ -87,8 +84,7 @@ function IOSSwitch({
     onCheckedChange?.(nextChecked)
   }
 
-  const isDark = useColorScheme() === "dark"
-  const scheme = isDark ? "dark" : "light"
+  const themeColors = useThemeColors()
 
   return (
     <RNSwitch
@@ -96,11 +92,11 @@ function IOSSwitch({
       onValueChange={handleValueChange}
       disabled={disabled}
       trackColor={{
-        false: colors.border[scheme],
-        true: colors["brand-strong"][scheme],
+        false: themeColors.border,
+        true: themeColors["brand-strong"],
       }}
-      thumbColor={colors.surface[scheme]}
-      ios_backgroundColor={colors.border[scheme]}
+      thumbColor={themeColors.surface}
+      ios_backgroundColor={themeColors.border}
       testID={testID}
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
@@ -131,8 +127,7 @@ function AndroidSwitch({
     onCheckedChange?.(nextChecked)
   }
 
-  const isDark = useColorScheme() === "dark"
-  const scheme = isDark ? "dark" : "light"
+  const themeColors = useThemeColors()
   const reduceMotion = useReducedMotion()
   const translateX = useSharedValue(isChecked ? TRAVEL_DISTANCE : 0)
   const startX = useSharedValue(0)
@@ -199,8 +194,8 @@ function AndroidSwitch({
     [panGesture, tapGesture]
   )
 
-  const inactiveBg = colors.border[scheme]
-  const activeBg = colors["brand-strong"][scheme]
+  const inactiveBg = themeColors.border
+  const activeBg = themeColors["brand-strong"]
 
   const animatedTrackStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(
@@ -238,7 +233,7 @@ function AndroidSwitch({
           style={[
             styles.thumb,
             animatedThumbStyle,
-            { backgroundColor: colors.surface[scheme] },
+            { backgroundColor: themeColors.surface },
           ]}
         />
       </Animated.View>

@@ -1,9 +1,14 @@
+import {
+  DEFAULT_THEME_ID,
+  resolveThemeColors,
+  type ThemeMode,
+} from "@krew/ui-shared/themes"
 import type {
   Toast,
   ToastStatusVariant,
   ToastVariant,
 } from "@krew/ui-shared/toast"
-import { colors, type ColorName } from "@krew/ui-shared/tokens"
+import type { ColorName } from "@krew/ui-shared/tokens"
 
 export const TOAST_POSITIONS = ["top", "bottom"] as const
 export type ToastPosition = (typeof TOAST_POSITIONS)[number]
@@ -20,8 +25,6 @@ export const TOAST_SCREEN_READER_SCALE = 2
 export const TOAST_SWIPE_DISTANCE = 48
 const TOAST_SWIPE_VELOCITY = 800
 
-type Scheme = "light" | "dark"
-
 const VARIANT_COLORS: Record<ToastStatusVariant, ColorName> = {
   success: "status-approved",
   info: "status-upcoming",
@@ -37,9 +40,13 @@ const VARIANT_LABELS: Record<Exclude<ToastVariant, "neutral">, string> = {
   error: "Error",
 }
 
-export function inverseColors(scheme: Scheme) {
-  const inverse: Scheme = scheme === "dark" ? "light" : "dark"
-  const pick = (name: ColorName) => colors[name][inverse]
+export function inverseColors(
+  scheme: ThemeMode,
+  themeId: string | null = DEFAULT_THEME_ID
+) {
+  const inverse: ThemeMode = scheme === "dark" ? "light" : "dark"
+  const resolved = resolveThemeColors(themeId, inverse)
+  const pick = (name: ColorName) => resolved[name]
   return {
     surface: pick("bg"),
     border: pick("border"),

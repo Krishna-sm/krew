@@ -3,7 +3,8 @@ import { Avatar } from "@krew/ui-native/components/avatar"
 import { Button } from "@krew/ui-native/components/button"
 import { Icon } from "@krew/ui-native/components/icon"
 import { Typography } from "@krew/ui-native/components/typography"
-import { useColorScheme, View } from "react-native"
+import { useTheme } from "@krew/ui-native/theme"
+import { View } from "react-native"
 
 import type { ProfileHeroProps } from "../types"
 
@@ -15,7 +16,7 @@ export function ProfileHero({
   testID = "profile-hero",
 }: ProfileHeroProps) {
   const { t } = useT()
-  const isDark = useColorScheme() === "dark"
+  const isDark = useTheme().mode === "dark"
 
   const content = (
     <View className="items-center justify-center gap-2 py-4">

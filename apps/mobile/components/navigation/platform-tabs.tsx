@@ -1,10 +1,11 @@
 import { useT } from "@krew/locals/client"
 import { Icon } from "@krew/ui-native/components/icon"
 import { TabBar } from "@krew/ui-native/components/tab-bar"
-import { colors, type ColorName } from "@krew/ui-shared/tokens"
+import { useThemeColors } from "@krew/ui-native/theme"
+import type { ColorName } from "@krew/ui-shared/tokens"
 import { Tabs } from "expo-router"
 import { NativeTabs } from "expo-router/native-tabs"
-import { Platform, useColorScheme, View } from "react-native"
+import { Platform, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import type { PlatformTabsProps } from "./tab-routes"
@@ -16,7 +17,7 @@ export function PlatformTabs({
 }: PlatformTabsProps) {
   const { t } = useT()
   const insets = useSafeAreaInsets()
-  const scheme = useColorScheme() === "dark" ? "dark" : "light"
+  const themeColors = useThemeColors()
 
   const tabItems = routes.map((route) => ({
     key: route.name,
@@ -29,8 +30,8 @@ export function PlatformTabs({
   const showTabs = tabItems.length > 1
 
   if (Platform.OS === "ios" && useNativeIOS && showTabs) {
-    const selected = colors["brand-text"][scheme]
-    const muted = colors["text-muted"][scheme]
+    const selected = themeColors["brand-text"]
+    const muted = themeColors["text-muted"]
     return (
       <NativeTabs
         tintColor={selected}

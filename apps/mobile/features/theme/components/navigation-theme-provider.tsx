@@ -1,6 +1,6 @@
+import { useTheme } from "@krew/ui-native/theme"
 import { ThemeProvider } from "expo-router"
 import * as React from "react"
-import { useColorScheme } from "react-native"
 
 import { navigationTheme } from "../navigation-theme"
 
@@ -9,8 +9,11 @@ export function NavigationThemeProvider({
 }: {
   children: React.ReactNode
 }) {
-  const scheme = useColorScheme() === "dark" ? "dark" : "light"
-  const theme = React.useMemo(() => navigationTheme(scheme), [scheme])
+  const { mode, themeId } = useTheme()
+  const theme = React.useMemo(
+    () => navigationTheme(mode, themeId),
+    [mode, themeId]
+  )
 
   return <ThemeProvider value={theme}>{children}</ThemeProvider>
 }

@@ -7,7 +7,8 @@
     "./components/*": "./src/components/*.tsx",
     "./hooks/*": "./src/hooks/*.ts",
     "./illustration": "./src/illustration/index.ts",
-    "./preset": "./src/tailwind-preset.cjs"
+    "./preset": "./src/tailwind-preset.cjs",
+    "./theme": "./src/theme/index.ts"
   },
   "scripts": {
     "lint": "oxlint --deny-warnings",

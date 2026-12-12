@@ -1,10 +1,5 @@
 import { MARK } from "@krew/ui-shared/state-illustration"
-import {
-  type ColorName,
-  colors,
-  illustration,
-  krewMark,
-} from "@krew/ui-shared/tokens"
+import { type ColorName, illustration } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import {
   Animated,
@@ -13,7 +8,6 @@ import {
   type LayoutChangeEvent,
   Platform,
   StyleSheet,
-  useColorScheme,
   View,
   type ViewStyle,
 } from "react-native"
@@ -31,13 +25,15 @@ import {
   POP_STAGGER_MS,
   shade,
 } from "../internal/illustration"
+import { useTheme } from "../theme"
 
 export interface IllustrationProps {
   testID?: string
 }
 
 export function useIllustrationColors(): IllustrationColors {
-  return illustrationColors(useColorScheme() === "dark" ? "dark" : "light")
+  const { mode, themeId } = useTheme()
+  return illustrationColors(mode, themeId)
 }
 
 export function useArtFrame(): [
@@ -214,6 +210,7 @@ function Arms({
   shirt: string
   skin: string
 }) {
+  const { theme } = useTheme()
   const sleeve = {
     stroke: shade(shirt, 0.78),
     strokeWidth: 17,
@@ -251,7 +248,7 @@ function Arms({
           <Path d="M34 -74 Q40 -46 16 -50" {...sleeve} />
           <Path
             d="M6 -78 H30 L27 -52 H9Z"
-            fill={colors.surface.light}
+            fill={theme.colors.surface.light}
             opacity={0.85}
           />
           <Path d="M8 -70 H28 L27 -52 H9Z" fill={illustration.chai} />
@@ -344,6 +341,7 @@ export function KrewMark({
   y: number
   size: number
 }) {
+  const { krewMark } = useTheme()
   const s = size / 1024
   return (
     <G transform={`translate(${x} ${y}) scale(${s})`}>
@@ -449,12 +447,13 @@ export function Sticker({
   dot,
   palette,
 }: StickerProps) {
+  const { colors: themeColors, theme } = useTheme()
   return (
     <Pop index={index} style={{ position: "absolute", left, top }}>
       <View
         className="flex-row items-center gap-1.5 rounded-chip border border-border bg-surface px-3 py-1.5"
         style={[
-          floatingShadow(palette.scheme),
+          floatingShadow(palette.scheme, theme.colors.text.light),
           { transform: [{ rotate: `${rotate}deg` }] },
         ]}
       >
@@ -462,7 +461,7 @@ export function Sticker({
           <View
             testID="sticker-dot"
             className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: colors[dot][palette.scheme] }}
+            style={{ backgroundColor: themeColors[dot] }}
           />
         )}
         <Typography variant="caption-12-medium" color="text">

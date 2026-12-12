@@ -72,10 +72,14 @@
   },
   "theme": {
     "title": "Appearance",
+    "subtitle": "Choose how Krew looks across light and dark modes.",
     "light": "Light Mode",
     "dark": "Dark Mode",
     "system": "System",
-    "toggle": "Toggle theme"
+    "toggle": "Toggle theme",
+    "modeLabel": "Color Mode",
+    "paletteLabel": "Theme Palette",
+    "activeMode": "{{theme}} · {{mode}}"
   },
   "settings": {
     "preferences": "Preferences",
