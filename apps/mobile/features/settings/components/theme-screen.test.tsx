@@ -24,7 +24,8 @@ type TestElement = React.ReactElement<TestProps>
 
 const EXPANDABLE_COMPONENTS = new Set([
   "ThemePresetCard",
-  "ThemeMiniPreview",
+  "DualToneThemeDisc",
+  "ModeSpecimenThumbnail",
   "ThemeSwatchStrip",
 ])
 

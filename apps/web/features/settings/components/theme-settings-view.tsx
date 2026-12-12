@@ -3,12 +3,14 @@
 import type { TranslationKey } from "@krew/locals"
 import { useT } from "@krew/locals/client"
 import {
+  DEFAULT_THEME_ID,
   THEME_PREFERENCES,
   type ThemeContract,
   type ThemeMode,
   type ThemePreference,
 } from "@krew/ui-shared/themes"
 import type { ColorName } from "@krew/ui-shared/tokens"
+import { Badge } from "@krew/ui/components/badge"
 import { Button } from "@krew/ui/components/button"
 import { Card } from "@krew/ui/components/card"
 import { Icon, type IconName } from "@krew/ui/components/icon"
@@ -32,10 +34,18 @@ const MODE_META: Record<
   ThemePreference,
   { readonly icon: IconName; readonly labelKey: TranslationKey }
 > = {
-  system: { icon: "Settings", labelKey: "common.theme.system" },
   light: { icon: "Sun", labelKey: "common.theme.light" },
   dark: { icon: "Moon", labelKey: "common.theme.dark" },
+  system: { icon: "Settings", labelKey: "common.theme.system" },
 }
+
+const ORDERED_PREFERENCES: readonly ThemePreference[] = [
+  "light",
+  "dark",
+  "system",
+].filter((pref): pref is ThemePreference =>
+  THEME_PREFERENCES.includes(pref as ThemePreference)
+)
 
 const SWATCH_TOKENS: readonly ColorName[] = [
   "brand",
@@ -44,12 +54,132 @@ const SWATCH_TOKENS: readonly ColorName[] = [
   "surface",
 ]
 
-function ThemeMiniPreview({
+function ModeSpecimenThumbnail({
+  mode,
+  theme,
+  specimen,
+}: {
+  mode: ThemePreference
+  theme: ThemeContract
+  specimen: string
+}) {
+  const light = theme.colors
+  const dark = theme.colors
+
+  if (mode === "system") {
+    return (
+      <div
+        aria-hidden="true"
+        className="relative flex h-20 w-full overflow-hidden rounded-button border border-border"
+      >
+        <div
+          className="flex flex-1 flex-col justify-between p-2.5"
+          style={{ backgroundColor: light.bg.light }}
+        >
+          <span
+            className="size-2 rounded-full"
+            style={{ backgroundColor: light.brand.light }}
+          />
+          <div
+            className="flex items-center justify-center rounded-md border px-2 py-1"
+            style={{
+              backgroundColor: light.surface.light,
+              borderColor: light.border.light,
+            }}
+          >
+            <Typography
+              as="span"
+              variant="subhead-16"
+              style={{ color: light.text.light }}
+            >
+              {specimen.slice(0, 1)}
+            </Typography>
+          </div>
+        </div>
+        <div
+          className="flex flex-1 flex-col justify-between border-l p-2.5"
+          style={{
+            backgroundColor: dark.bg.dark,
+            borderColor: dark.border.dark,
+          }}
+        >
+          <span
+            className="size-2 self-end rounded-full"
+            style={{ backgroundColor: dark.brand.dark }}
+          />
+          <div
+            className="flex items-center justify-center rounded-md border px-2 py-1"
+            style={{
+              backgroundColor: dark.surface.dark,
+              borderColor: dark.border.dark,
+            }}
+          >
+            <Typography
+              as="span"
+              variant="subhead-16"
+              style={{ color: dark.text.dark }}
+            >
+              {specimen.slice(-1)}
+            </Typography>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const resolved: ThemeMode = mode === "dark" ? "dark" : "light"
+  const c = (name: ColorName) => theme.colors[name][resolved]
+
+  return (
+    <div
+      aria-hidden="true"
+      className="flex h-20 w-full flex-col justify-between rounded-button border p-2.5"
+      style={{
+        backgroundColor: c("bg"),
+        borderColor: c("border"),
+      }}
+    >
+      <div className="flex items-center justify-between">
+        <span
+          className="size-2 rounded-full"
+          style={{ backgroundColor: c("brand") }}
+        />
+        <span
+          className="h-2 w-8 rounded-full"
+          style={{ backgroundColor: c("brand-soft") }}
+        />
+      </div>
+      <div
+        className="flex items-center justify-between rounded-md border px-2.5 py-1.5"
+        style={{
+          backgroundColor: c("surface"),
+          borderColor: c("border"),
+        }}
+      >
+        <Typography
+          as="span"
+          variant="body-14-medium"
+          style={{ color: c("text") }}
+        >
+          {specimen}
+        </Typography>
+        <span
+          className="h-3 w-6 rounded-full"
+          style={{ backgroundColor: c("brand-strong") }}
+        />
+      </div>
+    </div>
+  )
+}
+
+function DualToneThemeDisc({
   theme,
   mode,
+  selected,
 }: {
   theme: ThemeContract
   mode: ThemeMode
+  selected: boolean
 }) {
   const c = (name: ColorName) => theme.colors[name][mode]
 
@@ -57,54 +187,31 @@ function ThemeMiniPreview({
     <div
       data-testid={`theme-mini-preview-${theme.id}`}
       aria-hidden="true"
-      className="w-full overflow-hidden rounded-button border p-2.5"
+      className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border transition-transform duration-150"
       style={{
-        backgroundColor: c("bg"),
-        borderColor: c("border"),
+        borderColor: selected ? c("brand") : c("border"),
+        backgroundColor: c("brand"),
       }}
     >
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <div
-            className="size-2.5 rounded-full"
-            style={{ backgroundColor: c("brand") }}
-          />
-          <div
-            className="h-2 w-12 rounded-full"
-            style={{ backgroundColor: c("text") }}
-          />
-        </div>
-        <div
-          className="h-3.5 w-8 rounded-chip"
-          style={{ backgroundColor: c("brand-soft") }}
-        />
-      </div>
-      <div
-        className="rounded-md border p-2"
-        style={{
-          backgroundColor: c("surface"),
-          borderColor: c("border"),
-        }}
-      >
-        <div className="mb-1.5 flex items-center justify-between gap-2">
-          <div
-            className="h-2 w-16 rounded-full"
-            style={{ backgroundColor: c("text") }}
-          />
-          <div
-            className="h-2 w-6 rounded-full"
-            style={{ backgroundColor: c("status-approved") }}
-          />
-        </div>
-        <div
-          className="mb-2 h-1.5 w-24 rounded-full"
-          style={{ backgroundColor: c("text-muted") }}
-        />
-        <div
-          className="h-4 w-14 rounded-md"
-          style={{ backgroundColor: c("brand-strong") }}
-        />
-      </div>
+      <span
+        className="absolute right-0 bottom-0 left-0 h-1/2"
+        style={{ backgroundColor: c("brand-soft") }}
+      />
+      <span
+        className="absolute right-0 bottom-0 size-5 rounded-tl-full"
+        style={{ backgroundColor: c("brand-strong") }}
+      />
+      {selected ? (
+        <span
+          className="relative z-10 flex size-5 items-center justify-center rounded-full shadow-xs"
+          style={{
+            backgroundColor: c("surface"),
+            color: c("brand-text"),
+          }}
+        >
+          <Icon name="Check" size={12} color="currentColor" />
+        </span>
+      ) : null}
     </div>
   )
 }
@@ -122,6 +229,11 @@ export function ThemeSettingsView({
     null
   )
 
+  const activeTheme =
+    themes.find((item) => item.id === activeThemeId) ??
+    themes.find((item) => item.id === DEFAULT_THEME_ID) ??
+    themes[0]
+
   const pendingTheme = pendingThemeId
     ? (themes.find((item) => item.id === pendingThemeId) ?? null)
     : null
@@ -134,7 +246,7 @@ export function ThemeSettingsView({
   return (
     <div
       data-testid="theme-settings-view"
-      className="mx-auto flex w-full max-w-4xl flex-col gap-8 p-6 sm:p-8"
+      className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-6 sm:p-8"
     >
       <header className="flex flex-col gap-1">
         <Typography variant="display-28" as="h1" color="text">
@@ -162,26 +274,51 @@ export function ThemeSettingsView({
         <div
           role="radiogroup"
           aria-label={t("common.theme.modeLabel")}
-          className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-3"
         >
-          {THEME_PREFERENCES.map((item) => {
+          {ORDERED_PREFERENCES.map((item) => {
             const isSelected = preference === item
             const meta = MODE_META[item]
             return (
               <Button
                 key={item}
-                variant={isSelected ? "primary" : "secondary"}
-                size="md"
+                variant="ghost"
                 role="radio"
                 aria-checked={isSelected}
                 data-testid={`theme-mode-${item}`}
                 onClick={() => onSelectPreference(item)}
-                className="justify-start gap-2.5"
+                className={
+                  isSelected
+                    ? "h-auto flex-col items-stretch gap-2.5 rounded-card border-2 border-brand bg-surface p-2.5 text-left"
+                    : "h-auto flex-col items-stretch gap-2.5 rounded-card border border-border bg-surface p-2.5 text-left hover:bg-bg/50"
+                }
               >
-                <Icon name={meta.icon} size="sm" />
-                <Typography as="span" variant="body-14-medium">
-                  {t(meta.labelKey)}
-                </Typography>
+                {activeTheme ? (
+                  <ModeSpecimenThumbnail
+                    mode={item}
+                    theme={activeTheme}
+                    specimen={t("common.theme.preview.specimen")}
+                  />
+                ) : null}
+                <div className="flex items-center justify-between px-1 pb-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <Icon
+                      name={meta.icon}
+                      size="sm"
+                      color={isSelected ? "brand-text" : "text-muted"}
+                    />
+                    <Typography
+                      as="span"
+                      variant="body-14-medium"
+                      color={isSelected ? "text" : "text-muted"}
+                    >
+                      {t(meta.labelKey)}
+                    </Typography>
+                  </div>
+                  {isSelected ? (
+                    <span className="size-2 rounded-full bg-brand" />
+                  ) : null}
+                </div>
               </Button>
             )
           })}
@@ -206,12 +343,11 @@ export function ThemeSettingsView({
           value={activeThemeId}
           onValueChange={handleRequestThemeSwitch}
           aria-label={t("common.theme.paletteLabel")}
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2"
         >
           {themes.map((item) => {
             const isSelected = item.id === activeThemeId
-            const { label: itemLabel, description: itemDescription } =
-              getThemeCopy(item, t)
+            const { label: itemLabel } = getThemeCopy(item, t)
             return (
               <Card
                 key={item.id}
@@ -223,11 +359,15 @@ export function ThemeSettingsView({
                 <RadioGroup.Item
                   value={item.id}
                   data-testid={`theme-option-${item.id}`}
-                  className="flex w-full flex-col items-stretch justify-start gap-3 p-4"
+                  className="flex w-full items-center justify-between gap-3.5 px-4 py-3.5"
                 >
-                  <ThemeMiniPreview theme={item} mode={resolvedMode} />
-                  <div className="flex w-full items-start justify-between gap-3">
-                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                    <DualToneThemeDisc
+                      theme={item}
+                      mode={resolvedMode}
+                      selected={isSelected}
+                    />
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                       <div className="flex items-center gap-2">
                         <Typography
                           variant="body-14-medium"
@@ -236,37 +376,36 @@ export function ThemeSettingsView({
                         >
                           {itemLabel}
                         </Typography>
-                        <div
-                          data-testid={`theme-swatches-${item.id}`}
-                          className="flex items-center gap-1"
-                        >
-                          {SWATCH_TOKENS.map((token) => (
-                            <span
-                              key={token}
-                              data-testid={`theme-swatch-${item.id}-${token}`}
-                              className="size-3 rounded-full border border-border"
-                              style={{
-                                backgroundColor:
-                                  item.colors[token][resolvedMode],
-                              }}
-                            />
-                          ))}
-                        </div>
+                        {isSelected ? (
+                          <Badge variant="success">
+                            <Badge.Label>
+                              {t("common.theme.preview.active")}
+                            </Badge.Label>
+                          </Badge>
+                        ) : null}
                       </div>
-                      <Typography
-                        variant="caption-12"
-                        color="text-muted"
-                        className="line-clamp-2 font-normal"
+                      <div
+                        data-testid={`theme-swatches-${item.id}`}
+                        className="flex items-center gap-1"
                       >
-                        {itemDescription}
-                      </Typography>
+                        {SWATCH_TOKENS.map((token) => (
+                          <span
+                            key={token}
+                            data-testid={`theme-swatch-${item.id}-${token}`}
+                            className="size-2.5 rounded-full border border-border"
+                            style={{
+                              backgroundColor: item.colors[token][resolvedMode],
+                            }}
+                          />
+                        ))}
+                      </div>
                     </div>
-                    <RadioGroup.Indicator
-                      aria-label={itemLabel}
-                      data-testid={`theme-radio-${item.id}`}
-                      className="mt-0.5 shrink-0"
-                    />
                   </div>
+                  <RadioGroup.Indicator
+                    aria-label={itemLabel}
+                    data-testid={`theme-radio-${item.id}`}
+                    className="shrink-0"
+                  />
                 </RadioGroup.Item>
               </Card>
             )

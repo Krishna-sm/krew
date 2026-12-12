@@ -228,11 +228,7 @@ export function ThemePreviewSheet({
               <Animated.View style={stageAnimatedStyle} className="flex-1">
                 <View
                   testID="theme-preview-stage"
-                  style={{
-                    backgroundColor: c("bg"),
-                    borderColor: c("border"),
-                  }}
-                  className="flex-1 justify-between gap-4 rounded-sheet border p-4"
+                  className="flex-1 justify-between gap-4 py-1"
                 >
                   <View className="gap-4">
                     <View className="flex-row items-center justify-between">
