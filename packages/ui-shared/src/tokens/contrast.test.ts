@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { contrastRatio } from "./contrast"
+import { listThemes } from "../themes/registry"
+import { contrastRatio, getThemeContrastCases } from "./contrast"
 import { colors } from "./tokens"
 
 describe("WCAG 2.1 contrast verification (docs/design.md)", () => {
@@ -171,4 +172,15 @@ describe("WCAG 2.1 contrast verification (docs/design.md)", () => {
       ).toBeGreaterThanOrEqual(3.0)
     })
   })
+
+  describe.each(listThemes())(
+    "registered theme WCAG 2.1 AA gate: $id",
+    (theme) => {
+      const cases = getThemeContrastCases(theme.colors)
+
+      it.each(cases)("$label (>= $minRatio:1)", ({ fg, bg, minRatio }) => {
+        expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(minRatio)
+      })
+    }
+  )
 })
