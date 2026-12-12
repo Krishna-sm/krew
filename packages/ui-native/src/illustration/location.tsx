@@ -1,6 +1,7 @@
-import { colors } from "@krew/ui-shared/tokens"
-import { useColorScheme, View } from "react-native"
+import { View } from "react-native"
 import Svg, { Circle, G, Path } from "react-native-svg"
+
+import { useThemeColors } from "../theme"
 
 export interface LocationIllustrationProps {
   testID?: string
@@ -11,18 +12,18 @@ export function LocationIllustration({
   testID = "illustration-location",
   className,
 }: LocationIllustrationProps) {
-  const scheme = useColorScheme() === "dark" ? "dark" : "light"
+  const themeColors = useThemeColors()
 
   const palette = {
-    backdrop: colors.border[scheme],
-    mapPanel: colors.surface[scheme],
-    mapFold: colors.bg[scheme],
-    outline: colors.text[scheme],
-    route: colors["text-muted"][scheme],
-    pin: colors.brand[scheme],
-    pinCore: colors.surface[scheme],
-    badgeBg: colors.surface[scheme],
-    badge: colors["status-pending"][scheme],
+    backdrop: themeColors.border,
+    mapPanel: themeColors.surface,
+    mapFold: themeColors.bg,
+    outline: themeColors.text,
+    route: themeColors["text-muted"],
+    pin: themeColors.brand,
+    pinCore: themeColors.surface,
+    badgeBg: themeColors.surface,
+    badge: themeColors["status-pending"],
   }
 
   return (

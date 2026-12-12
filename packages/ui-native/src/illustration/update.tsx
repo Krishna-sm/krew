@@ -5,9 +5,9 @@ import {
   RING_FILL,
   ringFillDashOffset,
 } from "@krew/ui-shared/state-illustration"
-import { krewMark } from "@krew/ui-shared/tokens"
 import { Circle, G, Path, Rect } from "react-native-svg"
 
+import { useTheme } from "../theme"
 import { useIllustrationColors } from "./kit"
 import {
   Dot,
@@ -28,6 +28,7 @@ export function RingFillIllustration({
   testID = "illustration-ring-fill",
   className,
 }: RingFillIllustrationProps) {
+  const { krewMark } = useTheme()
   const palette = useIllustrationColors()
   const scene = RING_FILL
   const { ring, check, circumference } = scene
@@ -99,6 +100,7 @@ export function ForcedUpdateIllustration({
   testID = "illustration-forced-update",
   className,
 }: StateIllustrationProps) {
+  const { krewMark } = useTheme()
   const palette = useIllustrationColors()
   const scene = FORCED_UPDATE
   const { lock, dot } = scene

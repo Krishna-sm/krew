@@ -72,10 +72,19 @@
   },
   "theme": {
     "title": "Appearance",
+    "subtitle": "Choose how Krew looks across light and dark modes.",
     "light": "Light Mode",
     "dark": "Dark Mode",
     "system": "System",
-    "toggle": "Toggle theme"
+    "toggle": "Toggle theme",
+    "modeLabel": "Color Mode",
+    "paletteLabel": "Theme Palette",
+    "previewLabel": "Preview",
+    "previewTitle": "Workspace Preview",
+    "previewDescription": "Surfaces, text, and interactive controls adapt live.",
+    "previewBadge": "Active",
+    "previewToggle": "Auto check-in",
+    "activeMode": "{{theme}} · {{mode}}"
   },
   "settings": {
     "preferences": "Preferences",

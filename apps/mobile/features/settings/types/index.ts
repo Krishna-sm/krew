@@ -1,5 +1,10 @@
 import type { Locale } from "@krew/locals"
 import type { IconName } from "@krew/ui-native/components/icon"
+import type {
+  ThemeContract,
+  ThemeMode,
+  ThemePreference,
+} from "@krew/ui-shared/themes"
 import type * as React from "react"
 
 export type SettingRowVariant = "navigation" | "switch"
@@ -49,13 +54,24 @@ export interface LanguageSheetProps {
   readonly testID?: string
 }
 
+export interface ThemeScreenProps {
+  readonly themes: readonly ThemeContract[]
+  readonly activeThemeId: string
+  readonly preference: ThemePreference
+  readonly resolvedMode: ThemeMode
+  readonly onSelectTheme: (themeId: string) => void
+  readonly onSelectPreference: (preference: ThemePreference) => void
+  readonly onBack?: () => void
+  readonly testID?: string
+}
+
 export interface SettingsScreenProps {
   readonly userName?: string | null
   readonly userEmail?: string | null
   readonly userPhone?: string | null
   readonly userImage?: string | null
-  readonly isDarkTheme?: boolean
-  readonly onThemeToggle?: (checked: boolean) => void
+  readonly themeLabel?: string
+  readonly onThemePress?: () => void
   readonly languageLabel?: string
   readonly onLanguagePress?: () => void
   readonly notificationsLabel?: string

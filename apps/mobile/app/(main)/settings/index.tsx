@@ -6,14 +6,14 @@ import * as React from "react"
 import { authGateway } from "@/features/auth/lib/auth-gateway"
 import { SettingsScreen } from "@/features/settings"
 import { LanguageSheet } from "@/features/settings/components/language-sheet"
-import { useDarkThemeSwitch } from "@/features/theme/hooks/use-dark-theme-switch"
+import { useAppTheme } from "@/features/theme/components/mobile-theme-provider"
 import { authClient } from "@/lib/auth-client"
 
 export default function SettingsRoute() {
   const { t, locale, setLocale } = useT()
   const { data: session } = authClient.useSession()
   const [signingOut, setSigningOut] = React.useState(false)
-  const { isDark, setDark } = useDarkThemeSwitch()
+  const { theme, preference } = useAppTheme()
   const [languageSheetOpen, setLanguageSheetOpen] = React.useState(false)
 
   const handleSignOut = async () => {
@@ -36,6 +36,18 @@ export default function SettingsRoute() {
   const languageLabel =
     locale === "hi" ? t("common.language.hindi") : t("common.language.english")
 
+  const modeLabel =
+    preference === "dark"
+      ? t("common.theme.dark")
+      : preference === "light"
+        ? t("common.theme.light")
+        : t("common.theme.system")
+
+  const themeLabel = t("common.theme.activeMode", {
+    theme: theme.label,
+    mode: modeLabel,
+  })
+
   return (
     <>
       <SettingsScreen
@@ -43,8 +55,8 @@ export default function SettingsRoute() {
         userEmail={session?.user?.email}
         userPhone={session?.user?.phoneNumber}
         userImage={session?.user?.image}
-        isDarkTheme={isDark}
-        onThemeToggle={(checked) => void setDark(checked)}
+        themeLabel={themeLabel}
+        onThemePress={() => router.push("/settings/theme")}
         languageLabel={languageLabel}
         notificationsLabel={t("common.status.enabled")}
         onLanguagePress={() => setLanguageSheetOpen(true)}

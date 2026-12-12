@@ -1,7 +1,8 @@
 import type { ConnectionStatus } from "@krew/ui-shared/state-illustration"
-import { colors } from "@krew/ui-shared/tokens"
-import { useColorScheme, View } from "react-native"
+import { View } from "react-native"
 import Svg, { Circle, G, Path, Rect } from "react-native-svg"
+
+import { useThemeColors } from "../theme"
 
 export interface NoInternetIllustrationProps {
   status?: ConnectionStatus
@@ -18,17 +19,17 @@ export function NoInternetIllustration({
   width = "100%",
   height,
 }: NoInternetIllustrationProps) {
-  const scheme = useColorScheme() === "dark" ? "dark" : "light"
+  const themeColors = useThemeColors()
 
   const palette = {
-    backdrop: colors.border[scheme],
-    phoneBorder: colors.text[scheme],
-    phoneScreen: colors.surface[scheme],
-    camera: colors["text-muted"][scheme],
-    offlineRed: colors["status-rejected"][scheme],
-    reconnectingAmber: colors["status-pending"][scheme],
-    onlineGreen: colors["status-approved"][scheme],
-    badgeBg: colors.surface[scheme],
+    backdrop: themeColors.border,
+    phoneBorder: themeColors.text,
+    phoneScreen: themeColors.surface,
+    camera: themeColors["text-muted"],
+    offlineRed: themeColors["status-rejected"],
+    reconnectingAmber: themeColors["status-pending"],
+    onlineGreen: themeColors["status-approved"],
+    badgeBg: themeColors.surface,
   }
 
   const isOnline = status === "online"

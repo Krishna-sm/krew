@@ -4,7 +4,8 @@ import { BottomSheet } from "@krew/ui-native/components/bottom-sheet"
 import { Button } from "@krew/ui-native/components/button"
 import { RadioGroup } from "@krew/ui-native/components/radio-group"
 import { Typography } from "@krew/ui-native/components/typography"
-import { useColorScheme, View } from "react-native"
+import { useTheme } from "@krew/ui-native/theme"
+import { View } from "react-native"
 
 import type { LanguageSheetProps } from "../types"
 
@@ -21,7 +22,7 @@ export function LanguageSheet({
   testID = "language-sheet",
 }: LanguageSheetProps) {
   const { t } = useT()
-  const isDark = useColorScheme() === "dark"
+  const isDark = useTheme().mode === "dark"
 
   return (
     <BottomSheet open={open} onOpenChange={onOpenChange} snapPoints={["35%"]}>

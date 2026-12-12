@@ -1,6 +1,6 @@
 import { Typography } from "@krew/ui-native/components/typography"
-import { colors } from "@krew/ui-shared/tokens"
-import { StyleSheet, useColorScheme, View } from "react-native"
+import { useThemeColors } from "@krew/ui-native/theme"
+import { StyleSheet, View } from "react-native"
 import Svg, { Circle } from "react-native-svg"
 
 export interface PunchProgressRingProps {
@@ -18,8 +18,7 @@ export function PunchProgressRing({
   strokeWidth = 7,
   testID = "punch-progress-ring",
 }: PunchProgressRingProps) {
-  const colorScheme = useColorScheme()
-  const isDark = colorScheme === "dark"
+  const themeColors = useThemeColors()
 
   const center = size / 2
   const radius = (size - strokeWidth) / 2
@@ -27,10 +26,8 @@ export function PunchProgressRing({
   const clampedProgress = Math.min(Math.max(progress, 0), 1)
   const strokeDashoffset = circumference * (1 - clampedProgress)
 
-  const trackColor = isDark ? colors.border.dark : colors.border.light
-  const progressColor = isDark
-    ? colors["brand-strong"].dark
-    : colors["brand-strong"].light
+  const trackColor = themeColors.border
+  const progressColor = themeColors["brand-strong"]
 
   return (
     <View

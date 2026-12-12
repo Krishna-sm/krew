@@ -1,5 +1,4 @@
 import type { SkeletonRadius, SkeletonVariant } from "@krew/ui-shared/skeleton"
-import { colors } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import {
   Animated,
@@ -8,12 +7,12 @@ import {
   Platform,
   type StyleProp,
   StyleSheet,
-  useColorScheme,
   type ViewStyle,
 } from "react-native"
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg"
 
 import { useReducedMotion } from "../hooks/use-reduced-motion"
+import { useTheme } from "../theme"
 
 export interface SkeletonProps {
   variant?: SkeletonVariant
@@ -51,9 +50,10 @@ export function Skeleton({
   testID = "skeleton",
   ...props
 }: SkeletonProps) {
-  const isDark = useColorScheme() === "dark"
-  const baseColor = isDark ? colors.surface.dark : colors.border.light
-  const highlightColor = isDark ? colors.border.dark : colors.surface.light
+  const { colors: themeColors, mode } = useTheme()
+  const isDark = mode === "dark"
+  const baseColor = isDark ? themeColors.surface : themeColors.border
+  const highlightColor = isDark ? themeColors.border : themeColors.surface
 
   const anim = React.useRef(new Animated.Value(0)).current
   const reducedMotion = useReducedMotion()

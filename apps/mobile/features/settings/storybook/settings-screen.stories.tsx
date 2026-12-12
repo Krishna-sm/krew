@@ -16,6 +16,8 @@ export const Default: Story = {
   args: {
     userName: "Alex Johnson",
     userPhone: "+91 98765 43210",
+    themeLabel: "Krew Green · System",
+    onThemePress: createStorybookAction("Appearance tapped"),
     onSignOut: createStorybookAction("Sign Out tapped"),
   },
 }

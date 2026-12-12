@@ -1,6 +1,6 @@
 import { COLOR_TEXT_CLASSES } from "@krew/ui-shared/color"
 import { ICON_SIZES, type IconColor, type IconSize } from "@krew/ui-shared/icon"
-import { colors, type ColorName } from "@krew/ui-shared/tokens"
+import type { ColorName } from "@krew/ui-shared/tokens"
 import {
   Bell,
   BriefcaseMedical,
@@ -48,7 +48,8 @@ import {
   XCircle,
 } from "lucide-react-native"
 import type * as React from "react"
-import { useColorScheme } from "react-native"
+
+import { useThemeColors } from "../theme"
 
 export interface IconDefinition {
   Component: React.ComponentType<{
@@ -422,14 +423,12 @@ function IconRoot({
     throw new Error(`[Icon] Unknown icon: "${String(name)}"`)
   }
 
-  const isDark = useColorScheme() === "dark"
+  const themeColors = useThemeColors()
   const resolvedColor =
     color === "currentColor"
       ? "currentColor"
-      : color in colors
-        ? isDark
-          ? colors[color as ColorName].dark
-          : colors[color as ColorName].light
+      : color in themeColors
+        ? themeColors[color as ColorName]
         : color
 
   const resolvedSize =

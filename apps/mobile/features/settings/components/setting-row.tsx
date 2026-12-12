@@ -2,14 +2,15 @@ import { Button } from "@krew/ui-native/components/button"
 import { Icon } from "@krew/ui-native/components/icon"
 import { Switch } from "@krew/ui-native/components/switch"
 import { Typography } from "@krew/ui-native/components/typography"
-import { useColorScheme, View } from "react-native"
+import { useTheme } from "@krew/ui-native/theme"
+import { View } from "react-native"
 
 import type { SettingRowProps } from "../types"
 
 const ROW_HORIZONTAL_INSET = 10
 
 export function SettingRow(props: SettingRowProps) {
-  const isDark = useColorScheme() === "dark"
+  const isDark = useTheme().mode === "dark"
   const {
     icon,
     title,

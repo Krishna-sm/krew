@@ -13,16 +13,10 @@ import {
   type BottomSheetBackdropProps as GorhomBackdropProps,
   type BottomSheetFooterProps as GorhomFooterProps,
 } from "@gorhom/bottom-sheet"
-import { colors, springs } from "@krew/ui-shared/tokens"
+import { springs } from "@krew/ui-shared/tokens"
 import { impactAsync, ImpactFeedbackStyle } from "expo-haptics"
 import * as React from "react"
-import {
-  Pressable,
-  useColorScheme,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native"
+import { Pressable, View, type StyleProp, type ViewStyle } from "react-native"
 import { ReduceMotion, useReducedMotion } from "react-native-reanimated"
 
 import {
@@ -36,6 +30,7 @@ import {
   shouldDismissSheet,
   type HeightStore,
 } from "../internal/bottom-sheet"
+import { useThemeColors } from "../theme"
 import { Icon } from "./icon"
 import { Typography, type TypographyProps } from "./typography"
 
@@ -128,7 +123,7 @@ function SheetBackdrop({
   style,
   ...props
 }: GorhomBackdropProps & BottomSheetBackdropProps) {
-  const scheme = useColorScheme() === "dark" ? "dark" : "light"
+  const themeColors = useThemeColors()
   return (
     <GorhomBackdrop
       {...props}
@@ -137,7 +132,7 @@ function SheetBackdrop({
       opacity={SHEET_OVERLAY_OPACITY}
       pressBehavior={dismissible ? "close" : "none"}
       accessibilityLabel={dismissible ? "Close sheet" : undefined}
-      style={[style, { backgroundColor: colors.overlay[scheme] }]}
+      style={[style, { backgroundColor: themeColors.overlay }]}
     />
   )
 }
@@ -164,12 +159,12 @@ function BottomSheetHandle({ className }: BottomSheetHandleProps) {
 }
 
 function SheetBackground({ style }: BottomSheetBackgroundProps) {
-  const scheme = useColorScheme() === "dark" ? "dark" : "light"
+  const themeColors = useThemeColors()
   return (
     <View
       pointerEvents="none"
       className="rounded-t-sheet border border-border bg-surface"
-      style={[style, { ...SHEET_SHADOW, shadowColor: colors.overlay[scheme] }]}
+      style={[style, { ...SHEET_SHADOW, shadowColor: themeColors.overlay }]}
     />
   )
 }

@@ -19,7 +19,7 @@ import {
   WORDMARK,
   type WordmarkPlacement,
 } from "@krew/ui-shared/state-illustration"
-import { krewMark, springs } from "@krew/ui-shared/tokens"
+import { springs } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import {
   Animated,
@@ -33,6 +33,7 @@ import Svg, { Circle, G, Path, Rect } from "react-native-svg"
 
 import { useReducedMotion } from "../hooks/use-reduced-motion"
 import type { IllustrationColors } from "../internal/illustration"
+import { useTheme } from "../theme"
 import { Pop, useLoop } from "./kit"
 
 export interface StateIllustrationProps {
@@ -229,6 +230,7 @@ export function Popped({
 }
 
 export function Mark({ mark }: { mark: MarkPlacement }) {
+  const { krewMark } = useTheme()
   const { glyph } = MARK
   return (
     <G transform={`translate(${mark.x} ${mark.y}) scale(${markScale(mark)})`}>
@@ -273,6 +275,7 @@ export function Dot({ circle, fill }: { circle: CircleShape; fill: string }) {
 }
 
 export function AbsentDot({ circle }: { circle: CircleShape }) {
+  const { krewMark } = useTheme()
   return (
     <Circle
       cx={circle.cx}
@@ -285,6 +288,7 @@ export function AbsentDot({ circle }: { circle: CircleShape }) {
 }
 
 export function Socket({ circle }: { circle: CircleShape }) {
+  const { krewMark } = useTheme()
   return (
     <Circle
       cx={circle.cx}

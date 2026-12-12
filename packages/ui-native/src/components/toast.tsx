@@ -12,7 +12,6 @@ import {
   Keyboard,
   StyleSheet,
   Text,
-  useColorScheme,
   View,
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
@@ -39,6 +38,7 @@ import {
   type ToastInsets,
   type ToastPosition,
 } from "../internal/toast"
+import { useTheme } from "../theme"
 import { Button } from "./button"
 import { ICON_REGISTRY, type IconName } from "./icon"
 
@@ -173,8 +173,8 @@ function ToastCard({
   toast: Toast<ToastPosition>
   position: ToastPosition
 }) {
-  const scheme = useColorScheme() === "dark" ? "dark" : "light"
-  const palette = inverseColors(scheme)
+  const { mode, themeId } = useTheme()
+  const palette = inverseColors(mode, themeId)
   const reduceMotion = useReducedMotion()
   const shown = !item.closing
   const edge = position === "top" ? -1 : 1

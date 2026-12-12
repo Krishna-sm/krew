@@ -2,7 +2,7 @@ import { useT } from "@krew/locals/client"
 import { HeaderBannerProvider } from "@krew/ui-native/components/header"
 import { Icon } from "@krew/ui-native/components/icon"
 import { Typography } from "@krew/ui-native/components/typography"
-import { colors } from "@krew/ui-shared/tokens"
+import { useTheme } from "@krew/ui-native/theme"
 import * as React from "react"
 import { type StyleProp, View, type ViewStyle } from "react-native"
 
@@ -22,6 +22,7 @@ export function NetworkOfflineBanner({
   message,
 }: NetworkOfflineBannerProps) {
   const { t } = useT()
+  const { theme } = useTheme()
   const displayMessage = message ?? t("common.status.offline")
 
   return (
@@ -35,7 +36,7 @@ export function NetworkOfflineBanner({
       <Icon
         name="WarningCircle"
         size={14}
-        color={colors.surface.light}
+        color={theme.colors.surface.light}
         className="text-white"
         testID="network-offline-banner-icon"
       />

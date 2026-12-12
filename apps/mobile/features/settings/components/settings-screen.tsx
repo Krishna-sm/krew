@@ -25,8 +25,8 @@ export function SettingsScreen({
   userEmail,
   userPhone,
   userImage,
-  isDarkTheme = false,
-  onThemeToggle,
+  themeLabel,
+  onThemePress,
   languageLabel,
   notificationsLabel,
   appVersion = DEFAULT_APP_VERSION,
@@ -40,6 +40,7 @@ export function SettingsScreen({
 }: SettingsScreenProps) {
   const { t } = useT()
   const insets = useSafeAreaInsets()
+  const resolvedThemeLabel = themeLabel ?? t("common.theme.system")
   const resolvedLanguageLabel = languageLabel ?? t("common.language.english")
   const resolvedNotificationsLabel =
     notificationsLabel ?? t("common.status.enabled")
@@ -84,11 +85,10 @@ export function SettingsScreen({
             testID="settings-preferences-section"
           >
             <SettingRow
-              variant="switch"
               icon="Palette"
-              title={t("common.settings.theme")}
-              checked={isDarkTheme}
-              onCheckedChange={onThemeToggle ?? (() => {})}
+              title={t("common.theme.title")}
+              value={resolvedThemeLabel}
+              onPress={onThemePress}
               testID="settings-theme-row"
             />
             <SettingRow

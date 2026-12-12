@@ -1,13 +1,38 @@
+import { DEFAULT_THEME_ID } from "@krew/ui-shared/themes"
 import * as React from "react"
 
-import { restoreThemePreference } from "../theme-preference"
+import { type RestoredThemeState, restoreThemeState } from "../theme-preference"
 
-export function useRestoredThemePreference(): boolean {
-  const [restored, setRestored] = React.useState(false)
+export interface UseRestoredThemeStateResult extends RestoredThemeState {
+  readonly restored: boolean
+}
+
+export function useRestoredThemePreference(): UseRestoredThemeStateResult {
+  const [state, setState] = React.useState<UseRestoredThemeStateResult>({
+    restored: false,
+    preference: "system",
+    themeId: DEFAULT_THEME_ID,
+  })
 
   React.useEffect(() => {
-    void restoreThemePreference().finally(() => setRestored(true))
+    let active = true
+    void restoreThemeState()
+      .then((restoredState) => {
+        if (!active) return
+        setState({
+          restored: true,
+          preference: restoredState.preference,
+          themeId: restoredState.themeId,
+        })
+      })
+      .catch(() => {
+        if (!active) return
+        setState((prev) => ({ ...prev, restored: true }))
+      })
+    return () => {
+      active = false
+    }
   }, [])
 
-  return restored
+  return state
 }
