@@ -83,6 +83,20 @@
     "activeMode": "{{theme}} · {{mode}}",
     "switchConfirmTitle": "Switch theme?",
     "switchConfirmDescription": "Do you want to switch to the {{theme}} theme?",
+    "preview": {
+      "badge": "Preview",
+      "greeting": "Hi, Aarav",
+      "attendanceTitle": "Today's Attendance",
+      "punchInTime": "09:30 AM",
+      "workedHours": "06:45 hrs",
+      "leaveTitle": "Casual Leave",
+      "leaveStatus": "Approved",
+      "leaveBalance": "12 days left",
+      "tabHome": "Home",
+      "tabLeaves": "Leaves",
+      "tabSettings": "Settings",
+      "active": "Active"
+    },
     "presets": {
       "krew-green": {
         "label": "Krew Green",

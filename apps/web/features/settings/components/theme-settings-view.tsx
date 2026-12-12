@@ -9,13 +9,15 @@ import {
   type ThemePreference,
 } from "@krew/ui-shared/themes"
 import type { ColorName } from "@krew/ui-shared/tokens"
-import { Alert } from "@krew/ui/components/alert"
 import { Button } from "@krew/ui/components/button"
 import { Card } from "@krew/ui/components/card"
 import { Icon, type IconName } from "@krew/ui/components/icon"
 import { RadioGroup } from "@krew/ui/components/radio-group"
 import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
+
+import { getThemeCopy } from "../lib/theme-copy"
+import { ThemePreviewModal } from "./theme-preview-modal"
 
 export interface ThemeSettingsViewProps {
   readonly themes: readonly ThemeContract[]
@@ -33,20 +35,6 @@ const MODE_META: Record<
   system: { icon: "Settings", labelKey: "common.theme.system" },
   light: { icon: "Sun", labelKey: "common.theme.light" },
   dark: { icon: "Moon", labelKey: "common.theme.dark" },
-}
-
-const PRESET_COPY_KEYS: Record<
-  string,
-  { readonly label: TranslationKey; readonly description: TranslationKey }
-> = {
-  "krew-green": {
-    label: "common.theme.presets.krew-green.label",
-    description: "common.theme.presets.krew-green.description",
-  },
-  indigo: {
-    label: "common.theme.presets.indigo.label",
-    description: "common.theme.presets.indigo.description",
-  },
 }
 
 const SWATCH_TOKENS: readonly ColorName[] = [
@@ -121,14 +109,6 @@ function ThemeMiniPreview({
   )
 }
 
-function getThemeCopy(theme: ThemeContract, t: ReturnType<typeof useT>["t"]) {
-  const presetKeys = PRESET_COPY_KEYS[theme.id]
-  return {
-    label: presetKeys ? t(presetKeys.label) : theme.label,
-    description: presetKeys ? t(presetKeys.description) : theme.description,
-  }
-}
-
 export function ThemeSettingsView({
   themes,
   activeThemeId,
@@ -149,13 +129,6 @@ export function ThemeSettingsView({
   const handleRequestThemeSwitch = (nextId: string) => {
     if (nextId === activeThemeId) return
     setPendingThemeId(nextId)
-  }
-
-  const handleConfirmThemeSwitch = () => {
-    if (!pendingTheme) return
-    const nextId = pendingTheme.id
-    setPendingThemeId(null)
-    onSelectTheme(nextId)
   }
 
   return (
@@ -301,39 +274,17 @@ export function ThemeSettingsView({
         </RadioGroup>
       </section>
 
-      <Alert
-        open={Boolean(pendingTheme)}
+      <ThemePreviewModal
+        theme={pendingTheme}
+        initialMode={resolvedMode}
         onOpenChange={(open) => {
           if (!open) setPendingThemeId(null)
         }}
+        onConfirmSwitch={(nextId) => {
+          setPendingThemeId(null)
+          onSelectTheme(nextId)
+        }}
         data-testid="theme-switch-alert"
-        brand={
-          <div className="flex size-12 items-center justify-center rounded-full bg-brand-soft">
-            <Icon name="Palette" size="md" color="brand-text" />
-          </div>
-        }
-        title={t("common.theme.switchConfirmTitle")}
-        description={
-          pendingTheme
-            ? t("common.theme.switchConfirmDescription", {
-                theme: getThemeCopy(pendingTheme, t).label,
-              })
-            : undefined
-        }
-        actions={[
-          {
-            children: t("common.actions.cancel"),
-            variant: "secondary",
-            onClick: () => setPendingThemeId(null),
-            "data-testid": "theme-switch-cancel",
-          },
-          {
-            children: t("common.actions.switch"),
-            variant: "primary",
-            onClick: handleConfirmThemeSwitch,
-            "data-testid": "theme-switch-confirm",
-          },
-        ]}
       />
     </div>
   )

@@ -1,7 +1,9 @@
+import type { ThemeMode } from "@krew/ui-shared/themes"
 import { krewGreenTheme, themeFactory } from "@krew/ui-shared/themes"
 import * as React from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { ThemePreviewSheet } from "./theme-preview-sheet"
 import { ThemeScreen } from "./theme-screen"
 
 interface TestProps {
@@ -9,22 +11,22 @@ interface TestProps {
   children?: React.ReactNode
   onPress?: () => void
   onOpenChange?: (open: boolean) => void
-  open?: boolean
-  title?: string
-  description?: string
-  actions?: Array<{
-    testID?: string
-    onPress?: () => void
-    children?: React.ReactNode
-  }>
+  onConfirmSwitch?: (themeId: string) => void
+  theme?: unknown
+  initialMode?: ThemeMode
   selected?: boolean
-  padding?: string
   accessibilityRole?: string
-  accessibilityState?: { checked?: boolean }
+  accessibilityState?: { checked?: boolean; selected?: boolean }
   style?: unknown
 }
 
 type TestElement = React.ReactElement<TestProps>
+
+const EXPANDABLE_COMPONENTS = new Set([
+  "ThemePresetCard",
+  "ThemeMiniPreview",
+  "ThemeSwatchStrip",
+])
 
 const internals = (
   React as unknown as {
@@ -42,7 +44,7 @@ function findByTestID(
   if (node.props.testID === testID) return node
   if (
     typeof node.type === "function" &&
-    (node.type as { name?: string }).name === "ThemeSwatchStrip"
+    EXPANDABLE_COMPONENTS.has((node.type as { name?: string }).name ?? "")
   ) {
     const rendered = (node.type as (props: TestProps) => React.ReactNode)(
       node.props
@@ -64,6 +66,10 @@ vi.mock("@krew/locals/client", () => ({
   }),
 }))
 
+vi.mock("nativewind", () => ({
+  vars: (map: Record<string, string>) => map,
+}))
+
 vi.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 44, bottom: 34, left: 0, right: 0 }),
 }))
@@ -78,19 +84,45 @@ const secondTheme = themeFactory.extend({
 })
 
 let pendingThemeId: string | null = null
+let previewMode: ThemeMode = "light"
+let previewTab = "home"
 
 describe("ThemeScreen", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     pendingThemeId = null
+    previewMode = "light"
+    previewTab = "home"
     if (internals) {
       internals.H = {
-        useState: (init: unknown) => [
-          pendingThemeId ?? init,
-          (next: string | null) => {
-            pendingThemeId = next
-          },
-        ],
+        useState: (init: unknown) => {
+          if (init === null) {
+            return [
+              pendingThemeId,
+              (next: string | null) => {
+                pendingThemeId = next
+              },
+            ]
+          }
+          if (init === "light" || init === "dark") {
+            return [
+              previewMode,
+              (next: ThemeMode) => {
+                previewMode = next
+              },
+            ]
+          }
+          if (init === "home") {
+            return [
+              previewTab,
+              (next: string) => {
+                previewTab = next
+              },
+            ]
+          }
+          return [init, vi.fn()]
+        },
+        useEffect: () => {},
         useMemo: <T,>(fn: () => T) => fn(),
         useCallback: <T,>(fn: T) => fn,
         useContext: () => null,
@@ -102,7 +134,7 @@ describe("ThemeScreen", () => {
     if (internals) internals.H = null
   })
 
-  it("renders mode selector and asks for confirmation before switching theme", () => {
+  it("renders animated mini-card gallery and opens WhatsApp-style preview sheet before switching", () => {
     const onBack = vi.fn()
     const onSelectTheme = vi.fn()
     const onSelectPreference = vi.fn()
@@ -124,8 +156,6 @@ describe("ThemeScreen", () => {
     backButton?.props.onPress?.()
     expect(onBack).toHaveBeenCalledTimes(1)
 
-    expect(findByTestID(element, "theme-preview-card")).toBeUndefined()
-
     const darkModeBtn = findByTestID(element, "theme-mode-dark")
     expect(darkModeBtn?.props.accessibilityRole).toBe("radio")
     expect(darkModeBtn?.props.accessibilityState?.checked).toBe(false)
@@ -135,8 +165,11 @@ describe("ThemeScreen", () => {
     const systemModeBtn = findByTestID(element, "theme-mode-system")
     expect(systemModeBtn?.props.accessibilityState?.checked).toBe(true)
 
-    const paletteCard = findByTestID(element, "theme-palette-card")
-    expect(paletteCard?.props.padding).toBe("none")
+    expect(findByTestID(element, "theme-palette-card")).toBeDefined()
+    expect(findByTestID(element, "theme-mini-preview-krew-green")).toBeDefined()
+    expect(
+      findByTestID(element, "theme-mini-preview-indigo-test")
+    ).toBeDefined()
 
     const greenOption = findByTestID(element, "theme-option-krew-green")
     const indigoOption = findByTestID(element, "theme-option-indigo-test")
@@ -162,42 +195,43 @@ describe("ThemeScreen", () => {
     expect(pendingThemeId).toBeNull()
     expect(onSelectTheme).not.toHaveBeenCalled()
 
-    const initialAlert = findByTestID(element, "theme-switch-alert")
-    expect(initialAlert?.props.open).toBe(false)
-
     indigoOption?.props.onPress?.()
     expect(pendingThemeId).toBe("indigo-test")
     expect(onSelectTheme).not.toHaveBeenCalled()
 
-    const confirmingElement = ThemeScreen({
-      themes: [krewGreenTheme, secondTheme],
-      activeThemeId: krewGreenTheme.id,
-      preference: "system",
-      resolvedMode: "light",
-      onSelectTheme,
-      onSelectPreference,
-      onBack,
+    const onOpenChange = vi.fn((open: boolean) => {
+      if (!open) pendingThemeId = null
+    })
+    const sheetElement = ThemePreviewSheet({
+      theme: secondTheme,
+      initialMode: "light",
+      onOpenChange,
+      onConfirmSwitch: (nextId) => {
+        pendingThemeId = null
+        onSelectTheme(nextId)
+      },
+      testID: "theme-switch-alert",
     }) as TestElement
 
-    const alert = findByTestID(confirmingElement, "theme-switch-alert")
-    expect(alert?.props.open).toBe(true)
-    expect(alert?.props.title).toBe("common.theme.switchConfirmTitle")
-    expect(alert?.props.description).toBe(
-      'common.theme.switchConfirmDescription {"theme":"Indigo Test"}'
-    )
+    expect(findByTestID(sheetElement, "theme-switch-alert")).toBeDefined()
+    expect(findByTestID(sheetElement, "theme-preview-stage")).toBeDefined()
+    expect(findByTestID(sheetElement, "theme-preview-tabbar")).toBeDefined()
 
-    alert?.props.actions
-      ?.find((action) => action.testID === "theme-switch-cancel")
-      ?.onPress?.()
+    findByTestID(sheetElement, "theme-preview-mode-dark")?.props.onPress?.()
+    expect(previewMode).toBe("dark")
+
+    findByTestID(sheetElement, "theme-preview-tab-leaves")?.props.onPress?.()
+    expect(previewTab).toBe("leaves")
+
+    findByTestID(sheetElement, "theme-switch-cancel")?.props.onPress?.()
+    expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(pendingThemeId).toBeNull()
     expect(onSelectTheme).not.toHaveBeenCalled()
 
     indigoOption?.props.onPress?.()
     expect(pendingThemeId).toBe("indigo-test")
 
-    alert?.props.actions
-      ?.find((action) => action.testID === "theme-switch-confirm")
-      ?.onPress?.()
+    findByTestID(sheetElement, "theme-switch-confirm")?.props.onPress?.()
     expect(pendingThemeId).toBeNull()
     expect(onSelectTheme).toHaveBeenCalledWith("indigo-test")
   })
