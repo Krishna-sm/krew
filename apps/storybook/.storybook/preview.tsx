@@ -6,7 +6,7 @@ import {
   listThemes,
   THEME_REGISTRY,
 } from "@krew/ui-shared/themes"
-import { colors, fonts, radius } from "@krew/ui-shared/tokens"
+import { fonts, radius } from "@krew/ui-shared/tokens"
 import {
   DocsContainer,
   type DocsContainerProps,
@@ -167,6 +167,8 @@ function CustomDocsContainer({
   )
 }
 
+const defaultThemeColors = getTheme(DEFAULT_THEME_ID).colors
+
 const preview: Preview = {
   initialGlobals: {
     theme: import.meta.env.VITE_STORYBOOK_THEME ?? "light",
@@ -239,8 +241,8 @@ const preview: Preview = {
     backgrounds: {
       default: "light",
       values: [
-        { name: "light", value: colors.bg.light },
-        { name: "dark", value: colors.bg.dark },
+        { name: "light", value: defaultThemeColors.bg.light },
+        { name: "dark", value: defaultThemeColors.bg.dark },
       ],
     },
     docs: {
