@@ -3,6 +3,7 @@ import {
   getTheme,
   THEME_PREFERENCES,
   THEME_REGISTRY,
+  type ThemeMode,
   type ThemePreference,
 } from "@krew/ui-shared/themes"
 import AsyncStorage from "@react-native-async-storage/async-storage"
@@ -22,6 +23,16 @@ export function parseThemePreference(value: unknown): ThemePreference {
   return (
     THEME_PREFERENCES.find((preference) => preference === value) ?? "system"
   )
+}
+
+export function resolveThemeMode(
+  preference: ThemePreference,
+  systemScheme: string | null | undefined
+): ThemeMode {
+  if (preference === "light" || preference === "dark") {
+    return preference
+  }
+  return systemScheme === "dark" ? "dark" : "light"
 }
 
 export function parseThemeName(value: unknown): string {

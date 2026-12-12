@@ -1,5 +1,6 @@
-import type { Locale } from "@krew/locals"
+import type { Locale, TranslationKey } from "@krew/locals"
 import { useT } from "@krew/locals/client"
+import type { ThemePreference } from "@krew/ui-shared/themes"
 import { router } from "expo-router"
 import * as React from "react"
 
@@ -8,6 +9,12 @@ import { SettingsScreen } from "@/features/settings"
 import { LanguageSheet } from "@/features/settings/components/language-sheet"
 import { useAppTheme } from "@/features/theme/components/mobile-theme-provider"
 import { authClient } from "@/lib/auth-client"
+
+const PREFERENCE_LABEL_KEYS: Record<ThemePreference, TranslationKey> = {
+  system: "common.theme.system",
+  light: "common.theme.light",
+  dark: "common.theme.dark",
+}
 
 export default function SettingsRoute() {
   const { t, locale, setLocale } = useT()
@@ -36,16 +43,9 @@ export default function SettingsRoute() {
   const languageLabel =
     locale === "hi" ? t("common.language.hindi") : t("common.language.english")
 
-  const modeLabel =
-    preference === "dark"
-      ? t("common.theme.dark")
-      : preference === "light"
-        ? t("common.theme.light")
-        : t("common.theme.system")
-
   const themeLabel = t("common.theme.activeMode", {
     theme: theme.label,
-    mode: modeLabel,
+    mode: t(PREFERENCE_LABEL_KEYS[preference]),
   })
 
   return (

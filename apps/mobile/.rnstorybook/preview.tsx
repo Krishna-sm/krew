@@ -5,7 +5,6 @@ import {
   DEFAULT_THEME_ID,
   getTheme,
   listThemes,
-  type ThemeMode,
   toNativeRgbVarMap,
 } from "@krew/ui-shared/themes"
 import type { Preview } from "@storybook/react-native"
@@ -16,6 +15,7 @@ import { useColorScheme, View } from "react-native"
 import {
   parseThemeName,
   parseThemePreference,
+  resolveThemeMode,
   THEME_PREFERENCES,
   type ThemePreference,
 } from "../features/theme/theme-preference"
@@ -38,8 +38,7 @@ function ThemedCanvas({
   }, [theme])
 
   const resolvedTheme = React.useMemo(() => getTheme(themeId), [themeId])
-  const resolvedMode: ThemeMode =
-    theme === "system" ? (systemScheme === "dark" ? "dark" : "light") : theme
+  const resolvedMode = resolveThemeMode(theme, systemScheme)
   const themeVars = React.useMemo(
     () => vars(toNativeRgbVarMap(resolvedTheme, resolvedMode)),
     [resolvedTheme, resolvedMode]

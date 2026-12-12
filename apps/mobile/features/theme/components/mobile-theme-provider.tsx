@@ -14,7 +14,11 @@ import * as React from "react"
 import { useColorScheme, View } from "react-native"
 
 import { useRestoredThemePreference } from "../hooks/use-restored-theme-preference"
-import { setThemeName, setThemePreference } from "../theme-preference"
+import {
+  resolveThemeMode,
+  setThemeName,
+  setThemePreference,
+} from "../theme-preference"
 
 export interface AppThemeContextValue {
   readonly theme: ThemeContract
@@ -45,12 +49,7 @@ export function MobileThemeProvider({
   const preference = preferenceOverride ?? restoredState.preference
   const themeId = themeIdOverride ?? restoredState.themeId
   const theme = React.useMemo(() => getTheme(themeId), [themeId])
-  const mode: ThemeMode =
-    preference === "system"
-      ? systemScheme === "dark"
-        ? "dark"
-        : "light"
-      : preference
+  const mode = resolveThemeMode(preference, systemScheme)
   const colors = React.useMemo(
     () => resolveThemeColors(theme.id, mode),
     [theme.id, mode]
