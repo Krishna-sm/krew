@@ -9,7 +9,11 @@ import { RadioGroup } from "@krew/ui-native/components/radio-group"
 import { Typography } from "@krew/ui-native/components/typography"
 import { useTheme } from "@krew/ui-native/theme"
 import {
+  createCustomThemeFromRgb,
+  CUSTOM_THEME_ID,
+  DEFAULT_CUSTOM_RGB,
   DEFAULT_THEME_ID,
+  type RgbColor,
   THEME_PREFERENCES,
   type ThemeContract,
   type ThemeMode,
@@ -222,6 +226,13 @@ function DualToneThemeDisc({
         >
           <Icon name="Check" size={12} color="brand-text" />
         </View>
+      ) : theme.id === CUSTOM_THEME_ID ? (
+        <View
+          style={{ backgroundColor: c("surface") }}
+          className="h-5 w-5 items-center justify-center rounded-full"
+        >
+          <Icon name="Sparkles" size={11} color="brand-text" />
+        </View>
       ) : null}
     </View>
   )
@@ -310,7 +321,9 @@ export function ThemeScreen({
   activeThemeId,
   preference,
   resolvedMode,
+  customRgb = DEFAULT_CUSTOM_RGB,
   onSelectTheme,
+  onApplyCustomTheme,
   onSelectPreference,
   onBack,
   testID = "theme-screen",
@@ -322,16 +335,34 @@ export function ThemeScreen({
     null
   )
 
-  const activeTheme =
-    themes.find((item) => item.id === activeThemeId) ??
-    themes.find((item) => item.id === DEFAULT_THEME_ID) ??
-    themes[0]
+  const customPreviewTheme = React.useMemo(
+    () => createCustomThemeFromRgb(customRgb),
+    [customRgb]
+  )
 
-  const pendingTheme = pendingThemeId
-    ? (themes.find((item) => item.id === pendingThemeId) ?? null)
-    : null
+  const paletteThemes = React.useMemo(
+    () => [...themes, customPreviewTheme],
+    [themes, customPreviewTheme]
+  )
+
+  const activeTheme =
+    activeThemeId === CUSTOM_THEME_ID
+      ? customPreviewTheme
+      : (themes.find((item) => item.id === activeThemeId) ??
+        themes.find((item) => item.id === DEFAULT_THEME_ID) ??
+        themes[0])
+
+  const isCustomPending = pendingThemeId === CUSTOM_THEME_ID
+  const pendingTheme =
+    pendingThemeId && pendingThemeId !== CUSTOM_THEME_ID
+      ? (themes.find((item) => item.id === pendingThemeId) ?? null)
+      : null
 
   const handleRequestThemeSwitch = (nextId: string) => {
+    if (nextId === CUSTOM_THEME_ID) {
+      setPendingThemeId(CUSTOM_THEME_ID)
+      return
+    }
     if (nextId === activeThemeId) return
     setPendingThemeId(nextId)
   }
@@ -444,7 +475,7 @@ export function ThemeScreen({
             testID="theme-palette-card"
             className="mt-1 flex-row flex-wrap gap-3"
           >
-            {themes.map((item) => (
+            {paletteThemes.map((item) => (
               <ThemePresetCard
                 key={item.id}
                 theme={item}
@@ -517,6 +548,8 @@ export function ThemeScreen({
 
       <ThemePreviewSheet
         theme={pendingTheme}
+        isCustomMode={isCustomPending}
+        customRgb={customRgb}
         initialMode={resolvedMode}
         onOpenChange={(open) => {
           if (!open) setPendingThemeId(null)
@@ -524,6 +557,10 @@ export function ThemeScreen({
         onConfirmSwitch={(nextId) => {
           setPendingThemeId(null)
           onSelectTheme(nextId)
+        }}
+        onConfirmCustomTheme={(rgb: RgbColor) => {
+          setPendingThemeId(null)
+          onApplyCustomTheme?.(rgb)
         }}
         testID="theme-switch-alert"
       />

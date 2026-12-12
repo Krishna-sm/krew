@@ -10,7 +10,9 @@ export function ThemeSettingsPageContent() {
     themeName,
     theme,
     resolvedTheme,
+    customRgb,
     setThemeName,
+    setCustomTheme,
     setTheme,
   } = useTheme()
 
@@ -20,7 +22,9 @@ export function ThemeSettingsPageContent() {
       activeThemeId={themeName}
       preference={theme}
       resolvedMode={resolvedTheme}
+      customRgb={customRgb}
       onSelectTheme={setThemeName}
+      onApplyCustomTheme={setCustomTheme}
       onSelectPreference={setTheme}
     />
   )

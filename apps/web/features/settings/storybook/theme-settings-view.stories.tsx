@@ -1,5 +1,11 @@
 import { LocalsProvider } from "@krew/locals/client"
-import { listThemes, type ThemePreference } from "@krew/ui-shared/themes"
+import {
+  CUSTOM_THEME_ID,
+  DEFAULT_CUSTOM_RGB,
+  listThemes,
+  type RgbColor,
+  type ThemePreference,
+} from "@krew/ui-shared/themes"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 
@@ -21,7 +27,9 @@ const meta = {
     activeThemeId: "krew-green",
     preference: "system",
     resolvedMode: "light",
+    customRgb: DEFAULT_CUSTOM_RGB,
     onSelectTheme: (_themeId: string) => {},
+    onApplyCustomTheme: (_rgb: RgbColor) => {},
     onSelectPreference: (_preference: ThemePreference) => {},
   } satisfies ThemeSettingsViewProps,
   decorators: [
@@ -74,10 +82,37 @@ export const IndigoDark: Story = {
   },
 }
 
+export const GoibiboLight: Story = {
+  args: {
+    activeThemeId: "goibibo",
+    preference: "light",
+    resolvedMode: "light",
+  },
+  globals: { theme: "light", themeName: "goibibo" },
+}
+
+export const AirbnbDark: Story = {
+  args: { activeThemeId: "airbnb", preference: "dark", resolvedMode: "dark" },
+  globals: { theme: "dark", themeName: "airbnb" },
+}
+
+export const OceanLight: Story = {
+  args: { activeThemeId: "ocean", preference: "light", resolvedMode: "light" },
+  globals: { theme: "light", themeName: "ocean" },
+}
+
+export const VioletDark: Story = {
+  args: { activeThemeId: "violet", preference: "dark", resolvedMode: "dark" },
+  globals: { theme: "dark", themeName: "violet" },
+}
+
 export const Interactive: Story = {
   render: (args) => {
     const [activeThemeId, setActiveThemeId] = React.useState(args.activeThemeId)
     const [preference, setPreference] = React.useState(args.preference)
+    const [customRgb, setCustomRgb] = React.useState(
+      args.customRgb ?? DEFAULT_CUSTOM_RGB
+    )
     const resolvedMode = preference === "dark" ? "dark" : "light"
 
     return (
@@ -86,9 +121,15 @@ export const Interactive: Story = {
         activeThemeId={activeThemeId}
         preference={preference}
         resolvedMode={resolvedMode}
+        customRgb={customRgb}
         onSelectTheme={(id) => {
           setActiveThemeId(id)
           args.onSelectTheme(id)
+        }}
+        onApplyCustomTheme={(rgb) => {
+          setCustomRgb(rgb)
+          setActiveThemeId(CUSTOM_THEME_ID)
+          args.onApplyCustomTheme?.(rgb)
         }}
         onSelectPreference={(pref) => {
           setPreference(pref)
