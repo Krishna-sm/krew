@@ -8,8 +8,6 @@ interface TestProps {
   testID?: string
   children?: React.ReactNode
   onPress?: () => void
-  onCheckedChange?: (checked: boolean) => void
-  checked?: boolean
   selected?: boolean
   accessibilityRole?: string
   accessibilityState?: { checked?: boolean }
@@ -25,8 +23,6 @@ const internals = (
     }
   }
 ).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE
-
-const setPreviewChecked = vi.fn()
 
 function findByTestID(
   node: React.ReactNode,
@@ -75,10 +71,6 @@ describe("ThemeScreen", () => {
     vi.clearAllMocks()
     if (internals) {
       internals.H = {
-        useState: <T,>(init: T) => [
-          typeof init === "function" ? (init as () => T)() : init,
-          setPreviewChecked,
-        ],
         useMemo: <T,>(fn: () => T) => fn(),
         useCallback: <T,>(fn: T) => fn,
         useContext: () => null,
@@ -90,7 +82,7 @@ describe("ThemeScreen", () => {
     if (internals) internals.H = null
   })
 
-  it("renders preview card, mode selector, and theme palette options with swatches", () => {
+  it("renders mode selector and theme palette options with swatches", () => {
     const onBack = vi.fn()
     const onSelectTheme = vi.fn()
     const onSelectPreference = vi.fn()
@@ -112,17 +104,7 @@ describe("ThemeScreen", () => {
     backButton?.props.onPress?.()
     expect(onBack).toHaveBeenCalledTimes(1)
 
-    expect(findByTestID(element, "theme-preview-card")).toBeDefined()
-    expect(findByTestID(element, "theme-preview-badge")).toBeDefined()
-
-    const previewSwitch = findByTestID(element, "theme-preview-switch")
-    expect(previewSwitch?.props.checked).toBe(true)
-    previewSwitch?.props.onCheckedChange?.(false)
-    expect(setPreviewChecked).toHaveBeenCalledWith(false)
-
-    const previewButton = findByTestID(element, "theme-preview-button")
-    previewButton?.props.onPress?.()
-    expect(setPreviewChecked).toHaveBeenCalledTimes(2)
+    expect(findByTestID(element, "theme-preview-card")).toBeUndefined()
 
     const darkModeBtn = findByTestID(element, "theme-mode-dark")
     expect(darkModeBtn?.props.accessibilityRole).toBe("radio")

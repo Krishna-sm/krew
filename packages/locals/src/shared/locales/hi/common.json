@@ -79,11 +79,6 @@
     "toggle": "थीम बदलें",
     "modeLabel": "रंग मोड",
     "paletteLabel": "थीम पैलेट",
-    "previewLabel": "पूर्वावलोकन",
-    "previewTitle": "वर्कस्पेस पूर्वावलोकन",
-    "previewDescription": "सतहें, टेक्स्ट और नियंत्रण लाइव बदलते हैं।",
-    "previewBadge": "सक्रिय",
-    "previewToggle": "ऑटो चेक-इन",
     "activeMode": "{{theme}} · {{mode}}"
   },
   "settings": {

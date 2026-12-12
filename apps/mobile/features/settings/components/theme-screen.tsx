@@ -1,12 +1,10 @@
 import type { TranslationKey } from "@krew/locals"
 import { useT } from "@krew/locals/client"
-import { Badge } from "@krew/ui-native/components/badge"
 import { Button } from "@krew/ui-native/components/button"
 import { Card } from "@krew/ui-native/components/card"
 import { Header } from "@krew/ui-native/components/header"
 import { Icon, type IconName } from "@krew/ui-native/components/icon"
 import { RadioGroup } from "@krew/ui-native/components/radio-group"
-import { Switch } from "@krew/ui-native/components/switch"
 import { Typography } from "@krew/ui-native/components/typography"
 import { useTheme } from "@krew/ui-native/theme"
 import {
@@ -15,7 +13,6 @@ import {
   type ThemePreference,
 } from "@krew/ui-shared/themes"
 import type { ColorName } from "@krew/ui-shared/tokens"
-import * as React from "react"
 import { ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -75,10 +72,6 @@ export function ThemeScreen({
   const { t } = useT()
   const insets = useSafeAreaInsets()
   const isDark = useTheme().mode === "dark"
-  const [previewChecked, setPreviewChecked] = React.useState(true)
-
-  const activeTheme =
-    themes.find((item) => item.id === activeThemeId) ?? themes[0]
 
   return (
     <View testID={testID} className="flex-1 bg-bg">
@@ -111,58 +104,6 @@ export function ThemeScreen({
         <Typography variant="body-14" color="text-muted">
           {t("common.theme.subtitle")}
         </Typography>
-
-        <SettingSection
-          title={t("common.theme.previewLabel")}
-          testID="theme-preview-section"
-        >
-          <Card variant="highlight" padding="md" testID="theme-preview-card">
-            <Card.Header>
-              <View className="flex-row items-center justify-between gap-2">
-                <Card.Title variant="subhead-16">
-                  {activeTheme
-                    ? activeTheme.label
-                    : t("common.theme.previewTitle")}
-                </Card.Title>
-                <Badge
-                  variant="success"
-                  dot
-                  label={t("common.theme.previewBadge")}
-                  testID="theme-preview-badge"
-                />
-              </View>
-              <Card.Description>
-                {t("common.theme.previewDescription")}
-              </Card.Description>
-            </Card.Header>
-            <Card.Content>
-              <View className="flex-row items-center justify-between py-1">
-                <Typography variant="body-14-medium" color="text">
-                  {t("common.theme.previewToggle")}
-                </Typography>
-                <Switch
-                  checked={previewChecked}
-                  onCheckedChange={setPreviewChecked}
-                  accessibilityLabel={t("common.theme.previewToggle")}
-                  testID="theme-preview-switch"
-                />
-              </View>
-            </Card.Content>
-            <Card.Footer className="justify-between">
-              <Typography variant="caption-12" color="text-muted">
-                {t(MODE_META[preference].labelKey)}
-              </Typography>
-              <Button
-                variant="primary"
-                size="sm"
-                onPress={() => setPreviewChecked((prev) => !prev)}
-                testID="theme-preview-button"
-              >
-                <Button.Label>{t("common.actions.apply")}</Button.Label>
-              </Button>
-            </Card.Footer>
-          </Card>
-        </SettingSection>
 
         <SettingSection
           title={t("common.theme.modeLabel")}

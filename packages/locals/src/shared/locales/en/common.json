@@ -79,11 +79,6 @@
     "toggle": "Toggle theme",
     "modeLabel": "Color Mode",
     "paletteLabel": "Theme Palette",
-    "previewLabel": "Preview",
-    "previewTitle": "Workspace Preview",
-    "previewDescription": "Surfaces, text, and interactive controls adapt live.",
-    "previewBadge": "Active",
-    "previewToggle": "Auto check-in",
     "activeMode": "{{theme}} · {{mode}}"
   },
   "settings": {
