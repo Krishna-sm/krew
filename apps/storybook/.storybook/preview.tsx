@@ -1,13 +1,19 @@
 import { locales, type Locale } from "@krew/locals"
 import { LocalsProvider } from "@krew/locals/client"
-import { colors, fonts, radius } from "@krew/ui-shared/tokens"
+import {
+  DEFAULT_THEME_ID,
+  getTheme,
+  listThemes,
+  THEME_REGISTRY,
+} from "@krew/ui-shared/themes"
+import { fonts, radius } from "@krew/ui-shared/tokens"
 import {
   DocsContainer,
   type DocsContainerProps,
 } from "@storybook/addon-docs/blocks"
 import { withThemeByClassName } from "@storybook/addon-themes"
 import type { Preview } from "@storybook/react-vite"
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { GLOBALS_UPDATED } from "storybook/internal/core-events"
 import { addons, useGlobals } from "storybook/preview-api"
 import { create } from "storybook/theming"
@@ -15,73 +21,52 @@ import { create } from "storybook/theming"
 import "./globals.css"
 import "./preview.css"
 
-const krewLightTheme = create({
-  base: "light",
-  colorPrimary: colors.brand.light,
-  colorSecondary: colors["brand-strong"].light,
+function resolveThemeName(value: unknown): string {
+  if (typeof value === "string" && THEME_REGISTRY.has(value)) {
+    return value
+  }
+  return DEFAULT_THEME_ID
+}
 
-  // UI
-  appBg: colors.bg.light,
-  appContentBg: colors.surface.light,
-  appPreviewBg: colors.bg.light,
-  appBorderColor: colors.border.light,
-  appBorderRadius: radius.button,
+function buildStorybookDocsTheme(themeId: string, isDark: boolean) {
+  const mode = isDark ? "dark" : "light"
+  const active = getTheme(themeId)
+  const c = active.colors
 
-  // Typography
-  fontBase: fonts.web.sans,
-  fontCode: "ui-monospace, monospace",
+  return create({
+    base: mode,
+    colorPrimary: c.brand[mode],
+    colorSecondary: c["brand-strong"][mode],
 
-  // Text colors
-  textColor: colors.text.light,
-  textInverseColor: colors.surface.light,
-  textMutedColor: colors["text-muted"].light,
+    // UI
+    appBg: c.bg[mode],
+    appContentBg: c.surface[mode],
+    appPreviewBg: c.bg[mode],
+    appBorderColor: c.border[mode],
+    appBorderRadius: radius.button,
 
-  // Toolbar default and active colors
-  barTextColor: colors["text-muted"].light,
-  barSelectedColor: colors.brand.light,
-  barHoverColor: colors["brand-strong"].light,
-  barBg: colors.surface.light,
+    // Typography
+    fontBase: fonts.web.sans,
+    fontCode: "ui-monospace, monospace",
 
-  // Form colors
-  inputBg: colors.surface.light,
-  inputBorder: colors.border.light,
-  inputTextColor: colors.text.light,
-  inputBorderRadius: radius.button,
-})
+    // Text colors
+    textColor: c.text[mode],
+    textInverseColor: isDark ? c.text.light : c.surface.light,
+    textMutedColor: c["text-muted"][mode],
 
-const krewDarkTheme = create({
-  base: "dark",
-  colorPrimary: colors.brand.dark,
-  colorSecondary: colors["brand-strong"].dark,
+    // Toolbar default and active colors
+    barTextColor: c["text-muted"][mode],
+    barSelectedColor: c.brand[mode],
+    barHoverColor: c["brand-strong"][mode],
+    barBg: c.surface[mode],
 
-  // UI
-  appBg: colors.bg.dark,
-  appContentBg: colors.surface.dark,
-  appPreviewBg: colors.bg.dark,
-  appBorderColor: colors.border.dark,
-  appBorderRadius: radius.button,
-
-  // Typography
-  fontBase: fonts.web.sans,
-  fontCode: "ui-monospace, monospace",
-
-  // Text colors
-  textColor: colors.text.dark,
-  textInverseColor: colors.text.light,
-  textMutedColor: colors["text-muted"].dark,
-
-  // Toolbar default and active colors
-  barTextColor: colors["text-muted"].dark,
-  barSelectedColor: colors.brand.dark,
-  barHoverColor: colors["brand-strong"].dark,
-  barBg: colors.surface.dark,
-
-  // Form colors
-  inputBg: colors.surface.dark,
-  inputBorder: colors.border.dark,
-  inputTextColor: colors.text.dark,
-  inputBorderRadius: radius.button,
-})
+    // Form colors
+    inputBg: c.surface[mode],
+    inputBorder: c.border[mode],
+    inputTextColor: c.text[mode],
+    inputBorderRadius: radius.button,
+  })
+}
 
 interface ExtendedDocsContext {
   store?: {
@@ -98,12 +83,17 @@ function CustomDocsContainer({
 }: React.PropsWithChildren<DocsContainerProps>) {
   const channel = context.channel ?? addons.getChannel()
   const extendedContext = context as unknown as ExtendedDocsContext
-  const storeTheme = extendedContext.store?.userGlobals?.get?.()?.theme
+  const storeGlobals = extendedContext.store?.userGlobals?.get?.()
   const initialTheme =
-    (typeof storeTheme === "string" ? storeTheme : undefined) ||
+    (typeof storeGlobals?.theme === "string"
+      ? storeGlobals.theme
+      : undefined) ||
     (typeof extendedContext.globals?.theme === "string"
       ? (extendedContext.globals.theme as string)
       : "")
+  const initialThemeName = resolveThemeName(
+    storeGlobals?.themeName ?? extendedContext.globals?.themeName
+  )
 
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (initialTheme === "dark") return true
@@ -112,6 +102,13 @@ function CustomDocsContainer({
       return document.documentElement.classList.contains("dark")
     }
     return false
+  })
+  const [themeName, setThemeName] = useState<string>(() => {
+    if (typeof document !== "undefined") {
+      const attr = document.documentElement.getAttribute("data-theme")
+      if (attr) return resolveThemeName(attr)
+    }
+    return initialThemeName
   })
 
   useEffect(() => {
@@ -127,18 +124,29 @@ function CustomDocsContainer({
           document.documentElement.classList.toggle("dark", dark)
         }
       }
+      if (typeof globals?.themeName === "string") {
+        const nextName = resolveThemeName(globals.themeName)
+        setThemeName(nextName)
+        if (typeof document !== "undefined") {
+          document.documentElement.setAttribute("data-theme", nextName)
+        }
+      }
     }
 
     channel?.on(GLOBALS_UPDATED, onGlobalsChange)
 
     const observer = new MutationObserver(() => {
       const hasDark = document.documentElement.classList.contains("dark")
+      const nextAttr = document.documentElement.getAttribute("data-theme")
       setIsDark(hasDark)
+      if (nextAttr) {
+        setThemeName(resolveThemeName(nextAttr))
+      }
     })
 
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class"],
+      attributeFilter: ["class", "data-theme"],
     })
 
     return () => {
@@ -147,7 +155,10 @@ function CustomDocsContainer({
     }
   }, [channel])
 
-  const activeTheme = isDark ? krewDarkTheme : krewLightTheme
+  const activeTheme = useMemo(
+    () => buildStorybookDocsTheme(themeName, isDark),
+    [themeName, isDark]
+  )
 
   return (
     <DocsContainer context={context} theme={activeTheme}>
@@ -156,9 +167,12 @@ function CustomDocsContainer({
   )
 }
 
+const defaultThemeColors = getTheme(DEFAULT_THEME_ID).colors
+
 const preview: Preview = {
   initialGlobals: {
     theme: import.meta.env.VITE_STORYBOOK_THEME ?? "light",
+    themeName: DEFAULT_THEME_ID,
   },
   globalTypes: {
     locale: {
@@ -174,6 +188,19 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    themeName: {
+      name: "Theme",
+      description: "Active brand color theme",
+      defaultValue: DEFAULT_THEME_ID,
+      toolbar: {
+        icon: "paintbrush",
+        items: listThemes().map((theme) => ({
+          value: theme.id,
+          title: theme.label,
+        })),
+        dynamicTitle: true,
+      },
+    },
   },
   decorators: [
     (Story, context) => {
@@ -182,6 +209,16 @@ const preview: Preview = {
         (globals?.locale as Locale) ||
         (context.globals?.locale as Locale) ||
         locales[0]
+      const activeThemeName = resolveThemeName(
+        globals?.themeName ?? context.globals?.themeName
+      )
+
+      useEffect(() => {
+        if (typeof document !== "undefined") {
+          document.documentElement.setAttribute("data-theme", activeThemeName)
+        }
+      }, [activeThemeName])
+
       return (
         <LocalsProvider key={locale} locale={locale}>
           <Story />
@@ -204,8 +241,8 @@ const preview: Preview = {
     backgrounds: {
       default: "light",
       values: [
-        { name: "light", value: colors.bg.light },
-        { name: "dark", value: colors.bg.dark },
+        { name: "light", value: defaultThemeColors.bg.light },
+        { name: "dark", value: defaultThemeColors.bg.dark },
       ],
     },
     docs: {
