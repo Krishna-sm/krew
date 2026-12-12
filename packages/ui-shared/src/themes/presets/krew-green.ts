@@ -3,8 +3,8 @@ import { createDefaultTheme, createThemeFactory } from "../factory"
 
 export const krewGreenTheme = createDefaultTheme({
   id: "krew-green",
-  label: "Krew Green",
-  description: "Default calm green workspace theme",
+  label: "Emerald",
+  description: "Balanced emerald palette with warm neutral surfaces",
   status: "stable",
   colors,
   krewMark,

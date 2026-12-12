@@ -158,7 +158,7 @@ export function ThemePreviewModal({
               <div
                 data-testid="theme-preview-stage"
                 style={cssVars}
-                className="flex flex-col gap-3 rounded-sheet border border-border bg-bg p-4 transition-colors duration-200"
+                className="flex flex-col gap-4 transition-colors duration-200"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">

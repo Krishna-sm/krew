@@ -95,12 +95,13 @@
       "tabHome": "Home",
       "tabLeaves": "Leaves",
       "tabSettings": "Settings",
-      "active": "Active"
+      "active": "Active",
+      "specimen": "Aa"
     },
     "presets": {
       "krew-green": {
-        "label": "Krew Green",
-        "description": "Default calm green workspace theme"
+        "label": "Emerald",
+        "description": "Balanced emerald palette with warm neutral surfaces"
       },
       "indigo": {
         "label": "Indigo",
