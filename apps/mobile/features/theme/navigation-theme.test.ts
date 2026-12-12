@@ -27,6 +27,24 @@ describe("navigationTheme", () => {
     }
   )
 
+  it.each(["light", "dark"] as const)(
+    "paints %s screens and cards with indigo theme colors when selected",
+    (scheme) => {
+      const resolved = resolveThemeColors("indigo", scheme)
+      const theme = navigationTheme(scheme, "indigo")
+
+      expect(theme.dark).toBe(scheme === "dark")
+      expect(theme.colors).toMatchObject({
+        background: resolved.bg,
+        card: resolved.bg,
+        text: resolved.text,
+        border: resolved.border,
+        primary: resolved.brand,
+        notification: "red",
+      })
+    }
+  )
+
   it("falls back safely to the default theme for unknown theme ids", () => {
     expect(navigationTheme("light", "unknown-theme")).toEqual(
       navigationTheme("light", DEFAULT_THEME_ID)

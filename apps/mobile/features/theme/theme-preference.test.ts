@@ -68,12 +68,12 @@ describe("theme preference", () => {
     })
 
     await setThemePreference("dark")
-    await setThemeName(DEFAULT_THEME_ID)
+    await setThemeName("indigo")
 
-    expect(storage.get(THEME_NAME_STORAGE_KEY)).toBe(DEFAULT_THEME_ID)
+    expect(storage.get(THEME_NAME_STORAGE_KEY)).toBe("indigo")
     expect(await restoreThemeState()).toEqual({
       preference: "dark",
-      themeId: DEFAULT_THEME_ID,
+      themeId: "indigo",
     })
   })
 
@@ -81,7 +81,7 @@ describe("theme preference", () => {
     storage.set(THEME_NAME_STORAGE_KEY, "non-existent")
     expect(parseThemeName("non-existent")).toBe(DEFAULT_THEME_ID)
     expect(parseThemeName(null)).toBe(DEFAULT_THEME_ID)
-    expect(parseThemeName(DEFAULT_THEME_ID)).toBe(DEFAULT_THEME_ID)
+    expect(parseThemeName("indigo")).toBe("indigo")
     expect(await setThemeName("non-existent")).toBe(DEFAULT_THEME_ID)
     expect((await restoreThemeState()).themeId).toBe(DEFAULT_THEME_ID)
   })

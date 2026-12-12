@@ -46,6 +46,13 @@ function ThemeConsumer() {
       >
         Set invalid
       </Button>
+      <Button
+        variant="ghost"
+        data-testid="set-indigo-theme"
+        onClick={() => setThemeName("indigo")}
+      >
+        Set indigo
+      </Button>
     </div>
   )
 }
@@ -86,6 +93,7 @@ describe("theme module", () => {
       expect(html).toContain(THEME_STORAGE_KEY)
       expect(html).toContain(THEME_NAME_STORAGE_KEY)
       expect(html).toContain(DEFAULT_THEME_ID)
+      expect(html).toContain("indigo")
       expect(html).toContain("prefers-color-scheme: dark")
       expect(html).toContain('classList.add("dark")')
       expect(html).toContain('setAttribute("data-theme"')
@@ -107,6 +115,7 @@ describe("theme module", () => {
     it("falls back to default theme when stored theme id is invalid", () => {
       expect(parseThemeName("non-existent")).toBe(DEFAULT_THEME_ID)
       expect(parseThemeName(null)).toBe(DEFAULT_THEME_ID)
+      expect(parseThemeName("indigo")).toBe("indigo")
       expect(parseThemeName(DEFAULT_THEME_ID)).toBe(DEFAULT_THEME_ID)
     })
   })
@@ -182,6 +191,18 @@ describe("theme module", () => {
         )
         expect(document.documentElement.getAttribute("data-theme")).toBe(
           DEFAULT_THEME_ID
+        )
+
+        const indigoBtn = container.querySelector(
+          '[data-testid="set-indigo-theme"]'
+        ) as HTMLButtonElement
+        await act(async () => {
+          indigoBtn.click()
+        })
+
+        expect(localStorage.getItem(THEME_NAME_STORAGE_KEY)).toBe("indigo")
+        expect(document.documentElement.getAttribute("data-theme")).toBe(
+          "indigo"
         )
       } finally {
         act(() => root.unmount())

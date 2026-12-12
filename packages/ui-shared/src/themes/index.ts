@@ -33,6 +33,7 @@ export {
   extendTheme,
   isHexColor,
 } from "./factory"
+export { indigoTheme } from "./presets/indigo"
 export { krewGreenTheme, themeFactory } from "./presets/krew-green"
 export {
   createThemeRegistry,

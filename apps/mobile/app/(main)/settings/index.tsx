@@ -16,6 +16,11 @@ const PREFERENCE_LABEL_KEYS: Record<ThemePreference, TranslationKey> = {
   dark: "common.theme.dark",
 }
 
+const PRESET_LABEL_KEYS: Record<string, TranslationKey> = {
+  "krew-green": "common.theme.presets.krew-green.label",
+  indigo: "common.theme.presets.indigo.label",
+}
+
 export default function SettingsRoute() {
   const { t, locale, setLocale } = useT()
   const { data: session } = authClient.useSession()
@@ -43,8 +48,9 @@ export default function SettingsRoute() {
   const languageLabel =
     locale === "hi" ? t("common.language.hindi") : t("common.language.english")
 
+  const presetLabelKey = PRESET_LABEL_KEYS[theme.id]
   const themeLabel = t("common.theme.activeMode", {
-    theme: theme.label,
+    theme: presetLabelKey ? t(presetLabelKey) : theme.label,
     mode: t(PREFERENCE_LABEL_KEYS[preference]),
   })
 

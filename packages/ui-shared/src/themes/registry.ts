@@ -7,6 +7,7 @@ import type {
   ThemeMode,
   ThemeRegistry,
 } from "./contract"
+import { indigoTheme } from "./presets/indigo"
 import { krewGreenTheme } from "./presets/krew-green"
 
 export const DEFAULT_THEME_ID = "krew-green" as const
@@ -64,7 +65,7 @@ export function createThemeRegistry(
   }
 }
 
-export const THEME_REGISTRY = createThemeRegistry([krewGreenTheme])
+export const THEME_REGISTRY = createThemeRegistry([krewGreenTheme, indigoTheme])
 
 export function getTheme(id?: string | null): ThemeContract {
   return THEME_REGISTRY.get(id)

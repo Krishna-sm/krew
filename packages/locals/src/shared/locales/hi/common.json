@@ -79,7 +79,17 @@
     "toggle": "थीम बदलें",
     "modeLabel": "रंग मोड",
     "paletteLabel": "थीम पैलेट",
-    "activeMode": "{{theme}} · {{mode}}"
+    "activeMode": "{{theme}} · {{mode}}",
+    "presets": {
+      "krew-green": {
+        "label": "क्रू ग्रीन",
+        "description": "डिफ़ॉल्ट शांत हरा कार्यक्षेत्र थीम"
+      },
+      "indigo": {
+        "label": "इंडिगो",
+        "description": "कूल स्लेट सतहों के साथ शार्प एंटरप्राइज़ इंडिगो"
+      }
+    }
   },
   "settings": {
     "preferences": "प्राथमिकताएं",

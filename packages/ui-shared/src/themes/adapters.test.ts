@@ -6,6 +6,7 @@ import {
   toNativeRgbVarMap,
   toWebCssVarMap,
 } from "./adapters"
+import { indigoTheme } from "./presets/indigo"
 import { krewGreenTheme } from "./presets/krew-green"
 
 describe("theme adapters", () => {
@@ -15,12 +16,15 @@ describe("theme adapters", () => {
     expect(hexToRgbChannels("#000000")).toBe("0 0 0")
   })
 
-  it("builds web hex and native RGB variable maps", () => {
+  it("builds web hex and native RGB variable maps for krew-green and indigo", () => {
     const webLight = toWebCssVarMap(krewGreenTheme, "light")
     const nativeDark = toNativeRgbVarMap(krewGreenTheme, "dark")
+    const indigoNativeLight = toNativeRgbVarMap(indigoTheme, "light")
 
     expect(webLight["--brand"]).toBe("#1e9e6a")
     expect(nativeDark["--brand"]).toBe("52 200 138")
+    expect(indigoNativeLight["--brand"]).toBe("79 70 229")
+    expect(indigoNativeLight["--bg"]).toBe("248 250 252")
   })
 
   it("formats light, dark, and inverse CSS selector blocks", () => {

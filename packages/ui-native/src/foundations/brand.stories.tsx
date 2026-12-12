@@ -320,3 +320,17 @@ export default meta
 
 type Story = StoryObj<typeof BrandScreen>
 export const Default: Story = {}
+
+export const IndigoLight: Story = {
+  args: {
+    theme: "light",
+    themeId: "indigo",
+  } as Story["args"],
+}
+
+export const IndigoDark: Story = {
+  args: {
+    theme: "dark",
+    themeId: "indigo",
+  } as Story["args"],
+}
