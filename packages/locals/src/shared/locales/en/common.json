@@ -79,7 +79,17 @@
     "toggle": "Toggle theme",
     "modeLabel": "Color Mode",
     "paletteLabel": "Theme Palette",
-    "activeMode": "{{theme}} · {{mode}}"
+    "activeMode": "{{theme}} · {{mode}}",
+    "presets": {
+      "krew-green": {
+        "label": "Krew Green",
+        "description": "Default calm green workspace theme"
+      },
+      "indigo": {
+        "label": "Indigo",
+        "description": "Crisp enterprise indigo with cool slate surfaces"
+      }
+    }
   },
   "settings": {
     "preferences": "Preferences",

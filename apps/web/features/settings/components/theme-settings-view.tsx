@@ -33,6 +33,20 @@ const MODE_META: Record<
   dark: { icon: "Moon", labelKey: "common.theme.dark" },
 }
 
+const PRESET_COPY_KEYS: Record<
+  string,
+  { readonly label: TranslationKey; readonly description: TranslationKey }
+> = {
+  "krew-green": {
+    label: "common.theme.presets.krew-green.label",
+    description: "common.theme.presets.krew-green.description",
+  },
+  indigo: {
+    label: "common.theme.presets.indigo.label",
+    description: "common.theme.presets.indigo.description",
+  },
+}
+
 const SWATCH_TOKENS: readonly ColorName[] = [
   "brand",
   "brand-strong",
@@ -194,6 +208,11 @@ export function ThemeSettingsView({
         >
           {themes.map((item) => {
             const isSelected = item.id === activeThemeId
+            const presetKeys = PRESET_COPY_KEYS[item.id]
+            const itemLabel = presetKeys ? t(presetKeys.label) : item.label
+            const itemDescription = presetKeys
+              ? t(presetKeys.description)
+              : item.description
             return (
               <Card
                 key={item.id}
@@ -216,7 +235,7 @@ export function ThemeSettingsView({
                           color="text"
                           className="truncate"
                         >
-                          {item.label}
+                          {itemLabel}
                         </Typography>
                         <div
                           data-testid={`theme-swatches-${item.id}`}
@@ -240,11 +259,11 @@ export function ThemeSettingsView({
                         color="text-muted"
                         className="line-clamp-2 font-normal"
                       >
-                        {item.description}
+                        {itemDescription}
                       </Typography>
                     </div>
                     <RadioGroup.Indicator
-                      aria-label={item.label}
+                      aria-label={itemLabel}
                       data-testid={`theme-radio-${item.id}`}
                       className="mt-0.5 shrink-0"
                     />

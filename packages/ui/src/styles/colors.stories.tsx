@@ -1,13 +1,20 @@
-import { colorGroups, colors, getColorGroup } from "@krew/ui-shared/tokens"
+import { DEFAULT_THEME_ID, getTheme } from "@krew/ui-shared/themes"
+import {
+  colorGroups,
+  type ColorName,
+  colors,
+  getColorGroup,
+} from "@krew/ui-shared/tokens"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect } from "storybook/test"
 
 import { Typography } from "../components/typography"
 
-function ColorsGallery() {
+function ColorsGallery({ themeId = DEFAULT_THEME_ID }: { themeId?: string }) {
+  const activeTheme = getTheme(themeId)
   const groupedTokens = colorGroups.map((group) => {
-    const tokens = Object.entries(colors).filter(
-      ([name]) => getColorGroup(name) === group
+    const tokens = (Object.keys(activeTheme.colors) as ColorName[]).filter(
+      (name) => getColorGroup(name) === group
     )
     return { group, tokens }
   })
@@ -16,12 +23,12 @@ function ColorsGallery() {
     <div className="min-h-full space-y-10 bg-bg p-6 text-text">
       <div>
         <Typography variant="display-28" color="text">
-          Color Foundations
+          Color Foundations — {activeTheme.label}
         </Typography>
         <Typography variant="body-14" color="text-muted" className="mt-2">
           All {Object.keys(colors).length} design tokens defined in{" "}
           <code className="rounded border border-border bg-surface px-1.5 py-0.5 text-xs">
-            packages/ui-shared/src/tokens/tokens.ts
+            packages/ui-shared/src/themes/
           </code>
           . Swatches resolve dynamically via CSS custom properties.
         </Typography>
@@ -39,31 +46,34 @@ function ColorsGallery() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {tokens.map(([name, value]) => (
-              <div
-                key={name}
-                data-testid="color-swatch"
-                data-token={name}
-                className="flex items-center gap-4 rounded-card border border-border bg-surface p-3"
-              >
+            {tokens.map((name) => {
+              const value = activeTheme.colors[name]
+              return (
                 <div
-                  className="h-14 w-14 shrink-0 rounded-button border border-border"
-                  style={{ backgroundColor: `var(--${name})` }}
-                  title={`var(--${name})`}
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-body-14 font-semibold text-text">
-                    {name}
-                  </div>
-                  <div className="mt-1 font-mono text-caption-12 text-text-muted">
-                    L: {value.light}
-                  </div>
-                  <div className="font-mono text-caption-12 text-text-muted">
-                    D: {value.dark}
+                  key={name}
+                  data-testid="color-swatch"
+                  data-token={name}
+                  className="flex items-center gap-4 rounded-card border border-border bg-surface p-3"
+                >
+                  <div
+                    className="h-14 w-14 shrink-0 rounded-button border border-border"
+                    style={{ backgroundColor: `var(--${name})` }}
+                    title={`var(--${name})`}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-body-14 font-semibold text-text">
+                      {name}
+                    </div>
+                    <div className="mt-1 font-mono text-caption-12 text-text-muted">
+                      L: {value.light}
+                    </div>
+                    <div className="font-mono text-caption-12 text-text-muted">
+                      D: {value.dark}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </section>
       ))}
@@ -84,6 +94,38 @@ export default meta
 type Story = StoryObj<typeof ColorsGallery>
 
 export const Palette: Story = {
+  play: async ({ canvasElement }) => {
+    const swatches = canvasElement.querySelectorAll(
+      '[data-testid="color-swatch"]'
+    )
+    expect(swatches.length).toBe(Object.keys(colors).length)
+  },
+}
+
+export const IndigoLight: Story = {
+  args: {
+    themeId: "indigo",
+  },
+  globals: {
+    theme: "light",
+    themeName: "indigo",
+  },
+  play: async ({ canvasElement }) => {
+    const swatches = canvasElement.querySelectorAll(
+      '[data-testid="color-swatch"]'
+    )
+    expect(swatches.length).toBe(Object.keys(colors).length)
+  },
+}
+
+export const IndigoDark: Story = {
+  args: {
+    themeId: "indigo",
+  },
+  globals: {
+    theme: "dark",
+    themeName: "indigo",
+  },
   play: async ({ canvasElement }) => {
     const swatches = canvasElement.querySelectorAll(
       '[data-testid="color-swatch"]'

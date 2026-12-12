@@ -1,4 +1,4 @@
-import { listThemes, themeFactory } from "@krew/ui-shared/themes"
+import { listThemes } from "@krew/ui-shared/themes"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
 
@@ -6,27 +6,13 @@ import { createStorybookAction } from "@/features/auth/storybook/mock-actions"
 
 import { ThemeScreen } from "../components/theme-screen"
 
-const previewThemes = [
-  ...listThemes(),
-  themeFactory.extend({
-    id: "preview-indigo",
-    label: "Indigo Preview",
-    description: "Storybook preview preset for multi-theme verification",
-    status: "preview",
-    colors: {
-      brand: { light: "#4f46e5", dark: "#818cf8" },
-      "brand-text": { light: "#4338ca", dark: "#a5b4fc" },
-      "brand-strong": { light: "#3730a3", dark: "#6366f1" },
-      "brand-soft": { light: "#eef2ff", dark: "#1e1b4b" },
-    },
-  }),
-]
+const registeredThemes = listThemes()
 
 const meta = {
   title: "Features/Settings/ThemeScreen",
   component: ThemeScreen,
   args: {
-    themes: previewThemes,
+    themes: registeredThemes,
     activeThemeId: "krew-green",
     preference: "system",
     resolvedMode: "light",
@@ -42,6 +28,7 @@ type Story = StoryObj<typeof meta>
 export const LightDefault: Story = {
   args: {
     theme: "light",
+    themeId: "krew-green",
     resolvedMode: "light",
     preference: "light",
     activeThemeId: "krew-green",
@@ -51,18 +38,30 @@ export const LightDefault: Story = {
 export const DarkMode: Story = {
   args: {
     theme: "dark",
+    themeId: "krew-green",
     resolvedMode: "dark",
     preference: "dark",
     activeThemeId: "krew-green",
   } as Story["args"],
 }
 
-export const CustomActiveTheme: Story = {
+export const IndigoLight: Story = {
   args: {
     theme: "light",
+    themeId: "indigo",
     resolvedMode: "light",
-    preference: "system",
-    activeThemeId: "preview-indigo",
+    preference: "light",
+    activeThemeId: "indigo",
+  } as Story["args"],
+}
+
+export const IndigoDark: Story = {
+  args: {
+    theme: "dark",
+    themeId: "indigo",
+    resolvedMode: "dark",
+    preference: "dark",
+    activeThemeId: "indigo",
   } as Story["args"],
 }
 

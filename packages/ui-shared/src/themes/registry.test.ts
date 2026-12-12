@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { extendTheme } from "./factory"
+import { indigoTheme } from "./presets/indigo"
 import { krewGreenTheme } from "./presets/krew-green"
 import {
   createThemeRegistry,
@@ -11,11 +12,12 @@ import {
 } from "./registry"
 
 describe("theme registry", () => {
-  it("exposes krew-green as the default built-in theme", () => {
+  it("exposes krew-green as default and includes indigo in the built-in registry", () => {
     expect(DEFAULT_THEME_ID).toBe("krew-green")
     expect(getTheme()).toBe(krewGreenTheme)
     expect(getTheme("krew-green")).toBe(krewGreenTheme)
-    expect(listThemes()).toEqual([krewGreenTheme])
+    expect(getTheme("indigo")).toBe(indigoTheme)
+    expect(listThemes()).toEqual([krewGreenTheme, indigoTheme])
   })
 
   it("falls back safely to default theme on unknown, null, or empty ids", () => {
@@ -47,6 +49,12 @@ describe("theme registry", () => {
     )
     expect(resolveThemeColors("krew-green", "light").brand).toBe(
       krewGreenTheme.colors.brand.light
+    )
+    expect(resolveThemeColors("indigo", "light").brand).toBe(
+      indigoTheme.colors.brand.light
+    )
+    expect(resolveThemeColors("indigo", "dark").brand).toBe(
+      indigoTheme.colors.brand.dark
     )
   })
 

@@ -1,5 +1,6 @@
 import {
   DEFAULT_THEME_ID,
+  indigoTheme,
   krewGreenTheme,
   themeFactory,
 } from "@krew/ui-shared/themes"
@@ -167,6 +168,29 @@ describe("ThemeProvider & hooks", () => {
     )
 
     expect(capturedId).toBe(DEFAULT_THEME_ID)
+  })
+
+  it("resolves registered indigo theme by themeId", () => {
+    let capturedId = ""
+    let capturedBrand = ""
+    let capturedBg = ""
+    function Probe() {
+      const theme = useTheme()
+      capturedId = theme.themeId
+      capturedBrand = theme.colors.brand
+      capturedBg = theme.colors.bg
+      return null
+    }
+
+    renderTree(
+      <ThemeProvider themeId="indigo" mode="light">
+        <Probe />
+      </ThemeProvider>
+    )
+
+    expect(capturedId).toBe("indigo")
+    expect(capturedBrand).toBe(indigoTheme.colors.brand.light)
+    expect(capturedBg).toBe(indigoTheme.colors.bg.light)
   })
 
   it("resolves JS colors in Icon, Button, Switch, and Skeleton from ThemeProvider", () => {

@@ -29,6 +29,20 @@ const MODE_META: Record<
   dark: { icon: "Moon", labelKey: "common.theme.dark" },
 }
 
+const PRESET_COPY_KEYS: Record<
+  string,
+  { readonly label: TranslationKey; readonly description: TranslationKey }
+> = {
+  "krew-green": {
+    label: "common.theme.presets.krew-green.label",
+    description: "common.theme.presets.krew-green.description",
+  },
+  indigo: {
+    label: "common.theme.presets.indigo.label",
+    description: "common.theme.presets.indigo.description",
+  },
+}
+
 const SWATCH_TOKENS: readonly ColorName[] = [
   "brand",
   "brand-strong",
@@ -152,6 +166,11 @@ export function ThemeScreen({
           >
             {themes.map((item, index) => {
               const isSelected = item.id === activeThemeId
+              const presetKeys = PRESET_COPY_KEYS[item.id]
+              const itemLabel = presetKeys ? t(presetKeys.label) : item.label
+              const itemDescription = presetKeys
+                ? t(presetKeys.description)
+                : item.description
               return (
                 <React.Fragment key={item.id}>
                   {index > 0 ? <View className="h-px bg-border" /> : null}
@@ -160,7 +179,7 @@ export function ThemeScreen({
                     onPress={() => onSelectTheme(item.id)}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: isSelected }}
-                    accessibilityLabel={item.label}
+                    accessibilityLabel={itemLabel}
                     testID={`theme-option-${item.id}`}
                     style={({ pressed }) => ({
                       width: "100%",
@@ -181,14 +200,14 @@ export function ThemeScreen({
                       <ThemeSwatchStrip theme={item} mode={resolvedMode} />
                       <View className="flex-1 gap-0.5">
                         <Typography variant="body-14-medium" color="text">
-                          {item.label}
+                          {itemLabel}
                         </Typography>
                         <Typography
                           variant="caption-12"
                           color="text-muted"
                           numberOfLines={2}
                         >
-                          {item.description}
+                          {itemDescription}
                         </Typography>
                       </View>
                     </View>
