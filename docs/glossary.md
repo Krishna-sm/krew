@@ -49,3 +49,4 @@ Enforced by:
 | `notNow`       | Not now       | Put off a permission request                                               |
 | `later`        | Later         | Put off an optional prompt, such as an app update                          |
 | `switch`       | Switch        | Change an active mode, theme, or account                                   |
+| `generate`     | Generate      | Create a new color combination or value from user preferences              |

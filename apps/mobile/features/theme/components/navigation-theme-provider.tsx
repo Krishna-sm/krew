@@ -9,11 +9,11 @@ export function NavigationThemeProvider({
 }: {
   children: React.ReactNode
 }) {
-  const { mode, themeId } = useTheme()
-  const theme = React.useMemo(
-    () => navigationTheme(mode, themeId),
-    [mode, themeId]
+  const { mode, theme } = useTheme()
+  const resolvedTheme = React.useMemo(
+    () => navigationTheme(mode, theme),
+    [mode, theme]
   )
 
-  return <ThemeProvider value={theme}>{children}</ThemeProvider>
+  return <ThemeProvider value={resolvedTheme}>{children}</ThemeProvider>
 }

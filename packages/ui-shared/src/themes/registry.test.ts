@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest"
 
 import { extendTheme } from "./factory"
+import { airbnbTheme } from "./presets/airbnb"
+import { goibiboTheme } from "./presets/goibibo"
 import { indigoTheme } from "./presets/indigo"
 import { krewGreenTheme } from "./presets/krew-green"
+import { oceanTheme } from "./presets/ocean"
+import { violetTheme } from "./presets/violet"
 import {
   createThemeRegistry,
   DEFAULT_THEME_ID,
@@ -12,12 +16,23 @@ import {
 } from "./registry"
 
 describe("theme registry", () => {
-  it("exposes krew-green as default and includes indigo in the built-in registry", () => {
+  it("exposes krew-green as default and includes indigo, goibibo, airbnb, ocean, and violet", () => {
     expect(DEFAULT_THEME_ID).toBe("krew-green")
     expect(getTheme()).toBe(krewGreenTheme)
     expect(getTheme("krew-green")).toBe(krewGreenTheme)
     expect(getTheme("indigo")).toBe(indigoTheme)
-    expect(listThemes()).toEqual([krewGreenTheme, indigoTheme])
+    expect(getTheme("goibibo")).toBe(goibiboTheme)
+    expect(getTheme("airbnb")).toBe(airbnbTheme)
+    expect(getTheme("ocean")).toBe(oceanTheme)
+    expect(getTheme("violet")).toBe(violetTheme)
+    expect(listThemes()).toEqual([
+      krewGreenTheme,
+      indigoTheme,
+      goibiboTheme,
+      airbnbTheme,
+      oceanTheme,
+      violetTheme,
+    ])
   })
 
   it("falls back safely to default theme on unknown, null, or empty ids", () => {

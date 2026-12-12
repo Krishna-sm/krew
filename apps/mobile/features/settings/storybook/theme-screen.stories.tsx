@@ -1,4 +1,8 @@
-import { listThemes } from "@krew/ui-shared/themes"
+import {
+  CUSTOM_THEME_ID,
+  DEFAULT_CUSTOM_RGB,
+  listThemes,
+} from "@krew/ui-shared/themes"
 import type { Meta, StoryObj } from "@storybook/react-native"
 import * as React from "react"
 
@@ -65,10 +69,51 @@ export const IndigoDark: Story = {
   } as Story["args"],
 }
 
+export const GoibiboLight: Story = {
+  args: {
+    theme: "light",
+    themeId: "goibibo",
+    resolvedMode: "light",
+    preference: "light",
+    activeThemeId: "goibibo",
+  } as Story["args"],
+}
+
+export const AirbnbDark: Story = {
+  args: {
+    theme: "dark",
+    themeId: "airbnb",
+    resolvedMode: "dark",
+    preference: "dark",
+    activeThemeId: "airbnb",
+  } as Story["args"],
+}
+
+export const OceanLight: Story = {
+  args: {
+    theme: "light",
+    themeId: "ocean",
+    resolvedMode: "light",
+    preference: "light",
+    activeThemeId: "ocean",
+  } as Story["args"],
+}
+
+export const VioletDark: Story = {
+  args: {
+    theme: "dark",
+    themeId: "violet",
+    resolvedMode: "dark",
+    preference: "dark",
+    activeThemeId: "violet",
+  } as Story["args"],
+}
+
 export const Interactive: Story = {
   render: (args) => {
     const [activeThemeId, setActiveThemeId] = React.useState(args.activeThemeId)
     const [preference, setPreference] = React.useState(args.preference)
+    const [customRgb, setCustomRgb] = React.useState(DEFAULT_CUSTOM_RGB)
     const resolvedMode = preference === "dark" ? "dark" : "light"
 
     return (
@@ -77,9 +122,14 @@ export const Interactive: Story = {
         activeThemeId={activeThemeId}
         preference={preference}
         resolvedMode={resolvedMode}
+        customRgb={customRgb}
         onSelectTheme={(id) => {
           setActiveThemeId(id)
           args.onSelectTheme(id)
+        }}
+        onApplyCustomTheme={(rgb) => {
+          setCustomRgb(rgb)
+          setActiveThemeId(CUSTOM_THEME_ID)
         }}
         onSelectPreference={(pref) => {
           setPreference(pref)

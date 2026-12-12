@@ -7,6 +7,7 @@ import * as React from "react"
 import { authGateway } from "@/features/auth/lib/auth-gateway"
 import { SettingsScreen } from "@/features/settings"
 import { LanguageSheet } from "@/features/settings/components/language-sheet"
+import { getThemeCopy } from "@/features/settings/lib/theme-copy"
 import { useAppTheme } from "@/features/theme/components/mobile-theme-provider"
 import { authClient } from "@/lib/auth-client"
 
@@ -14,11 +15,6 @@ const PREFERENCE_LABEL_KEYS: Record<ThemePreference, TranslationKey> = {
   system: "common.theme.system",
   light: "common.theme.light",
   dark: "common.theme.dark",
-}
-
-const PRESET_LABEL_KEYS: Record<string, TranslationKey> = {
-  "krew-green": "common.theme.presets.krew-green.label",
-  indigo: "common.theme.presets.indigo.label",
 }
 
 export default function SettingsRoute() {
@@ -48,9 +44,8 @@ export default function SettingsRoute() {
   const languageLabel =
     locale === "hi" ? t("common.language.hindi") : t("common.language.english")
 
-  const presetLabelKey = PRESET_LABEL_KEYS[theme.id]
   const themeLabel = t("common.theme.activeMode", {
-    theme: presetLabelKey ? t(presetLabelKey) : theme.label,
+    theme: getThemeCopy(theme, t).label,
     mode: t(PREFERENCE_LABEL_KEYS[preference]),
   })
 

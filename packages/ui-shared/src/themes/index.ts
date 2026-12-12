@@ -27,14 +27,31 @@ export {
   type ThemeStatus,
 } from "./contract"
 export {
+  clampRgb,
+  clampRgbChannel,
+  createCustomThemeFromRgb,
+  CUSTOM_THEME_ID,
+  CUSTOM_THEME_TONES,
+  type CustomThemeTone,
+  DEFAULT_CUSTOM_RGB,
+  generateRgbFromPreference,
+  parseCustomRgb,
+  type RgbColor,
+  rgbToHex,
+} from "./custom"
+export {
   assertValidHex,
   createDefaultTheme,
   createThemeFactory,
   extendTheme,
   isHexColor,
 } from "./factory"
+export { airbnbTheme } from "./presets/airbnb"
+export { goibiboTheme } from "./presets/goibibo"
 export { indigoTheme } from "./presets/indigo"
 export { krewGreenTheme, themeFactory } from "./presets/krew-green"
+export { oceanTheme } from "./presets/ocean"
+export { violetTheme } from "./presets/violet"
 export {
   createThemeRegistry,
   DEFAULT_THEME_ID,

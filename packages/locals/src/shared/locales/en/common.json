@@ -30,7 +30,8 @@
     "turnOn": "Turn on",
     "notNow": "Not now",
     "later": "Later",
-    "switch": "Switch"
+    "switch": "Switch",
+    "generate": "Generate"
   },
   "status": {
     "loading": "Loading...",
@@ -98,6 +99,23 @@
       "active": "Active",
       "specimen": "Aa"
     },
+    "customBuilder": {
+      "title": "Create own theme",
+      "subtitle": "Pick an RGB combination or generate a palette from your color preference.",
+      "red": "R",
+      "green": "G",
+      "blue": "B",
+      "redLabel": "Red (0-255)",
+      "greenLabel": "Green (0-255)",
+      "blueLabel": "Blue (0-255)",
+      "toneLabel": "Color Preference",
+      "tones": {
+        "balanced": "Balanced",
+        "warm": "Warm",
+        "cool": "Cool",
+        "vibrant": "Vibrant"
+      }
+    },
     "presets": {
       "krew-green": {
         "label": "Emerald",
@@ -106,6 +124,26 @@
       "indigo": {
         "label": "Indigo",
         "description": "Crisp enterprise indigo with cool slate surfaces"
+      },
+      "goibibo": {
+        "label": "Goibibo",
+        "description": "Vibrant travel orange with deep navy dark surfaces"
+      },
+      "airbnb": {
+        "label": "Airbnb",
+        "description": "Warm coral rose with alabaster and charcoal surfaces"
+      },
+      "ocean": {
+        "label": "Ocean",
+        "description": "Crisp cerulean blue with deep marine slate surfaces"
+      },
+      "violet": {
+        "label": "Violet",
+        "description": "Rich amethyst violet with midnight plum surfaces"
+      },
+      "custom": {
+        "label": "Create own theme",
+        "description": "Personalized RGB color palette"
       }
     }
   },

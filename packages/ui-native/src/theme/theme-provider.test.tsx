@@ -1,8 +1,12 @@
 import {
+  airbnbTheme,
   DEFAULT_THEME_ID,
+  goibiboTheme,
   indigoTheme,
   krewGreenTheme,
+  oceanTheme,
   themeFactory,
+  violetTheme,
 } from "@krew/ui-shared/themes"
 import * as React from "react"
 import { Platform } from "react-native"
@@ -170,7 +174,13 @@ describe("ThemeProvider & hooks", () => {
     expect(capturedId).toBe(DEFAULT_THEME_ID)
   })
 
-  it("resolves registered indigo theme by themeId", () => {
+  it.each([
+    ["indigo", indigoTheme],
+    ["goibibo", goibiboTheme],
+    ["airbnb", airbnbTheme],
+    ["ocean", oceanTheme],
+    ["violet", violetTheme],
+  ] as const)("resolves registered %s theme by themeId", (targetId, preset) => {
     let capturedId = ""
     let capturedBrand = ""
     let capturedBg = ""
@@ -183,14 +193,14 @@ describe("ThemeProvider & hooks", () => {
     }
 
     renderTree(
-      <ThemeProvider themeId="indigo" mode="light">
+      <ThemeProvider themeId={targetId} mode="light">
         <Probe />
       </ThemeProvider>
     )
 
-    expect(capturedId).toBe("indigo")
-    expect(capturedBrand).toBe(indigoTheme.colors.brand.light)
-    expect(capturedBg).toBe(indigoTheme.colors.bg.light)
+    expect(capturedId).toBe(targetId)
+    expect(capturedBrand).toBe(preset.colors.brand.light)
+    expect(capturedBg).toBe(preset.colors.bg.light)
   })
 
   it("resolves JS colors in Icon, Button, Switch, and Skeleton from ThemeProvider", () => {

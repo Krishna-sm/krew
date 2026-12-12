@@ -334,3 +334,35 @@ export const IndigoDark: Story = {
     themeId: "indigo",
   } as Story["args"],
 }
+
+export const GoibiboLight: Story = {
+  args: { theme: "light", themeId: "goibibo" } as Story["args"],
+}
+
+export const GoibiboDark: Story = {
+  args: { theme: "dark", themeId: "goibibo" } as Story["args"],
+}
+
+export const AirbnbLight: Story = {
+  args: { theme: "light", themeId: "airbnb" } as Story["args"],
+}
+
+export const AirbnbDark: Story = {
+  args: { theme: "dark", themeId: "airbnb" } as Story["args"],
+}
+
+export const OceanLight: Story = {
+  args: { theme: "light", themeId: "ocean" } as Story["args"],
+}
+
+export const OceanDark: Story = {
+  args: { theme: "dark", themeId: "ocean" } as Story["args"],
+}
+
+export const VioletLight: Story = {
+  args: { theme: "light", themeId: "violet" } as Story["args"],
+}
+
+export const VioletDark: Story = {
+  args: { theme: "dark", themeId: "violet" } as Story["args"],
+}

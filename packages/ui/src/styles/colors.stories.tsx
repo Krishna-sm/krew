@@ -133,3 +133,91 @@ export const IndigoDark: Story = {
     expect(swatches.length).toBe(Object.keys(colors).length)
   },
 }
+
+export const GoibiboLight: Story = {
+  args: { themeId: "goibibo" },
+  globals: { theme: "light", themeName: "goibibo" },
+  play: async ({ canvasElement }) => {
+    const swatches = canvasElement.querySelectorAll(
+      '[data-testid="color-swatch"]'
+    )
+    expect(swatches.length).toBe(Object.keys(colors).length)
+  },
+}
+
+export const GoibiboDark: Story = {
+  args: { themeId: "goibibo" },
+  globals: { theme: "dark", themeName: "goibibo" },
+  play: async ({ canvasElement }) => {
+    const swatches = canvasElement.querySelectorAll(
+      '[data-testid="color-swatch"]'
+    )
+    expect(swatches.length).toBe(Object.keys(colors).length)
+  },
+}
+
+export const AirbnbLight: Story = {
+  args: { themeId: "airbnb" },
+  globals: { theme: "light", themeName: "airbnb" },
+  play: async ({ canvasElement }) => {
+    const swatches = canvasElement.querySelectorAll(
+      '[data-testid="color-swatch"]'
+    )
+    expect(swatches.length).toBe(Object.keys(colors).length)
+  },
+}
+
+export const AirbnbDark: Story = {
+  args: { themeId: "airbnb" },
+  globals: { theme: "dark", themeName: "airbnb" },
+  play: async ({ canvasElement }) => {
+    const swatches = canvasElement.querySelectorAll(
+      '[data-testid="color-swatch"]'
+    )
+    expect(swatches.length).toBe(Object.keys(colors).length)
+  },
+}
+
+export const OceanLight: Story = {
+  args: { themeId: "ocean" },
+  globals: { theme: "light", themeName: "ocean" },
+  play: async ({ canvasElement }) => {
+    const swatches = canvasElement.querySelectorAll(
+      '[data-testid="color-swatch"]'
+    )
+    expect(swatches.length).toBe(Object.keys(colors).length)
+  },
+}
+
+export const OceanDark: Story = {
+  args: { themeId: "ocean" },
+  globals: { theme: "dark", themeName: "ocean" },
+  play: async ({ canvasElement }) => {
+    const swatches = canvasElement.querySelectorAll(
+      '[data-testid="color-swatch"]'
+    )
+    expect(swatches.length).toBe(Object.keys(colors).length)
+  },
+}
+
+export const VioletLight: Story = {
+  args: { themeId: "violet" },
+  globals: { theme: "light", themeName: "violet" },
+  play: async ({ canvasElement }) => {
+    const swatches = canvasElement.querySelectorAll(
+      '[data-testid="color-swatch"]'
+    )
+    expect(swatches.length).toBe(Object.keys(colors).length)
+  },
+}
+
+export const VioletDark: Story = {
+  args: { themeId: "violet" },
+  globals: { theme: "dark", themeName: "violet" },
+  play: async ({ canvasElement }) => {
+    const swatches = canvasElement.querySelectorAll(
+      '[data-testid="color-swatch"]'
+    )
+    expect(swatches.length).toBe(Object.keys(colors).length)
+  },
+}

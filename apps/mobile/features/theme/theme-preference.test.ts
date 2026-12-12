@@ -1,4 +1,8 @@
-import { DEFAULT_THEME_ID } from "@krew/ui-shared/themes"
+import {
+  CUSTOM_THEME_ID,
+  DEFAULT_CUSTOM_RGB,
+  DEFAULT_THEME_ID,
+} from "@krew/ui-shared/themes"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const storage = new Map<string, string>()
@@ -20,12 +24,14 @@ vi.mock("nativewind", () => ({
 const {
   THEME_PREFERENCE_STORAGE_KEY,
   THEME_NAME_STORAGE_KEY,
+  THEME_CUSTOM_RGB_STORAGE_KEY,
   parseThemePreference,
   parseThemeName,
   restoreThemePreference,
   restoreThemeState,
   setThemePreference,
   setThemeName,
+  setCustomThemeRgb,
 } = await import("./theme-preference")
 
 describe("theme preference", () => {
@@ -65,24 +71,47 @@ describe("theme preference", () => {
     expect(await restoreThemeState()).toEqual({
       preference: "system",
       themeId: DEFAULT_THEME_ID,
+      customRgb: DEFAULT_CUSTOM_RGB,
     })
 
     await setThemePreference("dark")
-    await setThemeName("indigo")
+    await setThemeName("goibibo")
 
-    expect(storage.get(THEME_NAME_STORAGE_KEY)).toBe("indigo")
+    expect(storage.get(THEME_NAME_STORAGE_KEY)).toBe("goibibo")
     expect(await restoreThemeState()).toEqual({
       preference: "dark",
-      themeId: "indigo",
+      themeId: "goibibo",
+      customRgb: DEFAULT_CUSTOM_RGB,
     })
   })
 
-  it("falls back to default theme when saved theme name is unknown", async () => {
+  it("persists and restores custom RGB theme state cleanly", async () => {
+    await setCustomThemeRgb({ r: 225, g: 29, b: 72 })
+    expect(storage.get(THEME_NAME_STORAGE_KEY)).toBe(CUSTOM_THEME_ID)
+    expect(storage.get(THEME_CUSTOM_RGB_STORAGE_KEY)).toBe(
+      JSON.stringify({ r: 225, g: 29, b: 72 })
+    )
+
+    expect(await restoreThemeState()).toEqual({
+      preference: "system",
+      themeId: CUSTOM_THEME_ID,
+      customRgb: { r: 225, g: 29, b: 72 },
+    })
+  })
+
+  it("falls back to default theme when saved theme name is unknown or custom RGB is missing", async () => {
     storage.set(THEME_NAME_STORAGE_KEY, "non-existent")
     expect(parseThemeName("non-existent")).toBe(DEFAULT_THEME_ID)
     expect(parseThemeName(null)).toBe(DEFAULT_THEME_ID)
-    expect(parseThemeName("indigo")).toBe("indigo")
+    expect(parseThemeName("airbnb")).toBe("airbnb")
+    expect(parseThemeName("ocean")).toBe("ocean")
+    expect(parseThemeName("violet")).toBe("violet")
+    expect(parseThemeName(CUSTOM_THEME_ID)).toBe(CUSTOM_THEME_ID)
     expect(await setThemeName("non-existent")).toBe(DEFAULT_THEME_ID)
+    expect((await restoreThemeState()).themeId).toBe(DEFAULT_THEME_ID)
+
+    storage.set(THEME_NAME_STORAGE_KEY, CUSTOM_THEME_ID)
+    storage.delete(THEME_CUSTOM_RGB_STORAGE_KEY)
     expect((await restoreThemeState()).themeId).toBe(DEFAULT_THEME_ID)
   })
 })

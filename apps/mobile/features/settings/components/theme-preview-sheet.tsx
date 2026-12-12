@@ -3,9 +3,18 @@ import { Badge } from "@krew/ui-native/components/badge"
 import { Button } from "@krew/ui-native/components/button"
 import { Card } from "@krew/ui-native/components/card"
 import { Icon, type IconName } from "@krew/ui-native/components/icon"
+import { InputGroup } from "@krew/ui-native/components/input"
 import { Typography } from "@krew/ui-native/components/typography"
 import { ThemeProvider } from "@krew/ui-native/theme"
 import {
+  clampRgbChannel,
+  createCustomThemeFromRgb,
+  CUSTOM_THEME_TONES,
+  type CustomThemeTone,
+  DEFAULT_CUSTOM_RGB,
+  generateRgbFromPreference,
+  type RgbColor,
+  rgbToHex,
   THEME_MODES,
   type ThemeContract,
   type ThemeMode,
@@ -28,13 +37,17 @@ import { getThemeCopy } from "../lib/theme-copy"
 
 export interface ThemePreviewSheetProps {
   readonly theme: ThemeContract | null
+  readonly isCustomMode?: boolean
+  readonly customRgb?: RgbColor
   readonly initialMode: ThemeMode
   readonly onOpenChange: (open: boolean) => void
   readonly onConfirmSwitch: (themeId: string) => void
+  readonly onConfirmCustomTheme?: (rgb: RgbColor) => void
   readonly testID?: string
 }
 
 type PreviewTabKey = "home" | "leaves" | "settings"
+type RgbChannel = keyof RgbColor
 
 const PREVIEW_TABS: readonly {
   readonly key: PreviewTabKey
@@ -68,11 +81,55 @@ const MODE_BUTTONS: Record<
   dark: { icon: "Moon", labelKey: "common.theme.dark" },
 }
 
+const TONE_LABELS: Record<
+  CustomThemeTone,
+  | "common.theme.customBuilder.tones.balanced"
+  | "common.theme.customBuilder.tones.warm"
+  | "common.theme.customBuilder.tones.cool"
+  | "common.theme.customBuilder.tones.vibrant"
+> = {
+  balanced: "common.theme.customBuilder.tones.balanced",
+  warm: "common.theme.customBuilder.tones.warm",
+  cool: "common.theme.customBuilder.tones.cool",
+  vibrant: "common.theme.customBuilder.tones.vibrant",
+}
+
+const RGB_CHANNELS: readonly {
+  readonly key: RgbChannel
+  readonly prefixKey:
+    | "common.theme.customBuilder.red"
+    | "common.theme.customBuilder.green"
+    | "common.theme.customBuilder.blue"
+  readonly labelKey:
+    | "common.theme.customBuilder.redLabel"
+    | "common.theme.customBuilder.greenLabel"
+    | "common.theme.customBuilder.blueLabel"
+}[] = [
+  {
+    key: "r",
+    prefixKey: "common.theme.customBuilder.red",
+    labelKey: "common.theme.customBuilder.redLabel",
+  },
+  {
+    key: "g",
+    prefixKey: "common.theme.customBuilder.green",
+    labelKey: "common.theme.customBuilder.greenLabel",
+  },
+  {
+    key: "b",
+    prefixKey: "common.theme.customBuilder.blue",
+    labelKey: "common.theme.customBuilder.blueLabel",
+  },
+]
+
 export function ThemePreviewSheet({
   theme,
+  isCustomMode = false,
+  customRgb = DEFAULT_CUSTOM_RGB,
   initialMode,
   onOpenChange,
   onConfirmSwitch,
+  onConfirmCustomTheme,
   testID = "theme-switch-alert",
 }: ThemePreviewSheetProps) {
   const { t } = useT()
@@ -80,16 +137,26 @@ export function ThemePreviewSheet({
   const reduceMotion = useReducedMotion()
   const [previewMode, setPreviewMode] = React.useState<ThemeMode>(initialMode)
   const [activeTab, setActiveTab] = React.useState<PreviewTabKey>("home")
+  const [draftRgb, setDraftRgb] = React.useState<RgbColor>(customRgb)
+  const [tone, setTone] = React.useState<CustomThemeTone>("balanced")
 
   const stageScale = useSharedValue(1)
   const stageOpacity = useSharedValue(1)
 
+  const isOpen = isCustomMode || Boolean(theme)
+
   React.useEffect(() => {
-    if (theme) {
+    if (isOpen) {
       setPreviewMode(initialMode)
       setActiveTab("home")
+      setDraftRgb(customRgb)
     }
-  }, [theme, initialMode])
+  }, [isOpen, initialMode, customRgb])
+
+  const effectiveTheme = React.useMemo(
+    () => (isCustomMode ? createCustomThemeFromRgb(draftRgb) : theme),
+    [isCustomMode, draftRgb, theme]
+  )
 
   const triggerStagePulse = React.useCallback(() => {
     if (reduceMotion) return
@@ -105,13 +172,16 @@ export function ThemePreviewSheet({
   }))
 
   const previewVars = React.useMemo(
-    () => (theme ? vars(toNativeRgbVarMap(theme, previewMode)) : undefined),
-    [theme, previewMode]
+    () =>
+      effectiveTheme
+        ? vars(toNativeRgbVarMap(effectiveTheme, previewMode))
+        : undefined,
+    [effectiveTheme, previewMode]
   )
 
-  const themeLabel = theme ? getThemeCopy(theme, t).label : ""
+  const themeLabel = effectiveTheme ? getThemeCopy(effectiveTheme, t).label : ""
   const c = (token: ColorName) =>
-    theme ? theme.colors[token][previewMode] : undefined
+    effectiveTheme ? effectiveTheme.colors[token][previewMode] : undefined
 
   const handleSelectPreviewMode = (nextMode: ThemeMode) => {
     if (nextMode === previewMode) return
@@ -125,22 +195,43 @@ export function ThemePreviewSheet({
     triggerStagePulse()
   }
 
+  const handleToneSelect = (nextTone: CustomThemeTone) => {
+    setTone(nextTone)
+    setDraftRgb(generateRgbFromPreference(nextTone))
+    triggerStagePulse()
+  }
+
+  const handleGenerate = () => {
+    setDraftRgb(generateRgbFromPreference(tone))
+    triggerStagePulse()
+  }
+
+  const handleChannelChange = (channel: RgbChannel, rawText: string) => {
+    const cleaned = rawText.replace(/[^0-9]/g, "")
+    const parsed = cleaned === "" ? 0 : Number(cleaned)
+    const clamped = clampRgbChannel(parsed, draftRgb[channel])
+    setDraftRgb((prev) => ({ ...prev, [channel]: clamped }))
+  }
+
   const handleConfirm = () => {
-    if (!theme) return
-    const targetId = theme.id
+    if (!effectiveTheme) return
     onOpenChange(false)
-    onConfirmSwitch(targetId)
+    if (isCustomMode) {
+      onConfirmCustomTheme?.(draftRgb)
+      return
+    }
+    onConfirmSwitch(effectiveTheme.id)
   }
 
   return (
     <Modal
-      visible={Boolean(theme)}
+      visible={isOpen}
       animationType="slide"
       presentationStyle="fullScreen"
       onRequestClose={() => onOpenChange(false)}
     >
-      {theme ? (
-        <ThemeProvider theme={theme} mode={previewMode}>
+      {effectiveTheme ? (
+        <ThemeProvider theme={effectiveTheme} mode={previewMode}>
           <View
             testID={testID}
             style={[previewVars, { backgroundColor: c("bg") }]}
@@ -221,23 +312,137 @@ export function ThemePreviewSheet({
                 paddingHorizontal: 20,
                 paddingTop: 12,
                 paddingBottom: 20,
+                gap: 16,
               }}
               showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
             >
+              {isCustomMode ? (
+                <Card
+                  padding="md"
+                  testID="theme-custom-builder"
+                  style={{
+                    backgroundColor: c("surface"),
+                    borderColor: c("border"),
+                  }}
+                  className="gap-3.5"
+                >
+                  <View className="flex-row items-center justify-between gap-2">
+                    <View className="flex-row items-center gap-2.5">
+                      <View
+                        testID="theme-custom-hex-swatch"
+                        style={{
+                          backgroundColor: rgbToHex(draftRgb),
+                          borderColor: c("border"),
+                        }}
+                        className="h-8 w-8 rounded-button border"
+                      />
+                      <View>
+                        <Typography variant="body-14-medium" color="text">
+                          {t("common.theme.customBuilder.title")}
+                        </Typography>
+                        <Typography variant="caption-12" color="text-muted">
+                          {rgbToHex(draftRgb).toUpperCase()}
+                        </Typography>
+                      </View>
+                    </View>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onPress={handleGenerate}
+                      accessibilityLabel={t("common.actions.generate")}
+                      testID="theme-custom-generate"
+                      className="gap-1.5"
+                    >
+                      <Icon name="Sparkles" size={14} color="brand-text" />
+                      <Typography variant="caption-12-medium" color="text">
+                        {t("common.actions.generate")}
+                      </Typography>
+                    </Button>
+                  </View>
+
+                  <View className="flex-row flex-wrap gap-1.5">
+                    {CUSTOM_THEME_TONES.map((toneOption) => {
+                      const isSelected = tone === toneOption
+                      return (
+                        <Button
+                          key={toneOption}
+                          variant={isSelected ? "secondary" : "ghost"}
+                          size="sm"
+                          onPress={() => handleToneSelect(toneOption)}
+                          accessibilityRole="tab"
+                          accessibilityState={{ selected: isSelected }}
+                          accessibilityLabel={t(TONE_LABELS[toneOption])}
+                          testID={`theme-custom-tone-${toneOption}`}
+                          style={
+                            isSelected
+                              ? {
+                                  backgroundColor: c("brand-soft"),
+                                  borderColor: c("brand"),
+                                }
+                              : undefined
+                          }
+                          className="flex-1"
+                        >
+                          <Typography
+                            variant="caption-12-medium"
+                            color={isSelected ? "brand-text" : "text-muted"}
+                            numberOfLines={1}
+                          >
+                            {t(TONE_LABELS[toneOption])}
+                          </Typography>
+                        </Button>
+                      )
+                    })}
+                  </View>
+
+                  <View className="flex-row gap-2">
+                    {RGB_CHANNELS.map((channel) => (
+                      <View key={channel.key} className="flex-1">
+                        <InputGroup>
+                          <InputGroup.Prefix>
+                            <Typography
+                              variant="caption-12-medium"
+                              color="text-muted"
+                            >
+                              {t(channel.prefixKey)}
+                            </Typography>
+                          </InputGroup.Prefix>
+                          <InputGroup.Input
+                            keyboardType="number-pad"
+                            maxLength={3}
+                            accessibilityLabel={t(channel.labelKey)}
+                            testID={`theme-custom-input-${channel.key}`}
+                            value={String(draftRgb[channel.key])}
+                            onChangeText={(text) =>
+                              handleChannelChange(channel.key, text)
+                            }
+                          />
+                        </InputGroup>
+                      </View>
+                    ))}
+                  </View>
+                </Card>
+              ) : null}
+
               <Animated.View style={stageAnimatedStyle} className="flex-1">
                 <View
                   testID="theme-preview-stage"
                   className="flex-1 justify-between gap-6"
                 >
                   <View className="gap-5">
-                    <View className="flex-row items-center justify-between pt-2">
+                    <View className="flex-row items-center justify-between pt-1">
                       <View className="flex-row items-center gap-3">
                         <View
-                          style={{ backgroundColor: theme.krewMark.background }}
+                          style={{
+                            backgroundColor: effectiveTheme.krewMark.background,
+                          }}
                           className="h-11 w-11 items-center justify-center rounded-button"
                         >
                           <View
-                            style={{ backgroundColor: theme.krewMark.dot }}
+                            style={{
+                              backgroundColor: effectiveTheme.krewMark.dot,
+                            }}
                             className="h-3.5 w-3.5 rounded-full"
                           />
                         </View>
@@ -537,9 +742,11 @@ export function ThemePreviewSheet({
                 color="text-muted"
                 className="text-center"
               >
-                {t("common.theme.switchConfirmDescription", {
-                  theme: themeLabel,
-                })}
+                {isCustomMode
+                  ? t("common.theme.customBuilder.subtitle")
+                  : t("common.theme.switchConfirmDescription", {
+                      theme: themeLabel,
+                    })}
               </Typography>
               <View className="flex-row gap-3">
                 <Button

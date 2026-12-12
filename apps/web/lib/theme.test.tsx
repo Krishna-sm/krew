@@ -1,4 +1,8 @@
-import { DEFAULT_THEME_ID } from "@krew/ui-shared/themes"
+import {
+  createCustomThemeFromRgb,
+  CUSTOM_THEME_ID,
+  DEFAULT_THEME_ID,
+} from "@krew/ui-shared/themes"
 // @vitest-environment happy-dom
 import { Button } from "@krew/ui/components/button"
 import { act } from "react"
@@ -7,6 +11,7 @@ import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
+  CUSTOM_THEME_RGB_STORAGE_KEY,
   getSystemTheme,
   parseThemeName,
   THEME_NAME_STORAGE_KEY,
@@ -30,6 +35,7 @@ function ThemeConsumer() {
     activeTheme,
     availableThemes,
     setThemeName,
+    setCustomTheme,
   } = useTheme()
   return (
     <div data-testid="theme-consumer">
@@ -52,6 +58,13 @@ function ThemeConsumer() {
         onClick={() => setThemeName("indigo")}
       >
         Set indigo
+      </Button>
+      <Button
+        variant="ghost"
+        data-testid="set-custom-theme"
+        onClick={() => setCustomTheme({ r: 234, g: 88, b: 12 })}
+      >
+        Set custom
       </Button>
     </div>
   )
@@ -203,6 +216,38 @@ describe("theme module", () => {
         expect(localStorage.getItem(THEME_NAME_STORAGE_KEY)).toBe("indigo")
         expect(document.documentElement.getAttribute("data-theme")).toBe(
           "indigo"
+        )
+
+        const customBtn = container.querySelector(
+          '[data-testid="set-custom-theme"]'
+        ) as HTMLButtonElement
+        await act(async () => {
+          customBtn.click()
+        })
+
+        const expectedCustom = createCustomThemeFromRgb({
+          r: 234,
+          g: 88,
+          b: 12,
+        })
+        expect(localStorage.getItem(THEME_NAME_STORAGE_KEY)).toBe(
+          CUSTOM_THEME_ID
+        )
+        expect(localStorage.getItem(CUSTOM_THEME_RGB_STORAGE_KEY)).toBe(
+          JSON.stringify({ r: 234, g: 88, b: 12 })
+        )
+        expect(document.documentElement.getAttribute("data-theme")).toBe(
+          CUSTOM_THEME_ID
+        )
+        expect(document.documentElement.style.getPropertyValue("--brand")).toBe(
+          expectedCustom.colors.brand.light
+        )
+
+        await act(async () => {
+          indigoBtn.click()
+        })
+        expect(document.documentElement.style.getPropertyValue("--brand")).toBe(
+          ""
         )
       } finally {
         act(() => root.unmount())

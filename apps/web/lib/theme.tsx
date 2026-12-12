@@ -1,14 +1,21 @@
 "use client"
 
 import {
+  clampRgb,
+  createCustomThemeFromRgb,
+  CUSTOM_THEME_ID,
+  DEFAULT_CUSTOM_RGB,
   DEFAULT_THEME_ID,
   getTheme,
   listThemes,
+  parseCustomRgb,
+  type RgbColor,
   THEME_PREFERENCES,
   THEME_REGISTRY,
   type ThemeContract,
   type ThemeMode,
   type ThemePreference,
+  toWebCssVarMap,
 } from "@krew/ui-shared/themes"
 import * as React from "react"
 
@@ -23,13 +30,17 @@ export interface ThemeContextValue {
   themeName: ThemeId
   activeTheme: ThemeContract
   availableThemes: readonly ThemeContract[]
+  customRgb: RgbColor
   setTheme: (theme: Theme) => void
   setThemeName: (themeName: ThemeId) => void
+  setCustomTheme: (rgb: RgbColor) => void
   toggleTheme: () => void
 }
 
 export const THEME_STORAGE_KEY = "krew-theme"
 export const THEME_NAME_STORAGE_KEY = "krew-theme-name"
+export const CUSTOM_THEME_RGB_STORAGE_KEY = "krew-custom-theme-rgb"
+export const CUSTOM_THEME_CSS_STORAGE_KEY = "krew-custom-theme-css"
 
 const ThemeContext = React.createContext<ThemeContextValue | null>(null)
 
@@ -46,10 +57,15 @@ export function parseThemeName(
   value: unknown,
   fallback: ThemeId = DEFAULT_THEME_ID
 ): ThemeId {
-  if (typeof value === "string" && THEME_REGISTRY.has(value)) {
+  if (
+    typeof value === "string" &&
+    (value === CUSTOM_THEME_ID || THEME_REGISTRY.has(value))
+  ) {
     return value
   }
-  return THEME_REGISTRY.has(fallback) ? fallback : DEFAULT_THEME_ID
+  return fallback === CUSTOM_THEME_ID || THEME_REGISTRY.has(fallback)
+    ? fallback
+    : DEFAULT_THEME_ID
 }
 
 export function getSystemTheme(): ResolvedTheme {
@@ -64,16 +80,20 @@ export function getSystemTheme(): ResolvedTheme {
 export function ThemeScript({
   storageKey = THEME_STORAGE_KEY,
   themeNameStorageKey = THEME_NAME_STORAGE_KEY,
+  customCssStorageKey = CUSTOM_THEME_CSS_STORAGE_KEY,
 }: {
   storageKey?: string
   themeNameStorageKey?: string
+  customCssStorageKey?: string
 }) {
   const validThemeIds = JSON.stringify(listThemes().map((item) => item.id))
   const defaultId = JSON.stringify(DEFAULT_THEME_ID)
+  const customId = JSON.stringify(CUSTOM_THEME_ID)
   const modeKey = JSON.stringify(storageKey)
   const nameKey = JSON.stringify(themeNameStorageKey)
+  const customCssKey = JSON.stringify(customCssStorageKey)
 
-  const scriptSrc = `(function(){try{var r=document.documentElement;var k=${modeKey};var nk=${nameKey};var valid=${validThemeIds};var def=${defaultId};var t=localStorage.getItem(k);var s=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;var d=t==="dark"||(!t&&s)||(t==="system"&&s);if(d){r.classList.add("dark");}else{r.classList.remove("dark");}var n=localStorage.getItem(nk);var name=n&&valid.indexOf(n)!==-1?n:def;r.setAttribute("data-theme",name);}catch(e){}})();`
+  const scriptSrc = `(function(){try{var r=document.documentElement;var k=${modeKey};var nk=${nameKey};var ck=${customCssKey};var valid=${validThemeIds};var def=${defaultId};var cid=${customId};var t=localStorage.getItem(k);var s=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;var d=t==="dark"||(!t&&s)||(t==="system"&&s);if(d){r.classList.add("dark");}else{r.classList.remove("dark");}var n=localStorage.getItem(nk);var rawCss=n===cid?localStorage.getItem(ck):null;if(rawCss){var parsed=JSON.parse(rawCss);var vars=parsed&&(d?parsed.dark:parsed.light);if(vars){for(var prop in vars){if(Object.prototype.hasOwnProperty.call(vars,prop)){r.style.setProperty(prop,vars[prop]);}}r.setAttribute("data-theme",cid);return;}}var name=n&&valid.indexOf(n)!==-1?n:def;r.setAttribute("data-theme",name);}catch(e){}})();`
   return <script dangerouslySetInnerHTML={{ __html: scriptSrc }} />
 }
 
@@ -83,6 +103,8 @@ export interface ThemeProviderProps {
   defaultThemeName?: ThemeId
   storageKey?: string
   themeNameStorageKey?: string
+  customRgbStorageKey?: string
+  customCssStorageKey?: string
 }
 
 function resolveTheme(theme: Theme): ResolvedTheme {
@@ -92,12 +114,23 @@ function resolveTheme(theme: Theme): ResolvedTheme {
   return theme === "dark" ? "dark" : "light"
 }
 
+function readStoredCustomRgb(customRgbStorageKey: string): RgbColor | null {
+  try {
+    const raw = localStorage.getItem(customRgbStorageKey)
+    return raw ? parseCustomRgb(JSON.parse(raw)) : null
+  } catch {
+    return null
+  }
+}
+
 export function ThemeProvider({
   children,
   defaultTheme = "system",
   defaultThemeName = DEFAULT_THEME_ID,
   storageKey = THEME_STORAGE_KEY,
   themeNameStorageKey = THEME_NAME_STORAGE_KEY,
+  customRgbStorageKey = CUSTOM_THEME_RGB_STORAGE_KEY,
+  customCssStorageKey = CUSTOM_THEME_CSS_STORAGE_KEY,
 }: ThemeProviderProps) {
   const [theme, setThemeState] = React.useState<Theme>(() => {
     if (typeof window === "undefined") return defaultTheme
@@ -111,14 +144,23 @@ export function ThemeProvider({
     }
   })
 
+  const [customRgb, setCustomRgbState] = React.useState<RgbColor>(() =>
+    typeof window === "undefined"
+      ? DEFAULT_CUSTOM_RGB
+      : (readStoredCustomRgb(customRgbStorageKey) ?? DEFAULT_CUSTOM_RGB)
+  )
+
   const [themeName, setThemeNameState] = React.useState<ThemeId>(() => {
     const safeDefault = parseThemeName(defaultThemeName)
     if (typeof window === "undefined") return safeDefault
     try {
-      return parseThemeName(
-        localStorage.getItem(themeNameStorageKey),
-        safeDefault
-      )
+      const rawName = localStorage.getItem(themeNameStorageKey)
+      if (rawName === CUSTOM_THEME_ID) {
+        return readStoredCustomRgb(customRgbStorageKey)
+          ? CUSTOM_THEME_ID
+          : safeDefault
+      }
+      return parseThemeName(rawName, safeDefault)
     } catch {
       return safeDefault
     }
@@ -126,6 +168,15 @@ export function ThemeProvider({
 
   const [resolvedTheme, setResolvedTheme] = React.useState<ResolvedTheme>(() =>
     resolveTheme(theme)
+  )
+
+  const availableThemes = React.useMemo(() => listThemes(), [])
+  const activeTheme = React.useMemo(
+    () =>
+      themeName === CUSTOM_THEME_ID
+        ? createCustomThemeFromRgb(customRgb)
+        : getTheme(themeName),
+    [themeName, customRgb]
   )
 
   React.useEffect(() => {
@@ -138,10 +189,21 @@ export function ThemeProvider({
   }, [resolvedTheme])
 
   React.useEffect(() => {
-    if (typeof document !== "undefined") {
-      document.documentElement.setAttribute("data-theme", themeName)
+    if (typeof document === "undefined") return
+    const root = document.documentElement
+    root.setAttribute("data-theme", themeName)
+
+    const varMap = toWebCssVarMap(activeTheme, resolvedTheme)
+    if (themeName === CUSTOM_THEME_ID) {
+      for (const [prop, value] of Object.entries(varMap)) {
+        root.style.setProperty(prop, value)
+      }
+    } else {
+      for (const prop of Object.keys(varMap)) {
+        root.style.removeProperty(prop)
+      }
     }
-  }, [themeName])
+  }, [themeName, activeTheme, resolvedTheme])
 
   React.useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return
@@ -180,12 +242,30 @@ export function ThemeProvider({
     [themeNameStorageKey]
   )
 
+  const setCustomTheme = React.useCallback(
+    (rgb: RgbColor) => {
+      const safeRgb = clampRgb(rgb)
+      const builtTheme = createCustomThemeFromRgb(safeRgb)
+      setCustomRgbState(safeRgb)
+      setThemeNameState(CUSTOM_THEME_ID)
+      try {
+        localStorage.setItem(customRgbStorageKey, JSON.stringify(safeRgb))
+        localStorage.setItem(
+          customCssStorageKey,
+          JSON.stringify({
+            light: toWebCssVarMap(builtTheme, "light"),
+            dark: toWebCssVarMap(builtTheme, "dark"),
+          })
+        )
+        localStorage.setItem(themeNameStorageKey, CUSTOM_THEME_ID)
+      } catch {}
+    },
+    [customCssStorageKey, customRgbStorageKey, themeNameStorageKey]
+  )
+
   const toggleTheme = React.useCallback(() => {
     setTheme(resolvedTheme === "dark" ? "light" : "dark")
   }, [resolvedTheme, setTheme])
-
-  const availableThemes = React.useMemo(() => listThemes(), [])
-  const activeTheme = React.useMemo(() => getTheme(themeName), [themeName])
 
   const value = React.useMemo<ThemeContextValue>(
     () => ({
@@ -195,8 +275,10 @@ export function ThemeProvider({
       themeName,
       activeTheme,
       availableThemes,
+      customRgb,
       setTheme,
       setThemeName,
+      setCustomTheme,
       toggleTheme,
     }),
     [
@@ -205,8 +287,10 @@ export function ThemeProvider({
       themeName,
       activeTheme,
       availableThemes,
+      customRgb,
       setTheme,
       setThemeName,
+      setCustomTheme,
       toggleTheme,
     ]
   )
@@ -224,8 +308,10 @@ export function useTheme(): ThemeContextValue {
       themeName: DEFAULT_THEME_ID,
       activeTheme: getTheme(DEFAULT_THEME_ID),
       availableThemes: listThemes(),
+      customRgb: DEFAULT_CUSTOM_RGB,
       setTheme: () => {},
       setThemeName: () => {},
+      setCustomTheme: () => {},
       toggleTheme: () => {},
     }
   }

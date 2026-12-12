@@ -6,8 +6,12 @@ import {
   toNativeRgbVarMap,
   toWebCssVarMap,
 } from "./adapters"
+import { airbnbTheme } from "./presets/airbnb"
+import { goibiboTheme } from "./presets/goibibo"
 import { indigoTheme } from "./presets/indigo"
 import { krewGreenTheme } from "./presets/krew-green"
+import { oceanTheme } from "./presets/ocean"
+import { violetTheme } from "./presets/violet"
 
 describe("theme adapters", () => {
   it("converts hex colors to space-separated RGB channels", () => {
@@ -25,6 +29,10 @@ describe("theme adapters", () => {
     expect(nativeDark["--brand"]).toBe("52 200 138")
     expect(indigoNativeLight["--brand"]).toBe("79 70 229")
     expect(indigoNativeLight["--bg"]).toBe("248 250 252")
+    expect(toWebCssVarMap(goibiboTheme, "light")["--brand"]).toBe("#e25500")
+    expect(toWebCssVarMap(airbnbTheme, "light")["--brand"]).toBe("#d91b42")
+    expect(toWebCssVarMap(oceanTheme, "light")["--brand"]).toBe("#0284c7")
+    expect(toWebCssVarMap(violetTheme, "light")["--brand"]).toBe("#7c3aed")
   })
 
   it("formats light, dark, and inverse CSS selector blocks", () => {

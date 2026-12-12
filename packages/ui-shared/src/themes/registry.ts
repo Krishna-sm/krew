@@ -7,8 +7,12 @@ import type {
   ThemeMode,
   ThemeRegistry,
 } from "./contract"
+import { airbnbTheme } from "./presets/airbnb"
+import { goibiboTheme } from "./presets/goibibo"
 import { indigoTheme } from "./presets/indigo"
 import { krewGreenTheme } from "./presets/krew-green"
+import { oceanTheme } from "./presets/ocean"
+import { violetTheme } from "./presets/violet"
 
 export const DEFAULT_THEME_ID = "krew-green" as const
 
@@ -65,7 +69,14 @@ export function createThemeRegistry(
   }
 }
 
-export const THEME_REGISTRY = createThemeRegistry([krewGreenTheme, indigoTheme])
+export const THEME_REGISTRY = createThemeRegistry([
+  krewGreenTheme,
+  indigoTheme,
+  goibiboTheme,
+  airbnbTheme,
+  oceanTheme,
+  violetTheme,
+])
 
 export function getTheme(id?: string | null): ThemeContract {
   return THEME_REGISTRY.get(id)

@@ -3,7 +3,11 @@
 import type { TranslationKey } from "@krew/locals"
 import { useT } from "@krew/locals/client"
 import {
+  createCustomThemeFromRgb,
+  CUSTOM_THEME_ID,
+  DEFAULT_CUSTOM_RGB,
   DEFAULT_THEME_ID,
+  type RgbColor,
   THEME_PREFERENCES,
   type ThemeContract,
   type ThemeMode,
@@ -26,7 +30,9 @@ export interface ThemeSettingsViewProps {
   readonly activeThemeId: string
   readonly preference: ThemePreference
   readonly resolvedMode: ThemeMode
+  readonly customRgb?: RgbColor
   readonly onSelectTheme: (themeId: string) => void
+  readonly onApplyCustomTheme?: (rgb: RgbColor) => void
   readonly onSelectPreference: (preference: ThemePreference) => void
 }
 
@@ -211,6 +217,16 @@ function DualToneThemeDisc({
         >
           <Icon name="Check" size={12} color="currentColor" />
         </span>
+      ) : theme.id === CUSTOM_THEME_ID ? (
+        <span
+          className="relative z-10 flex size-5 items-center justify-center rounded-full shadow-xs"
+          style={{
+            backgroundColor: c("surface"),
+            color: c("brand-text"),
+          }}
+        >
+          <Icon name="Sparkles" size={11} color="currentColor" />
+        </span>
       ) : null}
     </div>
   )
@@ -221,7 +237,9 @@ export function ThemeSettingsView({
   activeThemeId,
   preference,
   resolvedMode,
+  customRgb = DEFAULT_CUSTOM_RGB,
   onSelectTheme,
+  onApplyCustomTheme,
   onSelectPreference,
 }: ThemeSettingsViewProps) {
   const { t } = useT()
@@ -229,16 +247,34 @@ export function ThemeSettingsView({
     null
   )
 
-  const activeTheme =
-    themes.find((item) => item.id === activeThemeId) ??
-    themes.find((item) => item.id === DEFAULT_THEME_ID) ??
-    themes[0]
+  const customPreviewTheme = React.useMemo(
+    () => createCustomThemeFromRgb(customRgb),
+    [customRgb]
+  )
 
-  const pendingTheme = pendingThemeId
-    ? (themes.find((item) => item.id === pendingThemeId) ?? null)
-    : null
+  const paletteThemes = React.useMemo(
+    () => [...themes, customPreviewTheme],
+    [themes, customPreviewTheme]
+  )
+
+  const activeTheme =
+    activeThemeId === CUSTOM_THEME_ID
+      ? customPreviewTheme
+      : (themes.find((item) => item.id === activeThemeId) ??
+        themes.find((item) => item.id === DEFAULT_THEME_ID) ??
+        themes[0])
+
+  const isCustomPending = pendingThemeId === CUSTOM_THEME_ID
+  const pendingTheme =
+    pendingThemeId && pendingThemeId !== CUSTOM_THEME_ID
+      ? (themes.find((item) => item.id === pendingThemeId) ?? null)
+      : null
 
   const handleRequestThemeSwitch = (nextId: string) => {
+    if (nextId === CUSTOM_THEME_ID) {
+      setPendingThemeId(CUSTOM_THEME_ID)
+      return
+    }
     if (nextId === activeThemeId) return
     setPendingThemeId(nextId)
   }
@@ -345,7 +381,7 @@ export function ThemeSettingsView({
           aria-label={t("common.theme.paletteLabel")}
           className="grid grid-cols-1 gap-3 sm:grid-cols-2"
         >
-          {themes.map((item) => {
+          {paletteThemes.map((item) => {
             const isSelected = item.id === activeThemeId
             const { label: itemLabel } = getThemeCopy(item, t)
             return (
@@ -359,6 +395,11 @@ export function ThemeSettingsView({
                 <RadioGroup.Item
                   value={item.id}
                   data-testid={`theme-option-${item.id}`}
+                  onClick={() => {
+                    if (item.id === CUSTOM_THEME_ID) {
+                      setPendingThemeId(CUSTOM_THEME_ID)
+                    }
+                  }}
                   className="flex w-full items-center justify-between gap-3.5 px-4 py-3.5"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3.5">
@@ -415,6 +456,8 @@ export function ThemeSettingsView({
 
       <ThemePreviewModal
         theme={pendingTheme}
+        isCustomMode={isCustomPending}
+        customRgb={customRgb}
         initialMode={resolvedMode}
         onOpenChange={(open) => {
           if (!open) setPendingThemeId(null)
@@ -422,6 +465,10 @@ export function ThemeSettingsView({
         onConfirmSwitch={(nextId) => {
           setPendingThemeId(null)
           onSelectTheme(nextId)
+        }}
+        onConfirmCustomTheme={(rgb) => {
+          setPendingThemeId(null)
+          onApplyCustomTheme?.(rgb)
         }}
         data-testid="theme-switch-alert"
       />
