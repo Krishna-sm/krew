@@ -461,12 +461,12 @@ export function ThemeScreen({
             title={t("common.theme.preview.badge")}
             testID="theme-live-stage-section"
           >
-            <Card padding="md" className="mt-1 gap-3">
+            <Card padding="lg" className="mt-1 gap-4">
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-center gap-2.5">
                   <View
                     style={{ backgroundColor: activeTheme.krewMark.background }}
-                    className="h-8 w-8 items-center justify-center rounded-button"
+                    className="h-9 w-9 items-center justify-center rounded-button"
                   >
                     <View
                       style={{ backgroundColor: activeTheme.krewMark.dot }}
@@ -484,20 +484,31 @@ export function ThemeScreen({
                 </View>
                 <Badge
                   variant="success"
-                  label={t("common.theme.preview.leaveStatus")}
+                  label={t("common.theme.preview.active")}
                 />
               </View>
 
-              <View className="flex-row items-center justify-between rounded-button border border-border bg-bg px-3 py-2.5">
-                <View className="flex-row items-center gap-2">
-                  <Icon name="CalendarCheck" size={16} color="brand-text" />
-                  <Typography variant="caption-12-medium" color="text">
-                    {t("common.theme.preview.attendanceTitle")}
+              <View className="flex-row items-end justify-between">
+                <View className="gap-0.5">
+                  <Typography variant="heading-20" color="brand-text">
+                    {t("common.theme.preview.workedHours")}
+                  </Typography>
+                  <Typography variant="caption-12" color="text-muted">
+                    {t("common.theme.preview.punchInTime")}
                   </Typography>
                 </View>
-                <Typography variant="caption-12-medium" color="brand-text">
-                  {t("common.theme.preview.workedHours")}
-                </Typography>
+                <View className="rounded-chip bg-brand-strong px-3 py-1.5">
+                  <Typography variant="caption-12-medium" color="surface">
+                    {t("common.actions.punchIn")}
+                  </Typography>
+                </View>
+              </View>
+
+              <View className="h-2 w-full overflow-hidden rounded-full bg-brand-soft">
+                <View
+                  style={{ width: "74%" }}
+                  className="h-full rounded-full bg-brand"
+                />
               </View>
             </Card>
           </SettingSection>
