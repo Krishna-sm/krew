@@ -48,3 +48,4 @@ Enforced by:
 | `turnOn`       | Turn on       | Turn on a device service, such as location                                 |
 | `notNow`       | Not now       | Put off a permission request                                               |
 | `later`        | Later         | Put off an optional prompt, such as an app update                          |
+| `switch`       | Switch        | Change an active mode, theme, or account                                   |

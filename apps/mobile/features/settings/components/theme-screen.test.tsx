@@ -8,6 +8,15 @@ interface TestProps {
   testID?: string
   children?: React.ReactNode
   onPress?: () => void
+  onOpenChange?: (open: boolean) => void
+  open?: boolean
+  title?: string
+  description?: string
+  actions?: Array<{
+    testID?: string
+    onPress?: () => void
+    children?: React.ReactNode
+  }>
   selected?: boolean
   padding?: string
   accessibilityRole?: string
@@ -50,7 +59,8 @@ function findByTestID(
 
 vi.mock("@krew/locals/client", () => ({
   useT: () => ({
-    t: (key: string) => key,
+    t: (key: string, params?: Record<string, string>) =>
+      params ? `${key} ${JSON.stringify(params)}` : key,
   }),
 }))
 
@@ -67,11 +77,20 @@ const secondTheme = themeFactory.extend({
   },
 })
 
+let pendingThemeId: string | null = null
+
 describe("ThemeScreen", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    pendingThemeId = null
     if (internals) {
       internals.H = {
+        useState: (init: unknown) => [
+          pendingThemeId ?? init,
+          (next: string | null) => {
+            pendingThemeId = next
+          },
+        ],
         useMemo: <T,>(fn: () => T) => fn(),
         useCallback: <T,>(fn: T) => fn,
         useContext: () => null,
@@ -83,7 +102,7 @@ describe("ThemeScreen", () => {
     if (internals) internals.H = null
   })
 
-  it("renders mode selector and theme palette options with swatches", () => {
+  it("renders mode selector and asks for confirmation before switching theme", () => {
     const onBack = vi.fn()
     const onSelectTheme = vi.fn()
     const onSelectPreference = vi.fn()
@@ -139,7 +158,47 @@ describe("ThemeScreen", () => {
       backgroundColor: secondTheme.colors.brand.light,
     })
 
+    greenOption?.props.onPress?.()
+    expect(pendingThemeId).toBeNull()
+    expect(onSelectTheme).not.toHaveBeenCalled()
+
+    const initialAlert = findByTestID(element, "theme-switch-alert")
+    expect(initialAlert?.props.open).toBe(false)
+
     indigoOption?.props.onPress?.()
+    expect(pendingThemeId).toBe("indigo-test")
+    expect(onSelectTheme).not.toHaveBeenCalled()
+
+    const confirmingElement = ThemeScreen({
+      themes: [krewGreenTheme, secondTheme],
+      activeThemeId: krewGreenTheme.id,
+      preference: "system",
+      resolvedMode: "light",
+      onSelectTheme,
+      onSelectPreference,
+      onBack,
+    }) as TestElement
+
+    const alert = findByTestID(confirmingElement, "theme-switch-alert")
+    expect(alert?.props.open).toBe(true)
+    expect(alert?.props.title).toBe("common.theme.switchConfirmTitle")
+    expect(alert?.props.description).toBe(
+      'common.theme.switchConfirmDescription {"theme":"Indigo Test"}'
+    )
+
+    alert?.props.actions
+      ?.find((action) => action.testID === "theme-switch-cancel")
+      ?.onPress?.()
+    expect(pendingThemeId).toBeNull()
+    expect(onSelectTheme).not.toHaveBeenCalled()
+
+    indigoOption?.props.onPress?.()
+    expect(pendingThemeId).toBe("indigo-test")
+
+    alert?.props.actions
+      ?.find((action) => action.testID === "theme-switch-confirm")
+      ?.onPress?.()
+    expect(pendingThemeId).toBeNull()
     expect(onSelectTheme).toHaveBeenCalledWith("indigo-test")
   })
 })

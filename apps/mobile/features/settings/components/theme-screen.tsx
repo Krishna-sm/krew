@@ -1,5 +1,6 @@
 import type { TranslationKey } from "@krew/locals"
 import { useT } from "@krew/locals/client"
+import { Alert } from "@krew/ui-native/components/alert"
 import { Button } from "@krew/ui-native/components/button"
 import { Card } from "@krew/ui-native/components/card"
 import { Header } from "@krew/ui-native/components/header"
@@ -74,6 +75,14 @@ function ThemeSwatchStrip({
   )
 }
 
+function getThemeCopy(theme: ThemeContract, t: ReturnType<typeof useT>["t"]) {
+  const presetKeys = PRESET_COPY_KEYS[theme.id]
+  return {
+    label: presetKeys ? t(presetKeys.label) : theme.label,
+    description: presetKeys ? t(presetKeys.description) : theme.description,
+  }
+}
+
 export function ThemeScreen({
   themes,
   activeThemeId,
@@ -87,6 +96,25 @@ export function ThemeScreen({
   const { t } = useT()
   const insets = useSafeAreaInsets()
   const isDark = useTheme().mode === "dark"
+  const [pendingThemeId, setPendingThemeId] = React.useState<string | null>(
+    null
+  )
+
+  const pendingTheme = pendingThemeId
+    ? (themes.find((item) => item.id === pendingThemeId) ?? null)
+    : null
+
+  const handleRequestThemeSwitch = (nextId: string) => {
+    if (nextId === activeThemeId) return
+    setPendingThemeId(nextId)
+  }
+
+  const handleConfirmThemeSwitch = () => {
+    if (!pendingTheme) return
+    const nextId = pendingTheme.id
+    setPendingThemeId(null)
+    onSelectTheme(nextId)
+  }
 
   return (
     <View testID={testID} className="flex-1 bg-bg">
@@ -166,17 +194,14 @@ export function ThemeScreen({
           >
             {themes.map((item, index) => {
               const isSelected = item.id === activeThemeId
-              const presetKeys = PRESET_COPY_KEYS[item.id]
-              const itemLabel = presetKeys ? t(presetKeys.label) : item.label
-              const itemDescription = presetKeys
-                ? t(presetKeys.description)
-                : item.description
+              const { label: itemLabel, description: itemDescription } =
+                getThemeCopy(item, t)
               return (
                 <React.Fragment key={item.id}>
                   {index > 0 ? <View className="h-px bg-border" /> : null}
                   <Button
                     variant="ghost"
-                    onPress={() => onSelectTheme(item.id)}
+                    onPress={() => handleRequestThemeSwitch(item.id)}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: isSelected }}
                     accessibilityLabel={itemLabel}
@@ -222,6 +247,41 @@ export function ThemeScreen({
           </Card>
         </SettingSection>
       </ScrollView>
+
+      <Alert
+        open={Boolean(pendingTheme)}
+        onOpenChange={(open) => {
+          if (!open) setPendingThemeId(null)
+        }}
+        testID="theme-switch-alert"
+        brand={
+          <View className="size-12 items-center justify-center rounded-full bg-brand-soft">
+            <Icon name="Palette" size={24} color="brand-text" />
+          </View>
+        }
+        title={t("common.theme.switchConfirmTitle")}
+        description={
+          pendingTheme
+            ? t("common.theme.switchConfirmDescription", {
+                theme: getThemeCopy(pendingTheme, t).label,
+              })
+            : undefined
+        }
+        actions={[
+          {
+            children: t("common.actions.cancel"),
+            variant: "secondary",
+            onPress: () => setPendingThemeId(null),
+            testID: "theme-switch-cancel",
+          },
+          {
+            children: t("common.actions.switch"),
+            variant: "primary",
+            onPress: handleConfirmThemeSwitch,
+            testID: "theme-switch-confirm",
+          },
+        ]}
+      />
     </View>
   )
 }
