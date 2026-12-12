@@ -120,6 +120,9 @@ export function AppShell({
   const { user } = authSession()
   const { t } = useT()
   const { isDark, setTheme, toggleTheme } = useTheme()
+  const [profileMenuOpen, setProfileMenuOpen] = React.useState(
+    defaultProfileMenuOpen
+  )
 
   const userName = user?.name || USER_PROFILE.name
   const userEmail = user?.email || USER_PROFILE.email
@@ -196,7 +199,10 @@ export function AppShell({
                 <Icon name="Bell" size="sm" />
               </Button>
 
-              <Popover.Root defaultOpen={defaultProfileMenuOpen}>
+              <Popover.Root
+                open={profileMenuOpen}
+                onOpenChange={setProfileMenuOpen}
+              >
                 <Popover.Trigger
                   aria-label={USER_PROFILE.ariaLabel}
                   className="relative inline-flex cursor-pointer items-center justify-center rounded-full transition-transform outline-none focus-visible:ring-2 focus-visible:ring-brand/40 active:scale-95"
@@ -242,11 +248,16 @@ export function AppShell({
                           variant="ghost"
                           size="sm"
                           role="menuitem"
+                          data-testid="profile-menu-appearance"
+                          onClick={() => {
+                            setProfileMenuOpen(false)
+                            router.push("/settings/theme")
+                          }}
                           className="h-8 w-full justify-start gap-2.5 rounded-lg px-2 text-body-14 font-normal text-text-muted transition-colors hover:bg-bg hover:text-text"
                         >
-                          <Icon name="Settings" size="sm" />
+                          <Icon name="Palette" size="sm" />
                           <Typography as="span" variant="body-14">
-                            {t("common.tabs.settings")}
+                            {t("common.theme.title")}
                           </Typography>
                         </Button>
 
