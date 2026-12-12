@@ -105,8 +105,38 @@ describe("ThemeSettingsView", () => {
       '[data-testid="theme-switch-alert"]'
     ) as HTMLElement
     expect(switchAlert).not.toBeNull()
-    expect(switchAlert.textContent).toContain("Switch theme?")
     expect(switchAlert.textContent).toContain("Indigo Test")
+    expect(switchAlert.textContent).toContain("Today's Attendance")
+    expect(switchAlert.textContent).toContain("Casual Leave")
+    expect(
+      document.querySelector('[data-testid="theme-preview-tabbar"]')
+    ).not.toBeNull()
+
+    const stage = document.querySelector(
+      '[data-testid="theme-preview-stage"]'
+    ) as HTMLElement
+    expect(stage.style.getPropertyValue("--bg")).toBe(
+      secondTheme.colors.bg.light
+    )
+
+    const darkPreviewBtn = document.querySelector(
+      '[data-testid="theme-preview-mode-dark"]'
+    ) as HTMLButtonElement
+    await act(async () => {
+      darkPreviewBtn.click()
+    })
+    expect(darkPreviewBtn.getAttribute("aria-selected")).toBe("true")
+    expect(stage.style.getPropertyValue("--bg")).toBe(
+      secondTheme.colors.bg.dark
+    )
+
+    const leavesTabBtn = document.querySelector(
+      '[data-testid="theme-preview-tab-leaves"]'
+    ) as HTMLButtonElement
+    await act(async () => {
+      leavesTabBtn.click()
+    })
+    expect(leavesTabBtn.getAttribute("aria-selected")).toBe("true")
 
     const cancelBtn = document.querySelector(
       '[data-testid="theme-switch-cancel"]'
