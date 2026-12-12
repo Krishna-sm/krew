@@ -54,17 +54,17 @@ describe("SettingsScreen", () => {
     const onBack = vi.fn()
     const onSignOut = vi.fn()
     const onViewProfile = vi.fn()
-    const onThemeToggle = vi.fn()
+    const onThemePress = vi.fn()
 
     const element = SettingsScreen({
       userName: "Ryan Schnetzer",
       userEmail: "ryansc@acme.co",
-      isDarkTheme: true,
+      themeLabel: "Krew Green · Dark Mode",
       appVersion: "v1.2.3",
       onBack,
       onSignOut,
       onViewProfile,
-      onThemeToggle,
+      onThemePress,
     }) as TestElement
 
     expect(element.props.testID).toBe("settings-screen")
@@ -83,6 +83,11 @@ describe("SettingsScreen", () => {
 
     const scrollChildren = React.Children.toArray(scrollView.props.children)
     expect(scrollChildren.length).toBe(2) // ProfileHero + Section container
+
+    const themeRow = findByTestID(element, "settings-theme-row")
+    expect(themeRow).toBeDefined()
+    themeRow?.props.onPress?.()
+    expect(onThemePress).toHaveBeenCalledTimes(1)
   })
 
   it("handles sign out loading state", () => {

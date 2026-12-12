@@ -4,9 +4,9 @@ import {
   FOUR_OH_FOUR,
   WANDERING_PERIOD,
 } from "@krew/ui-shared/state-illustration"
-import { krewMark } from "@krew/ui-shared/tokens"
 import { Ellipse, G, Line, Path } from "react-native-svg"
 
+import { useTheme } from "../theme"
 import { useIllustrationColors } from "./kit"
 import {
   DigitFour,
@@ -25,6 +25,7 @@ export function FourOhFourIllustration({
   testID = "illustration-four-oh-four",
   className,
 }: StateIllustrationProps) {
+  const { krewMark } = useTheme()
   const palette = useIllustrationColors()
   const scene = FOUR_OH_FOUR
 

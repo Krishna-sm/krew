@@ -1,11 +1,20 @@
-import { colors, krewMark, type ColorName } from "@krew/ui-shared/tokens"
+import {
+  DEFAULT_THEME_ID,
+  getTheme,
+  resolveThemeColors,
+  type ThemeMode,
+} from "@krew/ui-shared/themes"
+import type { ColorName } from "@krew/ui-shared/tokens"
 import type { ViewStyle } from "react-native"
 
-export type IllustrationScheme = "light" | "dark"
+export type IllustrationScheme = ThemeMode
 
-export function floatingShadow(scheme: IllustrationScheme): ViewStyle {
+export function floatingShadow(
+  scheme: IllustrationScheme,
+  shadowColor: string = resolveThemeColors(DEFAULT_THEME_ID, "light").text
+): ViewStyle {
   return {
-    shadowColor: colors.text.light,
+    shadowColor,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: scheme === "dark" ? 0.35 : 0.08,
     shadowRadius: 16,
@@ -13,8 +22,13 @@ export function floatingShadow(scheme: IllustrationScheme): ViewStyle {
   }
 }
 
-export function illustrationColors(scheme: IllustrationScheme) {
-  const pick = (name: ColorName) => colors[name][scheme]
+export function illustrationColors(
+  scheme: IllustrationScheme,
+  themeId: string | null = DEFAULT_THEME_ID
+) {
+  const theme = getTheme(themeId)
+  const resolved = resolveThemeColors(theme.id, scheme)
+  const pick = (name: ColorName) => resolved[name]
   return {
     scheme,
     surface: pick("surface"),
@@ -29,7 +43,7 @@ export function illustrationColors(scheme: IllustrationScheme) {
     feedback: pick("accent-violet"),
     kudos: pick("accent-pink"),
     pending: pick("status-pending"),
-    dot: krewMark.dot,
+    dot: theme.krewMark.dot,
   }
 }
 

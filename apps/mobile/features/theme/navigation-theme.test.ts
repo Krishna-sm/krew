@@ -1,4 +1,4 @@
-import { colors } from "@krew/ui-shared/tokens"
+import { DEFAULT_THEME_ID, resolveThemeColors } from "@krew/ui-shared/themes"
 import { describe, expect, it, vi } from "vitest"
 
 import { navigationTheme } from "./navigation-theme"
@@ -10,19 +10,26 @@ vi.mock("expo-router", () => ({
 
 describe("navigationTheme", () => {
   it.each(["light", "dark"] as const)(
-    "paints %s screens and cards with the app background, never white",
+    "paints %s screens and cards with the active theme colors",
     (scheme) => {
-      const theme = navigationTheme(scheme)
+      const resolved = resolveThemeColors(DEFAULT_THEME_ID, scheme)
+      const theme = navigationTheme(scheme, DEFAULT_THEME_ID)
 
       expect(theme.dark).toBe(scheme === "dark")
       expect(theme.colors).toMatchObject({
-        background: colors.bg[scheme],
-        card: colors.bg[scheme],
-        text: colors.text[scheme],
-        border: colors.border[scheme],
-        primary: colors.brand[scheme],
+        background: resolved.bg,
+        card: resolved.bg,
+        text: resolved.text,
+        border: resolved.border,
+        primary: resolved.brand,
         notification: "red",
       })
     }
   )
+
+  it("falls back safely to the default theme for unknown theme ids", () => {
+    expect(navigationTheme("light", "unknown-theme")).toEqual(
+      navigationTheme("light", DEFAULT_THEME_ID)
+    )
+  })
 })

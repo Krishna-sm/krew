@@ -1,3 +1,4 @@
+import { DEFAULT_THEME_ID } from "@krew/ui-shared/themes"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const storage = new Map<string, string>()
@@ -18,9 +19,13 @@ vi.mock("nativewind", () => ({
 
 const {
   THEME_PREFERENCE_STORAGE_KEY,
+  THEME_NAME_STORAGE_KEY,
   parseThemePreference,
+  parseThemeName,
   restoreThemePreference,
+  restoreThemeState,
   setThemePreference,
+  setThemeName,
 } = await import("./theme-preference")
 
 describe("theme preference", () => {
@@ -54,5 +59,30 @@ describe("theme preference", () => {
     expect(parseThemePreference("sepia")).toBe("system")
     expect(parseThemePreference(undefined)).toBe("system")
     expect(parseThemePreference("dark")).toBe("dark")
+  })
+
+  it("persists and restores theme name alongside preference", async () => {
+    expect(await restoreThemeState()).toEqual({
+      preference: "system",
+      themeId: DEFAULT_THEME_ID,
+    })
+
+    await setThemePreference("dark")
+    await setThemeName(DEFAULT_THEME_ID)
+
+    expect(storage.get(THEME_NAME_STORAGE_KEY)).toBe(DEFAULT_THEME_ID)
+    expect(await restoreThemeState()).toEqual({
+      preference: "dark",
+      themeId: DEFAULT_THEME_ID,
+    })
+  })
+
+  it("falls back to default theme when saved theme name is unknown", async () => {
+    storage.set(THEME_NAME_STORAGE_KEY, "non-existent")
+    expect(parseThemeName("non-existent")).toBe(DEFAULT_THEME_ID)
+    expect(parseThemeName(null)).toBe(DEFAULT_THEME_ID)
+    expect(parseThemeName(DEFAULT_THEME_ID)).toBe(DEFAULT_THEME_ID)
+    expect(await setThemeName("non-existent")).toBe(DEFAULT_THEME_ID)
+    expect((await restoreThemeState()).themeId).toBe(DEFAULT_THEME_ID)
   })
 })

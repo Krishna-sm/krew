@@ -8,19 +8,19 @@ import {
   getCharacterCount,
   getCharacterLimitStatus,
 } from "@krew/ui-shared/input-limit"
-import { colors, typography } from "@krew/ui-shared/tokens"
+import { typography } from "@krew/ui-shared/tokens"
 import * as React from "react"
 import {
   Pressable,
   StyleSheet,
   TextInput,
   type TextInputProps,
-  useColorScheme,
   View,
   type ViewProps,
   type ViewStyle,
 } from "react-native"
 
+import { useThemeColors } from "../theme"
 import { Typography } from "./typography"
 
 export interface InputGroupProps extends ViewProps {
@@ -319,7 +319,7 @@ export function InputGroupInput({
   defaultValue,
   ...props
 }: InputProps) {
-  const isDark = useColorScheme() === "dark"
+  const themeColors = useThemeColors()
   const insideSheet = useBottomSheetInternal(true) !== null
   const isDisabled = Boolean(disabled)
   const isReadOnly = Boolean(readOnly)
@@ -349,15 +349,11 @@ export function InputGroupInput({
   }
 
   const resolvedPlaceholderColor =
-    placeholderTextColor ??
-    (isDark ? colors["text-muted"].dark : colors["text-muted"].light)
+    placeholderTextColor ?? themeColors["text-muted"]
 
-  const resolvedCursorColor =
-    cursorColor ?? (isDark ? colors.brand.dark : colors.brand.light)
+  const resolvedCursorColor = cursorColor ?? themeColors.brand
 
-  const resolvedSelectionColor =
-    selectionColor ??
-    (isDark ? colors["brand-soft"].dark : colors["brand-soft"].light)
+  const resolvedSelectionColor = selectionColor ?? themeColors["brand-soft"]
 
   const isMultiline = Boolean(props.multiline)
 
@@ -374,7 +370,7 @@ export function InputGroupInput({
       fontSize: typography["body-14"].fontSize,
       letterSpacing: typography["body-14"].letterSpacing,
       fontFamily: typography["body-14"].nativeFontFamily,
-      color: isDark ? colors.text.dark : colors.text.light,
+      color: themeColors.text,
     },
     style,
   ]
