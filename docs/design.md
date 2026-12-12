@@ -102,6 +102,21 @@ Every text and interactive color pair is checked against **WCAG 2.1 Level AA** (
 
 Status chip and module icon ratios are listed in their own tables above (§1.3, §1.4).
 
+### 2.1 Multi-Theme Personalization & Contrast Gate
+
+Every color theme extends the base contract (`createDefaultTheme` / `themeFactory.extend`) in `@krew/ui-shared/themes` (`packages/ui-shared/src/themes/`) and overrides only the semantic tokens it changes while inheriting neutral/status fallbacks.
+
+- **Built-in presets (`THEME_REGISTRY`):**
+  - `krew-green` (**Emerald**, default)
+  - `indigo` (**Indigo**) — `#4f46e5` (Light) / `#818cf8` (Dark)
+  - `goibibo` (**Goibibo**) — `#e25500` (Light) / `#ff8a4c` (Dark)
+  - `airbnb` (**Airbnb**) — `#d91b42` (Light) / `#ff5a76` (Dark)
+  - `ocean` (**Ocean**) — `#0284c7` (Light) / `#38bdf8` (Dark)
+  - `violet` (**Violet**) — `#7c3aed` (Light) / `#a78bfa` (Dark)
+- **Runtime custom theme (`"Create own theme"`):** `createCustomThemeFromRgb(rgb)` derives contrast-safe `brand`, `brand-text`, `brand-strong`, and `brand-soft` pairs in both Light and Dark modes from any user-picked or generated RGB input (`generateRgbFromPreference` with `balanced`, `warm`, `cool`, and `vibrant` tones).
+- **Web & Native delivery:** `packages/ui-shared/src/tokens/generate.ts` (`bun run --cwd packages/ui-shared generate:tokens`) emits `html[data-theme="<id>"]` CSS custom property blocks in `@krew/ui/tokens.css`, while `@krew/ui-native/theme` (`MobileThemeProvider`) applies `toNativeRgbVarMap(theme, mode)` to NativeWind variables and JS hooks (`useTheme`, `useThemeColors`) alongside full-screen preview confirmation (`ThemePreviewModal` / `ThemePreviewSheet`) before switching.
+- **Automated contrast & token checks:** All registered themes and generated custom RGB edge cases (pure black, white, saturated primaries) are verified for WCAG 2.1 AA text/button contrast and CSS-token sync in `@krew/ui-shared` tests (`bun run --cwd packages/ui-shared test`).
+
 ---
 
 ## 3. Typography Hierarchy (Font: _Geist_)

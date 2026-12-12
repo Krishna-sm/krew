@@ -1,6 +1,6 @@
 import path from "node:path"
 
-import { defineConfig } from "vitest/config"
+import { configDefaults, defineConfig } from "vitest/config"
 
 export default defineConfig({
   esbuild: {
@@ -13,6 +13,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    exclude: [...configDefaults.exclude, "e2e/**"],
     env: {
       API_INTERNAL_URL: "http://localhost:3001",
       NEXT_PUBLIC_APP_URL: "http://localhost:3000",

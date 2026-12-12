@@ -132,43 +132,54 @@ export function ThemeProvider({
   customRgbStorageKey = CUSTOM_THEME_RGB_STORAGE_KEY,
   customCssStorageKey = CUSTOM_THEME_CSS_STORAGE_KEY,
 }: ThemeProviderProps) {
-  const [theme, setThemeState] = React.useState<Theme>(() => {
-    if (typeof window === "undefined") return defaultTheme
+  const safeDefaultName = parseThemeName(defaultThemeName)
+  const [theme, setThemeState] = React.useState<Theme>(defaultTheme)
+  const [customRgb, setCustomRgbState] =
+    React.useState<RgbColor>(DEFAULT_CUSTOM_RGB)
+  const [themeName, setThemeNameState] =
+    React.useState<ThemeId>(safeDefaultName)
+  const [resolvedTheme, setResolvedTheme] = React.useState<ResolvedTheme>(() =>
+    defaultTheme === "dark" ? "dark" : "light"
+  )
+  const [hasRestored, setHasRestored] = React.useState(false)
+
+  // Hydrate stored theme after initial mount so SSR and first client render match.
+  React.useEffect(() => {
+    let nextTheme = defaultTheme
+    let nextRgb = DEFAULT_CUSTOM_RGB
+    let nextName = safeDefaultName
+
     try {
-      return parseThemePreference(
+      nextTheme = parseThemePreference(
         localStorage.getItem(storageKey),
         defaultTheme
       )
-    } catch {
-      return defaultTheme
-    }
-  })
-
-  const [customRgb, setCustomRgbState] = React.useState<RgbColor>(() =>
-    typeof window === "undefined"
-      ? DEFAULT_CUSTOM_RGB
-      : (readStoredCustomRgb(customRgbStorageKey) ?? DEFAULT_CUSTOM_RGB)
-  )
-
-  const [themeName, setThemeNameState] = React.useState<ThemeId>(() => {
-    const safeDefault = parseThemeName(defaultThemeName)
-    if (typeof window === "undefined") return safeDefault
-    try {
+      const storedRgb = readStoredCustomRgb(customRgbStorageKey)
+      if (storedRgb) {
+        nextRgb = storedRgb
+      }
       const rawName = localStorage.getItem(themeNameStorageKey)
       if (rawName === CUSTOM_THEME_ID) {
-        return readStoredCustomRgb(customRgbStorageKey)
-          ? CUSTOM_THEME_ID
-          : safeDefault
+        nextName = storedRgb ? CUSTOM_THEME_ID : safeDefaultName
+      } else {
+        nextName = parseThemeName(rawName, safeDefaultName)
       }
-      return parseThemeName(rawName, safeDefault)
     } catch {
-      return safeDefault
+      // Keep defaults when storage access is restricted.
     }
-  })
 
-  const [resolvedTheme, setResolvedTheme] = React.useState<ResolvedTheme>(() =>
-    resolveTheme(theme)
-  )
+    setThemeState(nextTheme)
+    setCustomRgbState(nextRgb)
+    setThemeNameState(nextName)
+    setResolvedTheme(resolveTheme(nextTheme))
+    setHasRestored(true)
+  }, [
+    customRgbStorageKey,
+    defaultTheme,
+    safeDefaultName,
+    storageKey,
+    themeNameStorageKey,
+  ])
 
   const availableThemes = React.useMemo(() => listThemes(), [])
   const activeTheme = React.useMemo(
@@ -180,16 +191,12 @@ export function ThemeProvider({
   )
 
   React.useEffect(() => {
-    if (typeof document !== "undefined") {
-      document.documentElement.classList.toggle(
-        "dark",
-        resolvedTheme === "dark"
-      )
-    }
-  }, [resolvedTheme])
+    if (!hasRestored || typeof document === "undefined") return
+    document.documentElement.classList.toggle("dark", resolvedTheme === "dark")
+  }, [hasRestored, resolvedTheme])
 
   React.useEffect(() => {
-    if (typeof document === "undefined") return
+    if (!hasRestored || typeof document === "undefined") return
     const root = document.documentElement
     root.setAttribute("data-theme", themeName)
 
@@ -203,7 +210,7 @@ export function ThemeProvider({
         root.style.removeProperty(prop)
       }
     }
-  }, [themeName, activeTheme, resolvedTheme])
+  }, [hasRestored, themeName, activeTheme, resolvedTheme])
 
   React.useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return

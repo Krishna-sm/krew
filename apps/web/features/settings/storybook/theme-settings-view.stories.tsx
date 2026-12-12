@@ -8,6 +8,7 @@ import {
 } from "@krew/ui-shared/themes"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
+import { expect, screen, userEvent, waitFor, within } from "storybook/test"
 
 import {
   ThemeSettingsView,
@@ -46,7 +47,25 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Default: Story = {}
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+
+    await expect(canvas.getByTestId("theme-mode-light")).toBeVisible()
+    await expect(canvas.getByTestId("theme-mode-dark")).toBeVisible()
+    await expect(canvas.getByTestId("theme-mode-system")).toBeVisible()
+
+    for (const theme of registeredThemes) {
+      await expect(canvas.getByTestId(`theme-option-${theme.id}`)).toBeVisible()
+    }
+    await expect(canvas.getByTestId("theme-option-custom")).toBeVisible()
+
+    const defaultInput = canvas
+      .getByTestId("theme-option-krew-green")
+      .querySelector('input[type="radio"]') as HTMLInputElement | null
+    await expect(defaultInput?.checked).toBe(true)
+  },
+}
 
 export const DarkMode: Story = {
   args: {
@@ -89,6 +108,13 @@ export const GoibiboLight: Story = {
     resolvedMode: "light",
   },
   globals: { theme: "light", themeName: "goibibo" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const goibiboInput = canvas
+      .getByTestId("theme-option-goibibo")
+      .querySelector('input[type="radio"]') as HTMLInputElement | null
+    await expect(goibiboInput?.checked).toBe(true)
+  },
 }
 
 export const AirbnbDark: Story = {
@@ -137,5 +163,63 @@ export const Interactive: Story = {
         }}
       />
     )
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+
+    await userEvent.click(canvas.getByTestId("theme-mode-dark"))
+    await expect(canvas.getByTestId("theme-mode-dark")).toHaveAttribute(
+      "aria-checked",
+      "true"
+    )
+
+    // Open Indigo preview modal, exercise tabs/mode, then Cancel -> preserves krew-green
+    await userEvent.click(canvas.getByTestId("theme-option-indigo"))
+    const modal = await screen.findByTestId("theme-switch-alert")
+    await expect(modal).toBeVisible()
+
+    await userEvent.click(screen.getByTestId("theme-preview-tab-leaves"))
+    await expect(
+      screen.getByTestId("theme-preview-tab-leaves")
+    ).toHaveAttribute("aria-selected", "true")
+
+    await userEvent.click(screen.getByTestId("theme-preview-mode-light"))
+    await userEvent.click(screen.getByTestId("theme-switch-cancel"))
+    await waitFor(() => {
+      expect(screen.queryByTestId("theme-switch-alert")).toBeNull()
+    })
+
+    const defaultInputAfterCancel = canvas
+      .getByTestId("theme-option-krew-green")
+      .querySelector('input[type="radio"]') as HTMLInputElement | null
+    await expect(defaultInputAfterCancel?.checked).toBe(true)
+
+    // Reopen Indigo and Confirm switch
+    await userEvent.click(canvas.getByTestId("theme-option-indigo"))
+    await screen.findByTestId("theme-switch-alert")
+    await userEvent.click(screen.getByTestId("theme-switch-confirm"))
+    await waitFor(() => {
+      expect(screen.queryByTestId("theme-switch-alert")).toBeNull()
+    })
+
+    const indigoInputAfterConfirm = canvas
+      .getByTestId("theme-option-indigo")
+      .querySelector('input[type="radio"]') as HTMLInputElement | null
+    await expect(indigoInputAfterConfirm?.checked).toBe(true)
+
+    // Exercise "Create own theme" custom RGB builder & switch
+    await userEvent.click(canvas.getByTestId("theme-option-custom"))
+    await screen.findByTestId("theme-custom-builder")
+    await userEvent.click(screen.getByTestId("theme-custom-tone-warm"))
+    await userEvent.click(screen.getByTestId("theme-custom-generate"))
+    await userEvent.click(screen.getByTestId("theme-switch-confirm"))
+    await waitFor(() => {
+      expect(screen.queryByTestId("theme-switch-alert")).toBeNull()
+    })
+
+    const customInputAfterConfirm = canvas
+      .getByTestId("theme-option-custom")
+      .querySelector('input[type="radio"]') as HTMLInputElement | null
+    await expect(customInputAfterConfirm?.checked).toBe(true)
   },
 }
