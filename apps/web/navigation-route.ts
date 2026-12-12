@@ -10,6 +10,7 @@ export type WebRoutePath =
   | `/employees/${string}/edit`
   | "/roles"
   | "/settings/calendar"
+  | "/settings/theme"
   | (string & {})
 
 export interface NavItemConfig {

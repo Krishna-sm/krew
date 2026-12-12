@@ -7,8 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ThemeProvider } from "../lib/theme"
 import { AppShell } from "./app-shell"
 
+const pushMock = vi.fn()
+
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push: pushMock, replace: vi.fn() }),
   usePathname: () => "/roles",
   useSearchParams: () => new URLSearchParams(),
 }))
@@ -36,6 +38,7 @@ let container: HTMLDivElement
 let root: Root
 
 beforeEach(() => {
+  pushMock.mockReset()
   container = document.createElement("div")
   document.body.appendChild(container)
   root = createRoot(container)
@@ -111,5 +114,30 @@ describe("AppShell profile menu and theme toggle", () => {
 
     expect(switchEl.getAttribute("aria-checked")).toBe("true")
     expect(document.documentElement.classList.contains("dark")).toBe(true)
+  })
+
+  it("navigates to /settings/theme when clicking Appearance in profile menu", async () => {
+    await act(async () => {
+      root.render(
+        <LocalsProvider>
+          <ThemeProvider defaultTheme="light">
+            <AppShell defaultProfileMenuOpen>
+              <div>Page Content</div>
+            </AppShell>
+          </ThemeProvider>
+        </LocalsProvider>
+      )
+    })
+
+    const appearanceBtn = document.querySelector(
+      '[data-testid="profile-menu-appearance"]'
+    ) as HTMLButtonElement
+    expect(appearanceBtn).not.toBeNull()
+
+    await act(async () => {
+      appearanceBtn.click()
+    })
+
+    expect(pushMock).toHaveBeenCalledWith("/settings/theme")
   })
 })
