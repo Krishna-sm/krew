@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest"
+
+import { extendTheme } from "./factory"
+import { krewGreenTheme } from "./presets/krew-green"
+import {
+  createThemeRegistry,
+  DEFAULT_THEME_ID,
+  getTheme,
+  listThemes,
+  resolveThemeColors,
+} from "./registry"
+
+describe("theme registry", () => {
+  it("exposes krew-green as the default built-in theme", () => {
+    expect(DEFAULT_THEME_ID).toBe("krew-green")
+    expect(getTheme()).toBe(krewGreenTheme)
+    expect(getTheme("krew-green")).toBe(krewGreenTheme)
+    expect(listThemes()).toEqual([krewGreenTheme])
+  })
+
+  it("falls back safely to default theme on unknown, null, or empty ids", () => {
+    expect(getTheme("non-existent")).toBe(krewGreenTheme)
+    expect(getTheme(null)).toBe(krewGreenTheme)
+    expect(getTheme("")).toBe(krewGreenTheme)
+  })
+
+  it("filters themes by status and resolves mode colors", () => {
+    const previewTheme = extendTheme(krewGreenTheme, {
+      id: "preview-indigo",
+      label: "Preview Indigo",
+      description: "Preview theme",
+      status: "preview",
+      colors: { brand: { light: "#4f46e5", dark: "#818cf8" } },
+    })
+
+    const registry = createThemeRegistry([krewGreenTheme, previewTheme])
+    expect(registry.has("preview-indigo")).toBe(true)
+    expect(registry.list()).toHaveLength(2)
+    expect(registry.list({ status: "stable" })).toEqual([krewGreenTheme])
+    expect(registry.list({ status: "preview" })).toEqual([previewTheme])
+
+    expect(registry.resolveColors("preview-indigo", "light").brand).toBe(
+      "#4f46e5"
+    )
+    expect(registry.resolveColors("preview-indigo", "dark").brand).toBe(
+      "#818cf8"
+    )
+    expect(resolveThemeColors("krew-green", "light").brand).toBe(
+      krewGreenTheme.colors.brand.light
+    )
+  })
+
+  it("rejects empty registries and duplicate theme ids", () => {
+    expect(() => createThemeRegistry([])).toThrow(/at least one theme/)
+    expect(() => createThemeRegistry([krewGreenTheme, krewGreenTheme])).toThrow(
+      /Duplicate theme id/
+    )
+  })
+})

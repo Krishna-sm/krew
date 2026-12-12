@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { listThemes } from "../themes/registry"
 import { outputs, staleOutputs } from "./generate"
 import { colors, fonts, typography } from "./tokens"
 
@@ -10,8 +11,13 @@ describe("generated token files", () => {
 
   it("give every color a light and a dark value on web and native", () => {
     const [web, nativeCss, preset] = Object.values(outputs)
+    const themes = listThemes()
+    const expectedWebBlocks = 4 * (1 + themes.length)
+
     for (const name of Object.keys(colors)) {
-      expect(web?.match(new RegExp(`--${name}: #`, "g"))).toHaveLength(4)
+      expect(web?.match(new RegExp(`--${name}: #`, "g"))).toHaveLength(
+        expectedWebBlocks
+      )
       expect(web).toContain(`--color-${name}: var(--${name});`)
       expect(nativeCss?.match(new RegExp(`--${name}: \\d`, "g"))).toHaveLength(
         2
@@ -19,6 +25,13 @@ describe("generated token files", () => {
       expect(preset).toContain(
         `"${name}": "rgb(var(--${name}) / <alpha-value>)"`
       )
+    }
+
+    for (const theme of themes) {
+      expect(web).toContain(`[data-theme="${theme.id}"] {`)
+      expect(web).toContain(`[data-theme="${theme.id}"].dark {`)
+      expect(web).toContain(`[data-theme="${theme.id}"] .inverse {`)
+      expect(web).toContain(`[data-theme="${theme.id}"].dark .inverse {`)
     }
   })
 

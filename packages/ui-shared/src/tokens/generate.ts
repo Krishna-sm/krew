@@ -1,48 +1,39 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
+import {
+  buildCssVarDeclarations,
+  buildWebThemeCssBlocks,
+  formatCssBlock,
+  hexToRgbChannels,
+} from "../themes/adapters"
+import { THEME_REGISTRY } from "../themes/registry"
 import { colors, fonts, radius, typography } from "./tokens"
-
-type Mode = "light" | "dark"
 
 const header =
   "/* Generated from packages/ui-shared/src/tokens/tokens.ts by `bun run --cwd packages/ui-shared generate:tokens`. Do not edit. */"
 
 const entries = Object.entries(colors)
-
-const channels = (hex: string) =>
-  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ")
-
-const block = (selector: string, lines: string[], indent = "") =>
-  [
-    `${indent}${selector} {`,
-    ...lines.map((l) => `${indent}  ${l}`),
-    `${indent}}`,
-  ].join("\n")
-
-const vars = (mode: Mode, format: (hex: string) => string) =>
-  entries.map(([name, value]) => `--${name}: ${format(value[mode])};`)
+const defaultTheme = THEME_REGISTRY.defaultTheme
 
 const webCss = () =>
   [
     header,
-    block(
-      ":root",
-      vars("light", (hex) => hex)
+    ...buildWebThemeCssBlocks(defaultTheme, {
+      light: ":root",
+      dark: ".dark",
+      inverse: ".inverse",
+      darkInverse: ".dark .inverse",
+    }),
+    ...THEME_REGISTRY.list().flatMap((theme) =>
+      buildWebThemeCssBlocks(theme, {
+        light: `[data-theme="${theme.id}"]`,
+        dark: `[data-theme="${theme.id}"].dark`,
+        inverse: `[data-theme="${theme.id}"] .inverse`,
+        darkInverse: `[data-theme="${theme.id}"].dark .inverse`,
+      })
     ),
-    block(
-      ".dark",
-      vars("dark", (hex) => hex)
-    ),
-    block(
-      ".inverse",
-      vars("dark", (hex) => hex)
-    ),
-    block(
-      ".dark .inverse",
-      vars("light", (hex) => hex)
-    ),
-    block("@theme inline", [
+    formatCssBlock("@theme inline", [
       ...entries.map(([name]) => `--color-${name}: var(--${name});`),
       ...Object.entries(radius).map(
         ([name, px]) => `--radius-${name}: ${px}px;`
@@ -61,9 +52,17 @@ const webCss = () =>
 const nativeCss = () =>
   [
     header,
-    block(":root", vars("light", channels)),
-    block("@media (prefers-color-scheme: dark)", [
-      block(":root", vars("dark", channels)).split("\n").join("\n  "),
+    formatCssBlock(
+      ":root",
+      buildCssVarDeclarations(defaultTheme, "light", hexToRgbChannels)
+    ),
+    formatCssBlock("@media (prefers-color-scheme: dark)", [
+      formatCssBlock(
+        ":root",
+        buildCssVarDeclarations(defaultTheme, "dark", hexToRgbChannels)
+      )
+        .split("\n")
+        .join("\n  "),
     ]),
     "",
   ].join("\n\n")
