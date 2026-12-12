@@ -137,6 +137,17 @@ describe("ThemeSettingsView", () => {
       leavesTabBtn.click()
     })
     expect(leavesTabBtn.getAttribute("aria-selected")).toBe("true")
+    expect(switchAlert.textContent).toContain("12 days left")
+    expect(switchAlert.textContent).not.toContain("Punch In")
+
+    const settingsTabBtn = document.querySelector(
+      '[data-testid="theme-preview-tab-settings"]'
+    ) as HTMLButtonElement
+    await act(async () => {
+      settingsTabBtn.click()
+    })
+    expect(settingsTabBtn.getAttribute("aria-selected")).toBe("true")
+    expect(switchAlert.textContent).toContain("Notifications")
 
     const cancelBtn = document.querySelector(
       '[data-testid="theme-switch-cancel"]'
