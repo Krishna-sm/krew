@@ -102,6 +102,13 @@
     "customBuilder": {
       "title": "Create own theme",
       "subtitle": "Pick an RGB combination or generate a palette from your color preference.",
+      "savedLabel": "Saved Custom Themes",
+      "nameLabel": "Theme Name",
+      "namePlaceholder": "e.g. Sunset Coral",
+      "nameRequired": "Enter a theme name before saving.",
+      "deleteAriaLabel": "Delete {{name}}",
+      "limitHint": "Up to {{limit}} custom themes saved to your account.",
+      "saveError": "Unable to save theme changes. Please try again.",
       "red": "R",
       "green": "G",
       "blue": "B",

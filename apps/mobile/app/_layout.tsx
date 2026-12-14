@@ -21,6 +21,7 @@ import {
   useAppTheme,
 } from "@/features/theme/components/mobile-theme-provider"
 import { NavigationThemeProvider } from "@/features/theme/components/navigation-theme-provider"
+import { ThemeServerSync } from "@/features/theme/components/theme-server-sync"
 import { ThemeSystemUI } from "@/features/theme/components/theme-system-ui"
 import { storage, StorageKey } from "@/hooks/use-storage"
 import {
@@ -69,6 +70,7 @@ export default function RootLayout() {
               }}
             >
               <RootContent />
+              <ThemeServerSync />
               <NetworkAlertHost />
             </LocalsProvider>
           </BottomSheetModalProvider>

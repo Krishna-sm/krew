@@ -1,3 +1,4 @@
+import type { CustomThemeRecord, MeThemeResponse } from "@krew/contracts-theme"
 import { buildThemeValue, ThemeProvider } from "@krew/ui-native/theme"
 import {
   clampRgb,
@@ -20,6 +21,7 @@ import { useColorScheme, View } from "react-native"
 
 import { useRestoredThemePreference } from "../hooks/use-restored-theme-preference"
 import {
+  clearUserThemeStorage,
   resolveThemeMode,
   setCustomThemeRgb,
   setThemeName,
@@ -33,9 +35,14 @@ export interface AppThemeContextValue {
   readonly mode: ThemeMode
   readonly colors: ResolvedThemeColors
   readonly customRgb: RgbColor
+  readonly savedCustomThemes: readonly CustomThemeRecord[]
+  readonly activeCustomThemeId: string | null
   readonly restored: boolean
   readonly setThemeId: (themeId: string) => Promise<void>
   readonly setCustomTheme: (rgb: RgbColor) => Promise<void>
+  readonly selectSavedCustomTheme: (customThemeId: string) => Promise<void>
+  readonly hydrateFromServer: (data: MeThemeResponse) => Promise<void>
+  readonly clearUserThemeCache: () => Promise<void>
   readonly setPreference: (preference: ThemePreference) => Promise<void>
 }
 
@@ -55,6 +62,12 @@ export function MobileThemeProvider({
   )
   const [customRgbOverride, setCustomRgbOverride] =
     React.useState<RgbColor | null>(null)
+  const [savedCustomThemes, setSavedCustomThemes] = React.useState<
+    readonly CustomThemeRecord[]
+  >([])
+  const [activeCustomThemeId, setActiveCustomThemeId] = React.useState<
+    string | null
+  >(null)
 
   const preference = preferenceOverride ?? restoredState.preference
   const themeId = themeIdOverride ?? restoredState.themeId
@@ -81,6 +94,9 @@ export function MobileThemeProvider({
     const normalized =
       nextId === CUSTOM_THEME_ID ? CUSTOM_THEME_ID : getTheme(nextId).id
     setThemeIdOverride(normalized)
+    if (normalized !== CUSTOM_THEME_ID) {
+      setActiveCustomThemeId(null)
+    }
     await setThemeName(normalized)
   }, [])
 
@@ -89,6 +105,58 @@ export function MobileThemeProvider({
     setCustomRgbOverride(safeRgb)
     setThemeIdOverride(CUSTOM_THEME_ID)
     await setCustomThemeRgb(safeRgb)
+  }, [])
+
+  const selectSavedCustomTheme = React.useCallback(
+    async (customThemeId: string) => {
+      const target = savedCustomThemes.find((item) => item.id === customThemeId)
+      if (!target) return
+      const safeRgb = clampRgb({ r: target.r, g: target.g, b: target.b })
+      setActiveCustomThemeId(target.id)
+      setCustomRgbOverride(safeRgb)
+      setThemeIdOverride(CUSTOM_THEME_ID)
+      await setCustomThemeRgb(safeRgb)
+    },
+    [savedCustomThemes]
+  )
+
+  const hydrateFromServer = React.useCallback(async (data: MeThemeResponse) => {
+    setSavedCustomThemes(data.customThemes)
+    setPreferenceOverride(data.preference.mode)
+    await setThemePreference(data.preference.mode)
+
+    const activeCustom = data.customThemes.find(
+      (item) => item.id === data.preference.activeCustomThemeId
+    )
+    if (data.preference.themeId === CUSTOM_THEME_ID && activeCustom) {
+      const safeRgb = clampRgb({
+        r: activeCustom.r,
+        g: activeCustom.g,
+        b: activeCustom.b,
+      })
+      setActiveCustomThemeId(activeCustom.id)
+      setCustomRgbOverride(safeRgb)
+      setThemeIdOverride(CUSTOM_THEME_ID)
+      await setCustomThemeRgb(safeRgb)
+      return
+    }
+
+    const safeId =
+      data.preference.themeId === CUSTOM_THEME_ID
+        ? DEFAULT_THEME_ID
+        : getTheme(data.preference.themeId).id
+    setActiveCustomThemeId(null)
+    setThemeIdOverride(safeId)
+    await setThemeName(safeId)
+  }, [])
+
+  const clearUserThemeCache = React.useCallback(async () => {
+    setSavedCustomThemes([])
+    setActiveCustomThemeId(null)
+    setCustomRgbOverride(DEFAULT_CUSTOM_RGB)
+    setThemeIdOverride(DEFAULT_THEME_ID)
+    setPreferenceOverride("system")
+    await Promise.all([setThemePreference("system"), clearUserThemeStorage()])
   }, [])
 
   const setPreference = React.useCallback(
@@ -107,9 +175,14 @@ export function MobileThemeProvider({
       mode,
       colors,
       customRgb,
+      savedCustomThemes,
+      activeCustomThemeId,
       restored: restoredState.restored,
       setThemeId,
       setCustomTheme,
+      selectSavedCustomTheme,
+      hydrateFromServer,
+      clearUserThemeCache,
       setPreference,
     }),
     [
@@ -118,9 +191,14 @@ export function MobileThemeProvider({
       mode,
       colors,
       customRgb,
+      savedCustomThemes,
+      activeCustomThemeId,
       restoredState.restored,
       setThemeId,
       setCustomTheme,
+      selectSavedCustomTheme,
+      hydrateFromServer,
+      clearUserThemeCache,
       setPreference,
     ]
   )
@@ -148,9 +226,14 @@ export function useAppTheme(): AppThemeContextValue {
     mode: "light",
     colors: resolveThemeColors(fallbackTheme.id, "light"),
     customRgb: DEFAULT_CUSTOM_RGB,
+    savedCustomThemes: [],
+    activeCustomThemeId: null,
     restored: true,
     setThemeId: async () => {},
     setCustomTheme: async () => {},
+    selectSavedCustomTheme: async () => {},
+    hydrateFromServer: async () => {},
+    clearUserThemeCache: async () => {},
     setPreference: async () => {},
   }
 }

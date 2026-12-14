@@ -1,5 +1,9 @@
 "use client"
 
+import type {
+  CreateCustomThemeInput,
+  CustomThemeRecord,
+} from "@krew/contracts-theme"
 import type { TranslationKey } from "@krew/locals"
 import { useT } from "@krew/locals/client"
 import {
@@ -28,11 +32,15 @@ import { ThemePreviewModal } from "./theme-preview-modal"
 export interface ThemeSettingsViewProps {
   readonly themes: readonly ThemeContract[]
   readonly activeThemeId: string
+  readonly activeCustomThemeId?: string | null
+  readonly savedCustomThemes?: readonly CustomThemeRecord[]
   readonly preference: ThemePreference
   readonly resolvedMode: ThemeMode
   readonly customRgb?: RgbColor
   readonly onSelectTheme: (themeId: string) => void
-  readonly onApplyCustomTheme?: (rgb: RgbColor) => void
+  readonly onSelectSavedCustomTheme?: (customThemeId: string) => void
+  readonly onApplyCustomTheme?: (input: CreateCustomThemeInput) => void
+  readonly onDeleteCustomTheme?: (customThemeId: string) => void
   readonly onSelectPreference: (preference: ThemePreference) => void
 }
 
@@ -232,14 +240,99 @@ function DualToneThemeDisc({
   )
 }
 
+function ThemePaletteOptionCard({
+  optionValue,
+  testIdId,
+  theme,
+  label,
+  mode,
+  selected,
+  activeBadgeLabel,
+  onClick,
+  trailingAction,
+}: {
+  optionValue: string
+  testIdId: string
+  theme: ThemeContract
+  label: string
+  mode: ThemeMode
+  selected: boolean
+  activeBadgeLabel: string
+  onClick?: () => void
+  trailingAction?: React.ReactNode
+}) {
+  return (
+    <Card
+      padding="none"
+      variant={selected ? "highlight" : "base"}
+      data-testid={`theme-card-${testIdId}`}
+      className="flex items-center overflow-hidden transition-colors hover:bg-bg/40"
+    >
+      <RadioGroup.Item
+        value={optionValue}
+        data-testid={`theme-option-${testIdId}`}
+        onClick={onClick}
+        className="flex min-w-0 flex-1 items-center justify-between gap-3.5 px-4 py-3.5"
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-3.5">
+          <DualToneThemeDisc theme={theme} mode={mode} selected={selected} />
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <div className="flex items-center gap-2">
+              <Typography
+                variant="body-14-medium"
+                color="text"
+                className="truncate"
+              >
+                {label}
+              </Typography>
+              {selected ? (
+                <Badge variant="success">
+                  <Badge.Label>{activeBadgeLabel}</Badge.Label>
+                </Badge>
+              ) : null}
+            </div>
+            <div
+              data-testid={`theme-swatches-${testIdId}`}
+              className="flex items-center gap-1"
+            >
+              {SWATCH_TOKENS.map((token) => (
+                <span
+                  key={token}
+                  data-testid={`theme-swatch-${testIdId}-${token}`}
+                  className="size-2.5 rounded-full border border-border"
+                  style={{
+                    backgroundColor: theme.colors[token][mode],
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+        <RadioGroup.Indicator
+          aria-label={label}
+          data-testid={`theme-radio-${testIdId}`}
+          className="shrink-0"
+        />
+      </RadioGroup.Item>
+      {trailingAction ? <div className="pr-2.5">{trailingAction}</div> : null}
+    </Card>
+  )
+}
+
+const CUSTOM_PREFIX = "custom:"
+
 export function ThemeSettingsView({
   themes,
   activeThemeId,
+  activeCustomThemeId = null,
+  savedCustomThemes = [],
   preference,
   resolvedMode,
   customRgb = DEFAULT_CUSTOM_RGB,
   onSelectTheme,
+  onSelectSavedCustomTheme,
   onApplyCustomTheme,
+  onDeleteCustomTheme,
   onSelectPreference,
 }: ThemeSettingsViewProps) {
   const { t } = useT()
@@ -252,21 +345,51 @@ export function ThemeSettingsView({
     [customRgb]
   )
 
+  const savedCustomCards = React.useMemo(
+    () =>
+      savedCustomThemes.map((record) => ({
+        record,
+        theme: createCustomThemeFromRgb({
+          r: record.r,
+          g: record.g,
+          b: record.b,
+        }),
+      })),
+    [savedCustomThemes]
+  )
+
   const paletteThemes = React.useMemo(
     () => [...themes, customPreviewTheme],
     [themes, customPreviewTheme]
   )
 
+  const activeSavedCustom = activeCustomThemeId
+    ? (savedCustomCards.find((entry) => entry.record.id === activeCustomThemeId)
+        ?.theme ?? customPreviewTheme)
+    : customPreviewTheme
+
   const activeTheme =
     activeThemeId === CUSTOM_THEME_ID
-      ? customPreviewTheme
+      ? activeSavedCustom
       : (themes.find((item) => item.id === activeThemeId) ??
         themes.find((item) => item.id === DEFAULT_THEME_ID) ??
         themes[0])
 
+  const selectedRadioValue =
+    activeThemeId === CUSTOM_THEME_ID && activeCustomThemeId
+      ? `${CUSTOM_PREFIX}${activeCustomThemeId}`
+      : activeThemeId
+
   const isCustomPending = pendingThemeId === CUSTOM_THEME_ID
-  const pendingTheme =
-    pendingThemeId && pendingThemeId !== CUSTOM_THEME_ID
+  const pendingSavedCustom = pendingThemeId?.startsWith(CUSTOM_PREFIX)
+    ? (savedCustomCards.find(
+        (entry) => `${CUSTOM_PREFIX}${entry.record.id}` === pendingThemeId
+      ) ?? null)
+    : null
+
+  const pendingTheme = pendingSavedCustom
+    ? pendingSavedCustom.theme
+    : pendingThemeId && pendingThemeId !== CUSTOM_THEME_ID
       ? (themes.find((item) => item.id === pendingThemeId) ?? null)
       : null
 
@@ -275,7 +398,7 @@ export function ThemeSettingsView({
       setPendingThemeId(CUSTOM_THEME_ID)
       return
     }
-    if (nextId === activeThemeId) return
+    if (nextId === selectedRadioValue) return
     setPendingThemeId(nextId)
   }
 
@@ -376,99 +499,119 @@ export function ThemeSettingsView({
           {t("common.theme.paletteLabel")}
         </Typography>
         <RadioGroup
-          value={activeThemeId}
+          value={selectedRadioValue}
           onValueChange={handleRequestThemeSwitch}
           aria-label={t("common.theme.paletteLabel")}
           className="grid grid-cols-1 gap-3 sm:grid-cols-2"
         >
           {paletteThemes.map((item) => {
-            const isSelected = item.id === activeThemeId
+            const isSelected =
+              item.id === CUSTOM_THEME_ID
+                ? activeThemeId === CUSTOM_THEME_ID && !activeCustomThemeId
+                : item.id === activeThemeId
             const { label: itemLabel } = getThemeCopy(item, t)
             return (
-              <Card
+              <ThemePaletteOptionCard
                 key={item.id}
-                padding="none"
-                variant={isSelected ? "highlight" : "base"}
-                data-testid={`theme-card-${item.id}`}
-                className="overflow-hidden transition-colors hover:bg-bg/40"
-              >
-                <RadioGroup.Item
-                  value={item.id}
-                  data-testid={`theme-option-${item.id}`}
-                  onClick={() => {
-                    if (item.id === CUSTOM_THEME_ID) {
-                      setPendingThemeId(CUSTOM_THEME_ID)
-                    }
-                  }}
-                  className="flex w-full items-center justify-between gap-3.5 px-4 py-3.5"
-                >
-                  <div className="flex min-w-0 flex-1 items-center gap-3.5">
-                    <DualToneThemeDisc
-                      theme={item}
-                      mode={resolvedMode}
-                      selected={isSelected}
-                    />
-                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <div className="flex items-center gap-2">
-                        <Typography
-                          variant="body-14-medium"
-                          color="text"
-                          className="truncate"
-                        >
-                          {itemLabel}
-                        </Typography>
-                        {isSelected ? (
-                          <Badge variant="success">
-                            <Badge.Label>
-                              {t("common.theme.preview.active")}
-                            </Badge.Label>
-                          </Badge>
-                        ) : null}
-                      </div>
-                      <div
-                        data-testid={`theme-swatches-${item.id}`}
-                        className="flex items-center gap-1"
-                      >
-                        {SWATCH_TOKENS.map((token) => (
-                          <span
-                            key={token}
-                            data-testid={`theme-swatch-${item.id}-${token}`}
-                            className="size-2.5 rounded-full border border-border"
-                            style={{
-                              backgroundColor: item.colors[token][resolvedMode],
-                            }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  <RadioGroup.Indicator
-                    aria-label={itemLabel}
-                    data-testid={`theme-radio-${item.id}`}
-                    className="shrink-0"
-                  />
-                </RadioGroup.Item>
-              </Card>
+                optionValue={item.id}
+                testIdId={item.id}
+                theme={item}
+                label={itemLabel}
+                mode={resolvedMode}
+                selected={isSelected}
+                activeBadgeLabel={t("common.theme.preview.active")}
+                onClick={() => {
+                  if (item.id === CUSTOM_THEME_ID) {
+                    setPendingThemeId(CUSTOM_THEME_ID)
+                  }
+                }}
+              />
             )
           })}
         </RadioGroup>
       </section>
 
+      {savedCustomCards.length > 0 ? (
+        <section
+          aria-labelledby="theme-saved-custom-heading"
+          data-testid="theme-saved-custom-section"
+          className="flex flex-col gap-3"
+        >
+          <Typography
+            id="theme-saved-custom-heading"
+            variant="caption-12-medium"
+            as="h2"
+            color="text-muted"
+            className="tracking-wider uppercase"
+          >
+            {t("common.theme.customBuilder.savedLabel")}
+          </Typography>
+          <RadioGroup
+            value={selectedRadioValue}
+            onValueChange={handleRequestThemeSwitch}
+            aria-label={t("common.theme.customBuilder.savedLabel")}
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+          >
+            {savedCustomCards.map(({ record, theme }) => {
+              const optionValue = `${CUSTOM_PREFIX}${record.id}`
+              const isSelected =
+                activeThemeId === CUSTOM_THEME_ID &&
+                activeCustomThemeId === record.id
+              return (
+                <ThemePaletteOptionCard
+                  key={record.id}
+                  optionValue={optionValue}
+                  testIdId={`custom-${record.id}`}
+                  theme={theme}
+                  label={record.name}
+                  mode={resolvedMode}
+                  selected={isSelected}
+                  activeBadgeLabel={t("common.theme.preview.active")}
+                  trailingAction={
+                    onDeleteCustomTheme ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={t(
+                          "common.theme.customBuilder.deleteAriaLabel",
+                          { name: record.name }
+                        )}
+                        data-testid={`theme-custom-delete-${record.id}`}
+                        onClick={() => onDeleteCustomTheme(record.id)}
+                      >
+                        <Icon name="Trash" size="sm" color="text-muted" />
+                      </Button>
+                    ) : null
+                  }
+                />
+              )
+            })}
+          </RadioGroup>
+        </section>
+      ) : null}
+
       <ThemePreviewModal
         theme={pendingTheme}
         isCustomMode={isCustomPending}
         customRgb={customRgb}
+        customTitleOverride={pendingSavedCustom?.record.name}
+        savedCustomCount={savedCustomThemes.length}
         initialMode={resolvedMode}
         onOpenChange={(open) => {
           if (!open) setPendingThemeId(null)
         }}
         onConfirmSwitch={(nextId) => {
+          const targetCustomId = pendingSavedCustom?.record.id
           setPendingThemeId(null)
+          if (targetCustomId) {
+            onSelectSavedCustomTheme?.(targetCustomId)
+            return
+          }
           onSelectTheme(nextId)
         }}
-        onConfirmCustomTheme={(rgb) => {
+        onConfirmCustomTheme={(input) => {
           setPendingThemeId(null)
-          onApplyCustomTheme?.(rgb)
+          onApplyCustomTheme?.(input)
         }}
         data-testid="theme-switch-alert"
       />

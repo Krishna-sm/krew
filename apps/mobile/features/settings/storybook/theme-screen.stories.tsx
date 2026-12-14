@@ -1,3 +1,4 @@
+import type { CustomThemeRecord } from "@krew/contracts-theme"
 import {
   CUSTOM_THEME_ID,
   DEFAULT_CUSTOM_RGB,
@@ -112,6 +113,12 @@ export const VioletDark: Story = {
 export const Interactive: Story = {
   render: (args) => {
     const [activeThemeId, setActiveThemeId] = React.useState(args.activeThemeId)
+    const [activeCustomThemeId, setActiveCustomThemeId] = React.useState<
+      string | null
+    >(null)
+    const [savedCustomThemes, setSavedCustomThemes] = React.useState<
+      CustomThemeRecord[]
+    >([])
     const [preference, setPreference] = React.useState(args.preference)
     const [customRgb, setCustomRgb] = React.useState(DEFAULT_CUSTOM_RGB)
     const resolvedMode = preference === "dark" ? "dark" : "light"
@@ -120,16 +127,43 @@ export const Interactive: Story = {
       <ThemeScreen
         {...args}
         activeThemeId={activeThemeId}
+        activeCustomThemeId={activeCustomThemeId}
+        savedCustomThemes={savedCustomThemes}
         preference={preference}
         resolvedMode={resolvedMode}
         customRgb={customRgb}
         onSelectTheme={(id) => {
           setActiveThemeId(id)
+          setActiveCustomThemeId(null)
           args.onSelectTheme(id)
         }}
-        onApplyCustomTheme={(rgb) => {
-          setCustomRgb(rgb)
+        onSelectSavedCustomTheme={(customId) => {
+          const match = savedCustomThemes.find((item) => item.id === customId)
+          if (match) {
+            setCustomRgb({ r: match.r, g: match.g, b: match.b })
+            setActiveCustomThemeId(match.id)
+            setActiveThemeId(CUSTOM_THEME_ID)
+          }
+        }}
+        onApplyCustomTheme={(input) => {
+          const newId = `story-${savedCustomThemes.length + 1}`
+          const now = new Date().toISOString()
+          setSavedCustomThemes((prev) => [
+            ...prev,
+            { ...input, id: newId, createdAt: now, updatedAt: now },
+          ])
+          setCustomRgb({ r: input.r, g: input.g, b: input.b })
+          setActiveCustomThemeId(newId)
           setActiveThemeId(CUSTOM_THEME_ID)
+        }}
+        onDeleteCustomTheme={(customId) => {
+          setSavedCustomThemes((prev) =>
+            prev.filter((item) => item.id !== customId)
+          )
+          if (activeCustomThemeId === customId) {
+            setActiveCustomThemeId(null)
+            setActiveThemeId("krew-green")
+          }
         }}
         onSelectPreference={(pref) => {
           setPreference(pref)

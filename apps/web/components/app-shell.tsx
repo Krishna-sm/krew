@@ -119,7 +119,7 @@ export function AppShell({
   const router = useRouter()
   const { user } = authSession()
   const { t } = useT()
-  const { isDark, setTheme, toggleTheme } = useTheme()
+  const { isDark, setTheme, toggleTheme, clearUserThemeCache } = useTheme()
   const [profileMenuOpen, setProfileMenuOpen] = React.useState(
     defaultProfileMenuOpen
   )
@@ -132,6 +132,7 @@ export function AppShell({
     try {
       await authClient.signOut()
     } finally {
+      clearUserThemeCache()
       router.push("/login")
     }
   }

@@ -21,13 +21,14 @@ export default function SettingsRoute() {
   const { t, locale, setLocale } = useT()
   const { data: session } = authClient.useSession()
   const [signingOut, setSigningOut] = React.useState(false)
-  const { theme, preference } = useAppTheme()
+  const { theme, preference, clearUserThemeCache } = useAppTheme()
   const [languageSheetOpen, setLanguageSheetOpen] = React.useState(false)
 
   const handleSignOut = async () => {
     setSigningOut(true)
     try {
       await authGateway.signOut()
+      await clearUserThemeCache()
     } finally {
       setSigningOut(false)
       if (router.canDismiss()) {

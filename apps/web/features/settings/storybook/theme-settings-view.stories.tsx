@@ -1,9 +1,12 @@
+import type {
+  CreateCustomThemeInput,
+  CustomThemeRecord,
+} from "@krew/contracts-theme"
 import { LocalsProvider } from "@krew/locals/client"
 import {
   CUSTOM_THEME_ID,
   DEFAULT_CUSTOM_RGB,
   listThemes,
-  type RgbColor,
   type ThemePreference,
 } from "@krew/ui-shared/themes"
 import type { Meta, StoryObj } from "@storybook/react-vite"
@@ -29,8 +32,10 @@ const meta = {
     preference: "system",
     resolvedMode: "light",
     customRgb: DEFAULT_CUSTOM_RGB,
+    savedCustomThemes: [],
+    activeCustomThemeId: null,
     onSelectTheme: (_themeId: string) => {},
-    onApplyCustomTheme: (_rgb: RgbColor) => {},
+    onApplyCustomTheme: (_input: CreateCustomThemeInput) => {},
     onSelectPreference: (_preference: ThemePreference) => {},
   } satisfies ThemeSettingsViewProps,
   decorators: [
@@ -135,6 +140,12 @@ export const VioletDark: Story = {
 export const Interactive: Story = {
   render: (args) => {
     const [activeThemeId, setActiveThemeId] = React.useState(args.activeThemeId)
+    const [activeCustomThemeId, setActiveCustomThemeId] = React.useState<
+      string | null
+    >(null)
+    const [savedCustomThemes, setSavedCustomThemes] = React.useState<
+      CustomThemeRecord[]
+    >(args.savedCustomThemes ? [...args.savedCustomThemes] : [])
     const [preference, setPreference] = React.useState(args.preference)
     const [customRgb, setCustomRgb] = React.useState(
       args.customRgb ?? DEFAULT_CUSTOM_RGB
@@ -145,17 +156,44 @@ export const Interactive: Story = {
       <ThemeSettingsView
         {...args}
         activeThemeId={activeThemeId}
+        activeCustomThemeId={activeCustomThemeId}
+        savedCustomThemes={savedCustomThemes}
         preference={preference}
         resolvedMode={resolvedMode}
         customRgb={customRgb}
         onSelectTheme={(id) => {
           setActiveThemeId(id)
+          setActiveCustomThemeId(null)
           args.onSelectTheme(id)
         }}
-        onApplyCustomTheme={(rgb) => {
-          setCustomRgb(rgb)
+        onSelectSavedCustomTheme={(customId) => {
+          const match = savedCustomThemes.find((item) => item.id === customId)
+          if (match) {
+            setCustomRgb({ r: match.r, g: match.g, b: match.b })
+            setActiveCustomThemeId(match.id)
+            setActiveThemeId(CUSTOM_THEME_ID)
+          }
+        }}
+        onApplyCustomTheme={(input) => {
+          const newId = `story-${savedCustomThemes.length + 1}`
+          const now = new Date().toISOString()
+          setSavedCustomThemes((prev) => [
+            ...prev,
+            { ...input, id: newId, createdAt: now, updatedAt: now },
+          ])
+          setCustomRgb({ r: input.r, g: input.g, b: input.b })
+          setActiveCustomThemeId(newId)
           setActiveThemeId(CUSTOM_THEME_ID)
-          args.onApplyCustomTheme?.(rgb)
+          args.onApplyCustomTheme?.(input)
+        }}
+        onDeleteCustomTheme={(customId) => {
+          setSavedCustomThemes((prev) =>
+            prev.filter((item) => item.id !== customId)
+          )
+          if (activeCustomThemeId === customId) {
+            setActiveCustomThemeId(null)
+            setActiveThemeId("krew-green")
+          }
         }}
         onSelectPreference={(pref) => {
           setPreference(pref)
@@ -207,9 +245,12 @@ export const Interactive: Story = {
       .querySelector('input[type="radio"]') as HTMLInputElement | null
     await expect(indigoInputAfterConfirm?.checked).toBe(true)
 
-    // Exercise "Create own theme" custom RGB builder & switch
+    // Exercise "Create own theme" named custom RGB builder -> saves into Saved Custom Themes
     await userEvent.click(canvas.getByTestId("theme-option-custom"))
     await screen.findByTestId("theme-custom-builder")
+    const nameInput = screen.getByTestId("theme-custom-input-name")
+    await userEvent.clear(nameInput)
+    await userEvent.type(nameInput, "Story Coral")
     await userEvent.click(screen.getByTestId("theme-custom-tone-warm"))
     await userEvent.click(screen.getByTestId("theme-custom-generate"))
     await userEvent.click(screen.getByTestId("theme-switch-confirm"))
@@ -217,8 +258,9 @@ export const Interactive: Story = {
       expect(screen.queryByTestId("theme-switch-alert")).toBeNull()
     })
 
+    await expect(canvas.getByTestId("theme-saved-custom-section")).toBeVisible()
     const customInputAfterConfirm = canvas
-      .getByTestId("theme-option-custom")
+      .getByTestId("theme-option-custom-story-1")
       .querySelector('input[type="radio"]') as HTMLInputElement | null
     await expect(customInputAfterConfirm?.checked).toBe(true)
   },

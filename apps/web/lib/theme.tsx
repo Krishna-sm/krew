@@ -1,5 +1,6 @@
 "use client"
 
+import type { CustomThemeRecord, MeThemeResponse } from "@krew/contracts-theme"
 import {
   clampRgb,
   createCustomThemeFromRgb,
@@ -31,9 +32,14 @@ export interface ThemeContextValue {
   activeTheme: ThemeContract
   availableThemes: readonly ThemeContract[]
   customRgb: RgbColor
+  savedCustomThemes: readonly CustomThemeRecord[]
+  activeCustomThemeId: string | null
   setTheme: (theme: Theme) => void
   setThemeName: (themeName: ThemeId) => void
   setCustomTheme: (rgb: RgbColor) => void
+  selectSavedCustomTheme: (customThemeId: string) => void
+  hydrateFromServer: (data: MeThemeResponse) => void
+  clearUserThemeCache: () => void
   toggleTheme: () => void
 }
 
@@ -123,6 +129,12 @@ function readStoredCustomRgb(customRgbStorageKey: string): RgbColor | null {
   }
 }
 
+function withStorage(action: () => void) {
+  try {
+    action()
+  } catch {}
+}
+
 export function ThemeProvider({
   children,
   defaultTheme = "system",
@@ -141,6 +153,12 @@ export function ThemeProvider({
   const [resolvedTheme, setResolvedTheme] = React.useState<ResolvedTheme>(() =>
     defaultTheme === "dark" ? "dark" : "light"
   )
+  const [savedCustomThemes, setSavedCustomThemes] = React.useState<
+    readonly CustomThemeRecord[]
+  >([])
+  const [activeCustomThemeId, setActiveCustomThemeId] = React.useState<
+    string | null
+  >(null)
   const [hasRestored, setHasRestored] = React.useState(false)
 
   // Hydrate stored theme after initial mount so SSR and first client render match.
@@ -229,34 +247,16 @@ export function ThemeProvider({
   const setTheme = React.useCallback(
     (nextTheme: Theme) => {
       setThemeState(nextTheme)
-      try {
-        localStorage.setItem(storageKey, nextTheme)
-      } catch {}
-
+      withStorage(() => localStorage.setItem(storageKey, nextTheme))
       setResolvedTheme(resolveTheme(nextTheme))
     },
     [storageKey]
   )
 
-  const setThemeName = React.useCallback(
-    (nextThemeName: ThemeId) => {
-      const normalized = parseThemeName(nextThemeName)
-      setThemeNameState(normalized)
-      try {
-        localStorage.setItem(themeNameStorageKey, normalized)
-      } catch {}
-    },
-    [themeNameStorageKey]
-  )
-
-  const setCustomTheme = React.useCallback(
-    (rgb: RgbColor) => {
-      const safeRgb = clampRgb(rgb)
-      const builtTheme = createCustomThemeFromRgb(safeRgb)
-      setCustomRgbState(safeRgb)
-      setThemeNameState(CUSTOM_THEME_ID)
-      try {
-        localStorage.setItem(customRgbStorageKey, JSON.stringify(safeRgb))
+  const persistCustomMirror = React.useCallback(
+    (rgb: RgbColor, builtTheme: ThemeContract) => {
+      withStorage(() => {
+        localStorage.setItem(customRgbStorageKey, JSON.stringify(rgb))
         localStorage.setItem(
           customCssStorageKey,
           JSON.stringify({
@@ -265,10 +265,115 @@ export function ThemeProvider({
           })
         )
         localStorage.setItem(themeNameStorageKey, CUSTOM_THEME_ID)
-      } catch {}
+      })
     },
     [customCssStorageKey, customRgbStorageKey, themeNameStorageKey]
   )
+
+  const applyCustomRgb = React.useCallback(
+    (rgb: RgbColor, customId: string | null) => {
+      const safeRgb = clampRgb(rgb)
+      const builtTheme = createCustomThemeFromRgb(safeRgb)
+      if (customId !== null) {
+        setActiveCustomThemeId(customId)
+      }
+      setCustomRgbState(safeRgb)
+      setThemeNameState(CUSTOM_THEME_ID)
+      persistCustomMirror(safeRgb, builtTheme)
+    },
+    [persistCustomMirror]
+  )
+
+  const setThemeName = React.useCallback(
+    (nextThemeName: ThemeId) => {
+      const normalized = parseThemeName(nextThemeName)
+      setThemeNameState(normalized)
+      if (normalized !== CUSTOM_THEME_ID) {
+        setActiveCustomThemeId(null)
+      }
+      withStorage(() => localStorage.setItem(themeNameStorageKey, normalized))
+    },
+    [themeNameStorageKey]
+  )
+
+  const setCustomTheme = React.useCallback(
+    (rgb: RgbColor) => {
+      applyCustomRgb(rgb, null)
+    },
+    [applyCustomRgb]
+  )
+
+  const selectSavedCustomTheme = React.useCallback(
+    (customThemeId: string) => {
+      const target = savedCustomThemes.find((item) => item.id === customThemeId)
+      if (!target) return
+      applyCustomRgb({ r: target.r, g: target.g, b: target.b }, target.id)
+    },
+    [applyCustomRgb, savedCustomThemes]
+  )
+
+  const hydrateFromServer = React.useCallback(
+    (data: MeThemeResponse) => {
+      const nextTheme = parseThemePreference(data.preference.mode, defaultTheme)
+      setSavedCustomThemes(data.customThemes)
+      setThemeState(nextTheme)
+      setResolvedTheme(resolveTheme(nextTheme))
+
+      withStorage(() => localStorage.setItem(storageKey, nextTheme))
+
+      const activeCustom = data.customThemes.find(
+        (item) => item.id === data.preference.activeCustomThemeId
+      )
+      if (data.preference.themeId === CUSTOM_THEME_ID && activeCustom) {
+        applyCustomRgb(
+          { r: activeCustom.r, g: activeCustom.g, b: activeCustom.b },
+          activeCustom.id
+        )
+        return
+      }
+
+      const safeId =
+        data.preference.themeId === CUSTOM_THEME_ID
+          ? safeDefaultName
+          : parseThemeName(data.preference.themeId, safeDefaultName)
+      setActiveCustomThemeId(null)
+      setThemeNameState(safeId)
+      withStorage(() => {
+        localStorage.setItem(themeNameStorageKey, safeId)
+        localStorage.removeItem(customRgbStorageKey)
+        localStorage.removeItem(customCssStorageKey)
+      })
+    },
+    [
+      applyCustomRgb,
+      customCssStorageKey,
+      customRgbStorageKey,
+      defaultTheme,
+      safeDefaultName,
+      storageKey,
+      themeNameStorageKey,
+    ]
+  )
+
+  const clearUserThemeCache = React.useCallback(() => {
+    setSavedCustomThemes([])
+    setActiveCustomThemeId(null)
+    setCustomRgbState(DEFAULT_CUSTOM_RGB)
+    setThemeNameState(safeDefaultName)
+    setThemeState(defaultTheme)
+    setResolvedTheme(resolveTheme(defaultTheme))
+    withStorage(() => {
+      localStorage.removeItem(themeNameStorageKey)
+      localStorage.removeItem(customRgbStorageKey)
+      localStorage.removeItem(customCssStorageKey)
+    })
+  }, [
+    customCssStorageKey,
+    customRgbStorageKey,
+    defaultTheme,
+    safeDefaultName,
+    themeNameStorageKey,
+  ])
 
   const toggleTheme = React.useCallback(() => {
     setTheme(resolvedTheme === "dark" ? "light" : "dark")
@@ -283,9 +388,14 @@ export function ThemeProvider({
       activeTheme,
       availableThemes,
       customRgb,
+      savedCustomThemes,
+      activeCustomThemeId,
       setTheme,
       setThemeName,
       setCustomTheme,
+      selectSavedCustomTheme,
+      hydrateFromServer,
+      clearUserThemeCache,
       toggleTheme,
     }),
     [
@@ -295,9 +405,14 @@ export function ThemeProvider({
       activeTheme,
       availableThemes,
       customRgb,
+      savedCustomThemes,
+      activeCustomThemeId,
       setTheme,
       setThemeName,
       setCustomTheme,
+      selectSavedCustomTheme,
+      hydrateFromServer,
+      clearUserThemeCache,
       toggleTheme,
     ]
   )
@@ -316,9 +431,14 @@ export function useTheme(): ThemeContextValue {
       activeTheme: getTheme(DEFAULT_THEME_ID),
       availableThemes: listThemes(),
       customRgb: DEFAULT_CUSTOM_RGB,
+      savedCustomThemes: [],
+      activeCustomThemeId: null,
       setTheme: () => {},
       setThemeName: () => {},
       setCustomTheme: () => {},
+      selectSavedCustomTheme: () => {},
+      hydrateFromServer: () => {},
+      clearUserThemeCache: () => {},
       toggleTheme: () => {},
     }
   }

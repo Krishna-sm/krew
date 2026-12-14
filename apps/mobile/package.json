@@ -26,6 +26,7 @@
     "@krew/contracts-employee": "*",
     "@krew/contracts-holiday": "*",
     "@krew/contracts-shift": "*",
+    "@krew/contracts-theme": "*",
     "@krew/env": "*",
     "@krew/feature-access-control": "*",
     "@krew/infra": "*",

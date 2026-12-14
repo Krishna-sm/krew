@@ -1,3 +1,7 @@
+import {
+  type CreateCustomThemeInput,
+  CUSTOM_THEME_NAME_MAX_LENGTH,
+} from "@krew/contracts-theme"
 import { useT } from "@krew/locals/client"
 import { Badge } from "@krew/ui-native/components/badge"
 import { Button } from "@krew/ui-native/components/button"
@@ -39,10 +43,12 @@ export interface ThemePreviewSheetProps {
   readonly theme: ThemeContract | null
   readonly isCustomMode?: boolean
   readonly customRgb?: RgbColor
+  readonly customTitleOverride?: string
+  readonly savedCustomCount?: number
   readonly initialMode: ThemeMode
   readonly onOpenChange: (open: boolean) => void
   readonly onConfirmSwitch: (themeId: string) => void
-  readonly onConfirmCustomTheme?: (rgb: RgbColor) => void
+  readonly onConfirmCustomTheme?: (input: CreateCustomThemeInput) => void
   readonly testID?: string
 }
 
@@ -126,6 +132,8 @@ export function ThemePreviewSheet({
   theme,
   isCustomMode = false,
   customRgb = DEFAULT_CUSTOM_RGB,
+  customTitleOverride,
+  savedCustomCount = 0,
   initialMode,
   onOpenChange,
   onConfirmSwitch,
@@ -138,6 +146,10 @@ export function ThemePreviewSheet({
   const [previewMode, setPreviewMode] = React.useState<ThemeMode>(initialMode)
   const [activeTab, setActiveTab] = React.useState<PreviewTabKey>("home")
   const [draftRgb, setDraftRgb] = React.useState<RgbColor>(customRgb)
+  const [draftName, setDraftName] = React.useState(
+    `Custom ${savedCustomCount + 1}`
+  )
+  const [nameError, setNameError] = React.useState(false)
   const [tone, setTone] = React.useState<CustomThemeTone>("balanced")
 
   const stageScale = useSharedValue(1)
@@ -150,8 +162,10 @@ export function ThemePreviewSheet({
       setPreviewMode(initialMode)
       setActiveTab("home")
       setDraftRgb(customRgb)
+      setDraftName(`Custom ${savedCustomCount + 1}`)
+      setNameError(false)
     }
-  }, [isOpen, initialMode, customRgb])
+  }, [isOpen, initialMode, customRgb, savedCustomCount])
 
   const effectiveTheme = React.useMemo(
     () => (isCustomMode ? createCustomThemeFromRgb(draftRgb) : theme),
@@ -179,7 +193,9 @@ export function ThemePreviewSheet({
     [effectiveTheme, previewMode]
   )
 
-  const themeLabel = effectiveTheme ? getThemeCopy(effectiveTheme, t).label : ""
+  const themeLabel =
+    customTitleOverride ??
+    (effectiveTheme ? getThemeCopy(effectiveTheme, t).label : "")
   const c = (token: ColorName) =>
     effectiveTheme ? effectiveTheme.colors[token][previewMode] : undefined
 
@@ -215,11 +231,23 @@ export function ThemePreviewSheet({
 
   const handleConfirm = () => {
     if (!effectiveTheme) return
-    onOpenChange(false)
     if (isCustomMode) {
-      onConfirmCustomTheme?.(draftRgb)
+      const trimmedName = draftName.trim()
+      if (!trimmedName) {
+        setNameError(true)
+        return
+      }
+      onOpenChange(false)
+      onConfirmCustomTheme?.({
+        name: trimmedName,
+        r: draftRgb.r,
+        g: draftRgb.g,
+        b: draftRgb.b,
+        tone,
+      })
       return
     }
+    onOpenChange(false)
     onConfirmSwitch(effectiveTheme.id)
   }
 
@@ -359,6 +387,34 @@ export function ThemePreviewSheet({
                         {t("common.actions.generate")}
                       </Typography>
                     </Button>
+                  </View>
+
+                  <View className="gap-1.5">
+                    <Typography variant="caption-12-medium" color="text-muted">
+                      {t("common.theme.customBuilder.nameLabel")}
+                    </Typography>
+                    <InputGroup invalid={nameError}>
+                      <InputGroup.Input
+                        maxLength={CUSTOM_THEME_NAME_MAX_LENGTH}
+                        accessibilityLabel={t(
+                          "common.theme.customBuilder.nameLabel"
+                        )}
+                        placeholder={t(
+                          "common.theme.customBuilder.namePlaceholder"
+                        )}
+                        testID="theme-custom-input-name"
+                        value={draftName}
+                        onChangeText={(text) => {
+                          setDraftName(text)
+                          if (nameError) setNameError(false)
+                        }}
+                      />
+                    </InputGroup>
+                    {nameError ? (
+                      <Typography variant="caption-12" color="status-rejected">
+                        {t("common.theme.customBuilder.nameRequired")}
+                      </Typography>
+                    ) : null}
                   </View>
 
                   <View className="flex-row flex-wrap gap-1.5">
@@ -763,7 +819,9 @@ export function ThemePreviewSheet({
                   onPress={handleConfirm}
                   testID="theme-switch-confirm"
                 >
-                  {t("common.actions.switch")}
+                  {isCustomMode
+                    ? t("common.actions.save")
+                    : t("common.actions.switch")}
                 </Button>
               </View>
             </View>

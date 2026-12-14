@@ -1,5 +1,9 @@
 "use client"
 
+import {
+  type CreateCustomThemeInput,
+  CUSTOM_THEME_NAME_MAX_LENGTH,
+} from "@krew/contracts-theme"
 import { useT } from "@krew/locals/client"
 import {
   clampRgbChannel,
@@ -19,8 +23,9 @@ import type { ColorName } from "@krew/ui-shared/tokens"
 import { Badge } from "@krew/ui/components/badge"
 import { Button } from "@krew/ui/components/button"
 import { Card } from "@krew/ui/components/card"
+import { Field } from "@krew/ui/components/field"
 import { Icon, type IconName } from "@krew/ui/components/icon"
-import { InputGroup } from "@krew/ui/components/input"
+import { Input, InputGroup } from "@krew/ui/components/input"
 import { Modal } from "@krew/ui/components/modal"
 import { Typography } from "@krew/ui/components/typography"
 import * as React from "react"
@@ -31,10 +36,12 @@ export interface ThemePreviewModalProps {
   readonly theme: ThemeContract | null
   readonly isCustomMode?: boolean
   readonly customRgb?: RgbColor
+  readonly customTitleOverride?: string
+  readonly savedCustomCount?: number
   readonly initialMode: ThemeMode
   readonly onOpenChange: (open: boolean) => void
   readonly onConfirmSwitch: (themeId: string) => void
-  readonly onConfirmCustomTheme?: (rgb: RgbColor) => void
+  readonly onConfirmCustomTheme?: (input: CreateCustomThemeInput) => void
   readonly "data-testid"?: string
 }
 
@@ -125,6 +132,8 @@ export function ThemePreviewModal({
   theme,
   isCustomMode = false,
   customRgb = DEFAULT_CUSTOM_RGB,
+  customTitleOverride,
+  savedCustomCount = 0,
   initialMode,
   onOpenChange,
   onConfirmSwitch,
@@ -135,6 +144,10 @@ export function ThemePreviewModal({
   const [previewMode, setPreviewMode] = React.useState<ThemeMode>(initialMode)
   const [activeTab, setActiveTab] = React.useState<PreviewTabKey>("home")
   const [draftRgb, setDraftRgb] = React.useState<RgbColor>(customRgb)
+  const [draftName, setDraftName] = React.useState(
+    `Custom ${savedCustomCount + 1}`
+  )
+  const [nameError, setNameError] = React.useState(false)
   const [tone, setTone] = React.useState<CustomThemeTone>("balanced")
 
   const isOpen = isCustomMode || Boolean(theme)
@@ -144,15 +157,19 @@ export function ThemePreviewModal({
       setPreviewMode(initialMode)
       setActiveTab("home")
       setDraftRgb(customRgb)
+      setDraftName(`Custom ${savedCustomCount + 1}`)
+      setNameError(false)
     }
-  }, [isOpen, initialMode, customRgb])
+  }, [isOpen, initialMode, customRgb, savedCustomCount])
 
   const effectiveTheme = React.useMemo(
     () => (isCustomMode ? createCustomThemeFromRgb(draftRgb) : theme),
     [isCustomMode, draftRgb, theme]
   )
 
-  const themeLabel = effectiveTheme ? getThemeCopy(effectiveTheme, t).label : ""
+  const themeLabel =
+    customTitleOverride ??
+    (effectiveTheme ? getThemeCopy(effectiveTheme, t).label : "")
   const cssVars = React.useMemo(
     () =>
       effectiveTheme
@@ -178,11 +195,23 @@ export function ThemePreviewModal({
 
   const handleConfirm = () => {
     if (!effectiveTheme) return
-    onOpenChange(false)
     if (isCustomMode) {
-      onConfirmCustomTheme?.(draftRgb)
+      const trimmedName = draftName.trim()
+      if (!trimmedName) {
+        setNameError(true)
+        return
+      }
+      onOpenChange(false)
+      onConfirmCustomTheme?.({
+        name: trimmedName,
+        r: draftRgb.r,
+        g: draftRgb.g,
+        b: draftRgb.b,
+        tone,
+      })
       return
     }
+    onOpenChange(false)
     onConfirmSwitch(effectiveTheme.id)
   }
 
@@ -318,6 +347,30 @@ export function ThemePreviewModal({
                       {t("common.actions.generate")}
                     </Button>
                   </div>
+
+                  <Field invalid={nameError}>
+                    <Field.Label htmlFor="theme-custom-name-input">
+                      {t("common.theme.customBuilder.nameLabel")}
+                    </Field.Label>
+                    <Input
+                      id="theme-custom-name-input"
+                      data-testid="theme-custom-input-name"
+                      maxLength={CUSTOM_THEME_NAME_MAX_LENGTH}
+                      placeholder={t(
+                        "common.theme.customBuilder.namePlaceholder"
+                      )}
+                      value={draftName}
+                      onChange={(e) => {
+                        setDraftName(e.target.value)
+                        if (nameError) setNameError(false)
+                      }}
+                    />
+                    {nameError ? (
+                      <Field.Error>
+                        {t("common.theme.customBuilder.nameRequired")}
+                      </Field.Error>
+                    ) : null}
+                  </Field>
 
                   <div className="flex flex-col gap-2">
                     <Typography
@@ -673,7 +726,9 @@ export function ThemePreviewModal({
                 onClick={handleConfirm}
                 data-testid="theme-switch-confirm"
               >
-                {t("common.actions.switch")}
+                {isCustomMode
+                  ? t("common.actions.save")
+                  : t("common.actions.switch")}
               </Button>
             </div>
           </div>
