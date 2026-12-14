@@ -97,6 +97,7 @@ let previewMode: ThemeMode = "light"
 let previewTab = "home"
 let draftRgb: RgbColor = { r: 14, g: 165, b: 233 }
 let customTone = "balanced"
+let draftName = "Custom 1"
 
 describe("ThemeScreen", () => {
   beforeEach(() => {
@@ -106,6 +107,7 @@ describe("ThemeScreen", () => {
     previewTab = "home"
     draftRgb = { r: 14, g: 165, b: 233 }
     customTone = "balanced"
+    draftName = "Custom 1"
     if (internals) {
       internals.H = {
         useState: (init: unknown) => {
@@ -138,6 +140,14 @@ describe("ThemeScreen", () => {
               customTone,
               (next: string) => {
                 customTone = next
+              },
+            ]
+          }
+          if (typeof init === "string" && init.startsWith("Custom ")) {
+            return [
+              draftName,
+              (next: string) => {
+                draftName = next
               },
             ]
           }
@@ -287,6 +297,9 @@ describe("ThemeScreen", () => {
     findByTestID(customSheet, "theme-custom-tone-warm")?.props.onPress?.()
     expect(customTone).toBe("warm")
 
+    findByTestID(customSheet, "theme-custom-input-name")?.props.onChangeText?.(
+      "Warm Sunset"
+    )
     findByTestID(customSheet, "theme-custom-input-r")?.props.onChangeText?.(
       "215"
     )
@@ -296,6 +309,52 @@ describe("ThemeScreen", () => {
     const updatedSheet = renderCustomSheet()
 
     findByTestID(updatedSheet, "theme-switch-confirm")?.props.onPress?.()
-    expect(onConfirmCustomTheme).toHaveBeenCalledWith(draftRgb)
+    expect(onConfirmCustomTheme).toHaveBeenCalledWith({
+      name: "Warm Sunset",
+      ...draftRgb,
+      tone: customTone,
+    })
+  })
+
+  it("renders saved custom themes section with selection and delete actions", () => {
+    const onDeleteCustomTheme = vi.fn()
+    const saved = [
+      {
+        id: "11111111-1111-4111-8111-111111111111",
+        name: "Ocean Breeze",
+        r: 14,
+        g: 165,
+        b: 233,
+        tone: "cool" as const,
+        createdAt: "2026-12-14T00:00:00.000Z",
+        updatedAt: "2026-12-14T00:00:00.000Z",
+      },
+    ]
+
+    const element = ThemeScreen({
+      themes: [krewGreenTheme, secondTheme],
+      activeThemeId: CUSTOM_THEME_ID,
+      activeCustomThemeId: saved[0]!.id,
+      savedCustomThemes: saved,
+      preference: "light",
+      resolvedMode: "light",
+      onSelectTheme: vi.fn(),
+      onSelectSavedCustomTheme: vi.fn(),
+      onDeleteCustomTheme,
+      onSelectPreference: vi.fn(),
+    }) as TestElement
+
+    expect(findByTestID(element, "theme-saved-custom-section")).toBeDefined()
+    const savedCard = findByTestID(
+      element,
+      `theme-option-custom-${saved[0]!.id}`
+    )
+    expect(savedCard?.props.accessibilityState?.checked).toBe(true)
+
+    findByTestID(
+      element,
+      `theme-custom-delete-${saved[0]!.id}`
+    )?.props.onPress?.()
+    expect(onDeleteCustomTheme).toHaveBeenCalledWith(saved[0]!.id)
   })
 })

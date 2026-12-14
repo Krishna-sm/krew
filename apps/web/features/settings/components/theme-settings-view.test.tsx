@@ -201,6 +201,9 @@ describe("ThemeSettingsView", () => {
     })
     expect(warmTone.getAttribute("aria-selected")).toBe("true")
 
+    const nameInput = document.querySelector(
+      '[data-testid="theme-custom-input-name"]'
+    ) as HTMLInputElement
     const redInput = document.querySelector(
       '[data-testid="theme-custom-input-r"]'
     ) as HTMLInputElement
@@ -215,6 +218,8 @@ describe("ThemeSettingsView", () => {
       "value"
     )?.set
     await act(async () => {
+      valueSetter?.call(nameInput, "Coral Dawn")
+      nameInput.dispatchEvent(new Event("input", { bubbles: true }))
       valueSetter?.call(redInput, "200")
       redInput.dispatchEvent(new Event("input", { bubbles: true }))
       valueSetter?.call(greenInput, "80")
@@ -229,6 +234,76 @@ describe("ThemeSettingsView", () => {
     await act(async () => {
       customConfirmBtn.click()
     })
-    expect(onApplyCustomTheme).toHaveBeenCalledWith({ r: 200, g: 80, b: 40 })
+    expect(onApplyCustomTheme).toHaveBeenCalledWith({
+      name: "Coral Dawn",
+      r: 200,
+      g: 80,
+      b: 40,
+      tone: "warm",
+    })
+  })
+
+  it("renders saved custom themes, selects through preview, and invokes delete callback", async () => {
+    const onSelectTheme = vi.fn()
+    const onSelectSavedCustomTheme = vi.fn()
+    const onDeleteCustomTheme = vi.fn()
+
+    const savedThemes = [
+      {
+        id: "11111111-1111-4111-8111-111111111111",
+        name: "Sunset Coral",
+        r: 234,
+        g: 88,
+        b: 12,
+        tone: "warm" as const,
+        createdAt: "2026-12-14T00:00:00.000Z",
+        updatedAt: "2026-12-14T00:00:00.000Z",
+      },
+    ]
+
+    await act(async () => {
+      root.render(
+        <LocalsProvider>
+          <ThemeSettingsView
+            themes={[krewGreenTheme, secondTheme]}
+            activeThemeId={krewGreenTheme.id}
+            activeCustomThemeId={null}
+            savedCustomThemes={savedThemes}
+            preference="light"
+            resolvedMode="light"
+            onSelectTheme={onSelectTheme}
+            onSelectSavedCustomTheme={onSelectSavedCustomTheme}
+            onDeleteCustomTheme={onDeleteCustomTheme}
+            onSelectPreference={vi.fn()}
+          />
+        </LocalsProvider>
+      )
+    })
+
+    expect(
+      container.querySelector('[data-testid="theme-saved-custom-section"]')
+    ).not.toBeNull()
+
+    const savedOption = container.querySelector(
+      `[data-testid="theme-option-custom-${savedThemes[0]!.id}"]`
+    ) as HTMLLabelElement
+    await act(async () => {
+      savedOption.click()
+    })
+    const confirmBtn = document.querySelector(
+      '[data-testid="theme-switch-confirm"]'
+    ) as HTMLButtonElement
+    await act(async () => {
+      confirmBtn.click()
+    })
+    expect(onSelectSavedCustomTheme).toHaveBeenCalledWith(savedThemes[0]!.id)
+
+    const deleteBtn = container.querySelector(
+      `[data-testid="theme-custom-delete-${savedThemes[0]!.id}"]`
+    ) as HTMLButtonElement
+    await act(async () => {
+      deleteBtn.click()
+    })
+    expect(onDeleteCustomTheme).toHaveBeenCalledWith(savedThemes[0]!.id)
   })
 })

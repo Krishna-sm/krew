@@ -243,16 +243,24 @@ function ThemePresetCard({
   mode,
   selected,
   onPress,
+  testIdId = theme.id,
+  labelOverride,
+  onDelete,
+  deleteTestID,
 }: {
   theme: ThemeContract
   mode: ThemeMode
   selected: boolean
   onPress: () => void
+  testIdId?: string
+  labelOverride?: string
+  onDelete?: () => void
+  deleteTestID?: string
 }) {
   const { t } = useT()
   const reduceMotion = useReducedMotion()
   const scale = useSharedValue(1)
-  const { label } = getThemeCopy(theme, t)
+  const label = labelOverride ?? getThemeCopy(theme, t).label
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -269,8 +277,8 @@ function ThemePresetCard({
       <Card
         padding="none"
         variant={selected ? "highlight" : "base"}
-        testID={`theme-card-${theme.id}`}
-        className="overflow-hidden"
+        testID={`theme-card-${testIdId}`}
+        className="flex-row items-center overflow-hidden"
       >
         <Button
           variant="ghost"
@@ -278,9 +286,9 @@ function ThemePresetCard({
           accessibilityRole="radio"
           accessibilityState={{ checked: selected }}
           accessibilityLabel={label}
-          testID={`theme-option-${theme.id}`}
+          testID={`theme-option-${testIdId}`}
           style={({ pressed }) => ({
-            width: "100%",
+            flex: 1,
             height: "auto",
             flexDirection: "row",
             alignItems: "center",
@@ -291,7 +299,7 @@ function ThemePresetCard({
             transform: [{ scale: pressed ? 0.98 : 1 }],
             backgroundColor: "transparent",
           })}
-          className="w-full flex-row items-center justify-between gap-2.5"
+          className="flex-1 flex-row items-center justify-between gap-2.5"
         >
           <View className="flex-1 flex-row items-center gap-3 pr-1">
             <DualToneThemeDisc theme={theme} mode={mode} selected={selected} />
@@ -308,22 +316,45 @@ function ThemePresetCard({
           </View>
           <RadioGroup.Indicator
             selected={selected}
-            testID={`theme-radio-${theme.id}`}
+            testID={`theme-radio-${testIdId}`}
           />
         </Button>
+        {onDelete ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onPress={onDelete}
+            accessibilityLabel={t(
+              "common.theme.customBuilder.deleteAriaLabel",
+              {
+                name: label,
+              }
+            )}
+            testID={deleteTestID ?? `theme-custom-delete-${testIdId}`}
+            className="mr-1 px-2"
+          >
+            <Icon name="Trash" size={16} color="text-muted" />
+          </Button>
+        ) : null}
       </Card>
     </Animated.View>
   )
 }
 
+const CUSTOM_PREFIX = "custom:"
+
 export function ThemeScreen({
   themes,
   activeThemeId,
+  activeCustomThemeId = null,
+  savedCustomThemes = [],
   preference,
   resolvedMode,
   customRgb = DEFAULT_CUSTOM_RGB,
   onSelectTheme,
+  onSelectSavedCustomTheme,
   onApplyCustomTheme,
+  onDeleteCustomTheme,
   onSelectPreference,
   onBack,
   testID = "theme-screen",
@@ -340,21 +371,51 @@ export function ThemeScreen({
     [customRgb]
   )
 
+  const savedCustomCards = React.useMemo(
+    () =>
+      savedCustomThemes.map((record) => ({
+        record,
+        theme: createCustomThemeFromRgb({
+          r: record.r,
+          g: record.g,
+          b: record.b,
+        }),
+      })),
+    [savedCustomThemes]
+  )
+
   const paletteThemes = React.useMemo(
     () => [...themes, customPreviewTheme],
     [themes, customPreviewTheme]
   )
 
+  const activeSavedCustom = activeCustomThemeId
+    ? (savedCustomCards.find((entry) => entry.record.id === activeCustomThemeId)
+        ?.theme ?? customPreviewTheme)
+    : customPreviewTheme
+
   const activeTheme =
     activeThemeId === CUSTOM_THEME_ID
-      ? customPreviewTheme
+      ? activeSavedCustom
       : (themes.find((item) => item.id === activeThemeId) ??
         themes.find((item) => item.id === DEFAULT_THEME_ID) ??
         themes[0])
 
+  const selectedRadioValue =
+    activeThemeId === CUSTOM_THEME_ID && activeCustomThemeId
+      ? `${CUSTOM_PREFIX}${activeCustomThemeId}`
+      : activeThemeId
+
   const isCustomPending = pendingThemeId === CUSTOM_THEME_ID
-  const pendingTheme =
-    pendingThemeId && pendingThemeId !== CUSTOM_THEME_ID
+  const pendingSavedCustom = pendingThemeId?.startsWith(CUSTOM_PREFIX)
+    ? (savedCustomCards.find(
+        (entry) => `${CUSTOM_PREFIX}${entry.record.id}` === pendingThemeId
+      ) ?? null)
+    : null
+
+  const pendingTheme = pendingSavedCustom
+    ? pendingSavedCustom.theme
+    : pendingThemeId && pendingThemeId !== CUSTOM_THEME_ID
       ? (themes.find((item) => item.id === pendingThemeId) ?? null)
       : null
 
@@ -363,7 +424,7 @@ export function ThemeScreen({
       setPendingThemeId(CUSTOM_THEME_ID)
       return
     }
-    if (nextId === activeThemeId) return
+    if (nextId === selectedRadioValue) return
     setPendingThemeId(nextId)
   }
 
@@ -480,12 +541,48 @@ export function ThemeScreen({
                 key={item.id}
                 theme={item}
                 mode={resolvedMode}
-                selected={item.id === activeThemeId}
+                selected={
+                  item.id === CUSTOM_THEME_ID
+                    ? activeThemeId === CUSTOM_THEME_ID && !activeCustomThemeId
+                    : item.id === activeThemeId
+                }
                 onPress={() => handleRequestThemeSwitch(item.id)}
               />
             ))}
           </View>
         </SettingSection>
+
+        {savedCustomCards.length > 0 ? (
+          <SettingSection
+            title={t("common.theme.customBuilder.savedLabel")}
+            testID="theme-saved-custom-section"
+          >
+            <View className="mt-1 flex-row flex-wrap gap-3">
+              {savedCustomCards.map(({ record, theme }) => (
+                <ThemePresetCard
+                  key={record.id}
+                  theme={theme}
+                  testIdId={`custom-${record.id}`}
+                  labelOverride={record.name}
+                  mode={resolvedMode}
+                  selected={
+                    activeThemeId === CUSTOM_THEME_ID &&
+                    activeCustomThemeId === record.id
+                  }
+                  onPress={() =>
+                    handleRequestThemeSwitch(`${CUSTOM_PREFIX}${record.id}`)
+                  }
+                  onDelete={
+                    onDeleteCustomTheme
+                      ? () => onDeleteCustomTheme(record.id)
+                      : undefined
+                  }
+                  deleteTestID={`theme-custom-delete-${record.id}`}
+                />
+              ))}
+            </View>
+          </SettingSection>
+        ) : null}
 
         {activeTheme ? (
           <SettingSection
@@ -550,17 +647,24 @@ export function ThemeScreen({
         theme={pendingTheme}
         isCustomMode={isCustomPending}
         customRgb={customRgb}
+        customTitleOverride={pendingSavedCustom?.record.name}
+        savedCustomCount={savedCustomThemes.length}
         initialMode={resolvedMode}
         onOpenChange={(open) => {
           if (!open) setPendingThemeId(null)
         }}
         onConfirmSwitch={(nextId) => {
+          const targetCustomId = pendingSavedCustom?.record.id
           setPendingThemeId(null)
+          if (targetCustomId) {
+            onSelectSavedCustomTheme?.(targetCustomId)
+            return
+          }
           onSelectTheme(nextId)
         }}
-        onConfirmCustomTheme={(rgb: RgbColor) => {
+        onConfirmCustomTheme={(input) => {
           setPendingThemeId(null)
-          onApplyCustomTheme?.(rgb)
+          onApplyCustomTheme?.(input)
         }}
         testID="theme-switch-alert"
       />

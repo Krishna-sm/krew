@@ -236,10 +236,21 @@ describe("ThemePreviewSheet edge cases", () => {
     }
     harness.render(props)
 
+    const nameInput = harness.find("theme-custom-input-name")
     const redInput = harness.find("theme-custom-input-r")
     const greenInput = harness.find("theme-custom-input-g")
     const blueInput = harness.find("theme-custom-input-b")
 
+    ;(nameInput?.props.onChangeText as (text: string) => void)("   ")
+    harness.render(props)
+    ;(harness.find("theme-switch-confirm")?.props.onPress as () => void)()
+    expect(onConfirmCustomTheme).not.toHaveBeenCalled()
+
+    ;(
+      harness.find("theme-custom-input-name")?.props.onChangeText as (
+        text: string
+      ) => void
+    )("Sunset Coral")
     ;(redInput?.props.onChangeText as (text: string) => void)("999")
     ;(greenInput?.props.onChangeText as (text: string) => void)("4a2")
     ;(blueInput?.props.onChangeText as (text: string) => void)("")
@@ -249,7 +260,13 @@ describe("ThemePreviewSheet edge cases", () => {
     ;(confirmBtn?.props.onPress as () => void)()
 
     expect(onOpenChange).toHaveBeenCalledWith(false)
-    expect(onConfirmCustomTheme).toHaveBeenCalledWith({ r: 255, g: 42, b: 0 })
+    expect(onConfirmCustomTheme).toHaveBeenCalledWith({
+      name: "Sunset Coral",
+      r: 255,
+      g: 42,
+      b: 0,
+      tone: "balanced",
+    })
     expect(onConfirmSwitch).not.toHaveBeenCalled()
   })
 

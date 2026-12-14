@@ -1,3 +1,7 @@
+import type {
+  CreateCustomThemeInput,
+  CustomThemeRecord,
+} from "@krew/contracts-theme"
 import type { Locale } from "@krew/locals"
 import type { IconName } from "@krew/ui-native/components/icon"
 import type {
@@ -58,11 +62,15 @@ export interface LanguageSheetProps {
 export interface ThemeScreenProps {
   readonly themes: readonly ThemeContract[]
   readonly activeThemeId: string
+  readonly activeCustomThemeId?: string | null
+  readonly savedCustomThemes?: readonly CustomThemeRecord[]
   readonly preference: ThemePreference
   readonly resolvedMode: ThemeMode
   readonly customRgb?: RgbColor
   readonly onSelectTheme: (themeId: string) => void
-  readonly onApplyCustomTheme?: (rgb: RgbColor) => void
+  readonly onSelectSavedCustomTheme?: (customThemeId: string) => void
+  readonly onApplyCustomTheme?: (input: CreateCustomThemeInput) => void
+  readonly onDeleteCustomTheme?: (customThemeId: string) => void
   readonly onSelectPreference: (preference: ThemePreference) => void
   readonly onBack?: () => void
   readonly testID?: string

@@ -31,6 +31,7 @@
         "@krew/contracts-employee": "*",
         "@krew/contracts-holiday": "*",
         "@krew/contracts-shift": "*",
+        "@krew/contracts-theme": "*",
         "@krew/db": "*",
         "@krew/email": "*",
         "@krew/env": "*",
@@ -41,6 +42,7 @@
         "@krew/feature-designation": "*",
         "@krew/feature-holiday": "*",
         "@krew/feature-shift": "*",
+        "@krew/feature-theme": "*",
         "@krew/feature-user": "*",
         "@krew/infra": "*",
         "hono": "catalog:",
@@ -72,6 +74,7 @@
         "@krew/contracts-employee": "*",
         "@krew/contracts-holiday": "*",
         "@krew/contracts-shift": "*",
+        "@krew/contracts-theme": "*",
         "@krew/env": "*",
         "@krew/feature-access-control": "*",
         "@krew/infra": "*",
@@ -178,6 +181,7 @@
         "@krew/contracts-employee": "*",
         "@krew/contracts-holiday": "*",
         "@krew/contracts-shift": "*",
+        "@krew/contracts-theme": "*",
         "@krew/env": "*",
         "@krew/feature-access-control": "*",
         "@krew/infra": "*",
@@ -333,6 +337,22 @@
       "version": "0.0.0",
       "dependencies": {
         "@krew/infra": "*",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@krew/typescript-config": "*",
+        "@types/node": "catalog:",
+        "oxlint": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
+    "packages/contracts/theme": {
+      "name": "@krew/contracts-theme",
+      "version": "0.0.0",
+      "dependencies": {
+        "@krew/infra": "*",
+        "@krew/ui-shared": "*",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -571,6 +591,25 @@
         "@krew/contracts-shift": "*",
         "@krew/db": "*",
         "@krew/infra": "*",
+        "drizzle-orm": "catalog:",
+      },
+      "devDependencies": {
+        "@krew/env": "*",
+        "@krew/typescript-config": "*",
+        "@types/node": "catalog:",
+        "oxlint": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
+    "packages/features/theme": {
+      "name": "@krew/feature-theme",
+      "version": "0.0.0",
+      "dependencies": {
+        "@krew/contracts-theme": "*",
+        "@krew/db": "*",
+        "@krew/infra": "*",
+        "@krew/ui-shared": "*",
         "drizzle-orm": "catalog:",
       },
       "devDependencies": {
@@ -1242,6 +1281,8 @@
 
     "@krew/contracts-shift": ["@krew/contracts-shift@workspace:packages/contracts/shift"],
 
+    "@krew/contracts-theme": ["@krew/contracts-theme@workspace:packages/contracts/theme"],
+
     "@krew/db": ["@krew/db@workspace:packages/db"],
 
     "@krew/deploy": ["@krew/deploy@workspace:packages/deploy"],
@@ -1267,6 +1308,8 @@
     "@krew/feature-holiday": ["@krew/feature-holiday@workspace:packages/features/holiday"],
 
     "@krew/feature-shift": ["@krew/feature-shift@workspace:packages/features/shift"],
+
+    "@krew/feature-theme": ["@krew/feature-theme@workspace:packages/features/theme"],
 
     "@krew/feature-user": ["@krew/feature-user@workspace:packages/features/user"],
 

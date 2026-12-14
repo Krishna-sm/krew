@@ -80,6 +80,9 @@ describe("ThemePreviewModal edge cases", () => {
       })
     })
 
+    const nameInput = document.querySelector(
+      '[data-testid="theme-custom-input-name"]'
+    ) as HTMLInputElement
     const redInput = document.querySelector(
       '[data-testid="theme-custom-input-r"]'
     ) as HTMLInputElement
@@ -91,6 +94,18 @@ describe("ThemePreviewModal edge cases", () => {
     ) as HTMLInputElement
 
     await act(async () => {
+      setNumberInputValue(nameInput, "   ")
+    })
+    const confirmBtn = document.querySelector(
+      '[data-testid="theme-switch-confirm"]'
+    ) as HTMLButtonElement
+    await act(async () => {
+      confirmBtn.click()
+    })
+    expect(onConfirmCustomTheme).not.toHaveBeenCalled()
+
+    await act(async () => {
+      setNumberInputValue(nameInput, "Sunset Coral")
       setNumberInputValue(redInput, "999")
       setNumberInputValue(greenInput, "-15")
       setNumberInputValue(blueInput, "")
@@ -100,15 +115,18 @@ describe("ThemePreviewModal edge cases", () => {
     expect(greenInput.value).toBe("0")
     expect(blueInput.value).toBe("0")
 
-    const confirmBtn = document.querySelector(
-      '[data-testid="theme-switch-confirm"]'
-    ) as HTMLButtonElement
     await act(async () => {
       confirmBtn.click()
     })
 
     expect(onOpenChange).toHaveBeenCalledWith(false)
-    expect(onConfirmCustomTheme).toHaveBeenCalledWith({ r: 255, g: 0, b: 0 })
+    expect(onConfirmCustomTheme).toHaveBeenCalledWith({
+      name: "Sunset Coral",
+      r: 255,
+      g: 0,
+      b: 0,
+      tone: "balanced",
+    })
     expect(onConfirmSwitch).not.toHaveBeenCalled()
   })
 

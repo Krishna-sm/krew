@@ -85,6 +85,13 @@
       "when": 1796897805848,
       "tag": "0011_seed_holidays_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797242318673,
+      "tag": "0012_jittery_thunderbolt_ross",
+      "breakpoints": true
     }
   ]
 }

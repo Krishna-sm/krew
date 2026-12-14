@@ -83,6 +83,15 @@ export async function setCustomThemeRgb(rgb: RgbColor): Promise<RgbColor> {
   return safeRgb
 }
 
+export async function clearUserThemeStorage(): Promise<void> {
+  const remove = AsyncStorage.removeItem
+  if (typeof remove !== "function") return
+  await Promise.all([
+    remove.call(AsyncStorage, THEME_NAME_STORAGE_KEY),
+    remove.call(AsyncStorage, THEME_CUSTOM_RGB_STORAGE_KEY),
+  ])
+}
+
 function safeParseRgbJson(raw: string | null): RgbColor | null {
   if (!raw) return null
   try {

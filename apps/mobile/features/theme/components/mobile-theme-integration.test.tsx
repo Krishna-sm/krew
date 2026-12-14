@@ -20,6 +20,9 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
     setItem: async (key: string, value: string) => {
       storage.set(key, value)
     },
+    removeItem: async (key: string) => {
+      storage.delete(key)
+    },
   },
 }))
 
@@ -334,8 +337,11 @@ function ThemeScreenHarness({
       onSelectTheme: (nextId) => {
         void appTheme.setThemeId(nextId)
       },
-      onApplyCustomTheme: (rgb) => {
-        void appTheme.setCustomTheme(rgb)
+      onSelectSavedCustomTheme: (customId) => {
+        void appTheme.selectSavedCustomTheme(customId)
+      },
+      onApplyCustomTheme: (input) => {
+        void appTheme.setCustomTheme({ r: input.r, g: input.g, b: input.b })
       },
       onBack: vi.fn(),
     })
@@ -506,5 +512,37 @@ describe("Mobile theme runtime integration", () => {
       resolveThemeColors("indigo", "light")
     )
     expect(storage.get(THEME_NAME_STORAGE_KEY)).toBe("indigo")
+
+    // Hydrate from server with multiple custom themes, then clear on sign-out
+    const customId = "11111111-1111-4111-8111-111111111111"
+    await latestSnapshot?.appTheme.hydrateFromServer({
+      preference: {
+        mode: "dark",
+        themeId: CUSTOM_THEME_ID,
+        activeCustomThemeId: customId,
+      },
+      customThemes: [
+        {
+          id: customId,
+          name: "Sunset Coral",
+          r: 234,
+          g: 88,
+          b: 12,
+          tone: "warm",
+          createdAt: "2026-12-14T00:00:00.000Z",
+          updatedAt: "2026-12-14T00:00:00.000Z",
+        },
+      ],
+    })
+    mounted.render()
+    expect(latestSnapshot?.appTheme.themeId).toBe(CUSTOM_THEME_ID)
+    expect(latestSnapshot?.appTheme.activeCustomThemeId).toBe(customId)
+    expect(latestSnapshot?.appTheme.savedCustomThemes).toHaveLength(1)
+
+    await latestSnapshot?.appTheme.clearUserThemeCache()
+    mounted.render()
+    expect(latestSnapshot?.appTheme.themeId).toBe(DEFAULT_THEME_ID)
+    expect(latestSnapshot?.appTheme.savedCustomThemes).toEqual([])
+    expect(storage.has(THEME_CUSTOM_RGB_STORAGE_KEY)).toBe(false)
   })
 })

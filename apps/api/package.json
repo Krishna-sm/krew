@@ -25,6 +25,7 @@
     "@krew/contracts-employee": "*",
     "@krew/contracts-holiday": "*",
     "@krew/contracts-shift": "*",
+    "@krew/contracts-theme": "*",
     "@krew/db": "*",
     "@krew/email": "*",
     "@krew/env": "*",
@@ -35,6 +36,7 @@
     "@krew/feature-designation": "*",
     "@krew/feature-holiday": "*",
     "@krew/feature-shift": "*",
+    "@krew/feature-theme": "*",
     "@krew/feature-user": "*",
     "@krew/infra": "*",
     "hono": "catalog:"

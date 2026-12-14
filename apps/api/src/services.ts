@@ -8,6 +8,7 @@ import { createDepartmentModule } from "@krew/feature-department/server"
 import { createDesignationModule } from "@krew/feature-designation/server"
 import { createHolidayModule } from "@krew/feature-holiday/server"
 import { createShiftModule } from "@krew/feature-shift/server"
+import { createThemeModule } from "@krew/feature-theme/server"
 import { createUserModule } from "@krew/feature-user/server"
 import { traced } from "@krew/infra/o11y"
 
@@ -29,6 +30,7 @@ export const createServices = ({
   })
   const accessControlModule = createAccessControlModule(db)
   const appReleaseModule = createAppReleaseModule(releaseProvider)
+  const themeModule = createThemeModule(db)
 
   return {
     users: traced(userModule.users, "UserService"),
@@ -39,6 +41,7 @@ export const createServices = ({
     policy: traced(accessControlModule.policy, "PolicyService"),
     roles: traced(accessControlModule.roles, "RoleService"),
     appReleases: traced(appReleaseModule.appReleases, "AppReleaseService"),
+    themes: traced(themeModule.themes, "ThemeService"),
   }
 }
 
